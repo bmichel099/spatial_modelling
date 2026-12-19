@@ -1,0 +1,15 @@
+h3
+duckdb
+geopandas
+shapely
+pyproj
+rasterio
+pyarrow
+lightgbm
+scikit-learn
+networkx
+cityseer
+shap
+pyogrio
+matplotlib
+requests
