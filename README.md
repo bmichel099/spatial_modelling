@@ -4,7 +4,8 @@ Tool to estimate the building density (GFA) a location can sustain, compare it w
 
 - Methodology (draft for agreement): [docs/methodology.md](docs/methodology.md)
 - Dutch pilot, first pass: [docs/pilot_nl_v1.md](docs/pilot_nl_v1.md)
+- Dutch pilot, iteration 2 (stronger drivers): [docs/pilot_nl_v2.md](docs/pilot_nl_v2.md)
 
 ## Pipeline (Dutch pilot)
 
-Run from `pipeline/` in order: `s01_study_area.py` → `s02_download_official.py` → `s03_ghsl.py` → `s04_overture.py` → `s05_network.py` → `s06_ground_truth.py` → `s07_features.py` → `s08_model.py`. Data are written to `data/` (not committed). Requires `pip install -r requirements.txt` and network access to data.3dbag.nl, service.pdok.nl, AWS (GHSL, Overture).
+Run from `pipeline/` in order: `s01_study_area.py` → `s02_download_official.py` → `s03_ghsl.py` → `s04_overture.py` → `s05_network.py` → `s06_ground_truth.py` → `s09_access.py` → `s07_features.py` → `s10_compare.py` → `s08_model.py` (s09 needs the national GTFS feed in `data/raw/gtfs/`). Data are written to `data/` (not committed). Requires `pip install -r requirements.txt` and network access to data.3dbag.nl, service.pdok.nl, AWS (GHSL, Overture).

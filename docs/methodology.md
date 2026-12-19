@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 0.4 – draft for agreement (19 December 2026)**
+**Version 0.5 – draft for agreement (19 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 0.5 | Lessons from the Dutch pilot ([iteration 1](pilot_nl_v1.md), [iteration 2](pilot_nl_v2.md)): regularised trees, lever constraints off for now, results only at site/district scale, regional accessibility drivers, planning era proposed as a control |
 
 ---
 
@@ -129,7 +130,8 @@ Height and land use are linked: height responds more to land value for commercia
 
 1. **Baseline:** a multilevel density-gradient regression – log FSI on distance to the CBD and to sub-centres, transit and road accessibility, with city-specific intercepts and slopes.
 2. **Main model:** gradient-boosted trees (LightGBM) on the drivers in section 5, with:
-   - [monotone constraints](https://lightgbm.readthedocs.io/en/latest/Parameters.html#monotone_constraints) on levers (more transit access never lowers expected density);
+   - shallow, heavily regularised trees (15 leaves, ≥ 300 hexagons per leaf), which transfer far better between places than deeper trees in the Dutch pilot;
+   - [monotone constraints](https://lightgbm.readthedocs.io/en/latest/Parameters.html#monotone_constraints) on levers kept as an option, but off for now: they did not improve, and sometimes lowered, accuracy in the Dutch pilot;
    - quantile outputs (25th, 50th, 75th percentiles);
    - driver attributions (SHAP), summarised per city and across cities.
 3. **City calibration:** city-specific intercept and gradient adjustments fitted on each city's own stock.
@@ -187,9 +189,12 @@ Similarity is measured on the standardised drivers, weighted by their importance
 
 ## 13. Tools
 
-Free and open-source only. Google Earth Engine is free only for non-commercial use ([terms](https://earthengine.google.com/noncommercial)), so data are downloaded directly (GHSL on AWS, Overture on AWS, Google Open Buildings on Google Cloud Storage). Processing in Python (DuckDB, GeoPandas, h3, cityseer, LightGBM). The web app is a static map application hosted free on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages); whether project scenarios can be recomputed in the browser is tested in phase 5.
+Free and open-source only. Public transport timetables come from GTFS feeds copied by the [Mobility Database](https://mobilitydatabase.org) to Google Cloud Storage; copies can be incomplete, so operator coverage on the reference day is checked. Google Earth Engine is free only for non-commercial use ([terms](https://earthengine.google.com/noncommercial)), so data are downloaded directly (GHSL on AWS, Overture on AWS, Google Open Buildings on Google Cloud Storage). Processing in Python (DuckDB, GeoPandas, h3, cityseer, LightGBM). The web app is a static map application hosted free on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages); whether project scenarios can be recomputed in the browser is tested in phase 5.
 
 ## 14. Open points
+
+- **Planning era as a control** (proposed after the Dutch pilot): train on the existing stock with each area's building period as a variable, and predict new neighbourhoods "as built in the current period". It added the most accuracy of any driver set (district R² +0.06).
+- **Scale of use:** single hexagons are not predictable from location (R² 0.1–0.2); report results for sites and districts only.
 
 - Single-use threshold for the main land-use class (proposed 75% of floor area).
 - Format and coverage of the practice's internal space syntax data (on hold).

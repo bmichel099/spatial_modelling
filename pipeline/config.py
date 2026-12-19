@@ -30,3 +30,11 @@ GHSL_V_2020 = f"{GHSL}/ghs-built-v/r2023a/54009/100m/2020/GHS_BUILT_V_E2020_GLOB
 WFS_3DBAG = "https://data.3dbag.nl/api/BAG3D/wfs"
 WFS_BAG = "https://service.pdok.nl/lv/bag/wfs/v2_0"
 PROXY = "http://127.0.0.1:42119"
+
+# --- regional accessibility (drivers v2)
+REGION_BBOX = (3.95, 51.75, 5.45, 52.55)          # lon/lat: Randstad incl. Haarlem, Leiden, Schiphol, Almere
+GTFS_ZIP = RAW / "gtfs" / "gtfs-nl.zip"          # OVapi national feed via the Mobility Database (feed 1077)
+GTFS_DATE = 20260609                              # reference weekday (Tuesday 9 June 2026): the only period when
+                                                  # GVB, RET and HTM tram/metro data are all present in this feed copy
+GHSL_VNRES_2020 = f"{GHSL}/ghs-built-v-nres/r2023a/54009/100m/2020/GHS_BUILT_V_NRES_E2020_GLOBE_R2023A_54009_100_V1_0.tif"
+GHSL_POP_2020 = f"{GHSL}/ghs-pop/r2023a/54009/100m/2020/GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif"

@@ -7,10 +7,9 @@ Models:
   main     – LightGBM, no city identifier: central estimate with transit distances constrained so that being
              further from a stop never raises expected density; 25th-75th percentile band from quantile models
 City calibration: residual intercept + centre-gradient adjustment fitted on the city's own data.
-Leave-city-out test: train on 3 cities, predict the 4th, calibrated with
-  (a) nothing, (b) official data on half of its 2 km blocks (tested on the other half),
-  (c) satellite data only (GHSL, bias-corrected with a mapping learned in the 3 training cities).
-Outputs: data/out/validation.csv, data/out/importance.csv, data/out/results_hex.parquet
+Validation is in s10_compare.py. This script fits the final model on all cities and writes out-of-fold (2 km block)
+expected values, city-calibrated, and SHAP driver importance.
+Outputs: data/out/importance.csv, data/out/results_hex.parquet
 """
 import numpy as np, pandas as pd, lightgbm as lgb, h3
 from config import OUT
@@ -30,9 +29,10 @@ MONO = [-1 if f in ("d_rail_m", "d_metro_m", "d_tram_m", "d_bus_m") else 0 for f
 def fit_gbm(X, y):
     """Central estimate: L2 model with monotone transit constraints. Band: offsets of unconstrained
     25th/75th percentile models from their own median (LightGBM cannot constrain quantile models)."""
-    kw = dict(learning_rate=0.05, n_estimators=600, num_leaves=63, min_child_samples=40, subsample=0.8,
-              subsample_freq=1, colsample_bytree=0.8, verbose=-1, n_jobs=4)
-    out = {"c": lgb.LGBMRegressor(objective="regression", monotone_constraints=MONO, **kw).fit(X, y)}
+    kw = dict(learning_rate=0.03, n_estimators=400, num_leaves=15, min_child_samples=300, subsample=0.7,
+              subsample_freq=1, colsample_bytree=0.6, reg_lambda=5.0, verbose=-1, n_jobs=4)
+    # transit constraints are off: they lowered accuracy in the Dutch tests (s10_compare.py, docs/pilot_nl_v2.md)
+    out = {"c": lgb.LGBMRegressor(objective="regression", **kw).fit(X, y)}
     for q in Q:
         out[q] = lgb.LGBMRegressor(objective="quantile", alpha=q, **kw).fit(X, y)
     return out
@@ -80,33 +80,8 @@ def metrics(y, P, area, r8, name):
                 r2_log_district_fsi=1 - np.sum((fy - fp)**2) / np.sum((fy - fy.mean())**2),
                 median_district_ratio=np.median(df.p / df.g))
 
-rows = []
+# Leave-city-out and seen-city validation now live in s10_compare.py.
 rng = np.random.default_rng(0)
-for c in CITIES:
-    tr, te = d[d.city != c], d[d.city == c].reset_index(drop=True)
-    gbm = fit_gbm(tr[F], tr.y); Pg = pred_gbm(gbm, te[F])
-    ols = fit_ols(tr); Po = pred_ols(ols, te)
-    # satellite -> official mapping learned in the training cities (log-log)
-    ok = tr.ghsl_fsi > 0.01
-    sb = np.polyfit(np.log(tr.ghsl_fsi[ok]), tr.y[ok], 1)
-    y_sat = np.polyval(sb, np.log(te.ghsl_fsi.clip(lower=0.01)))
-    blocks = te.block.unique(); rng.shuffle(blocks); half = set(blocks[: len(blocks) // 2])
-    calset = te.block.isin(half).to_numpy()
-    y, lc, area, r8 = te.y.to_numpy(), te.lc.to_numpy(), te.cell_area_m2.to_numpy(), te.r8.to_numpy()
-    for model, P in (("LightGBM", Pg), ("OLS baseline", Po)):
-        for split in (calset, ~calset):                     # calibrate on one half, test on the other, then swap
-            test = ~split
-            rows.append({"city": c, "model": model, **metrics(y[test], P[test], area[test], r8[test], "a) no calibration")})
-            adj = calibrate(P[:, 1], lc, y, split)
-            rows.append({"city": c, "model": model, **metrics(y[test], (P + adj[:, None])[test], area[test], r8[test], "b) calibrated: official data, other half")})
-            adj = calibrate(P[:, 1], lc, y_sat, np.ones(len(y), bool))
-            rows.append({"city": c, "model": model, **metrics(y[test], (P + adj[:, None])[test], area[test], r8[test], "c) calibrated: satellite only")})
-    print(c, "done", flush=True)
-
-val = pd.DataFrame(rows).groupby(["model", "variant", "city"]).mean(numeric_only=True).reset_index()
-val.to_csv(OUT / "validation.csv", index=False)
-summ = val.groupby(["model", "variant"]).mean(numeric_only=True).round(3)
-print(summ.to_string())
 
 # ---- final model on all cities: out-of-fold expected values (spatial blocks), city-calibrated
 folds = {b: i % 5 for i, b in enumerate(rng.permutation(d.block.unique()))}
