@@ -1,5 +1,10 @@
 """Step 11 – methodology v0.6: one global model at H3 resolution 9 with worldwide drivers only.
 
+City sets: Dutch cities (data/out, official ground truth: 3D BAG + BAG) and Kuala Lumpur (data/out_kl, satellite
+ground truth: Google Open Buildings 2.5D Temporal 2023). Kuala Lumpur is also used for a transfer test: the model
+trained on the Dutch cities only, applied to Kuala Lumpur, plus a check of how many of its sites lie outside the
+range of conditions seen in the Dutch data.
+
 1. Aggregate ground truth (3D BAG / BAG, built at res 10) and the 14 worldwide drivers to res-9 cells (≈9 ha here).
 2. Built cells: coverage > 5%, < 50% large water or park, at least 3 res-10 children inside the study area.
 3. One LightGBM model (no city identifier); expected values out of fold (5 folds on 2 km blocks), so no cell is
@@ -24,31 +29,52 @@ LABEL = {"log_cma_car": "jobs reachable by car", "log_fma_car": "residents reach
 KW = dict(learning_rate=0.03, n_estimators=400, num_leaves=15, min_child_samples=50, subsample=0.7, subsample_freq=1,
           colsample_bytree=0.6, reg_lambda=5.0, verbose=-1, n_jobs=4)
 
-t = pd.read_parquet(OUT / "model_table.parquet")
-truth = pd.read_parquet(OUT / "hex_truth.parquet")[["h3", "gfa_known", "gfa_res", "gfa_office", "gfa_industrial", "gfa_hotel", "gfa_other", "foot"]]
-n = pd.read_parquet(OUT / "network_hex.parquet")
-n["stops_800"] = n[["cc_rail_800_nw", "cc_metro_800_nw", "cc_tram_800_nw", "cc_bus_800_nw"]].sum(axis=1)
-t = t.merge(truth, on="h3", how="left").merge(n[["h3", "stops_800"]], on="h3", how="left")
-t["r9"] = [h3.cell_to_parent(c, 9) for c in t.h3]
-t["hw"] = t.height.fillna(0) * t.foot
-t["wa"] = t.water_share * t.cell_area_m2; t["pa"] = t.parks_share * t.cell_area_m2
-t["ghsl_gfa"] = t.ghsl_fsi * t.cell_area_m2
-t["x9"] = t.x * t.cell_area_m2; t["y9"] = t.y * t.cell_area_m2
-sums = ["gfa", "foot", "cell_area_m2", "hw", "wa", "pa", "ghsl_gfa", "gfa_known", "gfa_res", "gfa_office", "gfa_industrial", "gfa_hotel", "gfa_other", "x9", "y9"]
-c = t.groupby("r9").agg(city=("city", lambda s: s.mode()[0]), n=("h3", "size"), **{k: (k, "sum") for k in sums},
-                        **{f: (f, "mean") for f in WORLD}).reset_index()
+from config import DATA
+SETS = {"nl": (DATA / "out", "official"), "kl": (DATA / "out_kl", "satellite")}
+USE_COLS = ["gfa_known", "gfa_res", "gfa_office", "gfa_industrial", "gfa_hotel", "gfa_other"]
+def res9(out, truth_kind):
+    t = pd.read_parquet(out / "model_table.parquet")
+    truth = pd.read_parquet(out / "hex_truth.parquet")
+    for k in USE_COLS: truth[k] = truth[k] if k in truth else 0.0
+    n = pd.read_parquet(out / "network_hex.parquet")
+    n["stops_800"] = sum(n.get(f"cc_{m}_800_nw", 0) for m in ("rail", "metro", "tram", "bus"))
+    t = t.merge(truth[["h3", "foot"] + USE_COLS], on="h3", how="left").merge(n[["h3", "stops_800"]], on="h3", how="left")
+    t["r9"] = [h3.cell_to_parent(c, 9) for c in t.h3]
+    t["hw"] = t.height.fillna(0) * t.foot
+    t["wa"] = t.water_share * t.cell_area_m2; t["pa"] = t.parks_share * t.cell_area_m2
+    t["ghsl_gfa"] = t.ghsl_fsi.fillna(0) * t.cell_area_m2
+    t["x9"] = t.x * t.cell_area_m2; t["y9"] = t.y * t.cell_area_m2
+    sums = ["gfa", "foot", "cell_area_m2", "hw", "wa", "pa", "ghsl_gfa", "x9", "y9"] + USE_COLS
+    c = t.groupby("r9").agg(city=("city", lambda s: s.mode()[0]), n=("h3", "size"), **{k: (k, "sum") for k in sums},
+                            **{f: (f, "mean") for f in WORLD}).reset_index()
+    c["truth"] = truth_kind
+    return c
+c = pd.concat([res9(o, k) for o, k in SETS.values() if (o / "model_table.parquet").exists()], ignore_index=True)
 A = c.cell_area_m2
 c["fsi"] = c.gfa / A; c["gsi"] = (c.foot / A).clip(upper=1); c["storeys"] = np.where(c.foot > 0, c.gfa / c.foot, np.nan)
 c["height"] = np.where(c.foot > 0, c.hw / c.foot, np.nan); c["water"] = c.wa / A; c["parks"] = c.pa / A
 c["ghsl_fsi"] = c.ghsl_gfa / A; c["x"] = c.x9 / A; c["y"] = c.y9 / A
-c["block"] = (c.x // 2000).astype(int).astype(str) + "_" + (c.y // 2000).astype(int).astype(str)
+c["block"] = c.city + "_" + (c.x // 2000).astype(int).astype(str) + "_" + (c.y // 2000).astype(int).astype(str)
 sh = {u: np.where(c.gfa_known > 0, c[f"gfa_{u}"] / c.gfa_known, 0) for u in ("res", "office", "industrial", "other", "hotel")}
 c["use"] = np.select([sh["res"] >= .75, sh["office"] >= .75, sh["industrial"] >= .75, (sh["other"] + sh["hotel"]) >= .75],
                      ["residential", "office", "industrial", "other"], "mixed")
 c.loc[c.gfa_known <= 0, "use"] = "none"
+c.loc[c.truth == "satellite", "use"] = "unknown"
 c["built"] = (c.gsi > .05) & (c.water < .5) & (c.parks < .5) & (c.n >= 3)
 c["mask"] = np.select([c.water >= .5, c.parks >= .5, c.gsi <= .05], ["water", "park", "little or no building"], "")
+# city-scale drivers relative to their own city (v0.6.1): absolute values mostly tell cities/countries apart
+# (all Kuala Lumpur sites fell outside the Dutch range); relative values describe position within the city
+radius = c.groupby("city").cell_area_m2.sum().pipe(lambda a: np.sqrt(a / np.pi) / 1000)
 b = c[c.built].reset_index(drop=True); b["y_"] = np.log(b.fsi)
+med = b.groupby("city")[["log_cma_car", "log_fma_car", "t_centre_car"]].transform("median")
+b["rel_cma_car"] = b.log_cma_car - med.log_cma_car; b["rel_fma_car"] = b.log_fma_car - med.log_fma_car
+b["rel_t_centre_car"] = b.t_centre_car / med.t_centre_car; b["rel_d_centre"] = b.d_centre_km / b.city.map(radius)
+# station distances matter at walking / short-ride scale; beyond 5 km = 'no station of this type nearby'. Without the cap,
+# a city with no trams (Kuala Lumpur, Utrecht after its light rail is counted as metro) is identified by its tram distance.
+for k in ("d_rail_m", "d_metro_m", "d_tram_m"): b[k] = b[k].clip(upper=5000)
+WORLD = [f for f in WORLD if f not in ("log_cma_car", "log_fma_car", "t_centre_car", "d_centre_km")] + ["rel_cma_car", "rel_fma_car", "rel_t_centre_car", "rel_d_centre"]
+LABEL.update({"rel_cma_car": "jobs reachable by car", "rel_fma_car": "residents reachable by car",
+              "rel_t_centre_car": "car time to centre", "rel_d_centre": "distance to centre"})
 print("res-9 cells", len(c), "built", len(b), b.groupby("city").size().to_dict(), flush=True)
 
 # ---- out-of-fold predictions (spatial blocks) and city level from satellite data
@@ -59,7 +85,10 @@ for k in range(5):
     tr = fold != k; p[~tr] = lgb.LGBMRegressor(**KW).fit(b.loc[tr, WORLD], b.y_[tr]).predict(b.loc[~tr, WORLD])
 level = {}
 for city in sorted(b.city.unique()):
-    o = (b.city != city) & (b.ghsl_fsi > .01)
+    i = (b.city == city).to_numpy()
+    if b.truth[i].iloc[0] == "satellite":                   # actual density itself comes from satellite data here
+        level[city] = float(np.mean(b.y_[i] - p[i])); continue
+    o = (b.city != city) & (b.ghsl_fsi > .01) & (b.truth == "official")
     m = np.polyfit(np.log(b.ghsl_fsi[o]), b.y_[o], 1)                       # satellite -> official, learned elsewhere
     i = (b.city == city).to_numpy()
     level[city] = float(np.mean(np.polyval(m, np.log(b.ghsl_fsi[i].clip(lower=.01))) - p[i]))
@@ -74,12 +103,23 @@ coverage = float(np.mean((b.fsi >= b.low) & (b.fsi <= b.achievable)))
 def r2(y, q): return float(1 - np.sum((y - q) ** 2) / np.sum((y - np.mean(y)) ** 2))
 val = {}
 for city in sorted(b.city.unique()):
-    i = (b.city == city).to_numpy(); tr = b[~i]
+    i = (b.city == city).to_numpy(); tr = b[~i & (b.truth == "official").to_numpy()]   # unseen: trained on official-data cities only
     m = lgb.LGBMRegressor(**KW).fit(tr[WORLD], tr.y_); pu = m.predict(b.loc[i, WORLD])
     o = tr.ghsl_fsi > .01; mm = np.polyfit(np.log(tr.ghsl_fsi[o]), tr.y_[o], 1)
-    pu = pu + np.mean(np.polyval(mm, np.log(b.ghsl_fsi[i].clip(lower=.01))) - pu)
+    pu = pu + (np.mean(b.y_[i] - pu) if b.truth[i].iloc[0] == "satellite" else np.mean(np.polyval(mm, np.log(b.ghsl_fsi[i].clip(lower=.01))) - pu))
     val[city] = {"seen_city_R2": r2(b.y_[i].to_numpy(), b.pred[i].to_numpy()), "unseen_city_R2": r2(b.y_[i].to_numpy(), pu),
-                 "band_coverage": float(np.mean((b.fsi[i] >= b.low[i]) & (b.fsi[i] <= b.achievable[i])))}
+                 "unseen_city_R2_shape_only": r2(b.y_[i].to_numpy() - b.y_[i].mean(), pu - pu.mean()),
+                 "band_coverage": float(np.mean((b.fsi[i] >= b.low[i]) & (b.fsi[i] <= b.achievable[i]))),
+                 "truth": b.truth[i].iloc[0]}
+# area of applicability (simplified): sites whose drivers fall outside the 1st–99th percentile range of the
+# official-data cities they would be predicted from
+aoa = {}
+ref = b[b.truth == "official"]
+lo_, hi_ = ref[WORLD].quantile(.01), ref[WORLD].quantile(.99)
+for city in sorted(b.city.unique()):
+    g = b[b.city == city]; out_ = (g[WORLD] < lo_) | (g[WORLD] > hi_)
+    aoa[city] = {"share_outside_any": float(out_.any(axis=1).mean()), "by_driver": {LABEL[k]: float(v) for k, v in out_.mean().items() if v > 0.05}}
+b["outside_range"] = ((b[WORLD] < lo_) | (b[WORLD] > hi_)).sum(axis=1)
 print(json.dumps(val, indent=1), "overall band coverage", round(coverage, 3), flush=True)
 
 # ---- top drivers per cell (SHAP on a model fitted on all built cells)
@@ -88,13 +128,16 @@ sv = shap.TreeExplainer(full).shap_values(b[WORLD])
 order = np.argsort(-np.abs(sv), axis=1)[:, :3]
 b["drivers"] = [json.dumps([[WORLD[j], round(float(sv[i, j]), 3)] for j in order[i]]) for i in range(len(b))]
 imp = pd.Series(np.abs(sv).mean(0), index=WORLD).sort_values(ascending=False)
+imp_city = {}
+for city in sorted(b.city.unique()):
+    v = pd.Series(np.abs(sv[(b.city == city).to_numpy()]).mean(0), index=WORLD); imp_city[city] = {LABEL[k]: float(x / v.sum()) for k, x in v.items()}
 
-out = c.merge(b[["r9", "low", "typical", "achievable", "ratio", "gap", "drivers"]], on="r9", how="left")
+out = c.merge(b[["r9", "low", "typical", "achievable", "ratio", "gap", "drivers", "outside_range"]], on="r9", how="left")
 out.to_parquet(OUT / "v06_cells.parquet", index=False)
-summ = {"cells": int(len(c)), "built_cells": int(len(b)), "band_coverage": coverage, "level": level, "validation": val,
-        "importance": {LABEL[k]: float(v / imp.sum()) for k, v in imp.items()},
+summ = {"cells": int(len(c)), "built_cells": int(len(b)), "band_coverage": coverage, "level": level, "validation": val, "applicability": aoa,
+        "importance": {LABEL[k]: float(v / imp.sum()) for k, v in imp.items()}, "importance_by_city": imp_city,
         "per_city": {k: {"built_cells": int(len(g)), "median_fsi": float(g.fsi.median()), "median_typical": float(g.typical.median()),
                          "share_below": float((g.gap == "below").mean()), "share_above": float((g.gap == "above").mean()),
-                         "gfa_mm2": float(g.gfa.sum() / 1e6)} for k, g in b.groupby("city")}}
+                         "gfa_mm2": float(g.gfa.sum() / 1e6), "truth": g.truth.iloc[0]} for k, g in b.groupby("city")}}
 json.dump(summ, open(OUT / "v06_summary.json", "w"), indent=1)
 print(imp.div(imp.sum()).round(3).to_string())

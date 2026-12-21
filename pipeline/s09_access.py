@@ -61,65 +61,6 @@ zones = zones[(zones.jobs > 0) | (zones["pop"] > 0)].reset_index(drop=True)
 log("zones", len(zones), "jobs-volume", f"{zones.jobs.sum():.3g}", "pop", f"{zones['pop'].sum():.3g}")
 centre_zone = {k: h3.latlng_to_cell(c["centre"][1], c["centre"][0], 7) for k, c in CITIES.items()}
 
-# ---------------- GTFS: stops, trips on the reference day, stop_times 06:30–09:30
-z = zipfile.ZipFile(GTFS_ZIP)
-stops = pd.read_csv(z.open("stops.txt"), dtype={"stop_id": str, "parent_station": str}, low_memory=False)
-stops = stops[(stops.location_type == 0) & stops.stop_lon.between(lon0 - .07, lon1 + .07) & stops.stop_lat.between(lat0 - .05, lat1 + .05)]
-stops["x"], stops["y"] = to_loc.transform(stops.stop_lon.values, stops.stop_lat.values)
-cal = pd.read_csv(z.open("calendar_dates.txt"))
-svc = set(cal[(cal.date == GTFS_DATE) & (cal.exception_type == 1)].service_id)
-routes = pd.read_csv(z.open("routes.txt"), dtype={"route_id": str})
-trips = pd.read_csv(z.open("trips.txt"), dtype={"route_id": str, "trip_id": str}, low_memory=False)
-trips = trips[trips.service_id.isin(svc)].merge(routes[["route_id", "route_type"]], on="route_id")
-st = pv.read_csv(z.open("stop_times.txt"), convert_options=pv.ConvertOptions(
-    include_columns=["trip_id", "stop_sequence", "stop_id", "arrival_time", "departure_time"],
-    column_types={"trip_id": pa.string(), "stop_id": pa.string()})).to_pandas()
-st = st[st.trip_id.isin(set(trips.trip_id)) & st.stop_id.isin(set(stops.stop_id))]
-def secs(s):
-    p = s.str.split(":", expand=True).astype(int); return p[0] * 3600 + p[1] * 60 + p[2]
-st["arr"], st["dep"] = secs(st.arrival_time), secs(st.departure_time)
-st = st.drop(columns=["arrival_time", "departure_time"]).merge(trips[["trip_id", "route_id", "direction_id", "route_type", "trip_long_name"]], on="trip_id")
-keep = st.groupby("trip_id").dep.transform(lambda d: ((d >= 6.5 * 3600) & (d <= 9.5 * 3600)).any())
-st = st[keep].sort_values(["trip_id", "stop_sequence"])
-log("stop_times in window", len(st), "trips", st.trip_id.nunique())
-
-# frequency per line-stop (07:00–09:00), headway and wait
-st["line"] = st.route_id + "|" + st.direction_id.astype(str)
-peak = st[(st.dep >= 7 * 3600) & (st.dep < 9 * 3600)]
-nd = peak.groupby(["stop_id", "line"]).size().rename("n").reset_index()
-nd["wait"] = np.minimum(120 * 60 / nd.n / 2, 15 * 60)
-# ride edges between consecutive stops of a trip
-nx_ = st.groupby("trip_id").shift(-1)
-rides = pd.DataFrame({"a": st.stop_id, "b": nx_.stop_id, "line": st.line, "t": nx_.arr - st.dep}).dropna()
-rides = rides[rides.t >= 0].groupby(["a", "b", "line"]).t.median().reset_index()
-
-# ---------------- transit graph: stop nodes, line-stop nodes, origin nodes, zone nodes
-S = stops.stop_id.tolist(); sidx = {s: i for i, s in enumerate(S)}
-ls = pd.concat([rides[["a", "line"]].rename(columns={"a": "stop_id"}), rides[["b", "line"]].rename(columns={"b": "stop_id"})]).drop_duplicates()
-ls = ls.merge(nd[["stop_id", "line", "wait"]], on=["stop_id", "line"], how="left")
-ls["wait"] = ls.wait.fillna(15 * 60)                                  # lines that do not run in the 07–09 peak
-lsidx = {k: len(S) + i for i, k in enumerate(zip(ls.stop_id, ls.line))}
-n_o0 = len(S) + len(ls); n_z0 = n_o0 + len(orig); N = n_z0 + len(zones)
-E = []
-E.append(pd.DataFrame({"u": ls.stop_id.map(sidx).values, "v": [lsidx[k] for k in zip(ls.stop_id, ls.line)], "w": ls.wait.values}))   # board
-E.append(pd.DataFrame({"u": [lsidx[k] for k in zip(ls.stop_id, ls.line)], "v": ls.stop_id.map(sidx).values, "w": 0.0}))              # alight
-E.append(pd.DataFrame({"u": [lsidx[k] for k in zip(rides.a, rides.line)], "v": [lsidx[k] for k in zip(rides.b, rides.line)], "w": rides.t.values}))
-sxy = np.c_[stops.x, stops.y]; tree = cKDTree(sxy)
-pairs = np.array(list(tree.query_pairs(400)))
-dd = np.hypot(*(sxy[pairs[:, 0]] - sxy[pairs[:, 1]]).T)
-for a, b in ((0, 1), (1, 0)):
-    E.append(pd.DataFrame({"u": pairs[:, a], "v": pairs[:, b], "w": 60 + dd / WALK}))
-oxy = np.c_[orig.x, orig.y]
-acc = tree.query_ball_point(oxy, 1000)
-E.append(pd.DataFrame([(n_o0 + i, j, np.hypot(*(oxy[i] - sxy[j])) / WALK) for i, js in enumerate(acc) for j in js], columns=["u", "v", "w"]))
-stops["z"] = [h3.latlng_to_cell(la, lo, 7) for la, lo in zip(stops.stop_lat, stops.stop_lon)]
-zi = {zz: n_z0 + i for i, zz in enumerate(zones.z)}
-eg = stops[stops.z.isin(zi)]
-E.append(pd.DataFrame({"u": eg.stop_id.map(sidx).values, "v": eg.z.map(zi).values, "w": 300.0}))
-E = pd.concat(E, ignore_index=True)
-G = csr_matrix((E.w.values + 1e-3, (E.u.values, E.v.values)), shape=(N, N))
-log("transit graph", N, "nodes", len(E), "edges")
-
 def times_from_zones(G, zone_nodes, target_nodes, limit):
     """Travel time from every target node TO each zone (Dijkstra on the reversed graph), in minutes."""
     GT = G.T.tocsr(); out = np.full((len(target_nodes), len(zone_nodes)), np.inf)
@@ -128,8 +69,74 @@ def times_from_zones(G, zone_nodes, target_nodes, limit):
         out[:, k:k + 64] = D[:, target_nodes].T
     return out / 60
 
-Tpt = times_from_zones(G, np.arange(n_z0, N), np.arange(n_o0, n_z0), 75 * 60)
-log("transit times done; median time to own centre:")
+HAS_GTFS = GTFS_ZIP is not None and GTFS_ZIP.exists()
+oxy = np.c_[orig.x, orig.y]
+if HAS_GTFS:
+    # ---------------- GTFS: stops, trips on the reference day, stop_times 06:30–09:30
+    z = zipfile.ZipFile(GTFS_ZIP)
+    stops = pd.read_csv(z.open("stops.txt"), dtype={"stop_id": str, "parent_station": str}, low_memory=False)
+    stops = stops[(stops.location_type == 0) & stops.stop_lon.between(lon0 - .07, lon1 + .07) & stops.stop_lat.between(lat0 - .05, lat1 + .05)]
+    stops["x"], stops["y"] = to_loc.transform(stops.stop_lon.values, stops.stop_lat.values)
+    cal = pd.read_csv(z.open("calendar_dates.txt"))
+    svc = set(cal[(cal.date == GTFS_DATE) & (cal.exception_type == 1)].service_id)
+    routes = pd.read_csv(z.open("routes.txt"), dtype={"route_id": str})
+    trips = pd.read_csv(z.open("trips.txt"), dtype={"route_id": str, "trip_id": str}, low_memory=False)
+    trips = trips[trips.service_id.isin(svc)].merge(routes[["route_id", "route_type"]], on="route_id")
+    st = pv.read_csv(z.open("stop_times.txt"), convert_options=pv.ConvertOptions(
+        include_columns=["trip_id", "stop_sequence", "stop_id", "arrival_time", "departure_time"],
+        column_types={"trip_id": pa.string(), "stop_id": pa.string()})).to_pandas()
+    st = st[st.trip_id.isin(set(trips.trip_id)) & st.stop_id.isin(set(stops.stop_id))]
+    def secs(s):
+        p = s.str.split(":", expand=True).astype(int); return p[0] * 3600 + p[1] * 60 + p[2]
+    st["arr"], st["dep"] = secs(st.arrival_time), secs(st.departure_time)
+    st = st.drop(columns=["arrival_time", "departure_time"]).merge(trips[["trip_id", "route_id", "direction_id", "route_type", "trip_long_name"]], on="trip_id")
+    keep = st.groupby("trip_id").dep.transform(lambda d: ((d >= 6.5 * 3600) & (d <= 9.5 * 3600)).any())
+    st = st[keep].sort_values(["trip_id", "stop_sequence"])
+    log("stop_times in window", len(st), "trips", st.trip_id.nunique())
+
+    # frequency per line-stop (07:00–09:00), headway and wait
+    st["line"] = st.route_id + "|" + st.direction_id.astype(str)
+    peak = st[(st.dep >= 7 * 3600) & (st.dep < 9 * 3600)]
+    nd = peak.groupby(["stop_id", "line"]).size().rename("n").reset_index()
+    nd["wait"] = np.minimum(120 * 60 / nd.n / 2, 15 * 60)
+    # ride edges between consecutive stops of a trip
+    nx_ = st.groupby("trip_id").shift(-1)
+    rides = pd.DataFrame({"a": st.stop_id, "b": nx_.stop_id, "line": st.line, "t": nx_.arr - st.dep}).dropna()
+    rides = rides[rides.t >= 0].groupby(["a", "b", "line"]).t.median().reset_index()
+
+    # ---------------- transit graph: stop nodes, line-stop nodes, origin nodes, zone nodes
+    S = stops.stop_id.tolist(); sidx = {s: i for i, s in enumerate(S)}
+    ls = pd.concat([rides[["a", "line"]].rename(columns={"a": "stop_id"}), rides[["b", "line"]].rename(columns={"b": "stop_id"})]).drop_duplicates()
+    ls = ls.merge(nd[["stop_id", "line", "wait"]], on=["stop_id", "line"], how="left")
+    ls["wait"] = ls.wait.fillna(15 * 60)                                  # lines that do not run in the 07–09 peak
+    lsidx = {k: len(S) + i for i, k in enumerate(zip(ls.stop_id, ls.line))}
+    n_o0 = len(S) + len(ls); n_z0 = n_o0 + len(orig); N = n_z0 + len(zones)
+    E = []
+    E.append(pd.DataFrame({"u": ls.stop_id.map(sidx).values, "v": [lsidx[k] for k in zip(ls.stop_id, ls.line)], "w": ls.wait.values}))   # board
+    E.append(pd.DataFrame({"u": [lsidx[k] for k in zip(ls.stop_id, ls.line)], "v": ls.stop_id.map(sidx).values, "w": 0.0}))              # alight
+    E.append(pd.DataFrame({"u": [lsidx[k] for k in zip(rides.a, rides.line)], "v": [lsidx[k] for k in zip(rides.b, rides.line)], "w": rides.t.values}))
+    sxy = np.c_[stops.x, stops.y]; tree = cKDTree(sxy)
+    pairs = np.array(list(tree.query_pairs(400)))
+    dd = np.hypot(*(sxy[pairs[:, 0]] - sxy[pairs[:, 1]]).T)
+    for a, b in ((0, 1), (1, 0)):
+        E.append(pd.DataFrame({"u": pairs[:, a], "v": pairs[:, b], "w": 60 + dd / WALK}))
+    oxy = np.c_[orig.x, orig.y]
+    acc = tree.query_ball_point(oxy, 1000)
+    E.append(pd.DataFrame([(n_o0 + i, j, np.hypot(*(oxy[i] - sxy[j])) / WALK) for i, js in enumerate(acc) for j in js], columns=["u", "v", "w"]))
+    stops["z"] = [h3.latlng_to_cell(la, lo, 7) for la, lo in zip(stops.stop_lat, stops.stop_lon)]
+    zi = {zz: n_z0 + i for i, zz in enumerate(zones.z)}
+    eg = stops[stops.z.isin(zi)]
+    E.append(pd.DataFrame({"u": eg.stop_id.map(sidx).values, "v": eg.z.map(zi).values, "w": 300.0}))
+    E = pd.concat(E, ignore_index=True)
+    G = csr_matrix((E.w.values + 1e-3, (E.u.values, E.v.values)), shape=(N, N))
+    log("transit graph", N, "nodes", len(E), "edges")
+
+    Tpt = times_from_zones(G, np.arange(n_z0, N), np.arange(n_o0, n_z0), 75 * 60)
+    log("transit times done; median time to own centre:")
+
+else:
+    Tpt = np.full((len(orig), len(zones)), np.inf)      # no timetable: public-transport times not computed
+    log('no GTFS: public-transport travel times skipped')
 
 # ---------------- car graph (Overture connectors give exact topology)
 fs = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=PROXY)
@@ -193,16 +200,20 @@ res["t_centre_car"] = [Tcar[i, zcol[centre_zone[c]]] for i, c in enumerate(orig.
 for c in ("t_centre_pt", "t_centre_car"): res[c] = res[c].replace(np.inf, 90).clip(upper=90)
 
 # frequency-weighted stop access and station hierarchy
-dep = peak.groupby(["stop_id", "route_type"]).size().unstack(fill_value=0) / 2          # departures per hour, 07–09
-stops = stops.merge(dep, left_on="stop_id", right_index=True, how="left").fillna({k: 0 for k in dep.columns})
-stops["dep_all"] = stops[[c for c in dep.columns]].sum(axis=1)
-near800 = tree.query_ball_point(oxy, 800); near1200 = tree.query_ball_point(oxy, 1200)
-res["dep_all_800"] = [stops.dep_all.values[j].sum() for j in near800]
-res["rail_dep_1200"] = [stops[2].values[j].sum() if 2 in stops else 0 for j in near1200]
-ic_trips = set(st[(st.route_type == 2) & st.trip_long_name.fillna("").str.contains("Intercity", case=False)].stop_id)
-ic = stops[stops.stop_id.isin(ic_trips)]
-res["d_intercity_m"] = cKDTree(np.c_[ic.x, ic.y]).query(oxy)[0] * 1.3
-log("intercity stops", len(ic))
+if HAS_GTFS:
+    dep = peak.groupby(["stop_id", "route_type"]).size().unstack(fill_value=0) / 2          # departures per hour, 07–09
+    stops = stops.merge(dep, left_on="stop_id", right_index=True, how="left").fillna({k: 0 for k in dep.columns})
+    stops["dep_all"] = stops[[c for c in dep.columns]].sum(axis=1)
+    near800 = tree.query_ball_point(oxy, 800); near1200 = tree.query_ball_point(oxy, 1200)
+    res["dep_all_800"] = [stops.dep_all.values[j].sum() for j in near800]
+    res["rail_dep_1200"] = [stops[2].values[j].sum() if 2 in stops else 0 for j in near1200]
+    ic_trips = set(st[(st.route_type == 2) & st.trip_long_name.fillna("").str.contains("Intercity", case=False)].stop_id)
+    ic = stops[stops.stop_id.isin(ic_trips)]
+    res["d_intercity_m"] = cKDTree(np.c_[ic.x, ic.y]).query(oxy)[0] * 1.3
+    log("intercity stops", len(ic))
+
+else:
+    for k in ('dep_all_800', 'rail_dep_1200', 'd_intercity_m'): res[k] = np.nan
 
 out = grid[["h3", "r9"]].merge(res, on="r9", how="left").drop(columns="r9")
 out.to_parquet(OUT / "access_hex.parquet", index=False)

@@ -39,7 +39,8 @@ for i, area in enumerate(buf.geometry):
     print(f"area {i}: {len(nodes)} nodes", flush=True)
     nodes = networks.node_centrality_shortest(ns, nodes, distances=D_SHORT)
     s = stops[stops.within(area)].copy()
-    nodes = layers.compute_accessibilities(s, "mode", ["rail", "metro", "tram", "bus"], nodes, ns, distances=D_ACC)
+    keys = [m for m in ("rail", "metro", "tram", "bus") if (s["mode"] == m).any()]       # e.g. no trams in Kuala Lumpur
+    nodes = layers.compute_accessibilities(s, "mode", keys, nodes, ns, distances=D_ACC)
     print(f"area {i}: metric + access done {time.time()-t0:.0f}s", flush=True)
     # angular analysis runs on the dual graph: one node per street segment (as in space syntax segment analysis)
     Gd = graphs.nx_to_dual(G)

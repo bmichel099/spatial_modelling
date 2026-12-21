@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Expected density map</title>
-<meta name="claude:search" content="An interactive map of four Dutch cities divided into hexagons of about 9 hectares, comparing the building density (floor space index) each location has with the density its location would typically support. Switch between actual density, expected density, actual versus expected and main land use, and hover a hexagon to see its values and the drivers behind them. A density model explorer, urban analytics map and planning diagnostics tool.">
+<meta name="claude:search" content="An interactive map of four Dutch cities and Kuala Lumpur divided into hexagons of about 9 hectares, comparing the building density (floor space index) each location has with the density its location would typically support. Switch between actual density, expected density, actual versus expected and main land use, and hover a hexagon to see its values and the drivers behind them. A density model explorer, urban analytics map and planning diagnostics tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -69,9 +69,9 @@ a{color:light-dark(#1b64be,#84b9f3)}
 </head>
 <body>
 <main>
-  <p class="sub">Expected density map · Amsterdam, Rotterdam, The Hague, Utrecht · methodology v0.6</p>
-  <h1 id="headline">Public transport and street layout drive nearly two-thirds of what location says about density</h1>
-  <p class="sub">Each hexagon (about 9 ha) compares the floor space built per unit of land with what one worldwide model expects for a location like it. Location explains about a third of the differences between sites, so read gaps as prompts to look closer, not as verdicts.</p>
+  <p class="sub">Expected density map · Amsterdam, Rotterdam, The Hague, Utrecht, Kuala Lumpur · methodology v0.6</p>
+  <h1 id="headline">Location explains about a third of the variation in site density in Dutch cities, and a fifth in Kuala Lumpur</h1>
+  <p class="sub">Each hexagon (about 9 ha) compares the floor space built per unit of land with what one worldwide model expects for a location like it. Most site-to-site differences come from things the model cannot see, so read gaps as prompts to look closer, not as verdicts.</p>
   <div class="figs" id="figs"></div>
 
   <div class="bar">
@@ -98,29 +98,30 @@ a{color:light-dark(#1b64be,#84b9f3)}
       <p class="sub" style="margin-top:10px">FSI = floor area ÷ land area of the hexagon (streets and open space included). "Below / above range" = actual density outside the typical–achievable range (25th–75th percentile of expected).</p>
     </section>
     <section>
-      <h2>What drives expected density</h2>
+      <h2 id="driversTitle">What drives expected density</h2>
       <div id="drivers"></div>
-      <p class="sub" style="margin-top:10px">Share of the model's attributions (mean absolute SHAP value). These are associations learned from existing cities, not proven causes.</p>
+      <p class="sub" style="margin-top:10px">Share of the model's attributions in the selected city (mean absolute SHAP value). Car access and distance to centre are measured relative to each city; station distances count up to 5 km. These are associations learned from existing cities, not proven causes.</p>
     </section>
   </div>
 
   <section class="notes">
     <h2>How to read this</h2>
     <ul>
-      <li><b>Actual density</b> comes from official building data: heights and footprints from <a href="https://3dbag.nl">3D BAG</a>, floor area and use from the national building register (BAG, via PDOK).</li>
+      <li><b>Actual density</b> in the Dutch cities comes from official building data: heights and footprints from <a href="https://3dbag.nl">3D BAG</a>, floor area and use from the national building register (BAG, via PDOK). In <b>Kuala Lumpur</b> it comes from satellite data: <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a> (2023), building presence and height, with floor area estimated at 3 m per storey. Heights above 100 m are cut off in that data, so the tallest towers are under-counted, and there is no land-use information.</li>
       <li><b>Expected density</b> comes from one model that uses only data available for any city in the world: street network and stops from <a href="https://docs.overturemaps.org">Overture Maps</a>, jobs and residents from the <a href="https://human-settlement.emergency.copernicus.eu">Global Human Settlement Layer</a>. Each hexagon is predicted by a model that did not see its own 2 km area; each city's overall level is set from satellite data, as it would be for a city without official data.</li>
       <li><b>Typical</b> is the middle of what comparable locations have; <b>achievable</b> is what the better quarter of comparable locations reach.</li>
       <li><b>Not judged:</b> hexagons that are mostly water or park, or have under 5% building coverage, are shown in light grey.</li>
       <li><b>Caveats:</b> regulation, heritage and the era an area was built in are not in the model; a hexagon far below its expected range may be a protected historic area rather than an opportunity. Each city's overall level comes from satellite data, which sets Rotterdam somewhat high, so Rotterdam shows more sites below range.</li>
-      <li>Method and tests: <a href="https://github.com/bmichel099/spatial_modelling/blob/claude/affectionate-brown-dc0iy8/docs/methodology.md">methodology v0.6</a> and <a href="https://github.com/bmichel099/spatial_modelling/blob/claude/affectionate-brown-dc0iy8/docs/review_literature_v1.md">literature review</a>.</li>
+      <li><b>Kuala Lumpur</b> is a test of how far the approach travels. Its "unseen city" accuracy comes from a model trained on the Dutch cities only. Many of its sites have conditions the Dutch data never covered (for example much longer car trips or motorway-dominated areas); the hover card flags them, and their expected values should be read with extra caution.</li>
+      <li>Method and tests: <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/methodology.md">methodology v0.6</a> and <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/review_literature_v1.md">literature review</a>.</li>
     </ul>
   </section>
 </main>
 
 <script>
 {
-const CITY_NAMES = {amsterdam: "Amsterdam", rotterdam: "Rotterdam", den_haag: "The Hague", utrecht: "Utrecht"};
-const HASH = {amsterdam: "amsterdam", rotterdam: "rotterdam", den_haag: "the-hague", utrecht: "utrecht"};
+const CITY_NAMES = {amsterdam: "Amsterdam", rotterdam: "Rotterdam", den_haag: "The Hague", utrecht: "Utrecht", kuala_lumpur: "Kuala Lumpur"};
+const HASH = {amsterdam: "amsterdam", rotterdam: "rotterdam", den_haag: "the-hague", utrecht: "utrecht", kuala_lumpur: "kuala-lumpur"};
 const LAYERS = [["actual", "Actual density"], ["typical", "Expected (typical)"], ["gap", "Actual vs expected"], ["use", "Main land use"]];
 const FSI_BREAKS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
 const FSI_LABELS = ["< 0.25", "0.25–0.5", "0.5–0.75", "0.75–1", "1–1.5", "1.5–2", "2–3", "> 3"];
@@ -131,7 +132,8 @@ const DRIVER_GROUPS = [
   ["Street layout", ["local street integration", "junction density", "city-scale street choice"]],
   ["Centre and access", ["distance to centre", "car time to centre", "jobs reachable by car", "residents reachable by car"]],
   ["Amenities and constraints", ["distance to park", "distance to motorway", "distance to water"]]];
-const DRIVER_LABEL = {log_cma_car: "jobs reachable by car", log_fma_car: "residents reachable by car", t_centre_car: "car time to centre",
+const DRIVER_LABEL = {rel_cma_car: "jobs reachable by car", rel_fma_car: "residents reachable by car", rel_t_centre_car: "car time to centre",
+  rel_d_centre: "distance to centre", log_cma_car: "jobs reachable by car", log_fma_car: "residents reachable by car", t_centre_car: "car time to centre",
   d_centre_km: "distance to centre", d_rail_m: "distance to train station", d_metro_m: "distance to metro", d_tram_m: "distance to tram stop",
   stops_800: "stops within 800 m", nach_4800: "city-scale street choice", integ_800: "local street integration",
   node_density_800: "junction density", d_water_km: "distance to water", d_park_km: "distance to park", d_motorway_km: "distance to motorway"};
@@ -166,7 +168,8 @@ function fill(c) {
   if (layer === "actual") return fsiColor(c[2]);
   if (layer === "typical") return fsiColor(c[3]);
   if (layer === "gap") return colors[GAP_CLASSES[gapIndex(c)][1]];
-  const u = c[9]; const k = u === "residential" ? 0 : u === "mixed" ? 1 : u === "office" ? 2 : 3;
+  const u = c[9]; if (u === "unknown") return colors["--unbuilt"];
+  const k = u === "residential" ? 0 : u === "mixed" ? 1 : u === "office" ? 2 : 3;
   return colors[USE_CLASSES[k][2]];
 }
 
@@ -244,7 +247,9 @@ function tipHtml(c) {
   return `<b>${name}</b> · ${GAP_CLASSES[gapIndex(c)][0]}<br>
     <span class="k">Actual FSI</span> <b>${fmt(c[2])}</b> &nbsp; <span class="k">Expected</span> <b>${fmt(c[3])}</b> (range ${fmt(c[4])}–${fmt(c[5])})<br>
     <span class="k">Coverage</span> ${pct(c[6])} &nbsp; <span class="k">Storeys</span> ${fmt(c[7], 1)} &nbsp; <span class="k">Height</span> ${fmt(c[8], 0)} m<br>
-    <span class="k">Main use</span> ${useName}<br><span class="k">Strongest drivers of the expected value:</span><ul>${drivers}</ul>`;
+    <span class="k">Main use</span> ${c[9] === "unknown" ? "not available" : useName}<br><span class="k">Strongest drivers of the expected value:</span><ul>${drivers}</ul>
+    ${c[13] > 0 ? `<span class="k">Caution:</span> ${c[13]} of 14 drivers are outside the range seen in the Dutch data.<br>` : ""}
+    ${c[1] === "kuala_lumpur" ? `<span class="k">Actual from satellite data (2023); towers above 100 m under-counted.</span>` : ""}`;
 }
 
 function legend() {
@@ -257,12 +262,12 @@ function legend() {
   } else {
     t = "Main land use (≥ 75% of floor area, else mixed)"; rows = USE_CLASSES.map(([, l, v]) => `<span><i style="background:${colors[v]}"></i>${l}</span>`).join("");
   }
-  rows += `<span><i style="background:${colors["--unbuilt"]}"></i>not judged</span>`;
+  rows += `<span><i style="background:${colors["--unbuilt"]}"></i>${layer === "use" && city === "kuala_lumpur" ? "no land-use data (satellite city)" : "not judged"}</span>`;
   $("legend").innerHTML = `<div class="t">${t}</div><div class="row">${rows}</div>`;
 }
 
 function setCity(k, push = true) {
-  city = k; buildIndex(); fit(); tip.style.display = "none";
+  city = k; buildIndex(); fit(); tip.style.display = "none"; renderDrivers();
   for (const b of $("cities").children) b.setAttribute("aria-pressed", b.dataset.k === k);
   if (push && location.hash !== "#" + HASH[k]) history.replaceState(null, "", "#" + HASH[k]);
 }
@@ -272,24 +277,32 @@ function renderStatic() {
   const v = summary.validation, pc = summary.per_city, imp = summary.importance;
   const seen = Object.values(v).map(x => x.seen_city_R2), un = Object.values(v).map(x => x.unseen_city_R2);
   const rng = a => `${Math.min(...a).toFixed(2)}–${Math.max(...a).toFixed(2)}`;
-  const groupShare = DRIVER_GROUPS.map(([g, ks]) => [g, ks.reduce((s, k) => s + (imp[k] || 0), 0)]);
-  const ptStreet = groupShare[0][1] + groupShare[1][1];
-  $("headline").textContent = ptStreet >= 0.6 && ptStreet < 0.7 ? "Public transport and street layout drive nearly two-thirds of what location says about density"
-    : `Public transport and street layout drive ${Math.round(ptStreet * 100)}% of what location says about density`;
+  const share = r => r < 0.15 ? "little" : r < 0.23 ? "about a fifth" : r < 0.29 ? "about a quarter" : r < 0.4 ? "about a third" : "about two-fifths";
+  const off = Object.keys(v).filter(k => v[k].truth === "official"), sat = Object.keys(v).filter(k => v[k].truth === "satellite");
+  const mean = ks => ks.reduce((a, k) => a + v[k].seen_city_R2, 0) / ks.length;
+  if (off.length && sat.length) $("headline").textContent = `Location explains ${share(mean(off))} of the variation in site density in Dutch cities, and ${share(mean(sat)).replace("about ", "")} in ${sat.map(k => CITY_NAMES[k]).join(", ")}`;
+  const kl = sat[0];
   $("figs").innerHTML = [
-    [`${(summary.built_cells).toLocaleString("en-GB")}`, "built sites of about 9 ha in four cities", false],
-    [`${Math.round(groupShare[0][1] * 100)}% · ${Math.round(groupShare[1][1] * 100)}%`, "of the model's attributions: public transport · street layout", true],
-    [rng(seen), "accuracy (R²) in cities the model has seen", false],
-    [rng(un), "accuracy (R²) in an unseen city", false],
+    [`${(summary.built_cells).toLocaleString("en-GB")}`, `built sites of about 9 ha in ${Object.keys(pc).length} cities`, false],
+    [rng(off.map(k => v[k].seen_city_R2)), "accuracy (R²) in the Dutch cities", true],
+    ...(kl ? [[fmt(v[kl].seen_city_R2), `accuracy (R²) in ${CITY_NAMES[kl]}`, false],
+              [fmt(v[kl].unseen_city_R2), `accuracy in ${CITY_NAMES[kl]} of a model trained on Dutch cities only`, false]] : []),
     [pct(summary.band_coverage), "of sites fall in their typical–achievable range, as designed", false]
   ].map(([b, s, k]) => `<div class="fig${k ? " key" : ""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
   const heads = [...$("cityTable").querySelectorAll("th")].map(th => th.textContent);
-  $("cityTable").querySelector("tbody").innerHTML = Object.keys(CITY_NAMES).map(k => "<tr>" + [CITY_NAMES[k], pc[k].built_cells.toLocaleString("en-GB"),
+  $("cityTable").querySelector("tbody").innerHTML = Object.keys(CITY_NAMES).filter(k => pc[k]).map(k => "<tr>" + [CITY_NAMES[k] + (pc[k].truth === "satellite" ? " (satellite)" : ""), pc[k].built_cells.toLocaleString("en-GB"),
     fmt(pc[k].median_fsi), fmt(pc[k].median_typical), pct(pc[k].share_below), pct(pc[k].share_above), fmt(v[k].unseen_city_R2)]
     .map((x, j) => `<td data-l="${esc(heads[j])}">${esc(x)}</td>`).join("") + "</tr>").join("");
+  renderDrivers();
+}
+function renderDrivers() {
+  if (!summary) return;
+  const imp = (summary.importance_by_city || {})[city] || summary.importance;
+  const groupShare = DRIVER_GROUPS.map(([g, ks]) => ks.reduce((s, k) => s + (imp[k] || 0), 0));
   const max = Math.max(...Object.values(imp));
-  $("drivers").innerHTML = DRIVER_GROUPS.map(([g, ks], gi) => `<div class="grp">${g} · ${Math.round(groupShare[gi][1] * 100)}%</div><div class="drv">` +
-    ks.map(k => `<span>${k[0].toUpperCase() + k.slice(1)}</span><div class="b" style="width:${(100 * imp[k] / max).toFixed(1)}%"></div><span class="v">${Math.round(imp[k] * 100)}%</span>`).join("") + "</div>").join("");
+  $("driversTitle").textContent = `What drives expected density in ${CITY_NAMES[city]}`;
+  $("drivers").innerHTML = DRIVER_GROUPS.map(([g, ks], gi) => `<div class="grp">${g} · ${Math.round(groupShare[gi] * 100)}%</div><div class="drv">` +
+    ks.map(k => `<span>${k[0].toUpperCase() + k.slice(1)}</span><div class="b" style="width:${(100 * (imp[k] || 0) / max).toFixed(1)}%"></div><span class="v">${Math.round((imp[k] || 0) * 100)}%</span>`).join("") + "</div>").join("");
 }
 
 // ---- interaction

@@ -44,10 +44,13 @@ g["d_motorway_km"] = dist_to(roads[roads["class"] == "motorway"])
 from sklearn.cluster import DBSCAN
 st = gpd.read_parquet(RAW / "overture_transit.parquet")
 for m in ("rail", "metro", "tram", "bus"):
-    s = st[st["mode"] == m]; xy = np.c_[s.geometry.x, s.geometry.y]
+    s = st[st["mode"] == m]
+    if len(s) == 0:                                              # e.g. no trams in Kuala Lumpur
+        g[f"d_{m}_m"] = 20000.0; continue
+    xy = np.c_[s.geometry.x, s.geometry.y]
     lab = DBSCAN(eps=150, min_samples=1).fit_predict(xy); c = pd.DataFrame(xy).groupby(lab).mean().values
     straight = cKDTree(c).query(np.c_[g.x, g.y])[0]
-    net = g[f"cc_{m}_nearest_max_3200"]
+    net = g.get(f"cc_{m}_nearest_max_3200", pd.Series(np.nan, index=g.index))
     g[f"d_{m}_m"] = np.where(net.notna() & (net < 3199), net, np.maximum(3200, 1.3 * straight))
     fix = (1.3 * straight < g[f"d_{m}_m"]) & (straight < 1000)                  # stops not attached to the network
     g[f"d_{m}_m"] = np.where(fix, 1.3 * straight, g[f"d_{m}_m"])
@@ -57,7 +60,7 @@ for d in (800, 4800):
 g["closeness_1600"] = g.cc_harmonic_1600; g["closeness_4800"] = g.cc_harmonic_4800
 g["node_density_800"] = g.cc_density_800
 g["betw_800"] = np.log1p(g.cc_betweenness_800); g["betw_4800"] = np.log1p(g.cc_betweenness_4800)
-g["tram_stops_800"] = g.cc_tram_800_nw
+g["tram_stops_800"] = g.get("cc_tram_800_nw", pd.Series(0.0, index=g.index))
 
 FEATURES = {
     "d_centre_km": "fixed", "d_water_km": "fixed", "d_motorway_km": "public",
@@ -78,6 +81,8 @@ V1 = ["d_centre_km", "d_water_km", "d_motorway_km", "d_rail_m", "d_metro_m", "d_
 keep = ["h3", "city", "lon", "lat", "x", "y", "cell_area_m2", "fsi", "gsi", "storeys", "height", "h_p90", "gfa",
         "main_use", "sh_res", "sh_office", "sh_industrial", "sh_other", "sh_hotel", "year_med", "water_share",
         "parks_share", "ghsl_fsi", "ghsl_gsi", "ghsl_height", "ghsl_vol"] + list(FEATURES) + EXTRA
+for k in keep:                                                    # cities with satellite data only lack some columns
+    if k not in g.columns: g[k] = np.nan
 t = g[keep].copy()
 t["built"] = (t.gsi > 0.05) & (t.water_share < .5) & (t.parks_share < .5)
 t.to_parquet(OUT / "model_table.parquet", index=False)

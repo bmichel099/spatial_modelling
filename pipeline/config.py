@@ -1,10 +1,12 @@
 """Shared settings for the Dutch pilot (methodology v0.4, section 12)."""
 from pathlib import Path
 
+import os
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-RAW = DATA / "raw"
-OUT = DATA / "out"
+CITYSET = os.environ.get("CITYSET", "nl")      # "nl" = Dutch pilot (official data); "kl" = Kuala Lumpur (satellite data)
+RAW = DATA / ("raw" if CITYSET == "nl" else f"raw_{CITYSET}")
+OUT = DATA / ("out" if CITYSET == "nl" else f"out_{CITYSET}")
 for p in (RAW, OUT):
     p.mkdir(parents=True, exist_ok=True)
 
@@ -19,6 +21,10 @@ CITIES = {
     "den_haag":  {"name": "Den Haag",  "centre": (4.3133, 52.0799)},   # Binnenhof
     "utrecht":   {"name": "Utrecht",   "centre": (5.1214, 52.0907)},   # Domtoren
 }
+
+if CITYSET == "kl":
+    CRS_LOCAL = "EPSG:32647"   # WGS 84 / UTM zone 47N
+    CITIES = {"kuala_lumpur": {"name": "Kuala Lumpur", "centre": (101.6936, 3.1478)}}   # Dataran Merdeka (historic centre)
 
 OVERTURE_RELEASE = "2026-12-16.0"
 OVERTURE_BUCKET = f"overturemaps-us-west-2/release/{OVERTURE_RELEASE}"
@@ -35,7 +41,9 @@ PROXY_HOSTPORT = PROXY.replace("http://", "")
 
 # --- regional accessibility (drivers v2)
 REGION_BBOX = (3.95, 51.75, 5.45, 52.55)          # lon/lat: Randstad incl. Haarlem, Leiden, Schiphol, Almere
-GTFS_ZIP = RAW / "gtfs" / "gtfs-nl.zip"          # OVapi national feed via the Mobility Database (feed 1077)
+if CITYSET == "kl":
+    REGION_BBOX = (101.15, 2.65, 102.10, 3.60)    # Klang Valley
+GTFS_ZIP = RAW / "gtfs" / "gtfs-nl.zip" if CITYSET == "nl" else None   # timetables are optional (not in the v0.6 core model)
 GTFS_DATE = 20260609                              # reference weekday (Tuesday 9 June 2026): the only period when
                                                   # GVB, RET and HTM tram/metro data are all present in this feed copy
 GHSL_VNRES_2020 = f"{GHSL}/ghs-built-v-nres/r2023a/54009/100m/2020/GHS_BUILT_V_NRES_E2020_GLOBE_R2023A_54009_100_V1_0.tif"

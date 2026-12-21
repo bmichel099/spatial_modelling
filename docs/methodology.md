@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 0.6 – draft for agreement (21 December 2026)**
+**Version 0.6.1 – draft for agreement (21 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 0.6.1 | Kuala Lumpur added ([write-up](kuala_lumpur_v1.md)): car access and distance to centre measured relative to each city; station distances capped at 5 km; transport types applied consistently (metro includes LRT and monorail); satellite-data cities take their level from their own satellite data; one model trained on all cities with ground truth |
 | 0.6 | Simplified ([review](review_literature_v1.md)): one global model with worldwide data only, H3 resolution 9 as the working unit, lean driver set, minimal user inputs (site boundary, optional brief, road layout and stations by type) |
 | 0.5 | Lessons from the Dutch pilot ([iteration 1](pilot_nl_v1.md), [iteration 2](pilot_nl_v2.md)): regularised trees, lever constraints off for now, results only at site/district scale, regional accessibility drivers, planning era proposed as a control |
 
@@ -74,9 +75,9 @@ Only drivers that can be computed for any city from worldwide open data are used
 
 | Group | Variables (14) | Influenced by |
 |---|---|---|
-| Market access | Jobs and residents reachable by car, gravity-weighted (≈7% less weight per minute, as in the [IGC Cities Spatial Model](https://cran.r-project.org/web/packages/IGC.CSM/index.html) defaults); jobs proxy = GHSL non-residential volume, destinations within 2.5 km excluded | Public investment (roads) |
-| Centre | Car travel time and straight-line distance to the city centre | Fixed / public investment |
-| Public transport | Walking distance to the nearest train, metro and tram / light-rail stop; number of stops within 800 m | Public investment |
+| Market access | Jobs and residents reachable by car, gravity-weighted, relative to the city's median (v0.6.1) (≈7% less weight per minute, as in the [IGC Cities Spatial Model](https://cran.r-project.org/web/packages/IGC.CSM/index.html) defaults); jobs proxy = GHSL non-residential volume, destinations within 2.5 km excluded | Public investment (roads) |
+| Centre | Car travel time (÷ city median) and straight-line distance (÷ city radius) to the city centre | Fixed / public investment |
+| Public transport | Walking distance to the nearest train, metro and tram stop (capped at 5 km: "none nearby"); number of stops within 800 m | Public investment |
 | Street network | Local integration (angular, 800 m), junction density (800 m), city-scale choice (NACH, 4.8 km) | **Masterplan** (local) / public (city-scale) |
 | Amenities and constraints | Distance to large water, large parks and motorways | Fixed / masterplan |
 | Excluded | Population density, night lights, shop density, existing building form, land prices | – (outcomes, not drivers) |
@@ -151,7 +152,8 @@ Height and land use are linked: height responds more to land value for commercia
    - [monotone constraints](https://lightgbm.readthedocs.io/en/latest/Parameters.html#monotone_constraints) on levers kept as an option, but off for now: they did not improve, and sometimes lowered, accuracy in the Dutch pilot;
    - typical and achievable values (50th / 75th percentile) from the spread of spatial cross-validation errors;
    - driver attributions (SHAP), summarised per city and across cities.
-3. **City level:** one level adjustment per city, from bias-corrected satellite data (GHSL); nothing else is city-specific.
+3. **City level:** one level adjustment per city: for cities with official data, from bias-corrected GHSL (as for a data-poor city); for cities whose "actual" density is itself satellite data, from that same data. Nothing else is city-specific.
+4. **Training cities:** one model trained on every city with ground truth (official or satellite). A model trained in one region does not transfer to another (Dutch → Kuala Lumpur R² 0.03), so each region the tool is used in needs training cities from that region.
 4. **Validation:**
    - leave-city-out and spatial-block cross-validation, never random splits ([Ploton et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894));
    - area of applicability for every site ([Meyer & Pebesma 2021](https://arxiv.org/abs/2005.07939));

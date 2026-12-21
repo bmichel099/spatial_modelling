@@ -43,9 +43,15 @@ inf = read("base", "infrastructure", ["class", "names", "source_tags"], pc.field
 inf = inf[inf.intersects(area)]
 tags = inf.source_tags.apply(lambda x: dict(x) if x is not None else {})
 def mode(c, t):
-    if c in ("railway_station", "railway_halt"): return "rail" if t.get("station") not in ("subway", "light_rail") else "metro"
-    if c == "subway_station" or t.get("subway") == "yes" or t.get("station") == "subway": return "metro"
-    if t.get("tram") == "yes" or t.get("light_rail") == "yes": return "tram"
+    """Public-transport type, as in methodology v0.6: train / metro (subway, grade-separated light rail, monorail) /
+    tram (street-level) / bus. Freight stations are dropped."""
+    st = t.get("station")
+    if st == "freight": return None
+    if c == "subway_station" or st in ("subway", "light_rail", "monorail") or t.get("subway") == "yes" \
+            or t.get("monorail") == "yes" or (t.get("light_rail") == "yes" and t.get("tram") != "yes"):
+        return "metro"
+    if c in ("railway_station", "railway_halt"): return "rail"
+    if t.get("tram") == "yes": return "tram"
     if c in ("bus_station", "bus_stop") or t.get("bus") == "yes": return "bus"
     return None
 inf["mode"] = [mode(c, t) for c, t in zip(inf["class"], tags)]
