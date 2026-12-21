@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Expected density map</title>
-<meta name="claude:search" content="An interactive map of four Dutch cities, Kuala Lumpur, Dubai and Riyadh divided into hexagons of about 9 hectares, comparing the building density (floor space index) each location has with the density its location would typically support. Switch between actual density, expected density, actual versus expected and main land use, and hover a hexagon to see its values and the drivers behind them. A density model explorer, urban analytics map and planning diagnostics tool.">
+<meta name="claude:search" content="An interactive map of four Dutch cities, London, Kuala Lumpur, Dubai and Riyadh divided into hexagons of about 9 hectares, comparing the building density (floor space index) each location has with the density its location would typically support. Switch between actual density, expected density, actual versus expected and main land use, and hover a hexagon to see its values and the drivers behind them. A density model explorer, urban analytics map and planning diagnostics tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -69,7 +69,7 @@ a{color:light-dark(#1b64be,#84b9f3)}
 </head>
 <body>
 <main>
-  <p class="sub">Expected density map · Amsterdam, Rotterdam, The Hague, Utrecht, Kuala Lumpur, Dubai, Riyadh · methodology v0.7</p>
+  <p class="sub">Expected density map · Amsterdam, Rotterdam, The Hague, Utrecht, London, Kuala Lumpur, Dubai, Riyadh · methodology v0.7.1</p>
   <h1 id="headline">Expected floor space for a 70 ha site is typically within a fifth of what is built</h1>
   <p class="sub">Each hexagon (about 9 ha) compares the floor space built per unit of land with what one worldwide model expects for a location like it. Single 9 ha sites are hard to predict; totals for larger sites are much closer, so read gaps as prompts to look closer, not as verdicts.</p>
   <div class="figs" id="figs"></div>
@@ -113,12 +113,12 @@ a{color:light-dark(#1b64be,#84b9f3)}
   <section class="notes">
     <h2>How to read this</h2>
     <ul>
-      <li><b>Actual density</b> in the Dutch cities comes from official building data: heights and footprints from <a href="https://3dbag.nl">3D BAG</a>, floor area and use from the national building register (BAG, via PDOK). In <b>Dubai</b> and <b>Riyadh</b> it comes from building footprints (Overture Maps: OpenStreetMap and Microsoft) with OpenStreetMap floor counts where present and satellite heights (GHSL) elsewhere; checked against official Dutch data, this method agrees with a correlation of 0.80 at site scale and runs about 12% high. In <b>Kuala Lumpur</b> it comes from satellite data: <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a> (2023), building presence and height, with floor area estimated at 3 m per storey. Heights above 100 m are cut off in that data, so the tallest towers are under-counted, and there is no land-use information.</li>
+      <li><b>Actual density</b> in the Dutch cities comes from official building data: heights and footprints from <a href="https://3dbag.nl">3D BAG</a>, floor area and use from the national building register (BAG, via PDOK). In <b>London</b>, <b>Dubai</b> and <b>Riyadh</b> it comes from building footprints (Overture Maps: OpenStreetMap and Microsoft) with OpenStreetMap floor counts where present and satellite heights (GHSL) elsewhere; checked against official Dutch data, this method agrees with a correlation of 0.80 at site scale and runs about 12% high. In <b>Kuala Lumpur</b> it comes from satellite data: <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a> (2023), building presence and height, with floor area estimated at 3 m per storey. Heights above 100 m are cut off in that data, so the tallest towers are under-counted, and there is no land-use information.</li>
       <li><b>Expected density</b> comes from one model that uses only data available for any city in the world: street network and stops from <a href="https://docs.overturemaps.org">Overture Maps</a>, jobs and residents from the <a href="https://human-settlement.emergency.copernicus.eu">Global Human Settlement Layer</a>, plus the density of the surrounding area (0.6–1.4 km away, the site itself excluded), which for a new neighbourhood is the existing city around it. Each hexagon is predicted by a model that did not see its own 2 km area; each city's overall level is set from satellite data, as it would be for a city without official data.</li>
       <li><b>Typical</b> is the middle of what comparable locations have; <b>achievable</b> is what the better quarter of comparable locations reach.</li>
       <li><b>Not judged:</b> hexagons that are mostly water or park, or have under 5% building coverage, are shown in light grey.</li>
       <li><b>Caveats:</b> regulation, heritage and the era an area was built in are not in the model; a hexagon far below its expected range may be a protected historic area rather than an opportunity. Each city's overall level comes from satellite data, which sets Rotterdam somewhat high, so Rotterdam shows more sites below range.</li>
-      <li><b>Kuala Lumpur, Dubai and Riyadh:</b> their "unseen city" accuracy comes from a model trained on the Dutch cities only. With the surrounding-area driver it transfers reasonably (R² 0.23–0.40); without it, it did not (0.03–0.13). The map itself uses one model trained on all seven cities.</li>
+      <li><b>Kuala Lumpur, Dubai and Riyadh:</b> their "unseen city" accuracy comes from a model trained on the Dutch cities only. With the surrounding-area driver it transfers reasonably (R² 0.23–0.40); without it, it did not (0.03–0.13). The map itself uses one model trained on all eight cities. <b>London</b> scores 0.49 from a model trained on the Dutch cities only, and 0.59 when seen.</li>
       <li><b>"Expected"</b> now means: for a site with this location, these streets and transport, and this kind of surrounding area. A whole district that is under-built compared with the rest of the city therefore no longer shows as a gap; single sites that differ from their surroundings do.</li>
       <li>Method and tests: <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/methodology.md">methodology v0.6</a> and <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/review_literature_v1.md">literature review</a>.</li>
     </ul>
@@ -127,11 +127,12 @@ a{color:light-dark(#1b64be,#84b9f3)}
 
 <script>
 {
-const CITY_NAMES = {amsterdam: "Amsterdam", rotterdam: "Rotterdam", den_haag: "The Hague", utrecht: "Utrecht", kuala_lumpur: "Kuala Lumpur", dubai: "Dubai", riyadh: "Riyadh"};
-const HASH = {amsterdam: "amsterdam", rotterdam: "rotterdam", den_haag: "the-hague", utrecht: "utrecht", kuala_lumpur: "kuala-lumpur", dubai: "dubai", riyadh: "riyadh"};
+const CITY_NAMES = {amsterdam: "Amsterdam", rotterdam: "Rotterdam", den_haag: "The Hague", utrecht: "Utrecht", kuala_lumpur: "Kuala Lumpur", dubai: "Dubai", riyadh: "Riyadh", london: "London"};
+const HASH = {amsterdam: "amsterdam", rotterdam: "rotterdam", den_haag: "the-hague", utrecht: "utrecht", kuala_lumpur: "kuala-lumpur", dubai: "dubai", riyadh: "riyadh", london: "london"};
 const TRUTH_NOTE = {kuala_lumpur: "Actual from satellite data (Google Open Buildings 2023); towers above 100 m under-counted.",
   dubai: "Actual from building footprints (Overture) with OpenStreetMap floor counts where present, else satellite heights (GHSL).",
-  riyadh: "Actual from building footprints (Overture) with satellite heights (GHSL); few floor counts available."};
+  riyadh: "Actual from building footprints (Overture) with satellite heights (GHSL); few floor counts available.",
+  london: "Actual from building footprints (Overture) with OpenStreetMap floor counts or measured heights for two-thirds of floor area, else satellite heights (GHSL)."};
 const LAYERS = [["actual", "Actual density"], ["typical", "Expected (typical)"], ["gap", "Actual vs expected"], ["use", "Main land use"]];
 const FSI_BREAKS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
 const FSI_LABELS = ["< 0.25", "0.25–0.5", "0.5–0.75", "0.75–1", "1–1.5", "1.5–2", "2–3", "> 3"];
@@ -300,7 +301,7 @@ function renderStatic() {
     [pct(summary.band_coverage), "of sites fall in their typical–achievable range, as designed", false]
   ].map(([b, s, k]) => `<div class="fig${k ? " key" : ""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
   const heads = [...$("cityTable").querySelectorAll("th")].map(th => th.textContent);
-  $("cityTable").querySelector("tbody").innerHTML = Object.keys(CITY_NAMES).filter(k => pc[k]).map(k => "<tr>" + [CITY_NAMES[k] + (pc[k].truth === "satellite" ? " (satellite)" : ""), pc[k].built_cells.toLocaleString("en-GB"),
+  $("cityTable").querySelector("tbody").innerHTML = Object.keys(CITY_NAMES).filter(k => pc[k]).map(k => "<tr>" + [CITY_NAMES[k] + (pc[k].truth === "satellite" ? " (global data)" : ""), pc[k].built_cells.toLocaleString("en-GB"),
     fmt(pc[k].median_fsi), fmt(pc[k].median_typical), pct(pc[k].share_below), pct(pc[k].share_above), fmt(v[k].unseen_city_R2)]
     .map((x, j) => `<td data-l="${esc(heads[j])}">${esc(x)}</td>`).join("") + "</tr>").join("");
   const sh = [...$("siteTable").querySelectorAll("th")].map(th => th.textContent);

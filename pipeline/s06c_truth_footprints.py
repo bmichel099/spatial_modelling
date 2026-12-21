@@ -23,6 +23,7 @@ t = d.to_table(columns=["geometry", "height", "num_floors"], filter=f).to_pandas
 bg = gpd.GeoDataFrame(t.drop(columns="geometry"), geometry=shapely.from_wkb(t.geometry.values), crs="EPSG:4326")
 bg = bg[bg.geom_type.isin(["Polygon", "MultiPolygon"])].to_crs(CRS_LOCAL)
 bg["geometry"] = shapely.make_valid(bg.geometry.values); bg = bg[bg.area > 10].reset_index(drop=True)
+bg[["geometry", "height", "num_floors"]].to_parquet(RAW / "overture_buildings.parquet")  # reused by s06d (lidar check)
 print("buildings", len(bg), "| with floors", round(bg.num_floors.notna().mean(), 3), "| with height", round(bg.height.notna().mean(), 3), flush=True)
 
 # GHSL net height at each building centroid

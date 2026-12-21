@@ -1,425 +1,484 @@
 {
- "cells": 44044,
- "built_cells": 33105,
- "band_coverage": 0.500015103458692,
+ "cells": 63624,
+ "built_cells": 47475,
+ "band_coverage": 0.49998946814112694,
  "level": {
-  "amsterdam": -0.06036952056170088,
-  "den_haag": -0.03703257079217585,
-  "dubai": 0.007824027610542955,
-  "kuala_lumpur": 0.020249531888165365,
-  "riyadh": 0.003053877855386103,
-  "rotterdam": 0.0800793784928616,
-  "utrecht": -0.10021797445933256
+  "amsterdam": -0.05705725864169925,
+  "den_haag": -0.04147523968799114,
+  "dubai": 0.0076645369756593,
+  "kuala_lumpur": 0.030670485559768108,
+  "london": -0.009698990236154387,
+  "riyadh": 0.004854341132003785,
+  "rotterdam": 0.09901913525581967,
+  "utrecht": -0.08971505509533226
  },
  "validation": {
   "amsterdam": {
-   "seen_city_R2": 0.4012150687712073,
+   "seen_city_R2": 0.40107234130108793,
    "unseen_city_R2": 0.3853749285556126,
    "unseen_city_R2_shape_only": 0.39329780460669506,
-   "band_coverage": 0.5034965034965035,
+   "band_coverage": 0.4589160839160839,
    "truth": "official"
   },
   "den_haag": {
-   "seen_city_R2": 0.36628212471270816,
+   "seen_city_R2": 0.35871619710831304,
    "unseen_city_R2": 0.3107524724113554,
    "unseen_city_R2_shape_only": 0.3162453153150325,
-   "band_coverage": 0.5870607028753994,
+   "band_coverage": 0.5475239616613419,
    "truth": "official"
   },
   "dubai": {
-   "seen_city_R2": 0.4193919727560115,
+   "seen_city_R2": 0.4164394804442767,
    "unseen_city_R2": 0.3090537464948697,
    "unseen_city_R2_shape_only": 0.3090537464948697,
-   "band_coverage": 0.4360730593607306,
+   "band_coverage": 0.39908675799086757,
    "truth": "satellite"
   },
   "kuala_lumpur": {
-   "seen_city_R2": 0.3193176666978996,
+   "seen_city_R2": 0.31562658599832305,
    "unseen_city_R2": 0.23034907502537727,
    "unseen_city_R2_shape_only": 0.23034907502537727,
-   "band_coverage": 0.44440807419530826,
+   "band_coverage": 0.40589198036006546,
+   "truth": "satellite"
+  },
+  "london": {
+   "seen_city_R2": 0.5863580569401868,
+   "unseen_city_R2": 0.49288733553091535,
+   "unseen_city_R2_shape_only": 0.49288733553091535,
+   "band_coverage": 0.5927627000695894,
    "truth": "satellite"
   },
   "riyadh": {
-   "seen_city_R2": 0.5160465876434671,
+   "seen_city_R2": 0.5074162879489589,
    "unseen_city_R2": 0.4022623434474524,
    "unseen_city_R2_shape_only": 0.4022623434474524,
-   "band_coverage": 0.5583756345177665,
+   "band_coverage": 0.5174280879864637,
    "truth": "satellite"
   },
   "rotterdam": {
-   "seen_city_R2": 0.36050274186429654,
+   "seen_city_R2": 0.3572807403721191,
    "unseen_city_R2": 0.3421017101056404,
    "unseen_city_R2_shape_only": 0.377982731142117,
-   "band_coverage": 0.5450533284295697,
+   "band_coverage": 0.49577050386171384,
    "truth": "official"
   },
   "utrecht": {
-   "seen_city_R2": 0.3095485421623636,
+   "seen_city_R2": 0.30564768301115475,
    "unseen_city_R2": 0.29916076211335196,
    "unseen_city_R2_shape_only": 0.30699063374346036,
-   "band_coverage": 0.5643863179074446,
+   "band_coverage": 0.5241448692152918,
    "truth": "official"
   }
  },
  "applicability": {
   "amsterdam": {
-   "share_outside_any": 0.2875874125874126,
+   "share_outside_any": 0.26486013986013984,
    "by_driver": {
-    "distance to tram stop": 0.053758741258741256,
-    "stops within 800 m": 0.053758741258741256,
-    "distance to water": 0.05506993006993007
+    "distance to tram stop": 0.06861888111888112,
+    "stops within 800 m": 0.050699300699300696,
+    "distance to water": 0.06118881118881119
    }
   },
   "den_haag": {
-   "share_outside_any": 0.28674121405750796,
+   "share_outside_any": 0.20966453674121405,
    "by_driver": {
-    "distance to motorway": 0.08266773162939298
+    "distance to tram stop": 0.06869009584664537
    }
   },
   "dubai": {
-   "share_outside_any": 0.1852359208523592,
+   "share_outside_any": 0.2009132420091324,
    "by_driver": {
-    "distance to centre": 0.059969558599695584
+    "distance to centre": 0.0817351598173516
    }
   },
   "kuala_lumpur": {
-   "share_outside_any": 0.13006001091107475,
+   "share_outside_any": 0.1006001091107474,
    "by_driver": {}
+  },
+  "london": {
+   "share_outside_any": 0.18670842032011134,
+   "by_driver": {
+    "residents reachable by car": 0.05309672929714684
+   }
   },
   "riyadh": {
-   "share_outside_any": 0.18646362098138747,
-   "by_driver": {}
+   "share_outside_any": 0.18849407783417935,
+   "by_driver": {
+    "distance to water": 0.05358150028200789
+   }
   },
   "rotterdam": {
-   "share_outside_any": 0.2033835969106289,
+   "share_outside_any": 0.20448694372931225,
    "by_driver": {}
   },
   "utrecht": {
-   "share_outside_any": 0.17806841046277666,
+   "share_outside_any": 0.158953722334004,
    "by_driver": {}
   }
  },
  "site_accuracy": {
   "amsterdam": {
    "10 ha": {
-    "median_abs_error": 0.3163639603602042,
-    "within_25pct": 0.418480675255442,
+    "median_abs_error": 0.2990560269674287,
+    "within_25pct": 0.43180808529542425,
     "n": 2251
    },
    "70 ha": {
-    "median_abs_error": 0.178116483300921,
-    "within_25pct": 0.6632653061224489,
+    "median_abs_error": 0.163400686405055,
+    "within_25pct": 0.6768707482993197,
     "n": 294
    },
    "5 km2": {
-    "median_abs_error": 0.07637685693816199,
-    "within_25pct": 0.972972972972973,
+    "median_abs_error": 0.07748822995275506,
+    "within_25pct": 0.9459459459459459,
     "n": 37
    }
   },
   "den_haag": {
    "10 ha": {
-    "median_abs_error": 0.25366642197795164,
-    "within_25pct": 0.49539078156312627,
+    "median_abs_error": 0.2483160766400666,
+    "within_25pct": 0.5046092184368738,
     "n": 2495
    },
    "70 ha": {
-    "median_abs_error": 0.14839689092025576,
-    "within_25pct": 0.7379518072289156,
+    "median_abs_error": 0.1381986588506779,
+    "within_25pct": 0.7560240963855421,
     "n": 332
    },
    "5 km2": {
-    "median_abs_error": 0.05140006977931405,
-    "within_25pct": 0.9791666666666666,
+    "median_abs_error": 0.052754945929474995,
+    "within_25pct": 1.0,
     "n": 48
    }
   },
   "dubai": {
    "10 ha": {
-    "median_abs_error": 0.3618330109911625,
-    "within_25pct": 0.3623986538167355,
+    "median_abs_error": 0.36106272606783363,
+    "within_25pct": 0.3599510478812911,
     "n": 6537
    },
    "70 ha": {
-    "median_abs_error": 0.23074073076086,
-    "within_25pct": 0.5256544502617801,
+    "median_abs_error": 0.231564589067752,
+    "within_25pct": 0.5361256544502618,
     "n": 955
    },
    "5 km2": {
-    "median_abs_error": 0.09711487662331159,
-    "within_25pct": 0.875,
+    "median_abs_error": 0.09994674290004213,
+    "within_25pct": 0.8602941176470589,
     "n": 136
    }
   },
   "kuala_lumpur": {
    "10 ha": {
-    "median_abs_error": 0.4066040007327877,
-    "within_25pct": 0.32056054302605647,
+    "median_abs_error": 0.4030812049156393,
+    "within_25pct": 0.32209327786292974,
     "n": 9134
    },
    "70 ha": {
-    "median_abs_error": 0.2361242892836215,
-    "within_25pct": 0.5193855157278713,
+    "median_abs_error": 0.2353916196351138,
+    "within_25pct": 0.5259692757863935,
     "n": 1367
    },
    "5 km2": {
-    "median_abs_error": 0.10122894462943255,
-    "within_25pct": 0.8599033816425121,
+    "median_abs_error": 0.10153996302963064,
+    "within_25pct": 0.893719806763285,
     "n": 207
+   }
+  },
+  "london": {
+   "10 ha": {
+    "median_abs_error": 0.26555018989297763,
+    "within_25pct": 0.47831864596447055,
+    "n": 14298
+   },
+   "70 ha": {
+    "median_abs_error": 0.17763242518077016,
+    "within_25pct": 0.643230403800475,
+    "n": 2105
+   },
+   "5 km2": {
+    "median_abs_error": 0.10144083517644875,
+    "within_25pct": 0.9290540540540541,
+    "n": 296
    }
   },
   "riyadh": {
    "10 ha": {
-    "median_abs_error": 0.2836290907457162,
-    "within_25pct": 0.45385401294131,
+    "median_abs_error": 0.2748346481990427,
+    "within_25pct": 0.46577364059484616,
     "n": 8809
    },
    "70 ha": {
-    "median_abs_error": 0.18896899575365755,
-    "within_25pct": 0.6235476374903176,
+    "median_abs_error": 0.17814522782976683,
+    "within_25pct": 0.6421378776142526,
     "n": 1291
    },
    "5 km2": {
-    "median_abs_error": 0.09776052746349295,
-    "within_25pct": 0.9206349206349206,
+    "median_abs_error": 0.0899921697512529,
+    "within_25pct": 0.9417989417989417,
     "n": 189
    }
   },
   "rotterdam": {
    "10 ha": {
-    "median_abs_error": 0.36689183675290893,
-    "within_25pct": 0.39389426656738646,
+    "median_abs_error": 0.3552482145108588,
+    "within_25pct": 0.3842144452717796,
     "n": 2686
    },
    "70 ha": {
-    "median_abs_error": 0.2686565443331628,
-    "within_25pct": 0.4789156626506024,
+    "median_abs_error": 0.2528177541840848,
+    "within_25pct": 0.4939759036144578,
     "n": 332
    },
    "5 km2": {
-    "median_abs_error": 0.1931804861212345,
-    "within_25pct": 0.6904761904761905,
+    "median_abs_error": 0.1709171795509874,
+    "within_25pct": 0.7142857142857143,
     "n": 42
    }
   },
   "utrecht": {
    "10 ha": {
-    "median_abs_error": 0.26869848420108144,
-    "within_25pct": 0.48205128205128206,
+    "median_abs_error": 0.2714537245610871,
+    "within_25pct": 0.47692307692307695,
     "n": 975
    },
    "70 ha": {
-    "median_abs_error": 0.1327204692504309,
-    "within_25pct": 0.7209302325581395,
+    "median_abs_error": 0.1450872971277719,
+    "within_25pct": 0.7286821705426356,
     "n": 129
    },
    "5 km2": {
-    "median_abs_error": 0.08533166303956685,
+    "median_abs_error": 0.07753703457996752,
     "within_25pct": 1.0,
     "n": 17
    }
   }
  },
  "importance": {
-  "density of surrounding area": 0.44050324240813094,
-  "local street integration": 0.11092493494055214,
-  "city-scale street choice": 0.08093455412587242,
-  "stops within 800 m": 0.06654911544758166,
-  "distance to motorway": 0.05083466407705857,
-  "junction density": 0.04873441406900932,
-  "distance to water": 0.036074049354492856,
-  "distance to centre": 0.03173260942040094,
-  "distance to park": 0.030477668312819648,
-  "distance to metro": 0.02737580030715745,
-  "residents reachable by car": 0.019373965894972322,
-  "jobs reachable by car": 0.017932046118820943,
-  "distance to tram stop": 0.016451895793262773,
-  "car time to centre": 0.014595779089381783,
-  "distance to train station": 0.007505260640486036
+  "density of surrounding area": 0.46350323378909036,
+  "local street integration": 0.12006442792122443,
+  "city-scale street choice": 0.06955001530173455,
+  "stops within 800 m": 0.05064520220794464,
+  "junction density": 0.04776164323910932,
+  "distance to motorway": 0.04567576380685896,
+  "distance to park": 0.04216632860304259,
+  "distance to metro": 0.029714691253301947,
+  "distance to train station": 0.02851954219505518,
+  "distance to water": 0.026511952336033706,
+  "distance to centre": 0.023077719569524837,
+  "jobs reachable by car": 0.017487416402214684,
+  "residents reachable by car": 0.014340020353904807,
+  "car time to centre": 0.011441757394598344,
+  "distance to tram stop": 0.009540285626361623
  },
  "importance_by_city": {
   "amsterdam": {
-   "distance to train station": 0.01052223734553616,
-   "distance to metro": 0.028719595632194138,
-   "distance to tram stop": 0.039250567673270016,
-   "stops within 800 m": 0.07698253196156357,
-   "city-scale street choice": 0.06072833963684881,
-   "local street integration": 0.10505734156045277,
-   "junction density": 0.04388067356761077,
-   "distance to water": 0.051890194075524546,
-   "distance to park": 0.047004002891615104,
-   "distance to motorway": 0.038876361679040336,
-   "density of surrounding area": 0.4278727749527499,
-   "jobs reachable by car": 0.013854901150600599,
-   "residents reachable by car": 0.014678440987145457,
-   "car time to centre": 0.012496673444999227,
-   "distance to centre": 0.028185363440848554
+   "distance to train station": 0.02870451957970205,
+   "distance to metro": 0.033130381089576444,
+   "distance to tram stop": 0.03899852980262696,
+   "stops within 800 m": 0.046555471314439656,
+   "city-scale street choice": 0.06168590695398236,
+   "local street integration": 0.1358846890311529,
+   "junction density": 0.05047235788564024,
+   "distance to water": 0.05115642830269147,
+   "distance to park": 0.05646003000479663,
+   "distance to motorway": 0.04415028479707505,
+   "density of surrounding area": 0.3898257526760395,
+   "jobs reachable by car": 0.015668234614296325,
+   "residents reachable by car": 0.012383948236817073,
+   "car time to centre": 0.011416560637997605,
+   "distance to centre": 0.02350690507316573
   },
   "den_haag": {
-   "distance to train station": 0.010134682260947542,
-   "distance to metro": 0.02743658026444441,
-   "distance to tram stop": 0.05770975732098455,
-   "stops within 800 m": 0.08294326290302857,
-   "city-scale street choice": 0.07780405408549385,
-   "local street integration": 0.1295187434775952,
-   "junction density": 0.055592414639904386,
-   "distance to water": 0.03097837899577578,
-   "distance to park": 0.05058813089041758,
-   "distance to motorway": 0.03453907342245419,
-   "density of surrounding area": 0.36033244633977335,
-   "jobs reachable by car": 0.012777627742041393,
-   "residents reachable by car": 0.01735333752200855,
-   "car time to centre": 0.018605656830932717,
-   "distance to centre": 0.03368585330419775
+   "distance to train station": 0.03270597629130522,
+   "distance to metro": 0.03164929792638484,
+   "distance to tram stop": 0.0563872320539758,
+   "stops within 800 m": 0.05843798914041826,
+   "city-scale street choice": 0.08019229250111239,
+   "local street integration": 0.17047059885463503,
+   "junction density": 0.06434872509909038,
+   "distance to water": 0.028572294897001138,
+   "distance to park": 0.06408404799541295,
+   "distance to motorway": 0.039338709439730495,
+   "density of surrounding area": 0.2964859372371661,
+   "jobs reachable by car": 0.015186852586112909,
+   "residents reachable by car": 0.013333124749053306,
+   "car time to centre": 0.01849395344894601,
+   "distance to centre": 0.030312967779655187
   },
   "dubai": {
-   "distance to train station": 0.004964424691978839,
-   "distance to metro": 0.022722936503572853,
-   "distance to tram stop": 0.010202696631425241,
-   "stops within 800 m": 0.0598322393723786,
-   "city-scale street choice": 0.0756375124262974,
-   "local street integration": 0.10022571025707995,
-   "junction density": 0.04372303310655523,
-   "distance to water": 0.036335659767585106,
-   "distance to park": 0.023672727484408292,
-   "distance to motorway": 0.05497438786390995,
-   "density of surrounding area": 0.48062882986223204,
-   "jobs reachable by car": 0.01654107966025334,
-   "residents reachable by car": 0.022528460816463446,
-   "car time to centre": 0.01714466596492911,
-   "distance to centre": 0.030865635590930703
+   "distance to train station": 0.01735017506279168,
+   "distance to metro": 0.02311415686289961,
+   "distance to tram stop": 0.005331755687084409,
+   "stops within 800 m": 0.05701366163552017,
+   "city-scale street choice": 0.06739691880802602,
+   "local street integration": 0.11167389027354853,
+   "junction density": 0.04022955162552698,
+   "distance to water": 0.02802631020570338,
+   "distance to park": 0.03335516480472406,
+   "distance to motorway": 0.05729647475500383,
+   "density of surrounding area": 0.48870560921668105,
+   "jobs reachable by car": 0.01474786739664005,
+   "residents reachable by car": 0.014489380649876687,
+   "car time to centre": 0.014650542014400362,
+   "distance to centre": 0.026618541001573223
   },
   "kuala_lumpur": {
-   "distance to train station": 0.009660561684200089,
-   "distance to metro": 0.03518755484292295,
-   "distance to tram stop": 0.009963447861717649,
-   "stops within 800 m": 0.07697285220032601,
-   "city-scale street choice": 0.08575251681160997,
-   "local street integration": 0.09954401624664688,
-   "junction density": 0.045659433805421236,
-   "distance to water": 0.03555437555852663,
-   "distance to park": 0.030263272708286687,
-   "distance to motorway": 0.07014440999083964,
-   "density of surrounding area": 0.39797159971093693,
-   "jobs reachable by car": 0.02219395469810668,
-   "residents reachable by car": 0.026747462723614928,
-   "car time to centre": 0.01690283219991413,
-   "distance to centre": 0.03748170895692941
+   "distance to train station": 0.025548064255074207,
+   "distance to metro": 0.03572654962658911,
+   "distance to tram stop": 0.003645008993779002,
+   "stops within 800 m": 0.05377922389984769,
+   "city-scale street choice": 0.07930571146322699,
+   "local street integration": 0.11769761773233761,
+   "junction density": 0.04437203793446207,
+   "distance to water": 0.03008428689256059,
+   "distance to park": 0.04368535379717224,
+   "distance to motorway": 0.0749233542391325,
+   "density of surrounding area": 0.4041780758591004,
+   "jobs reachable by car": 0.020793433470559595,
+   "residents reachable by car": 0.01893503139838668,
+   "car time to centre": 0.015497481048150791,
+   "distance to centre": 0.03182876938962041
+  },
+  "london": {
+   "distance to train station": 0.043559913909980714,
+   "distance to metro": 0.032505138607446915,
+   "distance to tram stop": 0.005155085556696995,
+   "stops within 800 m": 0.044973047699863065,
+   "city-scale street choice": 0.05832099992860314,
+   "local street integration": 0.10066721450762693,
+   "junction density": 0.04670780674632153,
+   "distance to water": 0.017430181389937172,
+   "distance to park": 0.048086693480200775,
+   "distance to motorway": 0.027439051910113355,
+   "density of surrounding area": 0.5149824410728241,
+   "jobs reachable by car": 0.019500263834756466,
+   "residents reachable by car": 0.01568413130740023,
+   "car time to centre": 0.008354603584168147,
+   "distance to centre": 0.01663342646406042
   },
   "riyadh": {
-   "distance to train station": 0.005299365387860355,
-   "distance to metro": 0.019354120408290865,
-   "distance to tram stop": 0.005457204686967615,
-   "stops within 800 m": 0.052595145060432225,
-   "city-scale street choice": 0.09249958043061961,
-   "local street integration": 0.12820949581805657,
-   "junction density": 0.05553982240119314,
-   "distance to water": 0.03161505657601516,
-   "distance to park": 0.020269222910062428,
-   "distance to motorway": 0.04146399515835869,
-   "density of surrounding area": 0.47313846601975346,
-   "jobs reachable by car": 0.020432354867584337,
-   "residents reachable by car": 0.01307330281552076,
-   "car time to centre": 0.010954690324947235,
-   "distance to centre": 0.030098177134337496
+   "distance to train station": 0.015454153400036858,
+   "distance to metro": 0.019576499276787934,
+   "distance to tram stop": 0.0022086969141621557,
+   "stops within 800 m": 0.05339218301967827,
+   "city-scale street choice": 0.0795388845523024,
+   "local street integration": 0.13496926024601075,
+   "junction density": 0.050424050175109265,
+   "distance to water": 0.026224415023970462,
+   "distance to park": 0.025032950433338454,
+   "distance to motorway": 0.040994349132950005,
+   "density of surrounding area": 0.49613519797214983,
+   "jobs reachable by car": 0.01617393822190877,
+   "residents reachable by car": 0.009252034310648014,
+   "car time to centre": 0.008909275381609424,
+   "distance to centre": 0.02171411193933736
   },
   "rotterdam": {
-   "distance to train station": 0.00851593983683857,
-   "distance to metro": 0.03735144959870202,
-   "distance to tram stop": 0.03742030783528179,
-   "stops within 800 m": 0.07262253011270564,
-   "city-scale street choice": 0.06377922095358794,
-   "local street integration": 0.10172317073488105,
-   "junction density": 0.045654152885986225,
-   "distance to water": 0.03664983352216927,
-   "distance to park": 0.041220314736761576,
-   "distance to motorway": 0.04027469558924986,
-   "density of surrounding area": 0.4493067012084141,
-   "jobs reachable by car": 0.011151556986410275,
-   "residents reachable by car": 0.01570515928601239,
-   "car time to centre": 0.012910909697642345,
-   "distance to centre": 0.025714057015357016
+   "distance to train station": 0.02538039295634995,
+   "distance to metro": 0.04202781286931823,
+   "distance to tram stop": 0.035290470007561046,
+   "stops within 800 m": 0.04501811619565252,
+   "city-scale street choice": 0.06845246948364678,
+   "local street integration": 0.14011644129854178,
+   "junction density": 0.054896388069860455,
+   "distance to water": 0.03494050573131586,
+   "distance to park": 0.05374689682282736,
+   "distance to motorway": 0.04858171475704506,
+   "density of surrounding area": 0.39158584397197416,
+   "jobs reachable by car": 0.012766580527319885,
+   "residents reachable by car": 0.012930213064862892,
+   "car time to centre": 0.012148913661372987,
+   "distance to centre": 0.022117240582350827
   },
   "utrecht": {
-   "distance to train station": 0.01224720225347059,
-   "distance to metro": 0.03937043659180697,
-   "distance to tram stop": 0.008121918816278918,
-   "stops within 800 m": 0.08038491590435522,
-   "city-scale street choice": 0.07336249812989534,
-   "local street integration": 0.11456864770464416,
-   "junction density": 0.049658562551994134,
-   "distance to water": 0.05315710165562716,
-   "distance to park": 0.062216994601856056,
-   "distance to motorway": 0.047627274731945474,
-   "density of surrounding area": 0.3859458689071258,
-   "jobs reachable by car": 0.00876318901858201,
-   "residents reachable by car": 0.023708193792554434,
-   "car time to centre": 0.013763592194028356,
-   "distance to centre": 0.027103603145835427
+   "distance to train station": 0.037946480431676186,
+   "distance to metro": 0.0492671879857283,
+   "distance to tram stop": 0.003231296996954157,
+   "stops within 800 m": 0.04430577700261332,
+   "city-scale street choice": 0.07276480764017772,
+   "local street integration": 0.1632634768855188,
+   "junction density": 0.06392637447297099,
+   "distance to water": 0.051132325952520506,
+   "distance to park": 0.07901107768275481,
+   "distance to motorway": 0.05794449381828569,
+   "density of surrounding area": 0.3107684030831655,
+   "jobs reachable by car": 0.011855161607165128,
+   "residents reachable by car": 0.017420232141771012,
+   "car time to centre": 0.012300252133495601,
+   "distance to centre": 0.02486265216520234
   }
  },
  "per_city": {
   "amsterdam": {
    "built_cells": 2288,
    "median_fsi": 0.5471083302542252,
-   "median_typical": 0.4871862775925339,
-   "share_below": 0.21896853146853146,
-   "share_above": 0.27753496503496505,
+   "median_typical": 0.48372019297785646,
+   "share_below": 0.23470279720279721,
+   "share_above": 0.3063811188811189,
    "gfa_mm2": 138.42845083989528,
    "truth": "official"
   },
   "den_haag": {
    "built_cells": 2504,
    "median_fsi": 0.6052652230826165,
-   "median_typical": 0.5424837297372023,
-   "share_below": 0.17651757188498401,
-   "share_above": 0.2364217252396166,
+   "median_typical": 0.5356292209770829,
+   "share_below": 0.1900958466453674,
+   "share_above": 0.26238019169329074,
    "gfa_mm2": 147.4963245257197,
    "truth": "official"
   },
   "dubai": {
    "built_cells": 6570,
    "median_fsi": 0.7651046644053616,
-   "median_typical": 0.7205719030412032,
-   "share_below": 0.2715372907153729,
-   "share_above": 0.2923896499238965,
+   "median_typical": 0.7174930094165364,
+   "share_below": 0.28340943683409436,
+   "share_above": 0.31750380517503807,
    "gfa_mm2": 611.6811036972771,
    "truth": "satellite"
   },
   "kuala_lumpur": {
    "built_cells": 9165,
    "median_fsi": 0.630413676281778,
-   "median_typical": 0.6488969597163158,
-   "share_below": 0.28587015821058376,
-   "share_above": 0.26972176759410804,
+   "median_typical": 0.6463069327050377,
+   "share_below": 0.3018003273322422,
+   "share_above": 0.2923076923076923,
    "gfa_mm2": 915.1542886632691,
+   "truth": "satellite"
+  },
+  "london": {
+   "built_cells": 14370,
+   "median_fsi": 0.3891252022164952,
+   "median_typical": 0.38854877782651875,
+   "share_below": 0.2173973556019485,
+   "share_above": 0.18983994432846207,
+   "gfa_mm2": 709.7039308057847,
    "truth": "satellite"
   },
   "riyadh": {
    "built_cells": 8865,
    "median_fsi": 0.9700612728945629,
-   "median_typical": 0.891873307601207,
-   "share_below": 0.21274675690919345,
-   "share_above": 0.22887760857304004,
+   "median_typical": 0.8919021707215669,
+   "share_below": 0.22617033276931753,
+   "share_above": 0.25640157924421886,
    "gfa_mm2": 895.5638112753511,
    "truth": "satellite"
   },
   "rotterdam": {
    "built_cells": 2719,
    "median_fsi": 0.4962869464088588,
-   "median_typical": 0.5311056155150136,
-   "share_below": 0.3126149319602795,
-   "share_above": 0.1423317396101508,
+   "median_typical": 0.5187264945165097,
+   "share_below": 0.33026848105921297,
+   "share_above": 0.1739610150790732,
    "gfa_mm2": 136.83572099993407,
    "truth": "official"
   },
   "utrecht": {
    "built_cells": 994,
    "median_fsi": 0.535431406027273,
-   "median_typical": 0.4907310432973981,
-   "share_below": 0.19416498993963782,
-   "share_above": 0.2414486921529175,
+   "median_typical": 0.48628863125824523,
+   "share_below": 0.2022132796780684,
+   "share_above": 0.27364185110663986,
    "gfa_mm2": 53.30744007997678,
    "truth": "official"
   }

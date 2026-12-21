@@ -33,7 +33,8 @@ from config import DATA
 # ground truth kinds: official (3D BAG + BAG), satellite (Google Open Buildings), footprint (Overture footprints with
 # OpenStreetMap floors/heights, else GHSL heights). Satellite and footprint cities are treated the same way.
 SETS = {"nl": (DATA / "out", "official"), "kl": (DATA / "out_kl", "satellite"),
-        "dxb": (DATA / "out_dxb", "satellite"), "ruh": (DATA / "out_ruh", "satellite")}
+        "dxb": (DATA / "out_dxb", "satellite"), "ruh": (DATA / "out_ruh", "satellite"),
+        "ldn": (DATA / "out_ldn", "satellite")}   # London: footprint truth (Overture + OSM heights), lidar used to check it
 USE_COLS = ["gfa_known", "gfa_res", "gfa_office", "gfa_industrial", "gfa_hotel", "gfa_other"]
 def res9(out, truth_kind):
     t = pd.read_parquet(out / "model_table.parquet")

@@ -30,6 +30,8 @@ SAT_SETS = {
                 bbox=(54.85, 24.70, 55.80, 25.55)),
     "ruh": dict(crs="EPSG:32638", cities={"riyadh": {"name": "Riyadh", "centre": (46.7133, 24.6312)}},               # Al Masmak
                 bbox=(46.30, 24.30, 47.15, 25.10)),
+    "ldn": dict(crs="EPSG:27700", cities={"london": {"name": "London", "centre": (-0.1276, 51.5073)}},               # Charing Cross
+                bbox=(-0.65, 51.20, 0.40, 51.80)),
 }
 if CITYSET in SAT_SETS:
     CRS_LOCAL = SAT_SETS[CITYSET]["crs"]; CITIES = SAT_SETS[CITYSET]["cities"]

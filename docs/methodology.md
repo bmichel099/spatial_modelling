@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 0.7 – draft for agreement (21 December 2026)**
+**Version 0.7.1 – draft for agreement (21 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 0.7.1 | London added (eight training cities); more cities tested: gains flatten after three or four similar cities, so add cities in new regions; GlobalBuildingAtlas tested as a benchmark only (non-commercial licence); main roads and terrain tested as drivers ([accuracy review 2](accuracy_review_v2.md)) |
 | 0.7 | Dubai and Riyadh added (footprint-based ground truth); neighbourhood context (density of the surrounding area) added as a driver; accuracy reported by site size ([accuracy review](accuracy_review_v1.md)) |
 | 0.6.1 | Kuala Lumpur added ([write-up](kuala_lumpur_v1.md)): car access and distance to centre measured relative to each city; station distances capped at 5 km; transport types applied consistently (metro includes LRT and monorail); satellite-data cities take their level from their own satellite data; one model trained on all cities with ground truth |
 | 0.6 | Simplified ([review](review_literature_v1.md)): one global model with worldwide data only, H3 resolution 9 as the working unit, lean driver set, minimal user inputs (site boundary, optional brief, road layout and stations by type) |
@@ -130,6 +131,8 @@ Height and land use are linked: height responds more to land value for commercia
 | Satellite / modelled | [WSF 3D](https://geoservice.dlr.de/web/datasets/wsf_3d) (90 m) | Global |
 | Satellite / modelled | [3D-GloBFP](https://essd.copernicus.org/articles/16/5357/2024/) (building level, 2020; R² 0.66–0.96 by region) | Global |
 | Satellite / modelled | [Google Open Buildings 2.5D Temporal](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1) (annual 2016–2023, heights capped at 100 m) | Africa, South and South-East Asia, Latin America and the Caribbean – includes Kuala Lumpur, not the Gulf |
+| Satellite / modelled | [GlobalBuildingAtlas](https://zenodo.org/records/18361667) (building level, worldwide; CC BY-NC 4.0) | Benchmark only: ranks Dutch sites less well than the tool's footprint method (0.75 vs 0.80) |
+| Official, sampled | Environment Agency 1 m lidar ([OGL](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb)) | London check, 50 sampled 1 km tiles (pending: service rate-limited) |
 | Partial | [Microsoft building footprints](https://github.com/microsoft/globalmlbuildingfootprints) (heights for a subset only); [Overture buildings](https://docs.overturemaps.org/schema/reference/buildings/building/) `height` / `num_floors`; OpenStreetMap `building:levels` | Patchy, to be measured per city |
 
 ### 7.2 Practice cities: Dubai, Riyadh, Kuala Lumpur
@@ -155,7 +158,7 @@ Height and land use are linked: height responds more to land value for commercia
    - typical and achievable values (50th / 75th percentile) from the spread of spatial cross-validation errors;
    - driver attributions (SHAP), summarised per city and across cities.
 3. **City level:** one level adjustment per city: for cities with official data, from bias-corrected GHSL (as for a data-poor city); for cities whose "actual" density is itself satellite data, from that same data. Nothing else is city-specific.
-4. **Training cities:** one model trained on every city with ground truth (official or satellite). A model trained in one region does not transfer to another (Dutch → Kuala Lumpur R² 0.03), so each region the tool is used in needs training cities from that region.
+4. **Training cities:** one model trained on every city with ground truth (official or satellite/footprint), eight since v0.7.1. Before neighbourhood context was added, a Dutch-trained model did not transfer to Kuala Lumpur (R² 0.03). Accuracy on an unseen city rises from 0.28 (one training city) to 0.40 (seven), mostly within the first three or four, so each region the tool is used in needs a few training cities from that region ([accuracy review 2](accuracy_review_v2.md)).
 4. **Validation:**
    - leave-city-out and spatial-block cross-validation, never random splits ([Ploton et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894));
    - area of applicability for every site ([Meyer & Pebesma 2021](https://arxiv.org/abs/2005.07939));
@@ -211,8 +214,9 @@ Similarity is measured on the standardised drivers, weighted by their importance
 1. **Dutch cities (Amsterdam, Rotterdam, The Hague, Utrecht):** build the pipeline with official heights and land use; run the degradation test.
 2. **Kuala Lumpur:** first practice city; satellite and annual heights; MRT before/after test.
 3. **Dubai and Riyadh:** satellite-only diagnostics; tall-building check.
-4. **Tokyo, New York, Paris:** broaden the common relationship.
-5. **Stream B:** site boundary, road layout and station inputs; scenarios; precedent finder.
+4. **London (v0.7.1):** footprint-based density with official lidar as a check.
+5. **Tokyo, New York, Paris:** broaden the common relationship.
+6. **Stream B:** site boundary, road layout and station inputs; scenarios; precedent finder.
 
 No city-specific modules (local zoning data, timetables, equilibrium models such as the Cities Spatial Model) are added for now.
 
@@ -222,6 +226,7 @@ Free and open-source only. Public-transport timetables (GTFS) were tested in the
 
 ## 14. Open points
 
+- **Main-road density** (Overture trunk / primary / secondary within 800 m): +0.006 R², consistent across cities, and a road-layout lever; adoption to be agreed.
 - **Planning era:** not adopted. It helps with Dutch construction years, but the worldwide proxy (GHS-AGE) adds nothing ([pilot iteration 2](pilot_nl_v2.md), section 7).
 - **Default street layout** for sites without a layout: proposed as the city's median street measures in built-up areas.
 - **Hosting** of the project-testing server (phase 5).
