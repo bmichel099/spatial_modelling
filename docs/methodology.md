@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 0.5 – draft for agreement (19 December 2026)**
+**Version 0.6 – draft for agreement (21 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 0.6 | Simplified ([review](review_literature_v1.md)): one global model with worldwide data only, H3 resolution 9 as the working unit, lean driver set, minimal user inputs (site boundary, optional brief, road layout and stations by type) |
 | 0.5 | Lessons from the Dutch pilot ([iteration 1](pilot_nl_v1.md), [iteration 2](pilot_nl_v2.md)): regularised trees, lever constraints off for now, results only at site/district scale, regional accessibility drivers, planning era proposed as a control |
 
 ---
@@ -33,8 +34,11 @@ It has two streams:
 
 ## 3. Spatial unit and outputs
 
-- **Unit:** H3 resolution 10 hexagons – average area 15,048 m² (about 1.5 ha), average edge 75.9 m, about 66 hexagons per km² (computed with h3-py; see the [H3 resolution table](https://h3geo.org/docs/core-library/restable)). Districts and centres are summarised at resolutions 8–9.
-- **Density outputs per hexagon,** using the [Spacematrix](https://research.chalmers.se/en/publication/543740) vocabulary:
+- **Unit:** H3 resolution 9 hexagons, used for the model, the map and all outputs: average area 105,333 m² (about 10.5 ha; about 9 ha at Dutch latitudes), average edge 200.8 m, roughly 350–400 m across (computed with h3-py; see the [H3 resolution table](https://h3geo.org/docs/core-library/restable)).
+  - Why not resolution 10 (≈1.5 ha)? Single small hexagons are not predictable from location (Dutch pilot: R² 0.05–0.18).
+  - At resolution 9: R² 0.27–0.31 in cities the model has seen, 0.25–0.28 in unseen cities ([review](review_literature_v1.md)).
+  - Why not resolution 8 (≈74 ha)? It is more accurate (0.45–0.49 / 0.34–0.37) but too coarse to show where density goes within a masterplan. Site totals for large sites reach similar accuracy anyway, because they add up many resolution-9 cells.
+- **Density outputs per hexagon** (building data are collected at finer resolution and summed to resolution 9), using the [Spacematrix](https://research.chalmers.se/en/publication/543740) vocabulary:
   - Floor space index (FSI) – gross FAR including streets and open space in the hexagon;
   - Ground space index (GSI) – building coverage;
   - Storeys (L = FSI / GSI) and height in metres.
@@ -47,7 +51,7 @@ It has two streams:
 ### 4.1 Common relationship, city-specific calibration
 
 - **One model learns the common relationship** between density and its drivers from all pilot cities (how density responds to accessibility, transit, street network, centres, land constraints).
-- **Each city gets its own calibration** – its overall density level and the steepness of its gradients – fitted on its own existing building stock.
+- **Each city gets its own level** (how dense the city is overall), set automatically from satellite data (GHSL). There are no city-specific variables, slopes or modules: the same model and the same worldwide data apply to every city.
 - "Expected" therefore means: *what this city's market typically delivers at a location with these characteristics.*
 
 This mirrors standard practice in urban economics, where density and rent gradients are estimated city by city and compared across cities. Liotta et al. find that 100% of 192 cities show the expected negative density gradient, with polycentricity, informality and amenities flattening gradients ([arXiv](https://arxiv.org/abs/2111.02112)); Bertaud & Malpezzi find regulation and natural constraints are the most consistent drivers of how spread out cities are ([paper](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf)). In statistical terms it is a multilevel model: common effects plus city-level intercepts and slopes.
@@ -66,18 +70,31 @@ This mirrors standard practice in urban economics, where density and rent gradie
 
 ## 5. Drivers
 
-Drivers are grouped by who can influence them. Which ones matter most is decided by the data, then each is tagged as fixed, public-investment or masterplan-controlled.
+Only drivers that can be computed for any city from worldwide open data are used: Overture Maps (streets, stops, water, parks) and GHSL (jobs proxy, residents). Public-transport timetables are not used in the core model: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
 
-| Group | Example variables | Influenced by |
+| Group | Variables (14) | Influenced by |
 |---|---|---|
-| City context | GDP per capita, population and growth, share of undevelopable land within 50 km ([Saiz 2010](https://ideas.repec.org/a/oup/qjecon/v125y2010i3p1253-1296..html)), region | Nobody |
-| Position | Straight-line distance to the CBD, terrain, coast | Nobody |
-| Centres | Travel time to the CBD and to the nearest sub-centre; jobs reachable within 30/45 minutes | Partly public investment |
-| Transit | Walking distance to the nearest station by mode (metro/rail, tram, BRT); transit travel time to centres | Public investment |
-| Roads | Car travel time to centres; motorway access; city-scale network integration (space syntax) | Public investment, partly masterplan |
-| Local street structure | Block size, intersection density, local integration and choice (space syntax, several radii) | Masterplan |
-| Mix and amenities | Land-use mix, local centre, schools, parks | Masterplan |
+| Market access | Jobs and residents reachable by car, gravity-weighted (≈7% less weight per minute, as in the [IGC Cities Spatial Model](https://cran.r-project.org/web/packages/IGC.CSM/index.html) defaults); jobs proxy = GHSL non-residential volume, destinations within 2.5 km excluded | Public investment (roads) |
+| Centre | Car travel time and straight-line distance to the city centre | Fixed / public investment |
+| Public transport | Walking distance to the nearest train, metro and tram / light-rail stop; number of stops within 800 m | Public investment |
+| Street network | Local integration (angular, 800 m), junction density (800 m), city-scale choice (NACH, 4.8 km) | **Masterplan** (local) / public (city-scale) |
+| Amenities and constraints | Distance to large water, large parks and motorways | Fixed / masterplan |
 | Excluded | Population density, night lights, shop density, existing building form, land prices | – (outcomes, not drivers) |
+
+**Public-transport types.** Four types are recognised in data and in user input:
+1. Train: national or regional rail.
+2. Metro: grade-separated, including MRT, light metro and monorail.
+3. Tram, light rail or BRT: street-level with priority lanes.
+4. Bus.
+
+Effects differ by type in the literature:
+- commuter-rail stations show larger property-value effects than light rail or metro ([Debrezion, Pels & Rietveld 2007](https://link.springer.com/article/10.1007/s11146-007-9032-z));
+- effects vary with rail type and with how long a line has been open ([Mohammad et al. 2013](https://ideas.repec.org/a/eee/transa/v50y2013icp158-170.html));
+- Seoul's median-lane BRT led owners to replace houses with apartments, with land-price premiums up to 10% within 300 m for homes and over 25% within 150 m for non-residential uses ([Cervero & Kang 2011](https://ideas.repec.org/a/eee/trapol/v18y2011i1p102-116.html)).
+
+In the Dutch data, separate types add no accuracy over one "nearest station" distance (R² 0.32 / 0.26 vs 0.32 / 0.27). The fitted lever sizes still differ (rail +20%, metro and tram +14% for a stop moving from 2 km to 400 m). Types are kept because the cost is low and other cities differ. BRT is hard to identify in Overture/OpenStreetMap, so existing BRT may be under-counted.
+
+**Street layout.** Densities follow movement in the street grid ([Hillier 1996](https://discovery-pp.ucl.ac.uk/id/eprint/1403); [Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). In the Dutch data, removing the street-network measures costs 0.03–0.04 R², and moving local layout from the 25th to the 75th percentile goes with +9% expected FSI. Street grids and density were built together, so this is association, not proof of cause.
 
 **Space syntax.** Normalised angular choice and integration (NACH/NAIN) were designed to compare cities of different size ([Hillier, Yang & Turner 2012](https://discovery.ucl.ac.uk/id/eprint/1389938/)); network centrality combined with built density has been shown to explain pedestrian movement across cities ([Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). Measures are computed consistently for every city on Overture / OpenStreetMap networks (candidate tool: [cityseer](https://arxiv.org/abs/2106.15314); its angular measure to be checked against Depthmap definitions). The practice's internal space syntax models can later be used to check these values and to feed in proposed layouts. Internal data is never committed to this public repository.
 
@@ -128,13 +145,13 @@ Height and land use are linked: height responds more to land value for commercia
 
 ## 8. Models and validation
 
-1. **Baseline:** a multilevel density-gradient regression – log FSI on distance to the CBD and to sub-centres, transit and road accessibility, with city-specific intercepts and slopes.
-2. **Main model:** gradient-boosted trees (LightGBM) on the drivers in section 5, with:
-   - shallow, heavily regularised trees (15 leaves, ≥ 300 hexagons per leaf), which transfer far better between places than deeper trees in the Dutch pilot;
+1. **Baseline:** a density-gradient regression (log FSI on distance to the centre) with a level per city, as the benchmark the main model must beat.
+2. **Main model:** one global gradient-boosted tree model (LightGBM) on the 14 drivers in section 5, fitted at H3 resolution 9, with:
+   - shallow, heavily regularised trees (15 leaves, ≥ 50 sites per leaf), which transfer far better between places than deeper trees in the Dutch pilot;
    - [monotone constraints](https://lightgbm.readthedocs.io/en/latest/Parameters.html#monotone_constraints) on levers kept as an option, but off for now: they did not improve, and sometimes lowered, accuracy in the Dutch pilot;
-   - quantile outputs (25th, 50th, 75th percentiles);
+   - typical and achievable values (50th / 75th percentile) from the spread of spatial cross-validation errors;
    - driver attributions (SHAP), summarised per city and across cities.
-3. **City calibration:** city-specific intercept and gradient adjustments fitted on each city's own stock.
+3. **City level:** one level adjustment per city, from bias-corrected satellite data (GHSL); nothing else is city-specific.
 4. **Validation:**
    - leave-city-out and spatial-block cross-validation, never random splits ([Ploton et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894));
    - area of applicability for every site ([Meyer & Pebesma 2021](https://arxiv.org/abs/2005.07939));
@@ -143,9 +160,15 @@ Height and land use are linked: height responds more to land value for commercia
 
 ## 9. Stream B – project testing
 
-**Inputs:** site boundary; brief (GFA by land use); masterplan layout (streets, blocks, open space, land-use zones); infrastructure (stations, road links).
+**Inputs (kept minimal):**
+1. Site boundary (drawn on the map or uploaded) – required.
+2. Brief: total GFA and main use (residential / office / mixed) – optional, to compare against.
+3. Road layout: proposed street centrelines (GeoJSON, Shapefile or GeoPackage; no attributes needed) – optional.
+4. Stations: points with a type (train / metro / tram-light rail-BRT / bus) – optional.
 
-**Process:** merge the proposed layout and infrastructure with the existing networks; recompute drivers for the site and a surrounding buffer; predict with the city-calibrated model.
+Without a road layout, the site is given a street network typical of the city's built-up areas, so that an empty greenfield site is not treated as unbuildable.
+
+**Process:** replace the streets inside the site with the proposed layout, join it to the existing network, add proposed stations, recompute the drivers for the site and a 3–5 km buffer, and predict. Recomputing street measures needs Python (cityseer) on a small server; it cannot run in a static web page.
 
 **Outputs:**
 - GFA the site sustains in its current context (typical and achievable);
@@ -185,16 +208,19 @@ Similarity is measured on the standardised drivers, weighted by their importance
 2. **Kuala Lumpur:** first practice city; satellite and annual heights; MRT before/after test.
 3. **Dubai and Riyadh:** satellite-only diagnostics; tall-building check.
 4. **Tokyo, New York, Paris:** broaden the common relationship.
-5. **Stream B:** project upload, scenarios, precedent finder.
+5. **Stream B:** site boundary, road layout and station inputs; scenarios; precedent finder.
+
+No city-specific modules (local zoning data, timetables, equilibrium models such as the Cities Spatial Model) are added for now.
 
 ## 13. Tools
 
-Free and open-source only. Public transport timetables come from GTFS feeds copied by the [Mobility Database](https://mobilitydatabase.org) to Google Cloud Storage; copies can be incomplete, so operator coverage on the reference day is checked. Google Earth Engine is free only for non-commercial use ([terms](https://earthengine.google.com/noncommercial)), so data are downloaded directly (GHSL on AWS, Overture on AWS, Google Open Buildings on Google Cloud Storage). Processing in Python (DuckDB, GeoPandas, h3, cityseer, LightGBM). The web app is a static map application hosted free on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages); whether project scenarios can be recomputed in the browser is tested in phase 5.
+Free and open-source only. Public-transport timetables (GTFS) were tested in the Dutch pilot but are not part of the core model. Google Earth Engine is free only for non-commercial use ([terms](https://earthengine.google.com/noncommercial)), so data are downloaded directly (GHSL on AWS, Overture on AWS, Google Open Buildings on Google Cloud Storage). Processing in Python (DuckDB, GeoPandas, h3, cityseer, LightGBM). The city map (Stream A) is a static map application hosted free on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages). Project testing with a road layout needs a small Python server (free hosting options to be confirmed in phase 5).
 
 ## 14. Open points
 
-- **Planning era as a control** (proposed after the Dutch pilot): train on the existing stock with each area's building period as a variable, and predict new neighbourhoods "as built in the current period". It added the most accuracy of any driver set (district R² +0.06).
-- **Scale of use:** single hexagons are not predictable from location (R² 0.1–0.2); report results for sites and districts only.
+- **Planning era:** not adopted. It helps with Dutch construction years, but the worldwide proxy (GHS-AGE) adds nothing ([pilot iteration 2](pilot_nl_v2.md), section 7).
+- **Default street layout** for sites without a layout: proposed as the city's median street measures in built-up areas.
+- **Hosting** of the project-testing server (phase 5).
 
 - Single-use threshold for the main land-use class (proposed 75% of floor area).
 - Format and coverage of the practice's internal space syntax data (on hold).
