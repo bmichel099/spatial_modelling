@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 0.6.1 – draft for agreement (21 December 2026)**
+**Version 0.7 – draft for agreement (21 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 0.7 | Dubai and Riyadh added (footprint-based ground truth); neighbourhood context (density of the surrounding area) added as a driver; accuracy reported by site size ([accuracy review](accuracy_review_v1.md)) |
 | 0.6.1 | Kuala Lumpur added ([write-up](kuala_lumpur_v1.md)): car access and distance to centre measured relative to each city; station distances capped at 5 km; transport types applied consistently (metro includes LRT and monorail); satellite-data cities take their level from their own satellite data; one model trained on all cities with ground truth |
 | 0.6 | Simplified ([review](review_literature_v1.md)): one global model with worldwide data only, H3 resolution 9 as the working unit, lean driver set, minimal user inputs (site boundary, optional brief, road layout and stations by type) |
 | 0.5 | Lessons from the Dutch pilot ([iteration 1](pilot_nl_v1.md), [iteration 2](pilot_nl_v2.md)): regularised trees, lever constraints off for now, results only at site/district scale, regional accessibility drivers, planning era proposed as a control |
@@ -66,15 +67,16 @@ This mirrors standard practice in urban economics, where density and rent gradie
 ### 4.3 Safeguards
 
 1. **City-wide under-building is invisible by design.** A height-capped city looks "normal" against itself ([Bertaud & Brueckner 2005](https://ideas.repec.org/a/eee/regeco/v35y2005i2p109-125.html)). A global "market potential" view ([Jedwab, Barr & Brueckner 2022](https://ideas.repec.org/a/eee/juecon/v132y2022ics0094119022000833.html)) is a possible later layer.
-2. **No coordinates, neighbouring heights or satellite embeddings in the expected model** – a model flexible enough to learn local quirks also learns the under-provision, and the gap disappears.
+2. **No coordinates or satellite embeddings in the expected model.** Since v0.7 the density of the *surrounding area* (0.6–1.4 km, the site and its immediate neighbours excluded) is a driver: it is known context for a new site and the largest accuracy gain. The consequence: gaps now show sites that differ from their surroundings, not whole districts that are under-built compared with the rest of the city.
 3. **A gap is not automatically an opportunity.** Heritage areas, parks, airport safeguarding zones, recent construction and data errors are masked before gaps are flagged.
 
 ## 5. Drivers
 
-Only drivers that can be computed for any city from worldwide open data are used: Overture Maps (streets, stops, water, parks) and GHSL (jobs proxy, residents). Public-transport timetables are not used in the core model: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
+Only drivers that can be computed for any city from worldwide open data are used (15 since v0.7): Overture Maps (streets, stops, water, parks) and GHSL (jobs proxy, residents). Public-transport timetables are not used in the core model: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
 
 | Group | Variables (14) | Influenced by |
 |---|---|---|
+| Surroundings | Density of the surrounding area: mean log FSI of built sites 0.6–1.4 km away (v0.7) | Fixed (existing city) |
 | Market access | Jobs and residents reachable by car, gravity-weighted, relative to the city's median (v0.6.1) (≈7% less weight per minute, as in the [IGC Cities Spatial Model](https://cran.r-project.org/web/packages/IGC.CSM/index.html) defaults); jobs proxy = GHSL non-residential volume, destinations within 2.5 km excluded | Public investment (roads) |
 | Centre | Car travel time (÷ city median) and straight-line distance (÷ city radius) to the city centre | Fixed / public investment |
 | Public transport | Walking distance to the nearest train, metro and tram stop (capped at 5 km: "none nearby"); number of stops within 800 m | Public investment |

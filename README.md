@@ -1,6 +1,6 @@
 # spatial_modelling
 
-**[Open the city map](web/)** – expected vs actual density for Amsterdam, Rotterdam, The Hague, Utrecht and Kuala Lumpur (methodology v0.6.1).
+**[Open the city map](web/)** – expected vs actual density for Amsterdam, Rotterdam, The Hague, Utrecht, Kuala Lumpur, Dubai and Riyadh (methodology v0.7).
 
 Tool to estimate the building density (GFA) a location can sustain, compare it with what exists, and test masterplan briefs against it – on H3 resolution 9 hexagons (about 10 ha).
 
@@ -8,6 +8,7 @@ Tool to estimate the building density (GFA) a location can sustain, compare it w
 - Dutch pilot, first pass: [docs/pilot_nl_v1.md](docs/pilot_nl_v1.md)
 - Dutch pilot, iteration 2 (stronger drivers): [docs/pilot_nl_v2.md](docs/pilot_nl_v2.md)
 - Kuala Lumpur, first test outside the Netherlands: [docs/kuala_lumpur_v1.md](docs/kuala_lumpur_v1.md)
+- Raising accuracy (research, tests) and Dubai / Riyadh: [docs/accuracy_review_v1.md](docs/accuracy_review_v1.md)
 - Critical review against the literature (incl. IGC/LSE Cities Spatial Model): [docs/review_literature_v1.md](docs/review_literature_v1.md)
 
 ## City map (Stream A, methodology v0.6)
@@ -16,4 +17,4 @@ Tool to estimate the building density (GFA) a location can sustain, compare it w
 
 ## Pipeline (Dutch pilot)
 
-Run from `pipeline/` in order: `s01_study_area.py` → `s02_download_official.py` → `s03_ghsl.py` → `s04_overture.py` → `s05_network.py` → `s06_ground_truth.py` → `s09_access.py` → `s07_features.py` → `s10_compare.py` → `s08_model.py`; v0.6: `s11_v06.py` → `s12_web_export.py`. Kuala Lumpur (satellite data): run `s01`, `s03`, `s04`, `s05`, `s06b_truth_satellite.py`, `s09`, `s07` with `CITYSET=kl`, then `s11` and `s12` (s09 needs the national GTFS feed in `data/raw/gtfs/`). Data are written to `data/` (not committed). Requires `pip install -r requirements.txt` and network access to data.3dbag.nl, service.pdok.nl, AWS (GHSL, Overture).
+Run from `pipeline/` in order: `s01_study_area.py` → `s02_download_official.py` → `s03_ghsl.py` → `s04_overture.py` → `s05_network.py` → `s06_ground_truth.py` → `s09_access.py` → `s07_features.py` → `s10_compare.py` → `s08_model.py`; v0.6: `s11_v06.py` → `s12_web_export.py`. Kuala Lumpur (satellite data): run `s01`, `s03`, `s04`, `s05`, `s06b_truth_satellite.py`, `s09`, `s07` with `CITYSET=kl`; Dubai / Riyadh the same with `CITYSET=dxb` / `ruh` and `s06c_truth_footprints.py`; then `s14_context.py`, `s11` and `s12` (s09 needs the national GTFS feed in `data/raw/gtfs/`). Data are written to `data/` (not committed). Requires `pip install -r requirements.txt` and network access to data.3dbag.nl, service.pdok.nl, AWS (GHSL, Overture).

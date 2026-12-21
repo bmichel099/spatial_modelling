@@ -22,9 +22,17 @@ CITIES = {
     "utrecht":   {"name": "Utrecht",   "centre": (5.1214, 52.0907)},   # Domtoren
 }
 
-if CITYSET == "kl":
-    CRS_LOCAL = "EPSG:32647"   # WGS 84 / UTM zone 47N
-    CITIES = {"kuala_lumpur": {"name": "Kuala Lumpur", "centre": (101.6936, 3.1478)}}   # Dataran Merdeka (historic centre)
+# satellite-data city sets: local metric CRS, city centre (historic centre), region box (lon/lat) for car access
+SAT_SETS = {
+    "kl":  dict(crs="EPSG:32647", cities={"kuala_lumpur": {"name": "Kuala Lumpur", "centre": (101.6936, 3.1478)}},   # Dataran Merdeka
+                bbox=(101.15, 2.65, 102.10, 3.60)),
+    "dxb": dict(crs="EPSG:32640", cities={"dubai": {"name": "Dubai", "centre": (55.2990, 25.2635)}},                 # Al Fahidi / Bur Dubai
+                bbox=(54.85, 24.70, 55.80, 25.55)),
+    "ruh": dict(crs="EPSG:32638", cities={"riyadh": {"name": "Riyadh", "centre": (46.7133, 24.6312)}},               # Al Masmak
+                bbox=(46.30, 24.30, 47.15, 25.10)),
+}
+if CITYSET in SAT_SETS:
+    CRS_LOCAL = SAT_SETS[CITYSET]["crs"]; CITIES = SAT_SETS[CITYSET]["cities"]
 
 OVERTURE_RELEASE = "2026-12-16.0"
 OVERTURE_BUCKET = f"overturemaps-us-west-2/release/{OVERTURE_RELEASE}"
@@ -41,8 +49,8 @@ PROXY_HOSTPORT = PROXY.replace("http://", "")
 
 # --- regional accessibility (drivers v2)
 REGION_BBOX = (3.95, 51.75, 5.45, 52.55)          # lon/lat: Randstad incl. Haarlem, Leiden, Schiphol, Almere
-if CITYSET == "kl":
-    REGION_BBOX = (101.15, 2.65, 102.10, 3.60)    # Klang Valley
+if CITYSET in SAT_SETS:
+    REGION_BBOX = SAT_SETS[CITYSET]["bbox"]
 GTFS_ZIP = RAW / "gtfs" / "gtfs-nl.zip" if CITYSET == "nl" else None   # timetables are optional (not in the v0.6 core model)
 GTFS_DATE = 20260609                              # reference weekday (Tuesday 9 June 2026): the only period when
                                                   # GVB, RET and HTM tram/metro data are all present in this feed copy

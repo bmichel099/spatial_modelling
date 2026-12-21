@@ -11,8 +11,10 @@ import json, numpy as np, pandas as pd, geopandas as gpd
 from sklearn.cluster import DBSCAN
 from config import OUT, RAW, CITIES, CRS_LOCAL, DATA
 # every city set shown on the map: (raw folder, output folder, local CRS)
-SETS = [(DATA / "raw", DATA / "out", "EPSG:28992"), (DATA / "raw_kl", DATA / "out_kl", "EPSG:32647")]
-CENTRES = {**{k: [v["name"], v["centre"][0], v["centre"][1]] for k, v in CITIES.items()}, "kuala_lumpur": ["Kuala Lumpur", 101.6936, 3.1478]}
+from config import SAT_SETS
+SETS = [(DATA / "raw", DATA / "out", "EPSG:28992")] + [(DATA / f"raw_{k}", DATA / f"out_{k}", v["crs"]) for k, v in SAT_SETS.items()]
+CENTRES = {**{k: [v["name"], v["centre"][0], v["centre"][1]] for k, v in CITIES.items()},
+           **{k: [v["name"], v["centre"][0], v["centre"][1]] for s_ in SAT_SETS.values() for k, v in s_["cities"].items()}}
 
 WEB = OUT.parents[1] / "web" / "data"
 c = pd.read_parquet(OUT / "v06_cells.parquet")

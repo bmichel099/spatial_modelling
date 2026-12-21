@@ -30,7 +30,10 @@ KW = dict(learning_rate=0.03, n_estimators=400, num_leaves=15, min_child_samples
           colsample_bytree=0.6, reg_lambda=5.0, verbose=-1, n_jobs=4)
 
 from config import DATA
-SETS = {"nl": (DATA / "out", "official"), "kl": (DATA / "out_kl", "satellite")}
+# ground truth kinds: official (3D BAG + BAG), satellite (Google Open Buildings), footprint (Overture footprints with
+# OpenStreetMap floors/heights, else GHSL heights). Satellite and footprint cities are treated the same way.
+SETS = {"nl": (DATA / "out", "official"), "kl": (DATA / "out_kl", "satellite"),
+        "dxb": (DATA / "out_dxb", "satellite"), "ruh": (DATA / "out_ruh", "satellite")}
 USE_COLS = ["gfa_known", "gfa_res", "gfa_office", "gfa_industrial", "gfa_hotel", "gfa_other"]
 def res9(out, truth_kind):
     t = pd.read_parquet(out / "model_table.parquet")
@@ -49,7 +52,7 @@ def res9(out, truth_kind):
                             **{f: (f, "mean") for f in WORLD}).reset_index()
     c["truth"] = truth_kind
     return c
-c = pd.concat([res9(o, k) for o, k in SETS.values() if (o / "model_table.parquet").exists()], ignore_index=True)
+c = pd.concat([res9(o, k) for o, k in SETS.values() if (o / "model_table.parquet").exists() and (o / "network_hex.parquet").exists()], ignore_index=True)
 A = c.cell_area_m2
 c["fsi"] = c.gfa / A; c["gsi"] = (c.foot / A).clip(upper=1); c["storeys"] = np.where(c.foot > 0, c.gfa / c.foot, np.nan)
 c["height"] = np.where(c.foot > 0, c.hw / c.foot, np.nan); c["water"] = c.wa / A; c["parks"] = c.pa / A
@@ -72,6 +75,16 @@ b["rel_t_centre_car"] = b.t_centre_car / med.t_centre_car; b["rel_d_centre"] = b
 # station distances matter at walking / short-ride scale; beyond 5 km = 'no station of this type nearby'. Without the cap,
 # a city with no trams (Kuala Lumpur, Utrecht after its light rail is counted as metro) is identified by its tram distance.
 for k in ("d_rail_m", "d_metro_m", "d_tram_m"): b[k] = b[k].clip(upper=5000)
+# v0.7: neighbourhood context = mean log FSI of built sites 2–4 rings away (≈0.6–1.4 km), the site and its immediate
+# neighbours excluded. For a new edge-of-city neighbourhood this is the known density of the existing surroundings.
+# It raised R² most of all candidates and made the model transfer between countries (docs/accuracy_review_v1.md).
+_ly = dict(zip(b.r9, b.y_))
+def _ring_mean(cell):
+    v = [_ly[x] for k in (2, 3, 4) for x in h3.grid_ring(cell, k) if x in _ly]
+    return float(np.mean(v)) if v else np.nan
+b["ctx_logfsi"] = [_ring_mean(x) for x in b.r9]
+WORLD = WORLD + ["ctx_logfsi"]
+LABEL["ctx_logfsi"] = "density of surrounding area"
 WORLD = [f for f in WORLD if f not in ("log_cma_car", "log_fma_car", "t_centre_car", "d_centre_km")] + ["rel_cma_car", "rel_fma_car", "rel_t_centre_car", "rel_d_centre"]
 LABEL.update({"rel_cma_car": "jobs reachable by car", "rel_fma_car": "residents reachable by car",
               "rel_t_centre_car": "car time to centre", "rel_d_centre": "distance to centre"})
@@ -98,6 +111,14 @@ b["low"], b["typical"], b["achievable"] = np.exp(b.pred + q25), np.exp(b.pred + 
 b["ratio"] = b.fsi / b.typical
 b["gap"] = np.select([b.fsi < b.low, b.fsi > b.achievable], ["below", "above"], "as expected")
 coverage = float(np.mean((b.fsi >= b.low) & (b.fsi <= b.achievable)))
+site_acc = {}
+_sm = float(np.exp(np.var(b.y_ - b.pred) / 2))
+for res, lab in ((9, "10 ha"), (8, "70 ha"), (7, "5 km2")):
+    g = b.assign(pg=np.exp(b.pred) * _sm * b.cell_area_m2, s=[h3.cell_to_parent(x, res) for x in b.r9]).groupby(["city", "s"])[["gfa", "pg", "cell_area_m2"]].sum()
+    g = g[g.cell_area_m2 > 0.5 * h3.average_hexagon_area(res, unit="m^2")]
+    for city, gg in g.groupby(level=0):
+        e = np.abs(gg.pg / gg.gfa - 1)
+        site_acc.setdefault(city, {})[lab] = {"median_abs_error": float(np.median(e)), "within_25pct": float(np.mean(e <= .25)), "n": int(len(gg))}
 
 # ---- validation at res 9: seen city (block CV, above) and unseen city (leave-city-out + satellite level)
 def r2(y, q): return float(1 - np.sum((y - q) ** 2) / np.sum((y - np.mean(y)) ** 2))
@@ -111,10 +132,10 @@ for city in sorted(b.city.unique()):
                  "unseen_city_R2_shape_only": r2(b.y_[i].to_numpy() - b.y_[i].mean(), pu - pu.mean()),
                  "band_coverage": float(np.mean((b.fsi[i] >= b.low[i]) & (b.fsi[i] <= b.achievable[i]))),
                  "truth": b.truth[i].iloc[0]}
-# area of applicability (simplified): sites whose drivers fall outside the 1st–99th percentile range of the
-# official-data cities they would be predicted from
+# area of applicability (simplified): sites whose drivers fall outside the 1st–99th percentile range of the cities
+# the model is trained on (all cities with ground truth)
 aoa = {}
-ref = b[b.truth == "official"]
+ref = b
 lo_, hi_ = ref[WORLD].quantile(.01), ref[WORLD].quantile(.99)
 for city in sorted(b.city.unique()):
     g = b[b.city == city]; out_ = (g[WORLD] < lo_) | (g[WORLD] > hi_)
@@ -134,7 +155,7 @@ for city in sorted(b.city.unique()):
 
 out = c.merge(b[["r9", "low", "typical", "achievable", "ratio", "gap", "drivers", "outside_range"]], on="r9", how="left")
 out.to_parquet(OUT / "v06_cells.parquet", index=False)
-summ = {"cells": int(len(c)), "built_cells": int(len(b)), "band_coverage": coverage, "level": level, "validation": val, "applicability": aoa,
+summ = {"cells": int(len(c)), "built_cells": int(len(b)), "band_coverage": coverage, "level": level, "validation": val, "applicability": aoa, "site_accuracy": site_acc,
         "importance": {LABEL[k]: float(v / imp.sum()) for k, v in imp.items()}, "importance_by_city": imp_city,
         "per_city": {k: {"built_cells": int(len(g)), "median_fsi": float(g.fsi.median()), "median_typical": float(g.typical.median()),
                          "share_below": float((g.gap == "below").mean()), "share_above": float((g.gap == "above").mean()),
