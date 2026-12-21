@@ -1,8 +1,8 @@
 """Step 16 – amenity density (v0.9), for every city set.
 
-Source: Overture places (points of interest). Kept: open places with confidence >= 0.5, sorted into seven groups that
-a masterplanner programmes: shops, food and drink, daily services, health, education, leisure and culture, hotels.
-Offices, business services, industry, transport and religious places are left out.
+Source: Overture places (points of interest). Kept: open places with confidence >= 0.5, sorted into six groups that
+a masterplanner programmes: shops, food and drink, daily services, health, education, leisure and culture. The model
+uses their total. Offices, hotels, business services, industry, transport and religious places are left out.
 Output: <raw>/overture_amenities.parquet (all places in the study area + 3 km), <out>/amenities_r9.parquet
         (H3 res-9 cell, count per group)
 """
@@ -41,9 +41,8 @@ def group(l0, cat):
     if l0 == "health_care": return "health"
     if l0 == "education": return "education" if cat in SCHOOL else None
     if cat in LEISURE: return "leisure"
-    if l0 == "lodging": return "hotels"
     return None
-GROUPS = ["shops", "food", "services", "health", "education", "leisure", "hotels"]
+GROUPS = ["shops", "food", "services", "health", "education", "leisure"]
 for key in only:
     raw, out = SETS[key]; p = pd.read_parquet(raw / "overture_amenities.parquet")
     p = p[(p.conf >= 0.5) & ~p.status.fillna("open").isin(["permanently_closed", "temporarily_closed"])]

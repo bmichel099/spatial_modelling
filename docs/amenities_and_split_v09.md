@@ -20,46 +20,68 @@ Averages over twelve cities. Sites are treated as empty: surroundings come from 
 | Same density as the surroundings | 0.58 | 20% | 15% | 0 |
 | Split model without amenities | 0.64 | 19% | 14% | 0.12 |
 | **Split model with amenities (v0.9)** | **0.70** | **17%** | **12%** | **0.27** |
-| v0.9 in a city it has never seen | 0.69 | 17% | – | 0.24 |
+| City the model has never seen, without amenities | 0.63 | 19% | – | 0.09 |
+| City the model has never seen, with amenities | 0.69 | 17% | – | 0.24 |
 
-- For 80% of 70 ha sites, observed GFA is 0.72 to 1.36 times the prediction.
+- For 80% of 70 ha sites, observed GFA is 0.72 to 1.37 times the prediction.
 - Single 9 ha hexagons: R² 0.49, typical error 28%.
-- **Centres are still under-predicted.** Sites at least twice as dense as their surroundings are predicted at 59% of their observed GFA (53% without amenities).
+- **Centres are still under-predicted.** Sites at least twice as dense as their surroundings are predicted at 58% of their observed GFA (53% without amenities).
 
 | Typical error by city | 9 ha | 70 ha | 5 km² |
 |---|---|---|---|
 | Amsterdam | 29% | 17% | 11% |
-| Rotterdam | 28% | 16% | 9% |
-| The Hague | 23% | 15% | 11% |
-| Utrecht | 26% | 12% | 6% |
-| London | 23% | 13% | 10% |
-| Prague | 38% | 21% | 13% |
-| Dubai | 36% | 22% | 19% |
+| Rotterdam | 28% | 16% | 10% |
+| The Hague | 24% | 15% | 11% |
+| Utrecht | 25% | 12% | 7% |
+| London | 22% | 13% | 10% |
+| Prague | 38% | 22% | 14% |
+| Dubai | 36% | 22% | 20% |
 | Riyadh | 27% | 18% | 13% |
 | Kuala Lumpur | 39% | 24% | 16% |
 | Tokyo | 22% | 15% | 10% |
-| Sydney | 27% | 18% | 15% |
-| New York | 22% | 15% | 13% |
+| Sydney | 28% | 18% | 14% |
+| New York | 23% | 15% | 13% |
 
 Each city's predicted total is set equal to its observed total. The map therefore shows where in a city GFA is higher or lower than predicted, not whether the whole city is.
 
 ## 3. Amenity density
 
-**Measure.** Shops, food and drink, daily services, health, education, leisure and hotels per hectare, over the ~70 ha around each hexagon, relative to the city average. Source: [Overture places](https://docs.overturemaps.org/guides/places/), open places with a confidence of at least 0.5. Offices and business services are left out.
+**Measure.** One total: shops, food and drink, daily services, health, education and leisure per hectare, over the ~70 ha around each hexagon, relative to the city average. Source: [Overture places](https://docs.overturemaps.org/guides/places/), open places with a confidence of at least 0.5. Offices, business services and hotels are left out (agreed 21 December 2026); leaving hotels out does not change accuracy.
 
-- **One number is enough.** Seven separate groups score the same as the total (R² at 70 ha 0.695 and 0.694).
+- **One number is enough.** Six separate groups score the same as the total (R² at 70 ha 0.692 and 0.693).
 - **It is not only the hexagon's own shops.** Leaving the hexagon itself out and counting only its direct neighbours keeps most of the gain (R² at 70 ha 0.67, against 0.63 without amenities and 0.69 with the full measure).
 - **It has to be local.** Amenities 0.6–1.4 km away add nothing.
-- **Coverage differs by country.** Amenities per 10,000 m² of GFA run from 0.35 in Riyadh and 0.7 in Dubai to 4.0 in London. That is mostly a difference in mapping, so counts are only compared within a city.
+- **Coverage differs by country.** Amenities per 10,000 m² of GFA run from 0.3 in Riyadh and 0.6 in Dubai to 3.9 in London. That is mostly a difference in mapping, so counts are only compared within a city.
 
 | Amenities per hectare (~70 ha around a hexagon) | Lower quarter | Middle | Upper quarter | Top tenth |
 |---|---|---|---|---|
-| Amsterdam | 0.4 | 0.9 | 1.8 | 4.3 |
-| London | 0.5 | 1.0 | 2.2 | 4.4 |
-| Kuala Lumpur | 0.2 | 0.6 | 1.5 | 3.0 |
-| Dubai | 0.0 | 0.2 | 0.6 | 1.7 |
+| Amsterdam | 0.4 | 0.9 | 1.8 | 4.2 |
+| London | 0.5 | 1.0 | 2.2 | 4.2 |
+| Kuala Lumpur | 0.2 | 0.6 | 1.4 | 2.9 |
+| Dubai | 0.0 | 0.2 | 0.6 | 1.6 |
 | Riyadh | 0.0 | 0.2 | 0.4 | 0.9 |
-| Tokyo | 0.5 | 1.1 | 2.8 | 7.0 |
+| Tokyo | 0.5 | 1.1 | 2.8 | 6.9 |
+
+**Does it improve accuracy in every city?** 70 ha sites, without and with amenities:
+
+| City | R² | Typical error |
+|---|---|---|
+| Amsterdam | 0.64 → 0.68 | 17% → 17% |
+| Rotterdam | 0.57 → 0.62 | 17% → 16% |
+| The Hague | 0.63 → 0.67 | 15% → 15% |
+| Utrecht | 0.50 → 0.60 | 15% → 12% |
+| London | 0.76 → 0.82 | 16% → 13% |
+| Prague | 0.52 → 0.66 | 27% → 22% |
+| Dubai | 0.60 → 0.66 | 24% → 22% |
+| Riyadh | 0.69 → 0.70 | 17% → 18% |
+| Kuala Lumpur | 0.50 → 0.55 | 25% → 24% |
+| Tokyo | 0.75 → 0.79 | 15% → 15% |
+| Sydney | 0.62 → 0.73 | 22% → 18% |
+| New York | 0.85 → 0.89 | 18% → 15% |
+
+- R² rises in all twelve cities. The typical error falls in ten; it rises slightly in The Hague (14.9% to 15.2%) and Riyadh (16.9% to 18.0%).
+- **Riyadh gains nothing.** It has the thinnest coverage, with an eighth or less of the amenities per floor area mapped in Amsterdam, London or New York. When the model has not seen Riyadh, amenities make it slightly worse (error 17.2% to 18.8%).
+- The gain is measured with the amenities that exist today. For a planned site it holds only if the planned number is realistic.
 
 **How circular is it?** Partly, and the data cannot separate the two directions:
 - Density brings shops: residential development shapes local retail ([CEPR DP16371, Montevideo](https://repec.cepr.org/repec/cpr/ceprdp/DP16371.pdf)), and amenities respond to who lives in an area ([Amsterdam, NBER 32304](https://nber.org/system/files/working_papers/w32304/w32304.pdf)).
@@ -73,13 +95,13 @@ Predicted change in GFA for hexagons in the outer half of each city with no trai
 
 | Change | Amenities held fixed | Amenities left out of the model |
 |---|---|---|
-| Metro station at 400 m | +3% (+2 to +4%) | +17% (+13 to +20%) |
+| Metro station at 400 m | +4% (+2 to +5%) | +17% (+13 to +20%) |
 | Train station at 400 m | 0% (−2 to +1%) | +9% (+5 to +14%) |
 | Tram stop at 400 m | +2% (−2 to +5%) | +6% (+4 to +8%) |
 | Street layout, lower to upper quarter | +8% (+3 to +14%) | +16% (+10 to +25%) |
 | Main roads, lower to upper quarter | −7% (−11 to −4%) | −2% (−6 to 0%) |
 | Amenities doubled | +10% (+7 to +15%) | – |
-| Amenities, lower to upper quarter | +38% (+30 to +47%) | – |
+| Amenities, lower to upper quarter | +37% (+30 to +46%) | – |
 
 - **A station and its amenities cannot be tested separately.** Most of what a station goes with in existing cities runs through the shops and services around it. If a user adds a station and leaves amenities unchanged, the tool shows only the small remainder.
 - **More main road goes with slightly less GFA** once surroundings and amenities are known. One possible reason is that heavy roads take up land.

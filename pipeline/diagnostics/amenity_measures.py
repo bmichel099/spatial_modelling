@@ -23,7 +23,7 @@ fullha=np.array([h3.cell_area(x,"m^2")/1e4 for x in b.r9])
 r1=np.array([ring_sum(x,[1]) for x in b.r9]); b["am_own"]=b.n_all/fullha; b["am_r1"]=r1/(6*fullha); b["am_d1"]=(b.n_all+r1)/(7*fullha)
 b["am_out"]=np.array([ring_sum(x,[2,3,4]) for x in b.r9])/(54*fullha)
 sh1=np.array([ring_sum(x,[0,1],"shops")+ring_sum(x,[0,1],"food") for x in b.r9])
-b["am_div"]=(b[["n_shops","n_food","n_services","n_health","n_education","n_leisure","n_hotels"]]>0).sum(axis=1)
+b["am_div"]=(b[["n_shops","n_food","n_services","n_health","n_education","n_leisure"]]>0).sum(axis=1)
 b["r8"]=[h3.cell_to_parent(x,8) for x in b.r9]; b["r7"]=[h3.cell_to_parent(x,7) for x in b.r9]; b["r6"]=[h3.cell_to_parent(x,6) for x in b.r9]
 cm=b.groupby("city").y_.transform("mean"); b[CTX]=b[CTX].fillna(cm)
 pos={x:i for i,x in enumerate(b.r9)}
@@ -53,7 +53,7 @@ for f in ("am_own","am_d1","am_r1","am_out"):
     m=b.groupby("city").am_own.transform("mean"); b["l"+f]=np.log(b[f]/m+.05)
 b["nb_lam_d1"]=np.log(b.nb_am_own/b.groupby("city").am_own.transform("mean")+.05); b["nb8_lam_d1"]=np.log(b.nb8_am_own/b.groupby("city").am_own.transform("mean")+.05)
 m=b.groupby("city").am_own.transform("mean"); b["lam_site8"]=np.log(b.am_site8/m+.05)
-for g in ["shops","food","services","health","education","leisure","hotels"]:
+for g in ["shops","food","services","health","education","leisure"]:
     b["g_"+g]=np.log(b["n_"+g]/b.groupby("city")["n_"+g].transform("mean").clip(lower=.01)+.1)
 b["lam_rel"]=b.lam_d1-b.nb_lam_d1; b["lam8_rel"]=b.lam_d1-b.nb8_lam_d1
 REL=[]
@@ -61,7 +61,7 @@ for f in SITE:
     b["rel_nb_"+f]=b[f]-b["nb_"+f]; b["rel8_nb_"+f]=b[f]-b["nb8_"+f]; REL.append("rel_nb_"+f)
 V={ # name: (split?, columns)
  "direct v0.8":(0,SITE+[CTX]), "split":(1,SITE+[CTX]+REL), "split no rel":(1,SITE+[CTX]),
- "split + own":(1,SITE+[CTX]+REL+["lam_own"]), "split + own groups":(1,SITE+[CTX]+REL+["g_"+g for g in ["shops","food","services","health","education","leisure","hotels"]]),
+ "split + own":(1,SITE+[CTX]+REL+["lam_own"]), "split + own groups":(1,SITE+[CTX]+REL+["g_"+g for g in ["shops","food","services","health","education","leisure"]]),
  "split + 70ha":(1,SITE+[CTX]+REL+["lam_d1"]), "split + 70ha + rel":(1,SITE+[CTX]+REL+["lam_d1","lam_rel"]), "split + neighbours only":(1,SITE+[CTX]+REL+["lam_r1"]), "split + outside only":(1,SITE+[CTX]+REL+["lam_out"]),
  "split + own + 70ha":(1,SITE+[CTX]+REL+["lam_own","lam_d1"]), "split + site total":(1,SITE+[CTX]+REL+["lam_site8"]),"direct + 70ha":(0,SITE+[CTX,"lam_d1"]),
 }

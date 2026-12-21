@@ -84,7 +84,7 @@ Only drivers that can be computed for any city from worldwide open data are used
 | Public transport | Walking distance to the nearest train, metro and tram stop (capped at 5 km: "none nearby"); number of stops within 800 m | Public investment |
 | Street network | Local integration (angular, 800 m), junction density (800 m), city-scale choice (NACH, 4.8 km) | **Masterplan** (local) / public (city-scale) |
 | Main roads (v0.8) | Length of trunk, primary and secondary roads per km² within 800 m; distance to the nearest one (capped at 5 km) | **Masterplan** / public investment |
-| Amenities (v0.9) | Shops, food and drink, daily services, health, education, leisure and hotels per hectare over the ~70 ha around the hexagon, relative to the city average | **Masterplan** (also partly an outcome of density) |
+| Amenities (v0.9) | Shops, food and drink, daily services, health, education and leisure per hectare (offices and hotels not counted) over the ~70 ha around the hexagon, relative to the city average | **Masterplan** (also partly an outcome of density) |
 | Setting | Distance to large water, large parks and motorways | Fixed / masterplan |
 | Excluded | Population density, night lights, existing building form, land prices | – (outcomes, not drivers) |
 
@@ -177,7 +177,7 @@ Height and land use are linked: height responds more to land value for commercia
 2. Brief: total GFA and main use (residential / office / mixed) – optional, to compare against.
 3. Road layout: proposed street centrelines (GeoJSON, Shapefile or GeoPackage; no attributes needed) – optional.
 4. Stations: points with a type (train / metro / tram-light rail-BRT / bus) – optional.
-5. Amenities: planned number per hectare (shops, food and drink, services, health, education, leisure, hotels) – optional (v0.9).
+5. Amenities: one total number per hectare (shops, food and drink, services, health, education and leisure together; no offices or hotels) – optional (v0.9).
 
 Stations and amenities are entered together: in existing cities most of what goes with a station runs through the shops and services around it, so a station without amenities shows almost no uplift ([v0.9 write-up](amenities_and_split_v09.md), section 4).
 

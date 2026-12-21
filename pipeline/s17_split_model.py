@@ -6,15 +6,15 @@
    all cities.
 2. Uplift: LightGBM on what the baseline leaves unexplained, using public transport, streets, main roads, location and
    amenity density – each as its own value and as the difference from the surroundings.
-   Amenity density = shops, food and drink, daily services, health, education, leisure and hotels per hectare over the
-   ~70 ha around the hexagon (s16_amenities.py), relative to the city average because map coverage differs by country.
+   Amenity density = shops, food and drink, daily services, health, education and leisure per hectare (no offices or
+   hotels) over the ~70 ha around the hexagon (s16_amenities.py), relative to the city average because map coverage differs by country.
    The model may not lower the prediction when amenities rise.
 3. Level: each city's predicted total equals its observed total, so differences show where a city is denser or less dense
    than its conditions suggest.
 Predictions are out of fold (5 folds on ~36 km2 areas, H3 res 6): no hexagon is predicted by a model that saw its area.
 Accuracy for sites is measured as if the site were empty: surroundings are taken from outside the whole site.
 Outputs: data/out/v09_cells.parquet, data/out/v09_summary.json
-Run: python3 s17_split_model.py   (about 3 minutes, 4 cores)
+Run: python3 s17_split_model.py   (about 2 minutes, 4 cores)
 """
 import json, warnings, numpy as np, pandas as pd, lightgbm as lgb, h3
 from concurrent.futures import ProcessPoolExecutor
@@ -73,7 +73,7 @@ def fit_predict(job):
     return be, out, (m.predict(b.loc[te, cols], pred_contrib=True) if contrib else None)
 rng = np.random.default_rng(0); fold = b.r6.map({k: i % 5 for i, k in enumerate(rng.permutation(b.r6.unique()))}).to_numpy()
 cities = sorted(b.city.unique()); code = b.city.to_numpy()
-jobs = [(fold == k, (0, 8, 7), True, False, 1) for k in range(5)] + [(fold == k, (0, 8, 7), False, True, 1) for k in range(5)] + [(code == k, (0, 8), False, False, 1) for k in cities]
+jobs = [(fold == k, (0, 8, 7), True, False, 1) for k in range(5)] + [(fold == k, (0, 8, 7), False, True, 1) for k in range(5)] + [(code == k, (0, 8), False, skip, 1) for skip in (False, True) for k in cities]
 if __name__ == "__main__":
     with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex: res = list(ex.map(fit_predict, jobs))
     def gather(js, rs, r_):
@@ -108,9 +108,11 @@ if __name__ == "__main__":
     for tag, js, rs in (("model", jobs[:5], res[:5]), ("without amenities", jobs[5:10], res[5:10])):
         for r_, unit, lab in ((0, "r9", "9 ha"), (8, "r8", "70 ha"), (7, "r7", "5 km2")): acc.setdefault(tag, {})[lab] = score(sum(gather(js, rs, r_)), r_, unit)
     for r_, unit, lab in ((0, "r9", "9 ha"), (8, "r8", "70 ha"), (7, "r7", "5 km2")): acc.setdefault("surroundings only", {})[lab] = score(b[f"ctx{r_}" if r_ else CTX].to_numpy(), r_, unit)
-    for r_, unit, lab in ((0, "r9", "9 ha"), (8, "r8", "70 ha")): acc.setdefault("unseen city", {})[lab] = score(sum(gather(jobs[10:], res[10:], r_)), r_, unit)
+    for r_, unit, lab in ((0, "r9", "9 ha"), (8, "r8", "70 ha")): 
+        for tag, i in (("unseen city", 10), ("unseen city, without amenities", 10 + len(cities))):
+            js, rs = jobs[i:i + len(cities)], res[i:i + len(cities)]; acc.setdefault(tag, {})[lab] = score(sum(gather(js, rs, r_)), r_, unit)
     for k, v in acc.items():
-        for l, z in v.items(): print(f"{k:18s} {l:6s} R2 {z['mean']['r2']:.3f} error {z['mean']['median_error']:.3f} within25 {z['mean']['within_25pct']:.2f} uplift R2 {z['uplift_r2']:.3f} obs/pred 10-90% {z['obs_over_pred_10_90']} centres pred/obs {z['centres_pred_over_obs']:.2f} n={z['n']}")
+        for l, z in v.items(): print(f"{k:31s} {l:6s} R2 {z['mean']['r2']:.3f} error {z['mean']['median_error']:.3f} within25 {z['mean']['within_25pct']:.2f} uplift R2 {z['uplift_r2']:.3f} obs/pred 10-90% {z['obs_over_pred_10_90']} centres pred/obs {z['centres_pred_over_obs']:.2f} n={z['n']}")
     share = lg.abs().mean(); share = (share / share.sum()).round(3).to_dict(); print("slope", [round(x[0], 3) for x in res[:5]], "uplift shares", share)
     share_city = {k: (lambda s: (s / s.sum()).round(3).to_dict())(lg[code == k].abs().mean()) for k in cities}
 
