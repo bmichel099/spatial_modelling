@@ -7,6 +7,10 @@ Tool to estimate the building density (GFA) a location can sustain, compare it w
 - Dutch pilot, iteration 2 (stronger drivers): [docs/pilot_nl_v2.md](docs/pilot_nl_v2.md)
 - Critical review against the literature (incl. IGC/LSE Cities Spatial Model): [docs/review_literature_v1.md](docs/review_literature_v1.md)
 
+## City map (Stream A, methodology v0.6)
+
+`web/index.html` with `web/data/*.json`: hexagon map (H3 resolution 9) of actual vs expected density for the four Dutch cities. Rebuild the data with `pipeline/s11_v06.py` then `pipeline/s12_web_export.py`; serve the `web/` folder with any static web server (e.g. GitHub Pages).
+
 ## Pipeline (Dutch pilot)
 
-Run from `pipeline/` in order: `s01_study_area.py` → `s02_download_official.py` → `s03_ghsl.py` → `s04_overture.py` → `s05_network.py` → `s06_ground_truth.py` → `s09_access.py` → `s07_features.py` → `s10_compare.py` → `s08_model.py` (s09 needs the national GTFS feed in `data/raw/gtfs/`). Data are written to `data/` (not committed). Requires `pip install -r requirements.txt` and network access to data.3dbag.nl, service.pdok.nl, AWS (GHSL, Overture).
+Run from `pipeline/` in order: `s01_study_area.py` → `s02_download_official.py` → `s03_ghsl.py` → `s04_overture.py` → `s05_network.py` → `s06_ground_truth.py` → `s09_access.py` → `s07_features.py` → `s10_compare.py` → `s08_model.py`; v0.6: `s11_v06.py` → `s12_web_export.py` (s09 needs the national GTFS feed in `data/raw/gtfs/`). Data are written to `data/` (not committed). Requires `pip install -r requirements.txt` and network access to data.3dbag.nl, service.pdok.nl, AWS (GHSL, Overture).

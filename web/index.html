@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expected density map</title>
+<meta name="claude:search" content="An interactive map of four Dutch cities divided into hexagons of about 9 hectares, comparing the building density (floor space index) each location has with the density its location would typically support. Switch between actual density, expected density, actual versus expected and main land use, and hover a hexagon to see its values and the drivers behind them. A density model explorer, urban analytics map and planning diagnostics tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--ink2:light-dark(#5b6470,#9aa3ad);
+--line:light-dark(#e3e6ea,#2a3038);--panel:light-dark(#f6f7f9,#161b22);--slab:#ffd84a;--slabink:#101418;
+--water:light-dark(#dbe7f0,#1b2a36);--unbuilt:light-dark(#eceef1,#20262d);--station:light-dark(#101418,#eef1f4);
+--s0:light-dark(#cce3fd,#0e3d7e);--s1:light-dark(#9dc8f7,#0f4a96);--s2:light-dark(#6aabf1,#1757ac);--s3:light-dark(#338ced,#1b64be);
+--s4:light-dark(#257de0,#2370cd);--s5:light-dark(#1b64be,#338ced);--s6:light-dark(#0f4a96,#6aabf1);--s7:light-dark(#0e3d7e,#b6d5f8);
+--d0:light-dark(#b3262b,#eb6263);--d1:light-dark(#f09a9a,#7a3436);--d2:light-dark(#e3e3e3,#3a3f46);--d3:light-dark(#84b9f3,#1757ac);--d4:light-dark(#1b64be,#6aabf1);
+--u0:light-dark(#257de0,#338ced);--u1:light-dark(#f47230,#e76624);--u2:light-dark(#00b894,#00a888);--u3:light-dark(#9a9ea5,#6b7078)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.08;margin:6px 0 10px;font-weight:700;max-width:22ch}
+h2{font-size:22px;line-height:1.2;margin:0 0 12px}
+p{margin:0 0 12px;max-width:70ch}
+.sub{color:var(--ink2);font-size:16px}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin:14px 0 16px;align-items:stretch}
+.fig{display:flex;flex-direction:column;justify-content:center}
+.fig b{font-size:26px;line-height:1.1}
+.fig span{font-size:13px;color:var(--ink2);max-width:22ch}
+.fig.key{background:var(--slab);color:var(--slabink);padding:10px 14px;border-radius:4px}
+.fig.key span{color:var(--slabink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid #257de0;outline-offset:2px}
+label.tog{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
+label.tog input{width:20px;height:20px}
+.mapwrap{position:relative;height:min(64vh,640px);min-height:380px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);touch-action:none}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas.drag{cursor:grabbing}
+.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;font:600 20px Manrope,system-ui,sans-serif;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.legend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:calc(100% - 80px)}
+.legend .t{font-weight:600;margin-bottom:4px}
+.legend .row{display:flex;flex-wrap:wrap;gap:4px 10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.14);width:270px;display:none}
+.tip b{font-size:14px}
+.tip .k{color:var(--ink2)}
+.tip ul{margin:4px 0 0;padding-left:16px}
+.status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:15px;pointer-events:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink2)}
+.drv{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.2em;gap:6px 10px;align-items:center;font-size:14px}
+.drv .b{height:14px;border-radius:0 4px 4px 0;background:var(--s4)}
+.drv .v{text-align:right;font-variant-numeric:tabular-nums}
+.grp{font-weight:600;margin:12px 0 6px;font-size:14px}
+.notes{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;font-size:15px}
+.notes li{margin-bottom:6px;max-width:80ch}
+a{color:light-dark(#1b64be,#84b9f3)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <p class="sub">Expected density map · Amsterdam, Rotterdam, The Hague, Utrecht · methodology v0.6</p>
+  <h1 id="headline">Public transport and street layout drive nearly two-thirds of what location says about density</h1>
+  <p class="sub">Each hexagon (about 9 ha) compares the floor space built per unit of land with what one worldwide model expects for a location like it. Location explains about a third of the differences between sites, so read gaps as prompts to look closer, not as verdicts.</p>
+  <div class="figs" id="figs"></div>
+
+  <div class="bar">
+    <div class="seg" id="cities" role="group" aria-label="City"></div>
+    <div class="seg" id="layers" role="group" aria-label="Map layer"></div>
+    <label class="tog"><input type="checkbox" id="showStations" checked> Train and metro stations</label>
+  </div>
+
+  <div class="mapwrap" id="wrap">
+    <canvas id="map" aria-label="Hexagon map of the selected city"></canvas>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit city" style="font-size:14px">Fit</button></div>
+    <div class="legend" id="legend"></div>
+    <div class="tip" id="tip"></div>
+    <div class="status" id="status">Loading map data…</div>
+  </div>
+
+  <div class="cols">
+    <section>
+      <h2 id="cityTableTitle">Actual vs expected by city</h2>
+      <table class="stack" id="cityTable">
+        <thead><tr><th>City</th><th>Built sites</th><th>Median actual FSI</th><th>Median expected FSI</th><th>Below range</th><th>Above range</th><th>Accuracy (R², unseen city)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="sub" style="margin-top:10px">FSI = floor area ÷ land area of the hexagon (streets and open space included). "Below / above range" = actual density outside the typical–achievable range (25th–75th percentile of expected).</p>
+    </section>
+    <section>
+      <h2>What drives expected density</h2>
+      <div id="drivers"></div>
+      <p class="sub" style="margin-top:10px">Share of the model's attributions (mean absolute SHAP value). These are associations learned from existing cities, not proven causes.</p>
+    </section>
+  </div>
+
+  <section class="notes">
+    <h2>How to read this</h2>
+    <ul>
+      <li><b>Actual density</b> comes from official building data: heights and footprints from <a href="https://3dbag.nl">3D BAG</a>, floor area and use from the national building register (BAG, via PDOK).</li>
+      <li><b>Expected density</b> comes from one model that uses only data available for any city in the world: street network and stops from <a href="https://docs.overturemaps.org">Overture Maps</a>, jobs and residents from the <a href="https://human-settlement.emergency.copernicus.eu">Global Human Settlement Layer</a>. Each hexagon is predicted by a model that did not see its own 2 km area; each city's overall level is set from satellite data, as it would be for a city without official data.</li>
+      <li><b>Typical</b> is the middle of what comparable locations have; <b>achievable</b> is what the better quarter of comparable locations reach.</li>
+      <li><b>Not judged:</b> hexagons that are mostly water or park, or have under 5% building coverage, are shown in light grey.</li>
+      <li><b>Caveats:</b> regulation, heritage and the era an area was built in are not in the model; a hexagon far below its expected range may be a protected historic area rather than an opportunity. Each city's overall level comes from satellite data, which sets Rotterdam somewhat high, so Rotterdam shows more sites below range.</li>
+      <li>Method and tests: <a href="https://github.com/bmichel099/spatial_modelling/blob/claude/affectionate-brown-dc0iy8/docs/methodology.md">methodology v0.6</a> and <a href="https://github.com/bmichel099/spatial_modelling/blob/claude/affectionate-brown-dc0iy8/docs/review_literature_v1.md">literature review</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+{
+const CITY_NAMES = {amsterdam: "Amsterdam", rotterdam: "Rotterdam", den_haag: "The Hague", utrecht: "Utrecht"};
+const HASH = {amsterdam: "amsterdam", rotterdam: "rotterdam", den_haag: "the-hague", utrecht: "utrecht"};
+const LAYERS = [["actual", "Actual density"], ["typical", "Expected (typical)"], ["gap", "Actual vs expected"], ["use", "Main land use"]];
+const FSI_BREAKS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
+const FSI_LABELS = ["< 0.25", "0.25–0.5", "0.5–0.75", "0.75–1", "1–1.5", "1.5–2", "2–3", "> 3"];
+const GAP_CLASSES = [["well below (< ½ of typical)", "--d0"], ["below range", "--d1"], ["within range", "--d2"], ["above range", "--d3"], ["well above (> 2× typical)", "--d4"]];
+const USE_CLASSES = [["residential", "Residential", "--u0"], ["mixed", "Mixed use", "--u1"], ["office", "Office", "--u2"], ["other", "Industrial and other", "--u3"]];
+const DRIVER_GROUPS = [
+  ["Public transport", ["stops within 800 m", "distance to tram stop", "distance to train station", "distance to metro"]],
+  ["Street layout", ["local street integration", "junction density", "city-scale street choice"]],
+  ["Centre and access", ["distance to centre", "car time to centre", "jobs reachable by car", "residents reachable by car"]],
+  ["Amenities and constraints", ["distance to park", "distance to motorway", "distance to water"]]];
+const DRIVER_LABEL = {log_cma_car: "jobs reachable by car", log_fma_car: "residents reachable by car", t_centre_car: "car time to centre",
+  d_centre_km: "distance to centre", d_rail_m: "distance to train station", d_metro_m: "distance to metro", d_tram_m: "distance to tram stop",
+  stops_800: "stops within 800 m", nach_4800: "city-scale street choice", integ_800: "local street integration",
+  node_density_800: "junction density", d_water_km: "distance to water", d_park_km: "distance to park", d_motorway_km: "distance to motorway"};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fmt = (v, d = 2) => v == null ? "–" : Number(v).toFixed(d);
+const pct = v => Math.round(v * 100) + "%";
+const canvas = $("map"), ctx = canvas.getContext("2d"), wrap = $("wrap"), tip = $("tip");
+let cells = [], geom = [], context = null, summary = null;
+let city = "amsterdam", layer = "gap", showStations = true;
+let view = {s: 1, tx: 0, ty: 0}, colors = {}, cityIdx = [], grid = new Map(), cellR = 0;
+
+const mx = lon => lon * Math.PI / 180;
+const my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+const toScreen = (lon, lat) => [mx(lon) * view.s + view.tx, -my(lat) * view.s + view.ty];
+
+const probe = document.createElement("span"); probe.style.display = "none"; document.body.appendChild(probe);
+function readColors() {
+  // custom properties hold light-dark(...) text; resolve each through a real colour property for the active theme
+  const names = ["--water", "--unbuilt", "--station", "--line", "--bg", "--ink"].concat([0,1,2,3,4,5,6,7].map(i => "--s" + i), [0,1,2,3,4].map(i => "--d" + i), [0,1,2,3].map(i => "--u" + i));
+  for (const n of names) { probe.style.color = `var(${n})`; colors[n] = getComputedStyle(probe).color; }
+}
+
+function fsiColor(v) { let i = 0; while (i < FSI_BREAKS.length && v >= FSI_BREAKS[i]) i++; return colors["--s" + i]; }
+function gapIndex(c) {
+  const [fsi, typ, low, ach] = [c[2], c[3], c[4], c[5]];
+  if (fsi < 0.5 * typ) return 0; if (fsi < low) return 1; if (fsi > 2 * typ) return 4; if (fsi > ach) return 3; return 2;
+}
+function fill(c) {
+  if (c[3] == null) return colors["--unbuilt"];
+  if (layer === "actual") return fsiColor(c[2]);
+  if (layer === "typical") return fsiColor(c[3]);
+  if (layer === "gap") return colors[GAP_CLASSES[gapIndex(c)][1]];
+  const u = c[9]; const k = u === "residential" ? 0 : u === "mixed" ? 1 : u === "office" ? 2 : 3;
+  return colors[USE_CLASSES[k][2]];
+}
+
+function resize() {
+  const r = wrap.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
+}
+
+function fit() {
+  const idx = cityIdx; if (!idx.length) return;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const i of idx) { const g = geom[i]; for (let k = 0; k < 12; k += 2) { const x = mx(g[k]), y = my(g[k + 1]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  const r = wrap.getBoundingClientRect();
+  view.s = 0.94 * Math.min(r.width / (x1 - x0), r.height / (y1 - y0));
+  view.tx = r.width / 2 - view.s * (x0 + x1) / 2; view.ty = r.height / 2 + view.s * (y0 + y1) / 2;
+  draw();
+}
+
+function drawPoly(rings) {
+  ctx.beginPath();
+  for (const ring of rings) { ring.forEach(([lo, la], k) => { const [x, y] = toScreen(lo, la); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
+  ctx.fill("evenodd");
+}
+
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function render() {
+  const r = wrap.getBoundingClientRect();
+  ctx.clearRect(0, 0, r.width, r.height);
+  if (!cells.length) return;
+  ctx.fillStyle = colors["--water"];
+  for (const p of context.water) drawPoly(p);
+  ctx.lineWidth = 1; ctx.strokeStyle = colors["--bg"];
+  for (const i of cityIdx) {
+    const g = geom[i]; ctx.beginPath();
+    for (let k = 0; k < 12; k += 2) { const [x, y] = toScreen(g[k], g[k + 1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.closePath(); ctx.fillStyle = fill(cells[i]); ctx.fill();
+    if (view.s > 400000) ctx.stroke();
+  }
+  if (showStations) {
+    for (const [m, lo, la] of context.stations) {
+      const [x, y] = toScreen(lo, la); if (x < -10 || y < -10 || x > r.width + 10 || y > r.height + 10) continue;
+      ctx.beginPath(); ctx.arc(x, y, m === "rail" ? 4.5 : 3.2, 0, 2 * Math.PI);
+      ctx.fillStyle = m === "rail" ? colors["--station"] : colors["--bg"]; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = m === "rail" ? colors["--bg"] : colors["--station"]; ctx.stroke();
+    }
+  }
+}
+
+function buildIndex() {
+  cityIdx = []; grid = new Map();
+  cells.forEach((c, i) => { if (c[1] === city) cityIdx.push(i); });
+  const g0 = geom[cityIdx[0]]; cellR = Math.hypot(mx(g0[0]) - mx(g0[6]), my(g0[1]) - my(g0[7])) / 2;
+  const sz = cellR * 2;
+  for (const i of cityIdx) {
+    const g = geom[i]; let x = 0, y = 0; for (let k = 0; k < 12; k += 2) { x += mx(g[k]); y += my(g[k + 1]); }
+    x /= 6; y /= 6; const key = Math.floor(x / sz) + ":" + Math.floor(y / sz);
+    if (!grid.has(key)) grid.set(key, []); grid.get(key).push([i, x, y]);
+  }
+}
+function pick(px, py) {
+  const x = (px - view.tx) / view.s, y = -(py - view.ty) / view.s, sz = cellR * 2;
+  const gx = Math.floor(x / sz), gy = Math.floor(y / sz); let best = -1, bd = Infinity;
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [i, cx, cy] of grid.get((gx + a) + ":" + (gy + b)) || []) {
+    const d = Math.hypot(cx - x, cy - y); if (d < bd) { bd = d; best = i; } }
+  return bd <= cellR * 1.05 ? best : -1;
+}
+
+function tipHtml(c) {
+  const name = esc(CITY_NAMES[c[1]]);
+  if (c[3] == null) return `<b>${name}</b><br><span class="k">Not judged:</span> ${esc(c[12] || "")}<br><span class="k">Actual FSI</span> ${fmt(c[2])}`;
+  const useName = {residential: "Residential", mixed: "Mixed use", office: "Office", industrial: "Industrial", other: "Other non-residential", none: "Unknown"}[c[9]] || esc(c[9]);
+  const drivers = (c[11] || []).map(([k, v]) => `<li>${esc(DRIVER_LABEL[k] || k)} ${v >= 0 ? "raises" : "lowers"} it</li>`).join("");
+  return `<b>${name}</b> · ${GAP_CLASSES[gapIndex(c)][0]}<br>
+    <span class="k">Actual FSI</span> <b>${fmt(c[2])}</b> &nbsp; <span class="k">Expected</span> <b>${fmt(c[3])}</b> (range ${fmt(c[4])}–${fmt(c[5])})<br>
+    <span class="k">Coverage</span> ${pct(c[6])} &nbsp; <span class="k">Storeys</span> ${fmt(c[7], 1)} &nbsp; <span class="k">Height</span> ${fmt(c[8], 0)} m<br>
+    <span class="k">Main use</span> ${useName}<br><span class="k">Strongest drivers of the expected value:</span><ul>${drivers}</ul>`;
+}
+
+function legend() {
+  let t, rows;
+  if (layer === "actual" || layer === "typical") {
+    t = layer === "actual" ? "Actual density (FSI)" : "Expected density, typical (FSI)";
+    rows = FSI_LABELS.map((l, i) => `<span><i style="background:${colors["--s" + i]}"></i>${l}</span>`).join("");
+  } else if (layer === "gap") {
+    t = "Actual vs expected density"; rows = GAP_CLASSES.map(([l, v]) => `<span><i style="background:${colors[v]}"></i>${l}</span>`).join("");
+  } else {
+    t = "Main land use (≥ 75% of floor area, else mixed)"; rows = USE_CLASSES.map(([, l, v]) => `<span><i style="background:${colors[v]}"></i>${l}</span>`).join("");
+  }
+  rows += `<span><i style="background:${colors["--unbuilt"]}"></i>not judged</span>`;
+  $("legend").innerHTML = `<div class="t">${t}</div><div class="row">${rows}</div>`;
+}
+
+function setCity(k, push = true) {
+  city = k; buildIndex(); fit(); tip.style.display = "none";
+  for (const b of $("cities").children) b.setAttribute("aria-pressed", b.dataset.k === k);
+  if (push && location.hash !== "#" + HASH[k]) history.replaceState(null, "", "#" + HASH[k]);
+}
+function setLayer(k) { layer = k; for (const b of $("layers").children) b.setAttribute("aria-pressed", b.dataset.k === k); legend(); draw(); }
+
+function renderStatic() {
+  const v = summary.validation, pc = summary.per_city, imp = summary.importance;
+  const seen = Object.values(v).map(x => x.seen_city_R2), un = Object.values(v).map(x => x.unseen_city_R2);
+  const rng = a => `${Math.min(...a).toFixed(2)}–${Math.max(...a).toFixed(2)}`;
+  const groupShare = DRIVER_GROUPS.map(([g, ks]) => [g, ks.reduce((s, k) => s + (imp[k] || 0), 0)]);
+  const ptStreet = groupShare[0][1] + groupShare[1][1];
+  $("headline").textContent = ptStreet >= 0.6 && ptStreet < 0.7 ? "Public transport and street layout drive nearly two-thirds of what location says about density"
+    : `Public transport and street layout drive ${Math.round(ptStreet * 100)}% of what location says about density`;
+  $("figs").innerHTML = [
+    [`${(summary.built_cells).toLocaleString("en-GB")}`, "built sites of about 9 ha in four cities", false],
+    [`${Math.round(groupShare[0][1] * 100)}% · ${Math.round(groupShare[1][1] * 100)}%`, "of the model's attributions: public transport · street layout", true],
+    [rng(seen), "accuracy (R²) in cities the model has seen", false],
+    [rng(un), "accuracy (R²) in an unseen city", false],
+    [pct(summary.band_coverage), "of sites fall in their typical–achievable range, as designed", false]
+  ].map(([b, s, k]) => `<div class="fig${k ? " key" : ""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+  const heads = [...$("cityTable").querySelectorAll("th")].map(th => th.textContent);
+  $("cityTable").querySelector("tbody").innerHTML = Object.keys(CITY_NAMES).map(k => "<tr>" + [CITY_NAMES[k], pc[k].built_cells.toLocaleString("en-GB"),
+    fmt(pc[k].median_fsi), fmt(pc[k].median_typical), pct(pc[k].share_below), pct(pc[k].share_above), fmt(v[k].unseen_city_R2)]
+    .map((x, j) => `<td data-l="${esc(heads[j])}">${esc(x)}</td>`).join("") + "</tr>").join("");
+  const max = Math.max(...Object.values(imp));
+  $("drivers").innerHTML = DRIVER_GROUPS.map(([g, ks], gi) => `<div class="grp">${g} · ${Math.round(groupShare[gi][1] * 100)}%</div><div class="drv">` +
+    ks.map(k => `<span>${k[0].toUpperCase() + k.slice(1)}</span><div class="b" style="width:${(100 * imp[k] / max).toFixed(1)}%"></div><span class="v">${Math.round(imp[k] * 100)}%</span>`).join("") + "</div>").join("");
+}
+
+// ---- interaction
+let drag = null; const pts = new Map();
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); drag = {x: e.offsetX, y: e.offsetY, tx: view.tx, ty: view.ty, moved: false}; canvas.classList.add("drag"); });
+canvas.addEventListener("pointermove", e => {
+  if (pts.has(e.pointerId) && pts.size === 2) {
+    const [a, b] = [...pts.values()]; const d0 = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    pts.set(e.pointerId, [e.offsetX, e.offsetY]); const [c, d] = [...pts.values()]; const d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
+    if (d0 > 0) zoomAt((c[0] + d[0]) / 2, (c[1] + d[1]) / 2, d1 / d0); return;
+  }
+  if (drag && pts.has(e.pointerId)) {
+    pts.set(e.pointerId, [e.offsetX, e.offsetY]);
+    const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    view.tx = drag.tx + dx; view.ty = drag.ty + dy; tip.style.display = "none"; draw(); return;
+  }
+  hover(e.offsetX, e.offsetY);
+});
+const end = e => { pts.delete(e.pointerId); if (drag && !drag.moved && e.type === "pointerup") hover(e.offsetX, e.offsetY); if (!pts.size) { drag = null; canvas.classList.remove("drag"); } };
+canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+canvas.addEventListener("pointerleave", () => { if (!drag) tip.style.display = "none"; });
+canvas.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, {passive: false});
+function zoomAt(x, y, f) { view.tx = x - (x - view.tx) * f; view.ty = y - (y - view.ty) * f; view.s *= f; draw(); }
+function hover(x, y) {
+  const i = pick(x, y); if (i < 0) { tip.style.display = "none"; return; }
+  tip.innerHTML = tipHtml(cells[i]); tip.style.display = "block";
+  const r = wrap.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(Math.max(8, x + 14), r.width - w - 8) + "px";
+  tip.style.top = (y + 14 + h > r.height ? Math.max(8, y - h - 14) : y + 14) + "px";
+}
+$("zin").onclick = () => { const r = wrap.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.5); };
+$("zout").onclick = () => { const r = wrap.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.5); };
+$("zfit").onclick = fit;
+$("showStations").onchange = e => { showStations = e.target.checked; draw(); };
+$("cities").innerHTML = Object.keys(CITY_NAMES).map(k => `<button data-k="${k}" aria-pressed="false">${CITY_NAMES[k]}</button>`).join("");
+$("layers").innerHTML = LAYERS.map(([k, l]) => `<button data-k="${k}" aria-pressed="false">${l}</button>`).join("");
+$("cities").onclick = e => { const b = e.target.closest("button"); if (b && cells.length) setCity(b.dataset.k); };
+$("layers").onclick = e => { const b = e.target.closest("button"); if (b) setLayer(b.dataset.k); };
+const ro = new ResizeObserver(() => { resize(); }); ro.observe(wrap);
+const themeObs = new MutationObserver(() => { readColors(); legend(); draw(); }); themeObs.observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); legend(); draw(); });
+addEventListener("hashchange", () => { const k = Object.keys(HASH).find(c => "#" + HASH[c] === location.hash); if (k && k !== city) setCity(k, false); });
+
+// ---- load
+async function load(url, label) {
+  const res = await fetch(url); if (!res.ok) throw new Error(label + " " + res.status);
+  const reader = res.body.getReader(); const parts = []; let n = 0;
+  for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); n += value.length; $("status").textContent = `Loading ${label}… ${(n / 1e6).toFixed(1)} MB`; }
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}
+readColors(); setLayer(layer);
+(async () => {
+  try {
+    summary = await load("data/summary.json", "summary"); renderStatic();
+    context = await load("data/context.json", "context");
+    geom = await load("data/geom.json", "hexagons");
+    cells = await load("data/cells.json", "values");
+    $("status").style.display = "none";
+    const k = Object.keys(HASH).find(c => "#" + HASH[c] === location.hash) || "amsterdam";
+    resize(); setCity(k, false);
+  } catch (err) { $("status").textContent = "The map data could not be loaded (" + err.message + ")."; }
+})();
+}
+</script>
+</body>
+</html>

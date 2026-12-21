@@ -1,0 +1,51 @@
+"""Step 12 – export the v0.6 results for the web map (web/data/).
+
+geom.json    hexagon outlines in the same order as cells.json
+cells.json   one JSON array, one record per line: [h3, city, fsi, typical, low, achievable, coverage, storeys,
+             height, use, gap, drivers] for built cells, [h3, city, fsi, null, ..., mask] for the rest
+context.json large water bodies (simplified), train/metro stations, city centres
+summary.json validation and per-city figures (from s11_v06.py)
+"""
+import json, numpy as np, pandas as pd, geopandas as gpd
+from sklearn.cluster import DBSCAN
+from config import OUT, RAW, CITIES, CRS_LOCAL
+
+WEB = OUT.parents[1] / "web" / "data"
+c = pd.read_parquet(OUT / "v06_cells.parquet")
+r2 = lambda v: None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), 2)
+lines = []
+for x in c.itertuples():
+    if x.built:
+        rec = [x.r9, x.city, r2(x.fsi), r2(x.typical), r2(x.low), r2(x.achievable), r2(x.gsi), r2(x.storeys), r2(x.height),
+               x.use, x.gap, json.loads(x.drivers)]
+    else:
+        rec = [x.r9, x.city, r2(x.fsi), None, None, None, r2(x.gsi), None, None, x.use, None, None, x.mask]
+    lines.append(json.dumps(rec, separators=(",", ":")))
+(WEB / "cells.json").write_text("[\n" + ",\n".join(lines) + "\n]\n")
+# hexagon outlines, same order as cells.json: [lon1, lat1, ..., lon6, lat6] (so the page needs no H3 library)
+import h3
+geom = [json.dumps([round(v, 5) for la, lo in h3.cell_to_boundary(x) for v in (lo, la)], separators=(",", ":")) for x in c.r9]
+(WEB / "geom.json").write_text("[\n" + ",\n".join(geom) + "\n]\n")
+
+sa = gpd.read_file(OUT / "study_areas.gpkg", layer="urban_centre").to_crs(CRS_LOCAL).buffer(1500).union_all()
+w = gpd.read_parquet(RAW / "overture_water.parquet")[["geometry"]]
+w = gpd.GeoDataFrame(geometry=[w.union_all().intersection(sa)], crs=CRS_LOCAL).explode(index_parts=False)
+w = w[w.area > 200_000].simplify(40).to_crs("EPSG:4326")
+polys = []
+for g in w.geometry:
+    for p in ([g] if g.geom_type == "Polygon" else list(g.geoms)):
+        if p.is_empty: continue
+        polys.append([[[round(a, 4), round(b, 4)] for a, b in p.exterior.coords]] +
+                     [[[round(a, 4), round(b, 4)] for a, b in ring.coords] for ring in p.interiors if len(ring.coords) > 6])
+st = gpd.read_parquet(RAW / "overture_transit.parquet")
+st = st[st["mode"].isin(["rail", "metro"]) & st.within(sa)]
+stations = []
+for m, g in st.groupby("mode"):
+    xy = np.c_[g.geometry.x, g.geometry.y]; lab = DBSCAN(eps=150, min_samples=1).fit_predict(xy)
+    pts = gpd.GeoSeries(gpd.points_from_xy(*pd.DataFrame(xy).groupby(lab).mean().values.T), crs=CRS_LOCAL).to_crs("EPSG:4326")
+    stations += [[m, round(p.x, 4), round(p.y, 4)] for p in pts]
+ctx = {"water": polys, "stations": stations, "centres": {k: [v["name"], v["centre"][0], v["centre"][1]] for k, v in CITIES.items()}}
+(WEB / "context.json").write_text(json.dumps(ctx, separators=(",", ":")))
+(WEB / "summary.json").write_text((OUT / "v06_summary.json").read_text())
+for f in WEB.iterdir(): print(f.name, round(f.stat().st_size / 1e6, 2), "MB")
+print("water polygons", len(polys), "stations", len(stations))
