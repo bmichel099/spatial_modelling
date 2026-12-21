@@ -42,7 +42,20 @@ SAT_SETS = {
                 bbox=(-74.45, 40.35, -73.50, 41.15)),
     "prg": dict(crs="EPSG:32633", cities={"prague": {"name": "Prague", "centre": (14.4213, 50.0875)}},               # Old Town Square
                 bbox=(14.10, 49.90, 14.75, 50.25)),
+    # v1.0 cities. country: the GHSL urban centre crosses a national border (Singapore-Johor Bahru); the study area and
+    # the jobs / residents reachable by car stop at the border.
+    "mnl": dict(crs="EPSG:32651", cities={"manila": {"name": "Manila", "centre": (120.9772, 14.5896), "max_radius_km": 25}},              # Rizal Park / Intramuros
+                bbox=(120.70, 14.15, 121.35, 15.00)),
+    "rom": dict(crs="EPSG:32633", cities={"rome": {"name": "Rome", "centre": (12.4828, 41.8955)}},                   # Piazza Venezia
+                bbox=(12.10, 41.60, 12.90, 42.15)),
+    "sel": dict(crs="EPSG:32652", cities={"seoul": {"name": "Seoul", "centre": (126.9780, 37.5665), "max_radius_km": 25}},                # City Hall
+                bbox=(126.45, 37.15, 127.50, 37.95)),
+    "sgp": dict(crs="EPSG:32648", cities={"singapore": {"name": "Singapore", "centre": (103.8517, 1.2897), "country": "SG"}},         # City Hall / Padang
+                bbox=(103.55, 1.15, 104.10, 1.60)),
 }
+# Data corrections: segregated metro stations that s04b would count as street trams, because the map lacks a tunnel tag
+# (Manila MRT-3 under EDSA) or the track runs fenced off beside a road (London DLR).
+KEEP_METRO = {"mnl": ["Ayala", "Buendia", "Boni"], "ldn": ["Beckton Park"]}.get(CITYSET, [])
 if CITYSET in SAT_SETS:
     CRS_LOCAL = SAT_SETS[CITYSET]["crs"]; CITIES = SAT_SETS[CITYSET]["cities"]
 

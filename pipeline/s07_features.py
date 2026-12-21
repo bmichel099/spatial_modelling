@@ -57,9 +57,9 @@ for m in ("rail", "metro", "tram", "bus"):
 for d in (800, 4800):
     g[f"nach_{d}"] = np.log1p(g[f"cc_betweenness_{d}_ang"]) / np.log(g[f"cc_farness_{d}_ang"] + 3)
     g[f"integ_{d}"] = g[f"cc_hillier_{d}_ang"]
-g["closeness_1600"] = g.cc_harmonic_1600; g["closeness_4800"] = g.cc_harmonic_4800
+for d in (1600, 4800): g[f"closeness_{d}"] = g.get(f"cc_harmonic_{d}", np.nan)      # Dutch diagnostics only (see s05)
 g["node_density_800"] = g.cc_density_800
-g["betw_800"] = np.log1p(g.cc_betweenness_800); g["betw_4800"] = np.log1p(g.cc_betweenness_4800)
+g["betw_800"] = np.log1p(g.cc_betweenness_800); g["betw_4800"] = np.log1p(g.get("cc_betweenness_4800", np.nan))
 g["tram_stops_800"] = g.get("cc_tram_800_nw", pd.Series(0.0, index=g.index))
 
 FEATURES = {

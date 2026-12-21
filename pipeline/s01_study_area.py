@@ -11,7 +11,15 @@ from rasterio.features import shapes
 from scipy import ndimage
 from shapely.geometry import shape, Point
 from pyproj import Transformer
-from config import CITIES, OUT, H3_RES, CRS_LOCAL, NETWORK_BUFFER_M, GHSL_SMOD_2020, REGION_BBOX, PROXY, PROXY_HOSTPORT
+from config import CITIES, OUT, RAW, H3_RES, CRS_LOCAL, NETWORK_BUFFER_M, GHSL_SMOD_2020, REGION_BBOX, PROXY, PROXY_HOSTPORT, OVERTURE_BUCKET
+
+def country_area(code):
+    import pyarrow.fs as pafs, pyarrow.dataset as ds, pyarrow.compute as pc, shapely
+    fs = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=PROXY)
+    d = ds.dataset(f"{OVERTURE_BUCKET}/theme=divisions/type=division_area/", filesystem=fs, format="parquet")
+    t = d.to_table(columns=["class", "geometry"], filter=(pc.field("country") == code) & (pc.field("subtype") == "country")).to_pandas()
+    if (t["class"] == "land").any(): t = t[t["class"] == "land"]
+    return gpd.GeoDataFrame(t[["class"]], geometry=shapely.from_wkb(t.geometry.to_numpy()), crs="EPSG:4326")
 
 MOLL = "ESRI:54009"
 to_moll = Transformer.from_crs("EPSG:4326", MOLL, always_xy=True)
@@ -44,6 +52,11 @@ sa = gpd.GeoDataFrame(areas, crs=MOLL).to_crs(CRS_LOCAL)
 _loc = Transformer.from_crs("EPSG:4326", CRS_LOCAL, always_xy=True)
 sa["geometry"] = [g.intersection(Point(*_loc.transform(*CITIES[k]["centre"])).buffer(CITIES[k]["max_radius_km"] * 1000))
                   if CITIES[k].get("max_radius_km") else g for k, g in zip(sa.city, sa.geometry)]
+# Urban centres that cross a national border (config: country) are clipped to the city's own country (Overture divisions).
+for k, c in CITIES.items():
+    if c.get("country"):
+        land = country_area(c["country"]); land.to_parquet(RAW / "country.parquet")
+        sa.loc[sa.city == k, "geometry"] = sa.loc[sa.city == k, "geometry"].intersection(land.to_crs(CRS_LOCAL).union_all())
 sa["area_km2"] = sa.area / 1e6
 buf = sa.copy(); buf["geometry"] = sa.buffer(NETWORK_BUFFER_M)
 sa.to_file(OUT / "study_areas.gpkg", layer="urban_centre", driver="GPKG")

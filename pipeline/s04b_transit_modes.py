@@ -16,7 +16,7 @@ Changes station distances, so s05b_transit_access.py and s07 are re-run afterwar
 import numpy as np, pandas as pd, geopandas as gpd, shapely, pyarrow.fs as pafs, pyarrow.dataset as ds, pyarrow.compute as pc
 from scipy.spatial import cKDTree
 from shapely import wkb
-from config import OUT, RAW, CRS_LOCAL, OVERTURE_BUCKET, PROXY
+from config import OUT, RAW, CRS_LOCAL, OVERTURE_BUCKET, PROXY, KEEP_METRO
 
 buf = gpd.read_file(OUT / "study_areas.gpkg", layer="network_buffer")
 area = buf.union_all()
@@ -92,6 +92,9 @@ has_heavy = (np.array([len(x) > 0 for x in heavy_tree.query_ball_point(xy, 150)]
              else np.zeros(len(cand), bool))
 share = np.array([on_street[k].mean() if len(k) else np.nan for k in near])
 to_tram = ~has_heavy & (share >= 0.5)
+if KEEP_METRO:                 # named data corrections (config.py): every stop point within 200 m of the station
+    named = st.name.iloc[cand].fillna("").str.startswith(tuple(KEEP_METRO)).to_numpy()
+    to_tram &= ~(cKDTree(xy[named]).query(xy)[0] < 200)
 st.loc[st.index[cand[to_tram]], "mode"] = "tram"
 st.drop(columns="mode_s04").to_parquet(RAW / "overture_transit.parquet")
 ch = st.iloc[cand[to_tram]]

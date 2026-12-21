@@ -58,6 +58,10 @@ def ghsl_to_zones(url):
 zones["jobs"] = zones.z.map(ghsl_to_zones(GHSL_VNRES_2020)).fillna(0)     # non-residential volume (m3) as jobs proxy
 zones["pop"] = zones.z.map(ghsl_to_zones(GHSL_POP_2020)).fillna(0)
 zones = zones[(zones.jobs > 0) | (zones["pop"] > 0)].reset_index(drop=True)
+if (RAW / "country.parquet").exists():      # city next to a national border (config: country): only zones on its own side
+    from shapely import contains_xy
+    own = gpd.read_parquet(RAW / "country.parquet").union_all().buffer(0.005)
+    zones = zones[contains_xy(own, zones.lon, zones.lat)].reset_index(drop=True)
 log("zones", len(zones), "jobs-volume", f"{zones.jobs.sum():.3g}", "pop", f"{zones['pop'].sum():.3g}")
 centre_zone = {k: h3.latlng_to_cell(c["centre"][1], c["centre"][0], 7) for k, c in CITIES.items()}
 

@@ -26,7 +26,9 @@ SETS = {"nl": (DATA / "out", "official"), "kl": (DATA / "out_kl", "satellite"),
         "dxb": (DATA / "out_dxb", "satellite"), "ruh": (DATA / "out_ruh", "satellite"),
         "ldn": (DATA / "out_ldn", "satellite"),   # London, Sydney, Tokyo, New York, Prague: footprint truth (Overture + OSM heights)
         "syd": (DATA / "out_syd", "satellite"), "tyo": (DATA / "out_tyo", "satellite"),
-        "nyc": (DATA / "out_nyc", "satellite"), "prg": (DATA / "out_prg", "satellite")}
+        "nyc": (DATA / "out_nyc", "satellite"), "prg": (DATA / "out_prg", "satellite"),
+        "mnl": (DATA / "out_mnl", "satellite"), "rom": (DATA / "out_rom", "satellite"),   # v1.0
+        "sel": (DATA / "out_sel", "satellite"), "sgp": (DATA / "out_sgp", "satellite")}
 SETS = {k: v for k, v in SETS.items() if k not in os.environ.get("SKIP_SETS", "").split(",")}   # for trial runs
 USE_COLS = ["gfa_known", "gfa_res", "gfa_office", "gfa_industrial", "gfa_hotel", "gfa_other"]
 def res9(out, truth_kind):

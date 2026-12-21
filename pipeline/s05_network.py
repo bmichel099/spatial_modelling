@@ -17,7 +17,7 @@ from cityseer.tools import io, graphs
 from cityseer.metrics import networks, layers
 from shapely.geometry import Point
 from shapely import prepared
-from config import OUT, RAW, CRS_LOCAL
+from config import OUT, RAW, CRS_LOCAL, CITYSET
 
 STAGE = os.environ.get("STAGE", "all")
 grid = pd.read_parquet(OUT / "grid.parquet")
@@ -48,7 +48,8 @@ for m, g in st.groupby("mode"):
 stops = pd.concat(stops, ignore_index=True); stops["uid"] = stops.index.astype(str)
 print(stops.groupby("mode").size().to_dict(), flush=True)
 
-D_SHORT, D_ANG, D_ACC = [800, 1600, 4800], [800, 4800], [400, 800, 1600, 3200]
+# shortest-path measures beyond 800 m are only used by the Dutch diagnostics, not by the model: skipped elsewhere (saves time)
+D_SHORT, D_ANG, D_ACC = [800, 1600, 4800] if CITYSET == "nl" else [800], [800, 4800], [400, 800, 1600, 3200]
 live_area = prepared.prep(live_area)
 for i, area in enumerate(buf.geometry):
     if STAGE in ("all", "metric") and not part("metric", i).exists():
