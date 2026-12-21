@@ -32,6 +32,16 @@ SAT_SETS = {
                 bbox=(46.30, 24.30, 47.15, 25.10)),
     "ldn": dict(crs="EPSG:27700", cities={"london": {"name": "London", "centre": (-0.1276, 51.5073)}},               # Charing Cross
                 bbox=(-0.65, 51.20, 0.40, 51.80)),
+    # v0.8 cities. max_radius_km clips very large GHSL urban centres (Tokyo-Yokohama, New York-New Jersey) to a
+    # circle around the centre so that compute stays comparable with London (≈1,800 km²).
+    "syd": dict(crs="EPSG:32756", cities={"sydney": {"name": "Sydney", "centre": (151.2069, -33.8732)}},             # Town Hall
+                bbox=(150.55, -34.25, 151.45, -33.45)),
+    "tyo": dict(crs="EPSG:32654", cities={"tokyo": {"name": "Tokyo", "centre": (139.7671, 35.6812), "max_radius_km": 25}},  # Tokyo Station
+                bbox=(139.25, 35.25, 140.30, 36.10)),
+    "nyc": dict(crs="EPSG:32618", cities={"new_york": {"name": "New York", "centre": (-73.9857, 40.7484), "max_radius_km": 25}},  # Midtown
+                bbox=(-74.45, 40.35, -73.50, 41.15)),
+    "prg": dict(crs="EPSG:32633", cities={"prague": {"name": "Prague", "centre": (14.4213, 50.0875)}},               # Old Town Square
+                bbox=(14.10, 49.90, 14.75, 50.25)),
 }
 if CITYSET in SAT_SETS:
     CRS_LOCAL = SAT_SETS[CITYSET]["crs"]; CITIES = SAT_SETS[CITYSET]["cities"]

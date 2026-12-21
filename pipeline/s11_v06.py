@@ -5,7 +5,8 @@ ground truth: Google Open Buildings 2.5D Temporal 2023). Kuala Lumpur is also us
 trained on the Dutch cities only, applied to Kuala Lumpur, plus a check of how many of its sites lie outside the
 range of conditions seen in the Dutch data.
 
-1. Aggregate ground truth (3D BAG / BAG, built at res 10) and the 14 worldwide drivers to res-9 cells (≈9 ha here).
+1. Aggregate ground truth (built at res 10) and the worldwide drivers (16 since v0.8, incl. neighbourhood context and main
+   roads) to res-9 cells (≈9 ha).
 2. Built cells: coverage > 5%, < 50% large water or park, at least 3 res-10 children inside the study area.
 3. One LightGBM model (no city identifier); expected values out of fold (5 folds on 2 km blocks), so no cell is
    predicted by a model that saw its own area.
@@ -13,28 +14,34 @@ range of conditions seen in the Dutch data.
    other cities, sets each city's level.
 5. Typical / achievable = 50th / 75th percentile of the out-of-fold errors added to the prediction; low = 25th.
 6. Top three drivers per cell (SHAP, model fitted on all built cells), main land use (75% rule), city summaries,
-   validation (seen-city and unseen-city R² at res 9).
+   validation (seen-city and unseen-city R² at res 9; unseen = trained on the Dutch cities only, and since v0.8 also
+   trained on all other cities).
 Outputs: data/out/v06_cells.parquet, data/out/v06_summary.json
 """
-import json, numpy as np, pandas as pd, lightgbm as lgb, h3, shap
+import os, json, numpy as np, pandas as pd, lightgbm as lgb, h3, shap
 from config import OUT
 
 WORLD = ["log_cma_car", "log_fma_car", "t_centre_car", "d_centre_km", "d_rail_m", "d_metro_m", "d_tram_m", "stops_800",
-         "nach_4800", "integ_800", "node_density_800", "d_water_km", "d_park_km", "d_motorway_km"]
+         "nach_4800", "integ_800", "node_density_800", "d_water_km", "d_park_km", "d_motorway_km",
+         "main_road_800", "d_main_road_m"]   # v0.8: main roads (s15_main_roads.py)
 LABEL = {"log_cma_car": "jobs reachable by car", "log_fma_car": "residents reachable by car", "t_centre_car": "car time to centre",
          "d_centre_km": "distance to centre", "d_rail_m": "distance to train station", "d_metro_m": "distance to metro",
          "d_tram_m": "distance to tram stop", "stops_800": "stops within 800 m", "nach_4800": "city-scale street choice",
          "integ_800": "local street integration", "node_density_800": "junction density", "d_water_km": "distance to water",
-         "d_park_km": "distance to park", "d_motorway_km": "distance to motorway"}
+         "d_park_km": "distance to park", "d_motorway_km": "distance to motorway",
+         "main_road_800": "main roads within 800 m", "d_main_road_m": "distance to main road"}
 KW = dict(learning_rate=0.03, n_estimators=400, num_leaves=15, min_child_samples=50, subsample=0.7, subsample_freq=1,
-          colsample_bytree=0.6, reg_lambda=5.0, verbose=-1, n_jobs=4)
+          colsample_bytree=0.6, reg_lambda=5.0, verbose=-1, n_jobs=int(os.environ.get("N_JOBS", 4)))
 
 from config import DATA
 # ground truth kinds: official (3D BAG + BAG), satellite (Google Open Buildings), footprint (Overture footprints with
 # OpenStreetMap floors/heights, else GHSL heights). Satellite and footprint cities are treated the same way.
 SETS = {"nl": (DATA / "out", "official"), "kl": (DATA / "out_kl", "satellite"),
         "dxb": (DATA / "out_dxb", "satellite"), "ruh": (DATA / "out_ruh", "satellite"),
-        "ldn": (DATA / "out_ldn", "satellite")}   # London: footprint truth (Overture + OSM heights), lidar used to check it
+        "ldn": (DATA / "out_ldn", "satellite"),   # London, Sydney, Tokyo, New York, Prague: footprint truth (Overture + OSM heights)
+        "syd": (DATA / "out_syd", "satellite"), "tyo": (DATA / "out_tyo", "satellite"),
+        "nyc": (DATA / "out_nyc", "satellite"), "prg": (DATA / "out_prg", "satellite")}
+SETS = {k: v for k, v in SETS.items() if k not in os.environ.get("SKIP_SETS", "").split(",")}   # for trial runs
 USE_COLS = ["gfa_known", "gfa_res", "gfa_office", "gfa_industrial", "gfa_hotel", "gfa_other"]
 def res9(out, truth_kind):
     t = pd.read_parquet(out / "model_table.parquet")
@@ -42,6 +49,7 @@ def res9(out, truth_kind):
     for k in USE_COLS: truth[k] = truth[k] if k in truth else 0.0
     n = pd.read_parquet(out / "network_hex.parquet")
     n["stops_800"] = sum(n.get(f"cc_{m}_800_nw", 0) for m in ("rail", "metro", "tram", "bus"))
+    t = t.merge(pd.read_parquet(out / "main_roads_hex.parquet"), on="h3", how="left")
     t = t.merge(truth[["h3", "foot"] + USE_COLS], on="h3", how="left").merge(n[["h3", "stops_800"]], on="h3", how="left")
     t["r9"] = [h3.cell_to_parent(c, 9) for c in t.h3]
     t["hw"] = t.height.fillna(0) * t.foot
@@ -129,7 +137,11 @@ for city in sorted(b.city.unique()):
     m = lgb.LGBMRegressor(**KW).fit(tr[WORLD], tr.y_); pu = m.predict(b.loc[i, WORLD])
     o = tr.ghsl_fsi > .01; mm = np.polyfit(np.log(tr.ghsl_fsi[o]), tr.y_[o], 1)
     pu = pu + (np.mean(b.y_[i] - pu) if b.truth[i].iloc[0] == "satellite" else np.mean(np.polyval(mm, np.log(b.ghsl_fsi[i].clip(lower=.01))) - pu))
+    # v0.8: unseen city with a model trained on all other cities – what a new city gets from the deployed model
+    pa = lgb.LGBMRegressor(**KW).fit(b.loc[~i, WORLD], b.y_[~i]).predict(b.loc[i, WORLD])
+    pa = pa + (np.mean(b.y_[i] - pa) if b.truth[i].iloc[0] == "satellite" else np.mean(np.polyval(mm, np.log(b.ghsl_fsi[i].clip(lower=.01))) - pa))
     val[city] = {"seen_city_R2": r2(b.y_[i].to_numpy(), b.pred[i].to_numpy()), "unseen_city_R2": r2(b.y_[i].to_numpy(), pu),
+                 "unseen_all_others_R2": r2(b.y_[i].to_numpy(), pa),
                  "unseen_city_R2_shape_only": r2(b.y_[i].to_numpy() - b.y_[i].mean(), pu - pu.mean()),
                  "band_coverage": float(np.mean((b.fsi[i] >= b.low[i]) & (b.fsi[i] <= b.achievable[i]))),
                  "truth": b.truth[i].iloc[0]}

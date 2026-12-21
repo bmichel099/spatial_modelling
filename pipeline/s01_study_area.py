@@ -39,6 +39,11 @@ for key, c in CITIES.items():
     areas.append({"city": key, "geometry": geom})
 
 sa = gpd.GeoDataFrame(areas, crs=MOLL).to_crs(CRS_LOCAL)
+# Very large urban centres (Tokyo-Yokohama, New York-New Jersey) are clipped to a circle around the centre
+# (config: max_radius_km) to keep compute comparable with London.
+_loc = Transformer.from_crs("EPSG:4326", CRS_LOCAL, always_xy=True)
+sa["geometry"] = [g.intersection(Point(*_loc.transform(*CITIES[k]["centre"])).buffer(CITIES[k]["max_radius_km"] * 1000))
+                  if CITIES[k].get("max_radius_km") else g for k, g in zip(sa.city, sa.geometry)]
 sa["area_km2"] = sa.area / 1e6
 buf = sa.copy(); buf["geometry"] = sa.buffer(NETWORK_BUFFER_M)
 sa.to_file(OUT / "study_areas.gpkg", layer="urban_centre", driver="GPKG")

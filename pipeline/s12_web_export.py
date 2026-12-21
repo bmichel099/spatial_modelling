@@ -1,9 +1,10 @@
 """Step 12 – export the v0.6 results for the web map (web/data/).
 
-geom.json    hexagon outlines in the same order as cells.json
-cells.json   one JSON array, one record per line: [h3, city, fsi, typical, low, achievable, coverage, storeys,
-             height, use, gap, drivers, null, drivers outside the reference range] for built cells,
-             [h3, city, fsi, null, ..., mask] for the rest
+city/<city>.json  one file per city, loaded when the city is opened: {"c": cells, "g": outlines}
+             c: one record per hexagon: [h3, city, fsi, typical, low, achievable, coverage, storeys,
+                height, use, gap, drivers, null, drivers outside the reference range] for built cells,
+                [h3, city, fsi, null, ..., mask] for the rest
+             g: hexagon outlines in the same order as c: [lon1, lat1, ..., lon6, lat6]
 context.json large water bodies (simplified), train/metro stations, city centres
 summary.json validation and per-city figures (from s11_v06.py)
 """
@@ -19,19 +20,22 @@ CENTRES = {**{k: [v["name"], v["centre"][0], v["centre"][1]] for k, v in CITIES.
 WEB = OUT.parents[1] / "web" / "data"
 c = pd.read_parquet(OUT / "v06_cells.parquet")
 r2 = lambda v: None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), 2)
-lines = []
-for x in c.itertuples():
-    if x.built:
-        rec = [x.r9, x.city, r2(x.fsi), r2(x.typical), r2(x.low), r2(x.achievable), r2(x.gsi), r2(x.storeys), r2(x.height),
-               x.use, x.gap, json.loads(x.drivers), None, int(x.outside_range)]
-    else:
-        rec = [x.r9, x.city, r2(x.fsi), None, None, None, r2(x.gsi), None, None, x.use, None, None, x.mask]
-    lines.append(json.dumps(rec, separators=(",", ":")))
-(WEB / "cells.json").write_text("[\n" + ",\n".join(lines) + "\n]\n")
-# hexagon outlines, same order as cells.json: [lon1, lat1, ..., lon6, lat6] (so the page needs no H3 library)
-import h3
-geom = [json.dumps([round(v, 5) for la, lo in h3.cell_to_boundary(x) for v in (lo, la)], separators=(",", ":")) for x in c.r9]
-(WEB / "geom.json").write_text("[\n" + ",\n".join(geom) + "\n]\n")
+import h3, shutil
+for f in ("cells.json", "geom.json"):  # single-file layout before v0.8
+    (WEB / f).unlink(missing_ok=True)
+shutil.rmtree(WEB / "city", ignore_errors=True); (WEB / "city").mkdir(parents=True)
+for k, cc in c.groupby("city", sort=False):
+    lines = []
+    for x in cc.itertuples():
+        if x.built:
+            rec = [x.r9, x.city, r2(x.fsi), r2(x.typical), r2(x.low), r2(x.achievable), r2(x.gsi), r2(x.storeys), r2(x.height),
+                   x.use, x.gap, json.loads(x.drivers), None, int(x.outside_range)]
+        else:
+            rec = [x.r9, x.city, r2(x.fsi), None, None, None, r2(x.gsi), None, None, x.use, None, None, x.mask]
+        lines.append(json.dumps(rec, separators=(",", ":")))
+    # hexagon outlines, same order as the cells (so the page needs no H3 library)
+    geom = [json.dumps([round(v, 5) for la, lo in h3.cell_to_boundary(x) for v in (lo, la)], separators=(",", ":")) for x in cc.r9]
+    (WEB / "city" / f"{k}.json").write_text('{"c":[\n' + ",\n".join(lines) + '\n],\n"g":[\n' + ",\n".join(geom) + "\n]}\n")
 
 polys, stations = [], []
 for raw, out, crs in SETS:
@@ -54,5 +58,5 @@ for raw, out, crs in SETS:
 ctx = {"water": polys, "stations": stations, "centres": CENTRES}
 (WEB / "context.json").write_text(json.dumps(ctx, separators=(",", ":")))
 (WEB / "summary.json").write_text((OUT / "v06_summary.json").read_text())
-for f in WEB.iterdir(): print(f.name, round(f.stat().st_size / 1e6, 2), "MB")
+for f in sorted(WEB.rglob("*.json")): print(f.relative_to(WEB), round(f.stat().st_size / 1e6, 2), "MB")
 print("water polygons", len(polys), "stations", len(stations))

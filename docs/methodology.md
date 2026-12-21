@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 0.7.1 – draft for agreement (21 December 2026)**
+**Version 0.8 – draft for agreement (21 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 0.8 | Sydney, Tokyo, New York and Prague added (twelve training cities, five world regions); main-road density adopted as a driver (two measures); stations serving several modes counted for each mode; street-running light rail counted as tram ([write-up](cities_v08.md)) |
 | 0.7.1 | London added (eight training cities); more cities tested: gains flatten after three or four similar cities, so add cities in new regions; GlobalBuildingAtlas tested as a benchmark only (non-commercial licence); main roads and terrain tested as drivers ([accuracy review 2](accuracy_review_v2.md)) |
 | 0.7 | Dubai and Riyadh added (footprint-based ground truth); neighbourhood context (density of the surrounding area) added as a driver; accuracy reported by site size ([accuracy review](accuracy_review_v1.md)) |
 | 0.6.1 | Kuala Lumpur added ([write-up](kuala_lumpur_v1.md)): car access and distance to centre measured relative to each city; station distances capped at 5 km; transport types applied consistently (metro includes LRT and monorail); satellite-data cities take their level from their own satellite data; one model trained on all cities with ground truth |
@@ -47,6 +48,7 @@ It has two streams:
   - Storeys (L = FSI / GSI) and height in metres.
 - **Main land use per hexagon:** residential / office / mixed-use, from the share of floor area in each use (threshold to be agreed, for example 75% for a single use). Industrial and logistics is a fourth class used in training only, so that low-rise sheds on city edges do not distort the office signal. Hotels count as mixed-use for now.
 - **Centre type per district or site:** residential neighbourhood / local mixed-use centre / sub-centre / CBD-level centre (section 6).
+- **Study area per city:** the [GHSL urban centre](https://human-settlement.emergency.copernicus.eu/ghs_smod2023.php) (degree-of-urbanisation class 30, 2020) that contains the city centre. For the largest metropolises (Tokyo, New York) it is clipped to 25 km from the centre to keep the street-network computation feasible, so their outer edges are not covered.
 - **Site level:** total GFA (sum of hexagon FSI × hexagon area within the site), with ranges computed for the site as a whole – hexagon errors are correlated, so hexagon ranges cannot be added.
 
 ## 4. Defining "expected"
@@ -73,15 +75,16 @@ This mirrors standard practice in urban economics, where density and rent gradie
 
 ## 5. Drivers
 
-Only drivers that can be computed for any city from worldwide open data are used (15 since v0.7): Overture Maps (streets, stops, water, parks) and GHSL (jobs proxy, residents). Public-transport timetables are not used in the core model: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
+Only drivers that can be computed for any city from worldwide open data are used (17 since v0.8): Overture Maps (streets, stops, water, parks) and GHSL (jobs proxy, residents). Public-transport timetables are not used in the core model: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
 
-| Group | Variables (14) | Influenced by |
+| Group | Variables (17) | Influenced by |
 |---|---|---|
 | Surroundings | Density of the surrounding area: mean log FSI of built sites 0.6–1.4 km away (v0.7) | Fixed (existing city) |
 | Market access | Jobs and residents reachable by car, gravity-weighted, relative to the city's median (v0.6.1) (≈7% less weight per minute, as in the [IGC Cities Spatial Model](https://cran.r-project.org/web/packages/IGC.CSM/index.html) defaults); jobs proxy = GHSL non-residential volume, destinations within 2.5 km excluded | Public investment (roads) |
 | Centre | Car travel time (÷ city median) and straight-line distance (÷ city radius) to the city centre | Fixed / public investment |
 | Public transport | Walking distance to the nearest train, metro and tram stop (capped at 5 km: "none nearby"); number of stops within 800 m | Public investment |
 | Street network | Local integration (angular, 800 m), junction density (800 m), city-scale choice (NACH, 4.8 km) | **Masterplan** (local) / public (city-scale) |
+| Main roads (v0.8) | Length of trunk, primary and secondary roads per km² within 800 m; distance to the nearest one (capped at 5 km) | **Masterplan** / public investment |
 | Amenities and constraints | Distance to large water, large parks and motorways | Fixed / masterplan |
 | Excluded | Population density, night lights, shop density, existing building form, land prices | – (outcomes, not drivers) |
 
@@ -90,6 +93,8 @@ Only drivers that can be computed for any city from worldwide open data are used
 2. Metro: grade-separated, including MRT, light metro and monorail.
 3. Tram, light rail or BRT: street-level with priority lanes.
 4. Bus.
+
+How stops are classified from Overture / OpenStreetMap (v0.8): a station that serves several modes counts for each of them (an interchange such as Amsterdam Amstel is both a train and a metro station). Light rail that runs mostly on streets (at grade, within 12 m of a road centreline, with no metro track within 150 m) counts as tram, for example Sydney's light rail or Tokyo's Toden Arakawa line; segregated light rail counts as metro.
 
 Effects differ by type in the literature:
 - commuter-rail stations show larger property-value effects than light rail or metro ([Debrezion, Pels & Rietveld 2007](https://link.springer.com/article/10.1007/s11146-007-9032-z));
@@ -132,7 +137,7 @@ Height and land use are linked: height responds more to land value for commercia
 | Satellite / modelled | [3D-GloBFP](https://essd.copernicus.org/articles/16/5357/2024/) (building level, 2020; R² 0.66–0.96 by region) | Global |
 | Satellite / modelled | [Google Open Buildings 2.5D Temporal](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1) (annual 2016–2023, heights capped at 100 m) | Africa, South and South-East Asia, Latin America and the Caribbean – includes Kuala Lumpur, not the Gulf |
 | Satellite / modelled | [GlobalBuildingAtlas](https://zenodo.org/records/18361667) (building level, worldwide; CC BY-NC 4.0) | Benchmark only: ranks Dutch sites less well than the tool's footprint method (0.75 vs 0.80) |
-| Official, sampled | Environment Agency 1 m lidar ([OGL](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb)) | London check, 50 sampled 1 km tiles (pending: service rate-limited) |
+| Official, sampled | Environment Agency 1 m lidar ([OGL](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb)) | London check: dropped in v0.8 (not needed; the service was rate-limited) |
 | Partial | [Microsoft building footprints](https://github.com/microsoft/globalmlbuildingfootprints) (heights for a subset only); [Overture buildings](https://docs.overturemaps.org/schema/reference/buildings/building/) `height` / `num_floors`; OpenStreetMap `building:levels` | Patchy, to be measured per city |
 
 ### 7.2 Practice cities: Dubai, Riyadh, Kuala Lumpur
@@ -152,14 +157,14 @@ Height and land use are linked: height responds more to land value for commercia
 ## 8. Models and validation
 
 1. **Baseline:** a density-gradient regression (log FSI on distance to the centre) with a level per city, as the benchmark the main model must beat.
-2. **Main model:** one global gradient-boosted tree model (LightGBM) on the 14 drivers in section 5, fitted at H3 resolution 9, with:
+2. **Main model:** one global gradient-boosted tree model (LightGBM) on the 17 drivers in section 5, fitted at H3 resolution 9, with:
    - shallow, heavily regularised trees (15 leaves, ≥ 50 sites per leaf), which transfer far better between places than deeper trees in the Dutch pilot;
    - [monotone constraints](https://lightgbm.readthedocs.io/en/latest/Parameters.html#monotone_constraints) on levers kept as an option, but off for now: they did not improve, and sometimes lowered, accuracy in the Dutch pilot;
    - typical and achievable values (50th / 75th percentile) from the spread of spatial cross-validation errors;
    - driver attributions (SHAP), summarised per city and across cities.
 3. **City level:** one level adjustment per city: for cities with official data, from bias-corrected GHSL (as for a data-poor city); for cities whose "actual" density is itself satellite data, from that same data. Nothing else is city-specific.
-4. **Training cities:** one model trained on every city with ground truth (official or satellite/footprint), eight since v0.7.1. Before neighbourhood context was added, a Dutch-trained model did not transfer to Kuala Lumpur (R² 0.03). Accuracy on an unseen city rises from 0.28 (one training city) to 0.40 (seven), mostly within the first three or four, so each region the tool is used in needs a few training cities from that region ([accuracy review 2](accuracy_review_v2.md)).
-4. **Validation:**
+4. **Training cities:** one model trained on every city with ground truth (official or satellite/footprint): twelve since v0.8, in five regions. Before neighbourhood context was added, a Dutch-trained model did not transfer to Kuala Lumpur (R² 0.03). Accuracy on an unseen city rises from 0.32 (one training city) to 0.43 (four) and stays at 0.44 from six to eleven. A training city from the same region matters only for close twins (the Dutch cities, Dubai and Riyadh: up to 0.03); New York and Sydney score 0.69 and 0.48 with no city from their region. With twelve cities, a new city is predicted almost as well as a trained one, so further cities serve mainly to check the tool in unfamiliar city types ([twelve-city write-up](cities_v08.md)).
+5. **Validation:**
    - leave-city-out and spatial-block cross-validation, never random splits ([Ploton et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894));
    - area of applicability for every site ([Meyer & Pebesma 2021](https://arxiv.org/abs/2005.07939));
    - the degradation, tall-building and before/after tests in section 7.3;
@@ -208,14 +213,16 @@ Similarity is measured on the standardised drivers, weighted by their importance
 4. In master-planned cities (Dubai, Riyadh), density partly reflects past developer and government decisions rather than market fundamentals.
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.
 6. Global land-use detail is limited (high-level classes only).
+7. Very large metropolises are clipped to 25 km from the centre (Tokyo, New York) because of street-network computing time, so their outer edges are not yet covered.
+8. Footprints are needed for every city: GHSL volume alone gives density levels 1.5–2.6 times the footprint method's in the cities tested ([twelve-city write-up](cities_v08.md)).
 
 ## 12. Pilot and phasing
 
 1. **Dutch cities (Amsterdam, Rotterdam, The Hague, Utrecht):** build the pipeline with official heights and land use; run the degradation test.
 2. **Kuala Lumpur:** first practice city; satellite and annual heights; MRT before/after test.
 3. **Dubai and Riyadh:** satellite-only diagnostics; tall-building check.
-4. **London (v0.7.1):** footprint-based density with official lidar as a check.
-5. **Tokyo, New York, Paris:** broaden the common relationship.
+4. **London (v0.7.1):** footprint-based density (the planned lidar check was dropped).
+5. **Tokyo, New York, Sydney, Prague (v0.8):** broaden the common relationship to five world regions.
 6. **Stream B:** site boundary, road layout and station inputs; scenarios; precedent finder.
 
 No city-specific modules (local zoning data, timetables, equilibrium models such as the Cities Spatial Model) are added for now.
@@ -226,7 +233,6 @@ Free and open-source only. Public-transport timetables (GTFS) were tested in the
 
 ## 14. Open points
 
-- **Main-road density** (Overture trunk / primary / secondary within 800 m): +0.006 R², consistent across cities, and a road-layout lever; adoption to be agreed.
 - **Planning era:** not adopted. It helps with Dutch construction years, but the worldwide proxy (GHS-AGE) adds nothing ([pilot iteration 2](pilot_nl_v2.md), section 7).
 - **Default street layout** for sites without a layout: proposed as the city's median street measures in built-up areas.
 - **Hosting** of the project-testing server (phase 5).
