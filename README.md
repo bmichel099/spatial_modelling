@@ -1,5 +1,7 @@
 # spatial_modelling
 
+**[Open the city map](web/)** – expected vs actual density for Amsterdam, Rotterdam, The Hague and Utrecht (methodology v0.6).
+
 Tool to estimate the building density (GFA) a location can sustain, compare it with what exists, and test masterplan briefs against it – on H3 resolution 10 hexagons.
 
 - Methodology (draft for agreement): [docs/methodology.md](docs/methodology.md)
@@ -9,7 +11,7 @@ Tool to estimate the building density (GFA) a location can sustain, compare it w
 
 ## City map (Stream A, methodology v0.6)
 
-`web/index.html` with `web/data/*.json`: hexagon map (H3 resolution 9) of actual vs expected density for the four Dutch cities. Rebuild the data with `pipeline/s11_v06.py` then `pipeline/s12_web_export.py`; serve the `web/` folder with any static web server. On GitHub it is published by `.github/workflows/pages.yml` to https://bmichel099.github.io/spatial_modelling/ (Settings → Pages → Source: GitHub Actions).
+`web/index.html` with `web/data/*.json`: hexagon map (H3 resolution 9) of actual vs expected density for the four Dutch cities. Rebuild the data with `pipeline/s11_v06.py` then `pipeline/s12_web_export.py`; serve the `web/` folder with any static web server. GitHub Pages publishes the `main` branch, so the map is at https://bmichel099.github.io/spatial_modelling/web/ and this README is the site's home page.
 
 ## Pipeline (Dutch pilot)
 
