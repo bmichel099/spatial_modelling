@@ -19,7 +19,7 @@ n = pd.read_parquet(OUT / "network_hex.parquet")
 g = g.merge(n, on="h3", how="left")
 acc = pd.read_parquet(OUT / "access_hex.parquet")            # drivers v2: regional accessibility (s09_access.py)
 g = g.merge(acc, on="h3", how="left")
-for c in ("jobs_pt45", "pop_pt45", "jobs_car30", "pop_car30", "dep_all_800"):
+for c in ("jobs_pt45", "pop_pt45", "jobs_car30", "pop_car30", "dep_all_800", "cma_pt", "cma_car", "fma_pt", "fma_car"):
     g[f"log_{c}"] = np.log1p(g[c])
 to_loc = Transformer.from_crs("EPSG:4326", CRS_LOCAL, always_xy=True)
 cxy = {k: to_loc.transform(*c["centre"]) for k, c in CITIES.items()}
@@ -70,12 +70,14 @@ FEATURES = {
     "t_centre_pt": "public", "t_centre_car": "public", "log_dep_all_800": "public", "rail_dep_1200": "public",
     "d_intercity_m": "public",
 }
+# gravity market access (theory-consistent alternative to the cumulative counts; tested in diagnostics/review_tests.py)
+EXTRA = ["log_cma_pt", "log_cma_car", "log_fma_pt", "log_fma_car"]
 V1 = ["d_centre_km", "d_water_km", "d_motorway_km", "d_rail_m", "d_metro_m", "d_tram_m", "d_bus_m", "tram_stops_800",
       "integ_4800", "nach_4800", "closeness_4800", "betw_4800", "integ_800", "nach_800", "closeness_1600", "betw_800",
       "node_density_800", "d_park_km"]
 keep = ["h3", "city", "lon", "lat", "x", "y", "cell_area_m2", "fsi", "gsi", "storeys", "height", "h_p90", "gfa",
         "main_use", "sh_res", "sh_office", "sh_industrial", "sh_other", "sh_hotel", "year_med", "water_share",
-        "parks_share", "ghsl_fsi", "ghsl_gsi", "ghsl_height", "ghsl_vol"] + list(FEATURES)
+        "parks_share", "ghsl_fsi", "ghsl_gsi", "ghsl_height", "ghsl_vol"] + list(FEATURES) + EXTRA
 t = g[keep].copy()
 t["built"] = (t.gsi > 0.05) & (t.water_share < .5) & (t.parks_share < .5)
 t.to_parquet(OUT / "model_table.parquet", index=False)

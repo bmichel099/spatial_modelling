@@ -5,6 +5,7 @@ Tool to estimate the building density (GFA) a location can sustain, compare it w
 - Methodology (draft for agreement): [docs/methodology.md](docs/methodology.md)
 - Dutch pilot, first pass: [docs/pilot_nl_v1.md](docs/pilot_nl_v1.md)
 - Dutch pilot, iteration 2 (stronger drivers): [docs/pilot_nl_v2.md](docs/pilot_nl_v2.md)
+- Critical review against the literature (incl. IGC/LSE Cities Spatial Model): [docs/review_literature_v1.md](docs/review_literature_v1.md)
 
 ## Pipeline (Dutch pilot)
 

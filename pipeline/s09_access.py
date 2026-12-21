@@ -21,8 +21,8 @@ from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 from shapely import wkb
 from pyproj import Transformer
-from config import (OUT, RAW, CITIES, CRS_LOCAL, REGION_BBOX, GTFS_ZIP, GTFS_DATE, GHSL_VNRES_2020, GHSL_POP_2020,, PROXY, PROXY_HOSTPORT
-                    OVERTURE_BUCKET)
+from config import (OUT, RAW, CITIES, CRS_LOCAL, REGION_BBOX, GTFS_ZIP, GTFS_DATE, GHSL_VNRES_2020, GHSL_POP_2020,
+                    OVERTURE_BUCKET, PROXY, PROXY_HOSTPORT)
 
 t0 = time.time()
 def log(*a): print(f"[{time.time()-t0:5.0f}s]", *a, flush=True)
@@ -180,6 +180,13 @@ res["jobs_pt45"] = ((Tpt <= 45) & donut) @ zones.jobs.values
 res["pop_pt45"] = ((Tpt <= 45) & donut) @ zones["pop"].values
 res["jobs_car30"] = ((Tcar <= 30) & donut) @ zones.jobs.values
 res["pop_car30"] = ((Tcar <= 30) & donut) @ zones["pop"].values
+# gravity market access (quantitative spatial models, e.g. Ahlfeldt et al. 2015; IGC Cities Spatial Model defaults
+# theta = 7, epsilon = 0.01/min -> decay 0.07 per minute): commuter market access (jobs) and firm market access (residents)
+DECAY = 0.07
+for mode, T in (("pt", Tpt), ("car", Tcar)):
+    w = np.exp(-DECAY * T) * donut
+    res[f"cma_{mode}"] = w @ zones.jobs.values
+    res[f"fma_{mode}"] = w @ zones["pop"].values
 zcol = {zz: i for i, zz in enumerate(zones.z)}
 res["t_centre_pt"] = [Tpt[i, zcol[centre_zone[c]]] for i, c in enumerate(orig.city)]
 res["t_centre_car"] = [Tcar[i, zcol[centre_zone[c]]] for i, c in enumerate(orig.city)]
