@@ -29,7 +29,9 @@ GHSL_V_2020 = f"{GHSL}/ghs-built-v/r2023a/54009/100m/2020/GHS_BUILT_V_E2020_GLOB
 
 WFS_3DBAG = "https://data.3dbag.nl/api/BAG3D/wfs"
 WFS_BAG = "https://service.pdok.nl/lv/bag/wfs/v2_0"
-PROXY = "http://127.0.0.1:42119"
+import os
+PROXY = os.environ.get("HTTPS_PROXY", "")                # read at run time: the port changes when the container restarts
+PROXY_HOSTPORT = PROXY.replace("http://", "")
 
 # --- regional accessibility (drivers v2)
 REGION_BBOX = (3.95, 51.75, 5.45, 52.55)          # lon/lat: Randstad incl. Haarlem, Leiden, Schiphol, Almere

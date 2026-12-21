@@ -83,3 +83,55 @@ By group: **public investment 70%**, **masterplan 24%**, **fixed 6%**.
 2. **Planning era should become an explicit control.** For a new neighbourhood the tool would predict "density for a location like this, built in the current planning period". Training stays on the existing stock, but each area's period is accounted for. This is a methodology change that needs agreement.
 3. **The Netherlands is a hard case for location-based models.** Regulation and polycentricity flatten density gradients ([Bertaud & Malpezzi 2003](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf); [Liotta et al. 2022](https://arxiv.org/abs/2111.02112)). A less planning-dominated market such as Kuala Lumpur is the natural next test.
 4. **Gap maps are still not shown.** With about 55% of district variation unexplained, most gaps would still be model error.
+
+## 6. Why a monocentric model alone predicts poorly (`pipeline/diagnostics/monocentric_test.py`, `ring_vs_district.py`)
+
+Model: ln(density) = a − b × distance to the CBD (negative exponential), fitted per city.
+
+| | Amsterdam | The Hague | Rotterdam | Utrecht |
+|---|---|---|---|---|
+| R² on 1 km ring averages (official FSI) | 0.79 | 0.61 | 0.52 | 0.68 |
+| Density decline per km | 7% | 5% | 5% | 8% |
+| R² on districts (official FSI) | 0.27 | 0.16 | 0.13 | 0.22 |
+| R² on districts (official height) | 0.36 | 0.37 | 0.13 | 0.32 |
+
+Same test on satellite data (GHSL), district FSI R² with the stated CBD (best single centre in brackets):
+
+| Amsterdam | Rotterdam | The Hague | Utrecht | Kuala Lumpur (KLCC) | Dubai (DIFC) | Riyadh (Olaya) |
+|---|---|---|---|---|---|---|
+| 0.05 (0.09) | 0.01 (0.02) | 0.01 (0.02) | 0.04 (0.09) | 0.10 (0.10) | 0.01 (0.02) | 0.03 (0.06) |
+
+(Rotterdam and The Hague share one GHSL urban centre, so the same districts are tested against two CBDs.)
+
+- **The gradient exists on average.** Averaged over 1 km rings, distance explains 52–79% of density, which is how classic density-gradient studies measure it.
+- **Between districts at the same distance, density varies far more than the gradient.**
+- **Satellite noise weakens the signal further.**
+- **Dubai and Riyadh show almost no single-centre structure.**
+- **The full driver model explains about twice as much as the pure gradient** at district scale (0.36–0.45).
+
+Consistent with: polycentricity flattening gradients ([Liotta et al. 2022](https://arxiv.org/abs/2111.02112)); density reflecting when each area was built ([Harrison & Kain 1974](https://ideas.repec.org/a/eee/juecon/v1y1974i1p61-98.html)); and regulation ([Bertaud & Malpezzi 2003](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf)).
+
+## 7. Can planning era be measured worldwide? (`pipeline/diagnostics/global_era_test.py`)
+
+Worldwide proxy tested: [GHS-AGE R2025A](https://registry.opendata.aws/ghs-age/) (100 m). For each cell it gives the period in which half of the 2020 built surface was first reached: before 1975, then five-year bands to 2010–2020.
+
+| Era variable | District R², seen city | District R², unseen city |
+|---|---|---|
+| none (v2) | 0.39 | 0.36 |
+| 3D BAG construction year (Dutch only) | 0.43 | 0.41 |
+| GHS-AGE (worldwide) | 0.39 | 0.37 |
+
+GHS-AGE adds nothing in the Dutch cities:
+- it cannot separate anything built before 1975, labelling 67% of built hexagons "mostly pre-1975" against 38% by 3D BAG;
+- it correlates only 0.40 with actual construction year.
+
+Shares of built cells by GHS-AGE period inside the urban centres:
+
+| City | Before 1975 | 1975–2000 | 2000–2020 |
+|---|---|---|---|
+| Amsterdam | 59% | 26% | 16% |
+| Kuala Lumpur | 30% | 46% | 24% |
+| Dubai | 31% | 42% | 27% |
+| Riyadh | 43% | 21% | 36% |
+
+More of the stock in the practice cities postdates 1975, so GHS-AGE may carry more signal there. But 31% "before 1975" in Dubai looks too high, so the layer needs checking before use. **Decision: era stays out of the core model until a worldwide proxy is shown to work.**

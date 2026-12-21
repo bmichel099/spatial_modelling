@@ -11,13 +11,13 @@ from rasterio.features import shapes
 from scipy import ndimage
 from shapely.geometry import shape, Point
 from pyproj import Transformer
-from config import CITIES, OUT, H3_RES, CRS_LOCAL, NETWORK_BUFFER_M, GHSL_SMOD_2020
+from config import CITIES, OUT, H3_RES, CRS_LOCAL, NETWORK_BUFFER_M, GHSL_SMOD_2020, PROXY, PROXY_HOSTPORT
 
 MOLL = "ESRI:54009"
 to_moll = Transformer.from_crs("EPSG:4326", MOLL, always_xy=True)
 
 # 1. Read the GHS-SMOD window around the Netherlands (small 1 km raster)
-with rasterio.Env(GDAL_HTTP_PROXY="127.0.0.1:42119", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif"):
+with rasterio.Env(GDAL_HTTP_PROXY=PROXY_HOSTPORT, CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif"):
     with rasterio.open("/vsicurl/" + GHSL_SMOD_2020) as src:
         x0, y0 = to_moll.transform(3.5, 51.5); x1, y1 = to_moll.transform(6.0, 53.0)
         win = from_bounds(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), src.transform)

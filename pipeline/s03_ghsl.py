@@ -9,7 +9,7 @@ straddles two hexagons is shared between them. Output: data/out/ghsl_hex.parquet
 import numpy as np, pandas as pd, geopandas as gpd, h3, rasterio
 from rasterio.windows import from_bounds
 from pyproj import Transformer
-from config import OUT, GHSL_V_2020, GHSL_H_2018
+from config import OUT, GHSL_V_2020, GHSL_H_2018, PROXY, PROXY_HOSTPORT
 
 grid = pd.read_parquet(OUT / "grid.parquet")
 cells = set(grid.h3)
@@ -18,7 +18,7 @@ bx = sa.total_bounds
 to_ll = Transformer.from_crs("ESRI:54009", "EPSG:4326", always_xy=True)
 
 def read(url):
-    with rasterio.Env(GDAL_HTTP_PROXY="127.0.0.1:42119", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
+    with rasterio.Env(GDAL_HTTP_PROXY=PROXY_HOSTPORT, CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
                       GDAL_HTTP_MULTIRANGE="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
         with rasterio.open("/vsicurl/" + url) as src:
             win = from_bounds(*bx, src.transform).round_offsets().round_lengths()

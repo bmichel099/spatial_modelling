@@ -9,9 +9,9 @@ Output: data/raw/overture_<layer>.parquet (GeoParquet, EPSG:28992)
 import numpy as np, pandas as pd, geopandas as gpd, shapely, pyarrow.fs as pafs, pyarrow.dataset as ds, pyarrow.compute as pc
 from shapely import wkb
 from shapely.ops import substring
-from config import OUT, RAW, OVERTURE_BUCKET, CRS_LOCAL
+from config import OUT, RAW, OVERTURE_BUCKET, CRS_LOCAL, PROXY, PROXY_HOSTPORT
 
-fs = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options="http://127.0.0.1:42119")
+fs = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=PROXY)
 buf = gpd.read_file(OUT / "study_areas.gpkg", layer="network_buffer")
 area = buf.union_all()
 b = buf.to_crs("EPSG:4326").total_bounds

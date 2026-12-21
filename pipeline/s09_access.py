@@ -21,7 +21,7 @@ from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 from shapely import wkb
 from pyproj import Transformer
-from config import (OUT, RAW, CITIES, CRS_LOCAL, REGION_BBOX, GTFS_ZIP, GTFS_DATE, GHSL_VNRES_2020, GHSL_POP_2020,
+from config import (OUT, RAW, CITIES, CRS_LOCAL, REGION_BBOX, GTFS_ZIP, GTFS_DATE, GHSL_VNRES_2020, GHSL_POP_2020,, PROXY, PROXY_HOSTPORT
                     OVERTURE_BUCKET)
 
 t0 = time.time()
@@ -45,7 +45,7 @@ zones[["lat", "lon"]] = [h3.cell_to_latlng(c) for c in zones.z]
 zones["x"], zones["y"] = to_loc.transform(zones.lon.values, zones.lat.values)
 def ghsl_to_zones(url):
     xs, ys = to_moll.transform([lon0, lon1, lon0, lon1], [lat0, lat0, lat1, lat1])
-    with rasterio.Env(GDAL_HTTP_PROXY="127.0.0.1:42119", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+    with rasterio.Env(GDAL_HTTP_PROXY=PROXY_HOSTPORT, CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
         with rasterio.open("/vsicurl/" + url) as src:
             win = from_bounds(min(xs), min(ys), max(xs), max(ys), src.transform).round_offsets().round_lengths()
             a = src.read(1, window=win).astype(float); tr = src.window_transform(win); nod = src.nodata
@@ -132,7 +132,7 @@ Tpt = times_from_zones(G, np.arange(n_z0, N), np.arange(n_o0, n_z0), 75 * 60)
 log("transit times done; median time to own centre:")
 
 # ---------------- car graph (Overture connectors give exact topology)
-fs = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options="http://127.0.0.1:42119")
+fs = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=PROXY)
 dset = ds.dataset(f"{OVERTURE_BUCKET}/theme=transportation/type=segment/", filesystem=fs, format="parquet")
 SPEED = {"motorway": 100, "trunk": 80, "primary": 50, "secondary": 50, "tertiary": 40, "residential": 30,
          "living_street": 15, "unclassified": 40}
