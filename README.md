@@ -14,6 +14,7 @@ Tool to estimate the building density (GFA) a location can sustain, compare it w
 - Amenity density, split prediction and lever checks: [docs/amenities_and_split_v09.md](docs/amenities_and_split_v09.md)
 - Manila, Rome, Seoul and Singapore; blind test; better building heights: [docs/cities_v10.md](docs/cities_v10.md)
 - Methods review: LandScan, WorldPop, spatial econometrics, skewed densities: [docs/methods_review_v2.md](docs/methods_review_v2.md)
+- Theory review: which approaches suit the tool, and what the literature includes that it does not: [docs/theory_review_v1.md](docs/theory_review_v1.md)
 - Critical review against the literature (incl. IGC/LSE Cities Spatial Model): [docs/review_literature_v1.md](docs/review_literature_v1.md)
 
 ## City map (Stream A, methodology v1.0)

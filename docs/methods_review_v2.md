@@ -4,6 +4,8 @@
 
 All predictions below are out of fold on areas of about 36 km², and each city's predicted total equals its observed total. Figures compare methods with each other; they are not the published accuracy figures, because the 70 ha scores in sections 3 and 4 do not treat the site as empty.
 
+The theoretical side is in the [theory review](theory_review_v1.md).
+
 ## 1. Summary
 
 | Idea | Verdict |
