@@ -2,7 +2,7 @@
 
 **[Open the city map](web/)** – expected vs actual density for Amsterdam, Rotterdam, The Hague and Utrecht (methodology v0.6).
 
-Tool to estimate the building density (GFA) a location can sustain, compare it with what exists, and test masterplan briefs against it – on H3 resolution 10 hexagons.
+Tool to estimate the building density (GFA) a location can sustain, compare it with what exists, and test masterplan briefs against it – on H3 resolution 9 hexagons (about 10 ha).
 
 - Methodology (draft for agreement): [docs/methodology.md](docs/methodology.md)
 - Dutch pilot, first pass: [docs/pilot_nl_v1.md](docs/pilot_nl_v1.md)
