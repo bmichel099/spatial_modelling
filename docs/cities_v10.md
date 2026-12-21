@@ -26,7 +26,34 @@ The model itself is unchanged from v0.9: same drivers, same settings, one model 
 
 ## 3. Accuracy
 
-_Pending: filled in once the street networks of Manila and Seoul are computed._
+**The blind test.** A model trained only on the twelve earlier cities predicted the four new ones. It was given their streets, stations and amenities, the density around each site and the city's total GFA, but had never learned from them (`pipeline/diagnostics/blind_test.py`; 70 ha sites, treated as empty).
+
+| Typical error / R² | Copying the surroundings | **Blind prediction** | After adding the city to the training |
+|---|---|---|---|
+| Rome | 21% / 0.61 | **16% / 0.80** | 15% / 0.80 |
+| Manila | 20% / 0.69 | **18% / 0.76** | 18% / 0.77 |
+| Singapore | 22% / 0.35 | **19% / 0.48** | 19% / 0.47 |
+| Seoul | 24% / 0.48 | **23% / 0.55** | 22% / 0.56 |
+| Average | 22% / 0.53 | **19% / 0.65** | 18% / 0.65 |
+
+- **The model transfers.** Predicting a city it has never seen costs less than one percentage point of error compared with having trained on it. It beats copying the surroundings in all four cities.
+- **Accuracy varies by city.** Rome is among the best of the sixteen. Seoul is among the weakest: half of its floor area relies on GHSL heights, and the model beats copying the surroundings by under two percentage points.
+- **Singapore has the lowest R² (0.47) but an average error (19%).** The drivers explain less of where its density sits. State-led planning is a possible reason; this was not tested.
+
+**All sixteen cities, average:**
+
+| | 9 ha hexagon | 70 ha site | 5 km² area |
+|---|---|---|---|
+| Typical error: v1.0, sixteen cities | 30% | 18% | 13% |
+| Typical error: v0.9, twelve cities | 28% | 17% | 12% |
+| R²: v1.0 | 0.49 | 0.68 | 0.77 |
+| R²: v0.9 | 0.49 | 0.70 | 0.77 |
+
+- **The average is slightly worse, for two reasons.** Seoul and Singapore are harder than the earlier cities, and Kuala Lumpur's observed GFA changed. The other eleven cities moved by less than one percentage point.
+- **Kuala Lumpur's error rose from 24% to 27%** because its observed GFA is now sharper. The old source smoothed the towers away, which made the city look easier to predict than it is. The same is probably still true of Riyadh and Tokyo.
+- **Amenities still help:** without them the error at 70 ha is 20% instead of 18%, and R² 0.62 instead of 0.68. The typical error falls in every city except Riyadh (17% without, 18% with).
+- **Dense centres are still under-predicted.** Sites at least twice as dense as their surroundings are predicted at 58% of their real GFA, as before.
+- **Levers barely changed:** a metro station at 400 m goes with +2% GFA when amenities are held fixed and +13% when they are left out (v0.9: +3% and +17%). These are patterns between places, not proven effects.
 
 ## 4. Observed GFA: which satellite heights to trust
 
