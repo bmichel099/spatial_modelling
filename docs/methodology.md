@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 0.9 – draft for agreement (21 December 2026)**
+**Version 1.0 – draft for agreement (21 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 1.0 | Manila, Rome, Seoul and Singapore added (sixteen cities) after a blind test; Google 4 m heights, scaled to known floor counts, replace GHSL heights where available (Kuala Lumpur, Singapore, Manila) ([write-up](cities_v10.md)) |
 | 0.9 | Prediction split into a baseline from the surroundings and an uplift from the site's own conditions; one output: observed GFA, predicted GFA and the difference (ranges, percentiles and the precedent finder removed); amenity density added as a driver and masterplan input; site errors corrected; levers checked against real change in Kuala Lumpur ([write-up](amenities_and_split_v09.md)) |
 | 0.8 | Sydney, Tokyo, New York and Prague added (twelve training cities, five world regions); main-road density adopted as a driver (two measures); stations serving several modes counted for each mode; street-running light rail counted as tram ([write-up](cities_v08.md)) |
 | 0.7.1 | London added (eight training cities); more cities tested: gains flatten after three or four similar cities, so add cities in new regions; GlobalBuildingAtlas tested as a benchmark only (non-commercial licence); main roads and terrain tested as drivers ([accuracy review 2](accuracy_review_v2.md)) |
@@ -208,7 +209,7 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 4. In master-planned cities (Dubai, Riyadh), density partly reflects past developer and government decisions rather than market fundamentals.
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.
 6. Global land-use detail is limited (high-level classes only).
-7. Very large metropolises are clipped to 25 km from the centre (Tokyo, New York) because of street-network computing time, so their outer edges are not yet covered.
+7. Very large metropolises are clipped to 25 km from the centre (Tokyo, New York, Seoul, Manila) because of street-network computing time, so their outer edges are not yet covered.
 8. Footprints are needed for every city: GHSL volume alone gives density levels 1.5–2.6 times the footprint method's in the cities tested ([twelve-city write-up](cities_v08.md)).
 
 ## 12. Pilot and phasing
