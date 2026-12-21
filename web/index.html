@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Expected density map</title>
-<meta name="claude:search" content="An interactive map of twelve cities (Amsterdam, Rotterdam, The Hague, Utrecht, London, Prague, Dubai, Riyadh, Kuala Lumpur, Tokyo, Sydney and New York) divided into hexagons of about 9 hectares, comparing the building density (floor space index) each location has with the density its location would typically support. Switch between actual density, expected density, actual versus expected and main land use, and hover a hexagon to see its values and the drivers behind them. A density model explorer, urban analytics map and planning diagnostics tool.">
+<meta name="claude:search" content="An interactive map of twelve cities (Amsterdam, Rotterdam, The Hague, Utrecht, London, Prague, Dubai, Riyadh, Kuala Lumpur, Tokyo, Sydney and New York) divided into hexagons of about 9 hectares. Switch between observed floor area (GFA), predicted floor area and the difference between the two, and hover a hexagon to see how its prediction builds up from the surroundings, public transport, streets, main roads, amenities and location. A density model explorer and planning diagnostics tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -14,8 +14,7 @@
 --water:light-dark(#dbe7f0,#1b2a36);--unbuilt:light-dark(#eceef1,#20262d);--station:light-dark(#101418,#eef1f4);
 --s0:light-dark(#cce3fd,#0e3d7e);--s1:light-dark(#9dc8f7,#0f4a96);--s2:light-dark(#6aabf1,#1757ac);--s3:light-dark(#338ced,#1b64be);
 --s4:light-dark(#257de0,#2370cd);--s5:light-dark(#1b64be,#338ced);--s6:light-dark(#0f4a96,#6aabf1);--s7:light-dark(#0e3d7e,#b6d5f8);
---d0:light-dark(#b3262b,#eb6263);--d1:light-dark(#f09a9a,#7a3436);--d2:light-dark(#c5cad1,#4d5560);--d3:light-dark(#84b9f3,#1757ac);--d4:light-dark(#1b64be,#6aabf1);
---u0:light-dark(#257de0,#338ced);--u1:light-dark(#f47230,#e76624);--u2:light-dark(#00b894,#00a888);--u3:light-dark(#9a9ea5,#6b7078)}
+--d0:light-dark(#b3262b,#eb6263);--d1:light-dark(#f09a9a,#7a3436);--d2:light-dark(#c5cad1,#4d5560);--d3:light-dark(#84b9f3,#1757ac);--d4:light-dark(#1b64be,#6aabf1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -50,7 +49,7 @@ canvas.drag{cursor:grabbing}
 .tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.14);width:270px;display:none}
 .tip b{font-size:14px}
 .tip .k{color:var(--ink2)}
-.tip ul{margin:4px 0 0;padding-left:16px}
+.tip table{font-size:13px;margin-top:4px}.tip td{padding:2px 0;border:0}.tip .main td:last-child{font-weight:700}.tip .sum td{border-top:1px solid var(--line);font-weight:700}
 .status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:15px;pointer-events:none}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:28px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -60,18 +59,18 @@ th{font-weight:600;color:var(--ink2)}
 .drv{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.2em;gap:6px 10px;align-items:center;font-size:14px}
 .drv .b{height:14px;border-radius:0 4px 4px 0;background:var(--s4)}
 .drv .v{text-align:right;font-variant-numeric:tabular-nums}
-.grp{font-weight:600;margin:12px 0 6px;font-size:14px}
 .notes{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;font-size:15px}
 .notes li{margin-bottom:6px;max-width:80ch}
 a{color:light-dark(#1b64be,#84b9f3)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}}
+.note{color:var(--ink2);font-size:14px;margin:8px 0 0}
 </style>
 </head>
 <body>
 <main>
-  <p class="sub">Expected density map · twelve cities in Europe, the Gulf, Asia, Australia and North America · methodology v0.8</p>
-  <h1 id="headline">Expected floor space for a 70 ha site is typically within a fifth of what is built</h1>
-  <p class="sub">Each hexagon (about 9 ha) compares the floor space built per unit of land with what one worldwide model expects for a location like it. Single 9 ha sites are hard to predict; totals for larger sites are much closer, so read gaps as prompts to look closer, not as verdicts.</p>
+  <p class="sub">Expected density map · twelve cities in Europe, the Gulf, Asia, Australia and North America · methodology v0.9</p>
+  <h1 id="headline">Observed and predicted floor area, city by city</h1>
+  <p class="sub">Each hexagon (about 9 ha) compares the gross floor area (GFA) that is built with the GFA one worldwide model predicts. The prediction starts from the density of the surroundings, then adds or removes GFA for the site's own transport, streets, main roads, amenities and location. Single hexagons are hard to predict, so read a difference as a prompt to look closer, not as a verdict.</p>
   <div class="figs" id="figs"></div>
 
   <div class="bar">
@@ -88,40 +87,35 @@ a{color:light-dark(#1b64be,#84b9f3)}
     <div class="status" id="status">Loading map data…</div>
   </div>
 
+  <p class="note" id="cityNote"></p>
+
   <div class="cols">
     <section>
-      <h2 id="cityTableTitle">Actual vs expected by city</h2>
-      <table class="stack" id="cityTable">
-        <thead><tr><th>City</th><th>Built sites</th><th>Median actual FSI</th><th>Median expected FSI</th><th>Below range</th><th>Above range</th><th>Accuracy (R², unseen city)</th></tr></thead>
+      <h2>How far off is the prediction?</h2>
+      <table id="siteTable">
+        <thead><tr><th>City</th><th>9 ha hexagon</th><th>70 ha site</th><th>5 km² area</th></tr></thead>
         <tbody></tbody>
       </table>
-      <h2 style="margin-top:22px">How close is the expected floor space?</h2>
-      <table class="stack" id="siteTable">
-        <thead><tr><th>City</th><th>10 ha site</th><th>70 ha site</th><th>5 km² area</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <p class="sub" style="margin-top:10px">Typical (median) error of the expected total floor space, and in brackets the share of sites within ±25% of what is built. Each site is predicted by a model that did not see its own 2 km area.</p>
-      <p class="sub" style="margin-top:10px">FSI = floor area ÷ land area of the hexagon (streets and open space included). "Below / above range" = actual density outside the typical–achievable range (25th–75th percentile of expected).</p>
+      <p class="sub" style="margin-top:10px">Typical (median) difference between predicted and observed GFA; half of all sites do worse. The 70 ha and 5 km² figures treat the site as empty: only the surroundings outside it are used, and the model has not seen the area around it. The amenities on the site are taken as known; without them the 70 ha error averages <span id="noAmen">19%</span>.</p>
     </section>
     <section>
-      <h2 id="driversTitle">What drives expected density</h2>
-      <div id="drivers"></div>
-      <p class="sub" style="margin-top:10px">Share of the model's attributions in the selected city (mean absolute SHAP value). Car access and distance to centre are measured relative to each city; station distances count up to 5 km; the surrounding area is 0.6–1.4 km away. These are associations learned from existing cities, not proven causes.</p>
+      <h2 id="driversTitle">What moves the prediction away from the surroundings</h2>
+      <div class="drv" id="drivers"></div>
+      <p class="sub" style="margin-top:10px">Share of the adjustments the model makes on top of the surroundings in the selected city. These are patterns across existing places, not proven causes. Amenities and density go together in both directions: shops follow residents, and residents follow shops.</p>
     </section>
   </div>
 
   <section class="notes">
     <h2>How to read this</h2>
     <ul>
-      <li><b>Actual density</b> in the Dutch cities comes from official building data: heights and footprints from <a href="https://3dbag.nl">3D BAG</a>, floor area and use from the national building register (BAG, via PDOK). In <b>London, Prague, Dubai, Riyadh, Tokyo, Sydney</b> and <b>New York</b> it comes from building footprints (Overture Maps: OpenStreetMap and Microsoft) with floor counts or measured heights where present and satellite heights (GHSL) elsewhere. Floor counts or heights cover from about 1% of floor area in Riyadh and a fifth in Tokyo to over 90% in New York (each city has a note above the map). Checked against official Dutch data, this method agrees with a correlation of 0.80 at site scale and runs about 12% high. In <b>Kuala Lumpur</b> it comes from satellite data: <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a> (2023), building presence and height, with floor area estimated at 3 m per storey. Heights above 100 m are cut off in that data, so the tallest towers are under-counted, and there is no land-use information.</li>
-      <li><b>Expected density</b> comes from one model that uses only data available for any city in the world: street network and stops from <a href="https://docs.overturemaps.org">Overture Maps</a>, jobs and residents from the <a href="https://human-settlement.emergency.copernicus.eu">Global Human Settlement Layer</a>, plus the density of the surrounding area (0.6–1.4 km away, the site itself excluded), which for a new neighbourhood is the existing city around it. Each hexagon is predicted by a model that did not see its own 2 km area; each city's overall level is set from satellite data, as it would be for a city without official data.</li>
-      <li><b>Typical</b> is the middle of what comparable locations have; <b>achievable</b> is what the better quarter of comparable locations reach.</li>
-      <li><b>Not judged:</b> hexagons that are mostly water or park, or have under 5% building coverage, are shown in light grey.</li>
-      <li><b>Caveats:</b> regulation, heritage and the era an area was built in are not in the model; a hexagon far below its expected range may be a protected historic area rather than an opportunity. Each city's overall level comes from satellite data, which sets Rotterdam somewhat high, so Rotterdam shows more sites below range.</li>
-      <li><b>Unseen cities:</b> each city is also scored by a model trained on all the other cities, which is what a new city gets from the tool (R² 0.31–0.69, against 0.30–0.71 when seen). Trained on the Dutch cities only, the cities outside the Netherlands score lower (0.23–0.58). The map itself uses one model trained on all twelve cities.</li>
-      <li><b>Tokyo and New York</b> are covered within 25 km of their centres only, so their outer edges are missing. Tokyo's actual density relies mostly on satellite heights (78% of floor area), so its level is less certain.</li>
-      <li><b>"Expected"</b> now means: for a site with this location, these streets and transport, and this kind of surrounding area. A whole district that is under-built compared with the rest of the city therefore no longer shows as a gap; single sites that differ from their surroundings do.</li>
-      <li>Method and tests: <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/methodology.md">methodology v0.8</a>, <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/cities_v08.md">the twelve-city write-up</a> and <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/review_literature_v1.md">literature review</a>.</li>
+      <li><b>GFA</b> is shown in m² per hectare of land, streets and open space included. 10,000 m² per hectare equals a floor area ratio of 1.</li>
+      <li><b>Observed GFA</b> in the Dutch cities comes from official building data: heights and footprints from <a href="https://3dbag.nl">3D BAG</a> and floor area from the national building register (BAG, via PDOK). In <b>London, Prague, Dubai, Riyadh, Tokyo, Sydney</b> and <b>New York</b> it comes from building footprints (Overture Maps: OpenStreetMap and Microsoft) with floor counts or measured heights where present and satellite heights (GHSL) elsewhere. Floor counts or measured heights cover from about 1% of floor area in Riyadh and a fifth in Tokyo to over 90% in New York. Checked against official Dutch data, this method has a correlation of 0.80 at site scale and runs about 12% high. In <b>Kuala Lumpur</b> it comes from <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a> (2023), at 3 m per storey; heights above 100 m are cut off, so the tallest towers are under-counted.</li>
+      <li><b>Predicted GFA</b> comes from one model that uses only data available for any city: street network, stops and amenities from <a href="https://docs.overturemaps.org">Overture Maps</a>, jobs and residents from the <a href="https://human-settlement.emergency.copernicus.eu">Global Human Settlement Layer</a>, and the density of the area 0.6–1.4 km away. Each hexagon is predicted by a model that did not see the 36 km² around it. Each city's predicted total is set equal to its observed total, so the map shows where in the city GFA is higher or lower than predicted, not whether the whole city is.</li>
+      <li><b>Amenities</b> are shops, food and drink, daily services, health, education, leisure and hotels per hectare, counted over the 70 ha around each hexagon and compared with the city average. Map coverage differs a lot between countries (it is thin in Riyadh and Dubai), so compare amenity counts within a city, not between cities.</li>
+      <li><b>Not judged:</b> hexagons that are mostly water or park, have under 5% building coverage, or are cut by the edge of the study area are shown in light grey.</li>
+      <li><b>Not in the model:</b> regulation, heritage and the era an area was built in. A hexagon far below its prediction may be a protected historic area rather than an opportunity.</li>
+      <li><b>Tokyo and New York</b> are covered within 25 km of their centres only. Tokyo's observed GFA relies mostly on satellite heights (78% of floor area), so its level is less certain.</li>
+      <li>Method and tests: <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/methodology.md">methodology v0.9</a>, <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/amenities_and_split_v09.md">amenities, split prediction and lever checks</a> and <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/review_literature_v1.md">literature review</a>.</li>
     </ul>
   </section>
 </main>
@@ -130,39 +124,27 @@ a{color:light-dark(#1b64be,#84b9f3)}
 {
 const CITY_NAMES = {amsterdam: "Amsterdam", rotterdam: "Rotterdam", den_haag: "The Hague", utrecht: "Utrecht", london: "London", prague: "Prague", dubai: "Dubai", riyadh: "Riyadh", kuala_lumpur: "Kuala Lumpur", tokyo: "Tokyo", sydney: "Sydney", new_york: "New York"};
 const HASH = {amsterdam: "amsterdam", rotterdam: "rotterdam", den_haag: "the-hague", utrecht: "utrecht", london: "london", prague: "prague", dubai: "dubai", riyadh: "riyadh", kuala_lumpur: "kuala-lumpur", tokyo: "tokyo", sydney: "sydney", new_york: "new-york"};
-const TRUTH_NOTE = {kuala_lumpur: "Actual from satellite data (Google Open Buildings 2023); towers above 100 m under-counted.",
-  dubai: "Actual from building footprints (Overture) with OpenStreetMap floor counts where present, else satellite heights (GHSL).",
-  riyadh: "Actual from building footprints (Overture) with satellite heights (GHSL); few floor counts available.",
-  london: "Actual from building footprints (Overture) with OpenStreetMap floor counts or measured heights for two-thirds of floor area, else satellite heights (GHSL).",
-  prague: "Actual from building footprints (Overture) with OpenStreetMap floor counts for about three-quarters of floor area, else satellite heights (GHSL).",
-  sydney: "Actual from building footprints (Overture) with measured heights or floor counts for about 60% of floor area, else satellite heights (GHSL).",
-  tokyo: "Actual from building footprints (Overture) with OpenStreetMap floor counts for about a fifth of floor area, else satellite heights (GHSL). Study area clipped to 25 km from the centre.",
-  new_york: "Actual from building footprints (Overture) with measured heights or floor counts for over 90% of floor area, else satellite heights (GHSL). Study area clipped to 25 km from the centre."};
-const LAYERS = [["actual", "Actual density"], ["typical", "Expected (typical)"], ["gap", "Actual vs expected"], ["use", "Main land use"]];
-const FSI_BREAKS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
-const FSI_LABELS = ["< 0.25", "0.25–0.5", "0.5–0.75", "0.75–1", "1–1.5", "1.5–2", "2–3", "> 3"];
-const GAP_CLASSES = [["well below (< ½ of typical)", "--d0"], ["below range", "--d1"], ["within range", "--d2"], ["above range", "--d3"], ["well above (> 2× typical)", "--d4"]];
-const USE_CLASSES = [["residential", "Residential", "--u0"], ["mixed", "Mixed use", "--u1"], ["office", "Office", "--u2"], ["other", "Industrial and other", "--u3"]];
-const DRIVER_GROUPS = [
-  ["Surroundings", ["density of surrounding area"]],
-  ["Public transport", ["stops within 800 m", "distance to tram stop", "distance to train station", "distance to metro"]],
-  ["Street layout", ["local street integration", "junction density", "city-scale street choice", "main roads within 800 m", "distance to main road"]],
-  ["Centre and access", ["distance to centre", "car time to centre", "jobs reachable by car", "residents reachable by car"]],
-  ["Amenities and constraints", ["distance to park", "distance to motorway", "distance to water"]]];
-const DRIVER_LABEL = {ctx_logfsi: "density of surrounding area", rel_cma_car: "jobs reachable by car", rel_fma_car: "residents reachable by car", rel_t_centre_car: "car time to centre",
-  rel_d_centre: "distance to centre", log_cma_car: "jobs reachable by car", log_fma_car: "residents reachable by car", t_centre_car: "car time to centre",
-  d_centre_km: "distance to centre", d_rail_m: "distance to train station", d_metro_m: "distance to metro", d_tram_m: "distance to tram stop",
-  stops_800: "stops within 800 m", nach_4800: "city-scale street choice", integ_800: "local street integration",
-  node_density_800: "junction density", d_water_km: "distance to water", d_park_km: "distance to park", d_motorway_km: "distance to motorway",
-  main_road_800: "main roads within 800 m", d_main_road_m: "distance to main road"};
+const TRUTH_NOTE = {kuala_lumpur: "Observed GFA from satellite data (Google Open Buildings 2023); towers above 100 m under-counted.",
+  dubai: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts where present, else satellite heights (GHSL).",
+  riyadh: "Observed GFA from building footprints (Overture) with satellite heights (GHSL); few floor counts available.",
+  london: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts or measured heights for two-thirds of floor area, else satellite heights (GHSL).",
+  prague: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts for about three-quarters of floor area, else satellite heights (GHSL).",
+  sydney: "Observed GFA from building footprints (Overture) with measured heights or floor counts for about 60% of floor area, else satellite heights (GHSL).",
+  tokyo: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts for about a fifth of floor area, else satellite heights (GHSL). Study area clipped to 25 km from the centre.",
+  new_york: "Observed GFA from building footprints (Overture) with measured heights or floor counts for over 90% of floor area, else satellite heights (GHSL). Study area clipped to 25 km from the centre."};
+const LAYERS = [["obs", "Observed GFA"], ["pred", "Predicted GFA"], ["diff", "Difference"]];
+const GFA_BREAKS = [2500, 5000, 7500, 10000, 15000, 20000, 30000];
+const GFA_LABELS = ["< 2,500", "2,500–5,000", "5,000–7,500", "7,500–10,000", "10,000–15,000", "15,000–20,000", "20,000–30,000", "> 30,000"];
+const DIFF_CLASSES = [["less than half", "--d0"], ["20–50% lower", "--d1"], ["close to predicted", "--d2"], ["25–100% higher", "--d3"], ["more than double", "--d4"]];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const fmt = (v, d = 2) => v == null ? "–" : Number(v).toFixed(d);
+const num = v => Math.round(v).toLocaleString("en-GB");
+const signed = v => (v < 0 ? "−" : "+") + num(Math.abs(v));
 const pct = v => Math.round(v * 100) + "%";
 const canvas = $("map"), ctx = canvas.getContext("2d"), wrap = $("wrap"), tip = $("tip");
 let cells = [], geom = [], context = null, summary = null, store = {};
-let city = "amsterdam", layer = "gap", showStations = true;
+let city = "amsterdam", layer = "diff", showStations = true;
 let view = {s: 1, tx: 0, ty: 0}, colors = {}, cityIdx = [], grid = new Map(), cellR = 0;
 
 const mx = lon => lon * Math.PI / 180;
@@ -172,23 +154,16 @@ const toScreen = (lon, lat) => [mx(lon) * view.s + view.tx, -my(lat) * view.s + 
 const probe = document.createElement("span"); probe.style.display = "none"; document.body.appendChild(probe);
 function readColors() {
   // custom properties hold light-dark(...) text; resolve each through a real colour property for the active theme
-  const names = ["--water", "--unbuilt", "--station", "--line", "--bg", "--ink"].concat([0,1,2,3,4,5,6,7].map(i => "--s" + i), [0,1,2,3,4].map(i => "--d" + i), [0,1,2,3].map(i => "--u" + i));
+  const names = ["--water", "--unbuilt", "--station", "--line", "--bg", "--ink"].concat([0,1,2,3,4,5,6,7].map(i => "--s" + i), [0,1,2,3,4].map(i => "--d" + i));
   for (const n of names) { probe.style.color = `var(${n})`; colors[n] = getComputedStyle(probe).color; }
 }
 
-function fsiColor(v) { let i = 0; while (i < FSI_BREAKS.length && v >= FSI_BREAKS[i]) i++; return colors["--s" + i]; }
-function gapIndex(c) {
-  const [fsi, typ, low, ach] = [c[2], c[3], c[4], c[5]];
-  if (fsi < 0.5 * typ) return 0; if (fsi < low) return 1; if (fsi > 2 * typ) return 4; if (fsi > ach) return 3; return 2;
-}
+const judged = c => c.length > 3;   // c = [h3, observed, predicted, baseline, parts…, amenities per ha]
+function gfaColor(v) { let i = 0; while (i < GFA_BREAKS.length && v >= GFA_BREAKS[i]) i++; return colors["--s" + i]; }
+function diffIndex(c) { const q = c[1] / c[2]; return q < 0.5 ? 0 : q < 0.8 ? 1 : q <= 1.25 ? 2 : q <= 2 ? 3 : 4; }
 function fill(c) {
-  if (c[3] == null) return colors["--unbuilt"];
-  if (layer === "actual") return fsiColor(c[2]);
-  if (layer === "typical") return fsiColor(c[3]);
-  if (layer === "gap") return colors[GAP_CLASSES[gapIndex(c)][1]];
-  const u = c[9]; if (u === "unknown") return colors["--unbuilt"];
-  const k = u === "residential" ? 0 : u === "mixed" ? 1 : u === "office" ? 2 : 3;
-  return colors[USE_CLASSES[k][2]];
+  if (!judged(c)) return colors["--unbuilt"];
+  return layer === "diff" ? colors[DIFF_CLASSES[diffIndex(c)][1]] : gfaColor(c[layer === "obs" ? 1 : 2]);
 }
 
 function resize() {
@@ -258,30 +233,19 @@ function pick(px, py) {
 }
 
 function tipHtml(c) {
-  const name = esc(CITY_NAMES[c[1]]);
-  if (c[3] == null) return `<b>${name}</b><br><span class="k">Not judged:</span> ${esc(c[12] || "")}<br><span class="k">Actual FSI</span> ${fmt(c[2])}`;
-  const useName = {residential: "Residential", mixed: "Mixed use", office: "Office", industrial: "Industrial", other: "Other non-residential", none: "Unknown"}[c[9]] || esc(c[9]);
-  const drivers = (c[11] || []).map(([k, v]) => `<li>${esc(DRIVER_LABEL[k] || k)} ${v >= 0 ? "raises" : "lowers"} it</li>`).join("");
-  return `<b>${name}</b> · ${GAP_CLASSES[gapIndex(c)][0]}<br>
-    <span class="k">Actual FSI</span> <b>${fmt(c[2])}</b> &nbsp; <span class="k">Expected</span> <b>${fmt(c[3])}</b> (range ${fmt(c[4])}–${fmt(c[5])})<br>
-    <span class="k">Coverage</span> ${pct(c[6])} &nbsp; <span class="k">Storeys</span> ${fmt(c[7], 1)} &nbsp; <span class="k">Height</span> ${fmt(c[8], 0)} m<br>
-    <span class="k">Main use</span> ${c[9] === "unknown" ? "not available" : useName}<br><span class="k">Strongest drivers of the expected value:</span><ul>${drivers}</ul>
-    ${c[13] >= 2 ? `<span class="k">Caution:</span> ${c[13]} of 15 drivers are at the edge of what the training cities cover.<br>` : ""}
-    ${TRUTH_NOTE[c[1]] ? `<span class="k">${TRUTH_NOTE[c[1]]}</span>` : ""}`;
+  const name = esc(CITY_NAMES[city]), row = (k, v, cls = "") => `<tr class="${cls}"><td>${k}</td><td>${v}</td></tr>`;
+  if (!judged(c)) return `<b>${name}</b><br><span class="k">Not judged:</span> ${esc(c[2])}<table>${row("Observed GFA", num(c[1]))}</table>`;
+  const d = c[1] - c[2], g = summary.groups;
+  return `<b>${name}</b> <span class="k">GFA, m² per hectare</span>
+    <table>${row("Observed GFA", num(c[1]), "main")}${row("Predicted GFA", num(c[2]), "main")}${row("Difference", `${signed(d)} (${signed(100 * d / c[2])}%)`, "main")}</table>
+    <div class="k" style="margin-top:6px">How the prediction builds up</div>
+    <table>${row("Surroundings", num(c[3]))}${g.map((n, i) => row(esc(n) + (n === "Amenities" ? ` (${esc(c[4 + g.length])} per ha)` : ""), signed(c[4 + i]))).join("")}${row("Predicted GFA", num(c[2]), "sum")}</table>`;
 }
 
 function legend() {
-  let t, rows;
-  if (layer === "actual" || layer === "typical") {
-    t = layer === "actual" ? "Actual density (FSI)" : "Expected density, typical (FSI)";
-    rows = FSI_LABELS.map((l, i) => `<span><i style="background:${colors["--s" + i]}"></i>${l}</span>`).join("");
-  } else if (layer === "gap") {
-    t = "Actual vs expected density"; rows = GAP_CLASSES.map(([l, v]) => `<span><i style="background:${colors[v]}"></i>${l}</span>`).join("");
-  } else {
-    t = "Main land use (≥ 75% of floor area, else mixed)"; rows = USE_CLASSES.map(([, l, v]) => `<span><i style="background:${colors[v]}"></i>${l}</span>`).join("");
-  }
-  rows += `<span><i style="background:${colors["--unbuilt"]}"></i>${layer === "use" && TRUTH_NOTE[city] ? "no land-use data in this city" : "not judged"}</span>`;
-  $("legend").innerHTML = `<div class="t">${t}</div><div class="row">${rows}</div>`;
+  const diff = layer === "diff", t = diff ? "Observed compared with predicted GFA" : `${layer === "obs" ? "Observed" : "Predicted"} GFA, m² per hectare`;
+  const rows = (diff ? DIFF_CLASSES : GFA_LABELS.map((l, i) => [l, "--s" + i])).concat([["not judged", "--unbuilt"]]);
+  $("legend").innerHTML = `<div class="t">${t}</div><div class="row">` + rows.map(([l, v]) => `<span><i style="background:${colors[v]}"></i>${l}</span>`).join("") + "</div>";
 }
 
 async function setCity(k, push = true) {
@@ -294,44 +258,28 @@ async function setCity(k, push = true) {
     if (city !== k) return;  // another city was chosen while this one loaded
     $("status").style.display = "none";
   }
-  cells = store[k].c; geom = store[k].g; buildIndex(); fit(); renderDrivers();
+  cells = store[k].c; geom = store[k].g; buildIndex(); fit(); renderDrivers(); $("cityNote").textContent = TRUTH_NOTE[k] || "Observed GFA from official Dutch building data (3D BAG and the national building register).";
   if (push && location.hash !== "#" + HASH[k]) history.replaceState(null, "", "#" + HASH[k]);
 }
 function setLayer(k) { layer = k; for (const b of $("layers").children) b.setAttribute("aria-pressed", b.dataset.k === k); legend(); draw(); }
 
 function renderStatic() {
-  const v = summary.validation, pc = summary.per_city, imp = summary.importance;
-  const seen = Object.values(v).map(x => x.seen_city_R2), un = Object.values(v).map(x => x.unseen_all_others_R2 ?? x.unseen_city_R2);
-  const rng = a => `${Math.min(...a).toFixed(2)}–${Math.max(...a).toFixed(2)}`;
-  const sa = summary.site_accuracy || {};
-  const med = a => { const x = [...a].sort((p, q) => p - q); const m = x.length >> 1; return x.length % 2 ? x[m] : (x[m - 1] + x[m]) / 2; };
-  const e70 = Object.values(sa).map(d => d["70 ha"].median_abs_error), e5 = Object.values(sa).map(d => d["5 km2"].median_abs_error);
-  if (e70.length) $("headline").textContent = `Expected floor space for a 70 ha site is typically within ${Math.round(med(e70) * 100)}% of what is built`;
-  $("figs").innerHTML = [
-    [`${(summary.built_cells).toLocaleString("en-GB")}`, `built sites of about 9 ha in ${Object.keys(pc).length} cities`, false],
-    [`${Math.round(Math.min(...e70) * 100)}–${Math.round(Math.max(...e70) * 100)}%`, "typical error on a 70 ha site's total floor space", true],
-    [`${Math.round(Math.min(...e5) * 100)}–${Math.round(Math.max(...e5) * 100)}%`, "typical error for a 5 km² area", false],
-    [rng(Object.values(v).map(x => x.seen_city_R2)), "accuracy (R²) for single 9 ha sites", false],
-    [pct(summary.band_coverage), "of sites fall in their typical–achievable range, as designed", false]
+  const pc = summary.per_city, m = summary.accuracy.model, n = summary.built_cells, keys = Object.keys(CITY_NAMES).filter(k => pc[k]);
+  const err = z => keys.map(k => m[z].by_city[k].median_error), rng = a => `${Math.round(Math.min(...a) * 100)}–${Math.round(Math.max(...a) * 100)}%`;
+  $("headline").textContent = `Predicted GFA for a 70 ha site is typically within ${pct(m["70 ha"].mean.median_error)} of what is built`;
+  $("figs").innerHTML = [[rng(err("70 ha")), "typical error for a 70 ha site, by city", true], [rng(err("5 km2")), "typical error for a 5 km² area", false],
+    [rng(err("9 ha")), "typical error for a single 9 ha hexagon", false], [num(n), `built hexagons in ${keys.length} cities`, false]
   ].map(([b, s, k]) => `<div class="fig${k ? " key" : ""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
-  const heads = [...$("cityTable").querySelectorAll("th")].map(th => th.textContent);
-  $("cityTable").querySelector("tbody").innerHTML = Object.keys(CITY_NAMES).filter(k => pc[k]).map(k => "<tr>" + [CITY_NAMES[k] + (pc[k].truth === "satellite" ? " (global data)" : ""), pc[k].built_cells.toLocaleString("en-GB"),
-    fmt(pc[k].median_fsi), fmt(pc[k].median_typical), pct(pc[k].share_below), pct(pc[k].share_above), fmt(v[k].unseen_all_others_R2 ?? v[k].unseen_city_R2)]
-    .map((x, j) => `<td data-l="${esc(heads[j])}">${esc(x)}</td>`).join("") + "</tr>").join("");
+  $("noAmen").textContent = `${pct(summary.accuracy["without amenities"]["70 ha"].mean.median_error)} instead of ${pct(m["70 ha"].mean.median_error)}`;
   const sh = [...$("siteTable").querySelectorAll("th")].map(th => th.textContent);
-  $("siteTable").querySelector("tbody").innerHTML = Object.keys(CITY_NAMES).filter(k => sa[k]).map(k => "<tr>" + [CITY_NAMES[k],
-    ...["10 ha", "70 ha", "5 km2"].map(z => `${pct(sa[k][z].median_abs_error)} (${pct(sa[k][z].within_25pct)})`)]
+  $("siteTable").querySelector("tbody").innerHTML = keys.map(k => "<tr>" + [CITY_NAMES[k], ...["9 ha", "70 ha", "5 km2"].map(z => pct(m[z].by_city[k].median_error))]
     .map((x, j) => `<td data-l="${esc(sh[j])}">${esc(x)}</td>`).join("") + "</tr>").join("");
-  renderDrivers();
 }
 function renderDrivers() {
   if (!summary) return;
-  const imp = (summary.importance_by_city || {})[city] || summary.importance;
-  const groupShare = DRIVER_GROUPS.map(([g, ks]) => ks.reduce((s, k) => s + (imp[k] || 0), 0));
-  const max = Math.max(...Object.values(imp));
-  $("driversTitle").textContent = `What drives expected density in ${CITY_NAMES[city]}`;
-  $("drivers").innerHTML = DRIVER_GROUPS.map(([g, ks], gi) => `<div class="grp">${g} · ${Math.round(groupShare[gi] * 100)}%</div><div class="drv">` +
-    ks.map(k => `<span>${k[0].toUpperCase() + k.slice(1)}</span><div class="b" style="width:${(100 * (imp[k] || 0) / max).toFixed(1)}%"></div><span class="v">${Math.round((imp[k] || 0) * 100)}%</span>`).join("") + "</div>").join("");
+  const s = summary.uplift_shares_by_city[city], max = Math.max(...Object.values(s));
+  $("driversTitle").textContent = `What moves the prediction away from the surroundings in ${CITY_NAMES[city]}`;
+  $("drivers").innerHTML = Object.entries(s).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span>${esc(k)}</span><div class="b" style="width:${(100 * v / max).toFixed(1)}%"></div><span class="v">${pct(v)}</span>`).join("");
 }
 
 // ---- interaction

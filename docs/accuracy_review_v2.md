@@ -1,5 +1,7 @@
 # Accuracy review 2 – more cities, London and global datasets
 
+> **Correction (v0.9):** the errors below for 70 ha sites and 5 km² areas are too low, because the surroundings used for the prediction included part of the site itself. Corrected figures are in [the v0.9 write-up](amenities_and_split_v09.md), section 2.
+
 21 December 2026 · follows [accuracy review 1](accuracy_review_v1.md) · model v0.7, now trained on eight cities
 
 ## 1. Does the model improve as cities are added?

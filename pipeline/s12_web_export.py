@@ -1,12 +1,12 @@
-"""Step 12 – export the v0.6 results for the web map (web/data/).
+"""Step 12 – export the v0.9 results for the web map (web/data/).
 
 city/<city>.json  one file per city, loaded when the city is opened: {"c": cells, "g": outlines}
-             c: one record per hexagon: [h3, city, fsi, typical, low, achievable, coverage, storeys,
-                height, use, gap, drivers, null, drivers outside the reference range] for built cells,
-                [h3, city, fsi, null, ..., mask] for the rest
+             c: built cells: [h3, observed GFA, predicted GFA, baseline from surroundings, then the uplift parts in the
+                order of summary.groups, amenities per hectare]; all GFA in m2 per hectare; baseline + parts = predicted
+                other cells: [h3, observed GFA, reason not judged]
              g: hexagon outlines in the same order as c: [lon1, lat1, ..., lon6, lat6]
 context.json large water bodies (simplified), train/metro stations, city centres
-summary.json validation and per-city figures (from s11_v06.py)
+summary.json accuracy and per-city figures (from s17_split_model.py)
 """
 import json, numpy as np, pandas as pd, geopandas as gpd
 from sklearn.cluster import DBSCAN
@@ -18,20 +18,19 @@ CENTRES = {**{k: [v["name"], v["centre"][0], v["centre"][1]] for k, v in CITIES.
            **{k: [v["name"], v["centre"][0], v["centre"][1]] for s_ in SAT_SETS.values() for k, v in s_["cities"].items()}}
 
 WEB = OUT.parents[1] / "web" / "data"
-c = pd.read_parquet(OUT / "v06_cells.parquet")
-r2 = lambda v: None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), 2)
+c = pd.read_parquet(OUT / "v09_cells.parquet"); summ = json.loads((OUT / "v09_summary.json").read_text()); GROUPS = summ["groups"]
 import h3, shutil
 for f in ("cells.json", "geom.json"):  # single-file layout before v0.8
     (WEB / f).unlink(missing_ok=True)
 shutil.rmtree(WEB / "city", ignore_errors=True); (WEB / "city").mkdir(parents=True)
 for k, cc in c.groupby("city", sort=False):
     lines = []
-    for x in cc.itertuples():
-        if x.built:
-            rec = [x.r9, x.city, r2(x.fsi), r2(x.typical), r2(x.low), r2(x.achievable), r2(x.gsi), r2(x.storeys), r2(x.height),
-                   x.use, x.gap, json.loads(x.drivers), None, int(x.outside_range)]
+    for x in cc.to_dict("records"):
+        if x["built"]:
+            v = [round(x["base_ha"])] + [round(x["part_" + g]) for g in GROUPS]     # rounded parts still add up to the prediction
+            rec = [x["r9"], round(x["obs_ha"]), sum(v)] + v + [round(x["am_ha"], 1)]
         else:
-            rec = [x.r9, x.city, r2(x.fsi), None, None, None, r2(x.gsi), None, None, x.use, None, None, x.mask]
+            rec = [x["r9"], round(x["fsi"] * 1e4), x["mask"] or "edge of the study area"]
         lines.append(json.dumps(rec, separators=(",", ":")))
     # hexagon outlines, same order as the cells (so the page needs no H3 library)
     geom = [json.dumps([round(v, 5) for la, lo in h3.cell_to_boundary(x) for v in (lo, la)], separators=(",", ":")) for x in cc.r9]
@@ -57,6 +56,6 @@ for raw, out, crs in SETS:
         stations += [[m, round(p.x, 4), round(p.y, 4)] for p in pts]
 ctx = {"water": polys, "stations": stations, "centres": CENTRES}
 (WEB / "context.json").write_text(json.dumps(ctx, separators=(",", ":")))
-(WEB / "summary.json").write_text((OUT / "v06_summary.json").read_text())
+(WEB / "summary.json").write_text(json.dumps(summ, indent=1))
 for f in sorted(WEB.rglob("*.json")): print(f.relative_to(WEB), round(f.stat().st_size / 1e6, 2), "MB")
 print("water polygons", len(polys), "stations", len(stations))

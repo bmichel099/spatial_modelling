@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 0.8 – draft for agreement (21 December 2026)**
+**Version 0.9 – draft for agreement (21 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 0.9 | Prediction split into a baseline from the surroundings and an uplift from the site's own conditions; one output: observed GFA, predicted GFA and the difference (ranges, percentiles and the precedent finder removed); amenity density added as a driver and masterplan input; site errors corrected; levers checked against real change in Kuala Lumpur ([write-up](amenities_and_split_v09.md)) |
 | 0.8 | Sydney, Tokyo, New York and Prague added (twelve training cities, five world regions); main-road density adopted as a driver (two measures); stations serving several modes counted for each mode; street-running light rail counted as tram ([write-up](cities_v08.md)) |
 | 0.7.1 | London added (eight training cities); more cities tested: gains flatten after three or four similar cities, so add cities in new regions; GlobalBuildingAtlas tested as a benchmark only (non-commercial licence); main roads and terrain tested as drivers ([accuracy review 2](accuracy_review_v2.md)) |
 | 0.7 | Dubai and Riyadh added (footprint-based ground truth); neighbourhood context (density of the surrounding area) added as a driver; accuracy reported by site size ([accuracy review](accuracy_review_v1.md)) |
@@ -31,10 +32,10 @@ It has two streams:
 ## 2. Principles
 
 1. **Build on urban economics.** The structure follows established models of urban density: densities fall with distance from centres, with city-specific levels and gradients ([Bertaud & Malpezzi 2003](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf); [Liotta, Viguié & Lepetit 2022](https://arxiv.org/abs/2111.02112)), height responds to land value and construction cost ([Ahlfeldt & McMillen 2018](https://eprints.lse.ac.uk/84873); [Ahlfeldt & Barr 2022](https://researchonline.lse.ac.uk/id/eprint/112791)), and larger cities develop sub-centres ([McMillen & Smith 2003](https://ideas.repec.org/a/eee/juecon/v53y2003i3p321-338.html)).
-2. **Only use drivers that can be known before development.** No variables that are themselves outcomes of density (population density, night lights, existing building form, land prices).
+2. **Only use drivers that can be known before development.** No variables that are themselves outcomes of density (population density, night lights, existing building form, land prices). One deliberate exception since v0.9: amenity density, because a masterplan sets it. It is partly an outcome of density, so its effect is read as a consistency check, not as a cause.
 3. **Machine learning must beat the economics baseline on unseen cities.** A flexible model is only used if it outperforms the classic density-gradient model in leave-city-out tests.
 4. **Test where the truth is known before trusting it where it is not.** Every step is validated in cities with official building data before being applied to data-poor cities.
-5. **State uncertainty.** All outputs are ranges; every site gets a check on whether the model has seen comparable places.
+5. **State uncertainty.** The output is a single predicted GFA, always shown with the typical error for a site of that size.
 
 ## 3. Spatial unit and outputs
 
@@ -42,30 +43,28 @@ It has two streams:
   - Why not resolution 10 (≈1.5 ha)? Single small hexagons are not predictable from location (Dutch pilot: R² 0.05–0.18).
   - At resolution 9: R² 0.27–0.31 in cities the model has seen, 0.25–0.28 in unseen cities ([review](review_literature_v1.md)).
   - Why not resolution 8 (≈74 ha)? It is more accurate (0.45–0.49 / 0.34–0.37) but too coarse to show where density goes within a masterplan. Site totals for large sites reach similar accuracy anyway, because they add up many resolution-9 cells.
-- **Density outputs per hexagon** (building data are collected at finer resolution and summed to resolution 9), using the [Spacematrix](https://research.chalmers.se/en/publication/543740) vocabulary:
-  - Floor space index (FSI) – gross FAR including streets and open space in the hexagon;
-  - Ground space index (GSI) – building coverage;
-  - Storeys (L = FSI / GSI) and height in metres.
-- **Main land use per hexagon:** residential / office / mixed-use, from the share of floor area in each use (threshold to be agreed, for example 75% for a single use). Industrial and logistics is a fourth class used in training only, so that low-rise sheds on city edges do not distort the office signal. Hotels count as mixed-use for now.
+- **Output per hexagon:** observed GFA, predicted GFA and the difference, in m² per hectare of land including streets and open space (10,000 m² per hectare = floor area ratio 1). Building data are collected at finer resolution and summed to resolution 9.
+- **Main land use per hexagon** (kept in the data for project testing, not shown on the map since v0.9): residential / office / mixed-use, from the share of floor area in each use (threshold to be agreed, for example 75% for a single use). Industrial and logistics is a fourth class used in training only, so that low-rise sheds on city edges do not distort the office signal. Hotels count as mixed-use for now.
 - **Centre type per district or site:** residential neighbourhood / local mixed-use centre / sub-centre / CBD-level centre (section 6).
 - **Study area per city:** the [GHSL urban centre](https://human-settlement.emergency.copernicus.eu/ghs_smod2023.php) (degree-of-urbanisation class 30, 2020) that contains the city centre. For the largest metropolises (Tokyo, New York) it is clipped to 25 km from the centre to keep the street-network computation feasible, so their outer edges are not covered.
-- **Site level:** total GFA (sum of hexagon FSI × hexagon area within the site), with ranges computed for the site as a whole – hexagon errors are correlated, so hexagon ranges cannot be added.
+- **Site level:** total GFA (sum of hexagon FSI × hexagon area within the site), with the typical error measured for sites of that size as if they were empty (surroundings taken from outside the site only).
 
 ## 4. Defining "expected"
 
 ### 4.1 Common relationship, city-specific calibration
 
 - **One model learns the common relationship** between density and its drivers from all pilot cities (how density responds to accessibility, transit, street network, centres, land constraints).
-- **Each city gets its own level** (how dense the city is overall), set automatically from satellite data (GHSL). There are no city-specific variables, slopes or modules: the same model and the same worldwide data apply to every city.
+- **Each city gets its own level:** its predicted total GFA equals its observed total (v0.9; before, the Dutch cities took their level from satellite data). There are no city-specific variables, slopes or modules: the same model and the same worldwide data apply to every city.
 - "Expected" therefore means: *what this city's market typically delivers at a location with these characteristics.*
 
 This mirrors standard practice in urban economics, where density and rent gradients are estimated city by city and compared across cities. Liotta et al. find that 100% of 192 cities show the expected negative density gradient, with polycentricity, informality and amenities flattening gradients ([arXiv](https://arxiv.org/abs/2111.02112)); Bertaud & Malpezzi find regulation and natural constraints are the most consistent drivers of how spread out cities are ([paper](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf)). In statistical terms it is a multilevel model: common effects plus city-level intercepts and slopes.
 
-### 4.2 Two levels of expectation
+### 4.2 One prediction in two steps (v0.9)
 
-- **Typical** – 50th percentile of what comparable locations in the city have.
-- **Achievable** – 75th percentile: what the better comparable locations in the same city reach.
-- **Under-provision flag** – actual below the 25th percentile of expected, reported for districts (H3 resolution 8–9), only where the site is within the model's area of applicability.
+- **Baseline:** the GFA per hectare that goes with the density of the surroundings (0.6–1.4 km away).
+- **Uplift:** what the site's own public transport, street layout, main roads, amenities and location add or take away, each measured as its own value and as the difference from the surroundings.
+- **Predicted GFA = baseline + uplift parts.** The parts add up exactly, so the map can show how each prediction builds up.
+- **Difference = observed − predicted GFA.** It replaces the typical / achievable range and the under-provision flag used until v0.8.
 
 ### 4.3 Safeguards
 
@@ -75,9 +74,9 @@ This mirrors standard practice in urban economics, where density and rent gradie
 
 ## 5. Drivers
 
-Only drivers that can be computed for any city from worldwide open data are used (17 since v0.8): Overture Maps (streets, stops, water, parks) and GHSL (jobs proxy, residents). Public-transport timetables are not used in the core model: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
+Only drivers that can be computed for any city from worldwide open data are used (18 since v0.9): Overture Maps (streets, stops, amenities, water, parks) and GHSL (jobs proxy, residents). Public-transport timetables are not used in the core model: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
 
-| Group | Variables (17) | Influenced by |
+| Group | Variables (18) | Influenced by |
 |---|---|---|
 | Surroundings | Density of the surrounding area: mean log FSI of built sites 0.6–1.4 km away (v0.7) | Fixed (existing city) |
 | Market access | Jobs and residents reachable by car, gravity-weighted, relative to the city's median (v0.6.1) (≈7% less weight per minute, as in the [IGC Cities Spatial Model](https://cran.r-project.org/web/packages/IGC.CSM/index.html) defaults); jobs proxy = GHSL non-residential volume, destinations within 2.5 km excluded | Public investment (roads) |
@@ -85,8 +84,9 @@ Only drivers that can be computed for any city from worldwide open data are used
 | Public transport | Walking distance to the nearest train, metro and tram stop (capped at 5 km: "none nearby"); number of stops within 800 m | Public investment |
 | Street network | Local integration (angular, 800 m), junction density (800 m), city-scale choice (NACH, 4.8 km) | **Masterplan** (local) / public (city-scale) |
 | Main roads (v0.8) | Length of trunk, primary and secondary roads per km² within 800 m; distance to the nearest one (capped at 5 km) | **Masterplan** / public investment |
-| Amenities and constraints | Distance to large water, large parks and motorways | Fixed / masterplan |
-| Excluded | Population density, night lights, shop density, existing building form, land prices | – (outcomes, not drivers) |
+| Amenities (v0.9) | Shops, food and drink, daily services, health, education, leisure and hotels per hectare over the ~70 ha around the hexagon, relative to the city average | **Masterplan** (also partly an outcome of density) |
+| Setting | Distance to large water, large parks and motorways | Fixed / masterplan |
+| Excluded | Population density, night lights, existing building form, land prices | – (outcomes, not drivers) |
 
 **Public-transport types.** Four types are recognised in data and in user input:
 1. Train: national or regional rail.
@@ -152,19 +152,19 @@ Height and land use are linked: height responds more to land value for commercia
 
 1. **Degradation test.** In cities with official data (Dutch cities first), run the whole pipeline twice: once with official heights, once with satellite heights only. Compare driver rankings, expected-vs-actual maps and site GFA estimates. The difference measures what is lost in data-poor cities such as Dubai and Riyadh.
 2. **Tall-building check.** Compare satellite heights with known heights of tall buildings in Dubai, Riyadh and Kuala Lumpur, to measure and, if needed, correct underestimation in towers.
-3. **Before/after test in Kuala Lumpur.** Compare growth in built volume around MRT stations opened in 2017 with similar areas that got no station, using Google's annual heights.
+3. **Before/after test in Kuala Lumpur (done in v0.9).** Compare growth in built volume around MRT stations opened in 2017 with similar areas that got no station, using Google's annual heights.
 
 ## 8. Models and validation
 
 1. **Baseline:** a density-gradient regression (log FSI on distance to the centre) with a level per city, as the benchmark the main model must beat.
-2. **Main model:** one global gradient-boosted tree model (LightGBM) on the 17 drivers in section 5, fitted at H3 resolution 9, with:
+2. **Main model (v0.9):** a baseline with one slope on the density of the surroundings, then one global gradient-boosted tree model (LightGBM) for the uplift, on the drivers in section 5 and their differences from the surroundings, fitted at H3 resolution 9, with:
    - shallow, heavily regularised trees (15 leaves, ≥ 50 sites per leaf), which transfer far better between places than deeper trees in the Dutch pilot;
-   - [monotone constraints](https://lightgbm.readthedocs.io/en/latest/Parameters.html#monotone_constraints) on levers kept as an option, but off for now: they did not improve, and sometimes lowered, accuracy in the Dutch pilot;
-   - typical and achievable values (50th / 75th percentile) from the spread of spatial cross-validation errors;
-   - driver attributions (SHAP), summarised per city and across cities.
-3. **City level:** one level adjustment per city: for cities with official data, from bias-corrected GHSL (as for a data-poor city); for cities whose "actual" density is itself satellite data, from that same data. Nothing else is city-specific.
+   - [monotone constraints](https://lightgbm.readthedocs.io/en/latest/Parameters.html#monotone_constraints) on the transport, street and road levers are off: they lower accuracy (R² at 70 ha 0.67 against 0.69). Only amenities are constrained (more amenities never lower the prediction), which costs nothing;
+   - driver attributions (SHAP), grouped into public transport, street layout, main roads, amenities and location.
+3. **City level:** each city's predicted total GFA equals its observed total. Nothing else is city-specific.
 4. **Training cities:** one model trained on every city with ground truth (official or satellite/footprint): twelve since v0.8, in five regions. Before neighbourhood context was added, a Dutch-trained model did not transfer to Kuala Lumpur (R² 0.03). Accuracy on an unseen city rises from 0.32 (one training city) to 0.43 (four) and stays at 0.44 from six to eleven. A training city from the same region matters only for close twins (the Dutch cities, Dubai and Riyadh: up to 0.03); New York and Sydney score 0.69 and 0.48 with no city from their region. With twelve cities, a new city is predicted almost as well as a trained one, so further cities serve mainly to check the tool in unfamiliar city types ([twelve-city write-up](cities_v08.md)).
 5. **Validation:**
+   - site errors measured as if the site were empty: surroundings from outside the site, and a model that has not seen the ~36 km² around it (v0.9; the v0.7–v0.8 errors for 70 ha and 5 km² were too low);
    - leave-city-out and spatial-block cross-validation, never random splits ([Ploton et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894));
    - area of applicability for every site ([Meyer & Pebesma 2021](https://arxiv.org/abs/2005.07939));
    - the degradation, tall-building and before/after tests in section 7.3;
@@ -177,39 +177,34 @@ Height and land use are linked: height responds more to land value for commercia
 2. Brief: total GFA and main use (residential / office / mixed) – optional, to compare against.
 3. Road layout: proposed street centrelines (GeoJSON, Shapefile or GeoPackage; no attributes needed) – optional.
 4. Stations: points with a type (train / metro / tram-light rail-BRT / bus) – optional.
+5. Amenities: planned number per hectare (shops, food and drink, services, health, education, leisure, hotels) – optional (v0.9).
+
+Stations and amenities are entered together: in existing cities most of what goes with a station runs through the shops and services around it, so a station without amenities shows almost no uplift ([v0.9 write-up](amenities_and_split_v09.md), section 4).
 
 Without a road layout, the site is given a street network typical of the city's built-up areas, so that an empty greenfield site is not treated as unbuildable.
 
 **Process:** replace the streets inside the site with the proposed layout, join it to the existing network, add proposed stations, recompute the drivers for the site and a 3–5 km buffer, and predict. Recomputing street measures needs Python (cityseer) on a small server; it cannot run in a static web page.
 
 **Outputs:**
-- GFA the site sustains in its current context (typical and achievable);
-- GFA under the proposal, and the step-by-step contribution of each lever;
-- the brief's position among comparable locations (percentile);
+- predicted GFA in the current context (baseline) and under the proposal, with the part added by each lever;
+- the brief's GFA, and the difference from the prediction;
 - centre type the conditions support;
 - distribution of density within the site;
-- precedents (section 10);
 - a flag where the site lies outside what the model has learned.
 
-**Evidence on transit effects.** Scenario uplifts are checked against before/after evidence because station locations are not random: areas chosen for new Los Angeles stations already had unusually high employment density, with little change within five years of opening ([Cityscape](https://www.huduser.gov/Portal/periodicals/cityscpe/vol20num1/ch8.pdf)); São Paulo's Line 5 increased built floor area near stations, mostly through more buildings, with effects growing over time ([IDB](https://publications.iadb.org/publications/english/document/Infrastructure-Imprint-Metro-Proximity-and-Property.pdf)); across 632 cities, subways barely change overall population growth but spread development out ([Gonzalez-Navarro & Turner 2018](https://www.nber.org/papers/w24996)); highways decentralised US cities ([Baum-Snow 2007](https://ideas.repec.org/a/oup/qjecon/v122y2007i2p775-805..html)). Transit therefore mostly redistributes development within a city, and uplift builds over 10 years or more.
+**Evidence on transit effects.** In Kuala Lumpur, GFA around stations opened in 2015–2017 grew no faster by 2023 than in similar places without one (+0.1%, 95% range −5% to +5%); on land with little built the gain was +13%, with a range that includes zero ([v0.9 write-up](amenities_and_split_v09.md), section 5). Station uplift is therefore shown as possible, not as confirmed. Scenario uplifts are checked against before/after evidence because station locations are not random: areas chosen for new Los Angeles stations already had unusually high employment density, with little change within five years of opening ([Cityscape](https://www.huduser.gov/Portal/periodicals/cityscpe/vol20num1/ch8.pdf)); São Paulo's Line 5 increased built floor area near stations, mostly through more buildings, with effects growing over time ([IDB](https://publications.iadb.org/publications/english/document/Infrastructure-Imprint-Metro-Proximity-and-Property.pdf)); across 632 cities, subways barely change overall population growth but spread development out ([Gonzalez-Navarro & Turner 2018](https://www.nber.org/papers/w24996)); highways decentralised US cities ([Baum-Snow 2007](https://ideas.repec.org/a/oup/qjecon/v122y2007i2p775-805..html)). Transit therefore mostly redistributes development within a city, and uplift builds over 10 years or more.
 
 **Absorption check:** the brief expressed as years of the city's recent growth in built volume (GHS-BUILT-V).
 
-## 10. Precedent finder
+## 10. Precedent finder (removed in v0.9)
 
-For a site, find the existing places most similar to it on the drivers that matter – first in the same city, then in comparable cities – and show what they actually have: GFA, height, main land use and centre type.
-
-- **"Places like your site today"** – a sanity check on the baseline.
-- **"Places like your site with the proposed conditions"** – for example, edge locations in the same city that already have a metro station and good connectivity. This is real-world evidence for a scenario, alongside the model.
-- **"Centres in a similar position"** – existing sub-centres at a similar distance and accessibility, showing what density and mix successful edge centres reached.
-
-Similarity is measured on the standardised drivers, weighted by their importance in the model. Embeddings (satellite or OpenStreetMap-based) can be tested later to improve the matching.
+The tool compares observed and predicted GFA only. It does not show comparable places.
 
 ## 11. Limitations
 
 1. Regulation is a major driver with no global dataset; the city calibration absorbs it, and known caps can be entered as constraints.
 2. Satellite heights are weakest for tall buildings – the most relevant places for centres.
-3. Model relationships are associations; scenario uplifts are checked against comparables and before/after evidence, not taken as causal.
+3. Model relationships are associations; scenario uplifts are checked against before/after evidence, not taken as causal. Amenity density is the least causal of them: shops follow residents as well as attract them.
 4. In master-planned cities (Dubai, Riyadh), density partly reflects past developer and government decisions rather than market fundamentals.
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.
 6. Global land-use detail is limited (high-level classes only).
@@ -223,7 +218,7 @@ Similarity is measured on the standardised drivers, weighted by their importance
 3. **Dubai and Riyadh:** satellite-only diagnostics; tall-building check.
 4. **London (v0.7.1):** footprint-based density (the planned lidar check was dropped).
 5. **Tokyo, New York, Sydney, Prague (v0.8):** broaden the common relationship to five world regions.
-6. **Stream B:** site boundary, road layout and station inputs; scenarios; precedent finder.
+6. **Stream B:** site boundary, road layout and station inputs; scenarios. On hold until the levers are agreed.
 
 No city-specific modules (local zoning data, timetables, equilibrium models such as the Cities Spatial Model) are added for now.
 
