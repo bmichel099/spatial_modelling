@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 1.1 – draft for agreement (22 December 2026)**
+**Version 1.2 – draft for agreement (22 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 1.2 | São Paulo and Nairobi added (eighteen cities) after a blind test and checks against independent measurements; lever effects limited to what published studies support (section 9, [evidence](lever_evidence_v12.md)); 4 m per floor for workplaces and for Google heights (section 7.4); third literature round ([review](literature_review_v12.md)) ([write-up](cities_v12.md)) |
 | 1.1 | Missing floor counts estimated building by building (section 7.4); centre potential added as a separate signal (section 6); model and code reviewed, drivers cut from 18 to 14 at no loss, tests tidied (sections 5 and 8) ([write-up](model_review_v11.md)) |
 | 1.0 | Manila, Rome, Seoul and Singapore added (sixteen cities) after a blind test; Google 4 m heights, scaled to known floor counts, replace GHSL heights where available (Kuala Lumpur, Singapore, Manila) ([write-up](cities_v10.md)) |
 | 0.9 | Prediction split into a baseline from the surroundings and an uplift from the site's own conditions; one output: observed GFA, predicted GFA and the difference (ranges, percentiles and the precedent finder removed); amenity density added as a driver and masterplan input; site errors corrected; levers checked against real change in Kuala Lumpur ([write-up](amenities_and_split_v09.md)) |
@@ -155,15 +156,17 @@ Height and land use are linked: height responds more to land value for commercia
 2. **Tall-building check.** Compare satellite heights with known heights of tall buildings in Dubai, Riyadh and Kuala Lumpur, to measure and, if needed, correct underestimation in towers.
 3. **Before/after test in Kuala Lumpur (done in v0.9).** Compare growth in built volume around MRT stations opened in 2017 with similar areas that got no station, using Google's annual heights.
 
-### 7.4 Observed GFA: floors of every building (v1.1)
+### 7.4 Observed GFA: floors of every building (v1.2)
 
 Observed GFA is building outline × floors. In the Dutch cities both are official. Elsewhere the outlines come from Overture, and the floors from, in this order:
 
 1. the recorded floor count;
-2. the recorded height ÷ 3 m;
+2. the recorded height ÷ 3 m, or ÷ 4 m for offices, shops, industry, schools and hospitals (v1.2; a Tokyo survey finds [3.3–3.6 m for homes, 4.1 m for offices and 4.4 m for shops](https://scispace.com/papers/optimal-floor-height-to-estimate-building-height-from-the-rtayz2aoh51d));
 3. an estimate by a second model, trained on buildings with known floors in all cities. Its inputs are the shape of the outline, the outlines around it, the building class and satellite heights (GHSL; Google's 4 m heights where available), following [Stipek et al. 2024](https://doi.org/10.1038/s41598-024-66467-2) and [LandScan Mosaic](https://doi.org/10.1038/s41598-025-28125-z). Drivers of the density model are left out, so that its accuracy is not flattered.
 
-Known weaknesses: buildings above 12 floors are still estimated too low, and 3 m per floor is too little for offices and hotels (about 4 m where both height and floors are recorded). Tests: [write-up](model_review_v11.md), section 1.
+Where a city has hardly any recorded floors but is covered by Google's 4 m heights (Nairobi), Google's height ÷ 4 m replaces the estimate. With each Google city hidden in turn, this is closer to recorded floors than the model (typical error of a 70 ha site 14% against 23%), and one counted floor equals 3.6–4.3 m of Google height in all five cities covered (v1.2).
+
+Known weaknesses: buildings above 12 floors are still estimated too low, and the use of most buildings is unknown, so many workplaces are still converted at 3 m. Tests: [v1.1 write-up](model_review_v11.md), section 1, and [v1.2 write-up](cities_v12.md).
 
 ## 8. Models and validation
 
@@ -194,7 +197,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and 3 m
 
 **More cities.** Accuracy on an unseen city rises quickly up to four training cities and little after that ([twelve-city write-up](cities_v08.md)). Further cities serve mainly to check the tool in unfamiliar places.
 
-**Planned for project testing:** a flag for sites unlike anything in the training data ([Meyer & Pebesma 2021](https://arxiv.org/abs/2005.07939)), and lever effects compared with published before-and-after studies.
+**Planned for project testing:** a flag for sites unlike anything in the training data ([Meyer & Pebesma 2021](https://arxiv.org/abs/2005.07939)), and the limits on lever effects in section 9.
 
 ## 9. Stream B – project testing
 
@@ -211,6 +214,16 @@ Without a road layout, the site is given a street network typical of the city's 
 
 **Process:** replace the streets inside the site with the proposed layout, join it to the existing network, add proposed stations, recompute the drivers for the site and a 3–5 km buffer, and predict. Recomputing street measures needs Python (cityseer) on a small server; it cannot run in a static web page.
 
+**Limits on lever effects (v1.2).** The model learns from cities as they stand, so its lever effects are associations. Each effect is therefore kept within what published before-and-after studies support ([evidence and sources](lever_evidence_v12.md); values in `pipeline/lever_limits.csv`):
+
+| Lever | Smallest | Largest |
+|---|---|---|
+| A station within 400 m (train, metro or tram) | 0 | +10% |
+| Street layout, from poorly to well connected | 0 | +10% |
+| Main roads, from few to many | −5% | +5% |
+| Amenities per hectare, doubled | 0 | +5% |
+| A station's effect on the chance of a centre | 0 | +10 points |
+
 **Outputs:**
 - predicted GFA in the current context (baseline) and under the proposal, with the part added by each lever;
 - the brief's GFA, and the difference from the prediction;
@@ -220,7 +233,9 @@ Without a road layout, the site is given a street network typical of the city's 
 
 **Evidence on transit effects.** In Kuala Lumpur, GFA around stations opened in 2015–2017 grew no faster by 2023 than in similar places without one (+0.1%, 95% range −5% to +5%); on land with little built the gain was +13%, with a range that includes zero ([v0.9 write-up](amenities_and_split_v09.md), section 5). Station uplift is therefore shown as possible, not as confirmed. Scenario uplifts are checked against before/after evidence because station locations are not random: areas chosen for new Los Angeles stations already had unusually high employment density, with little change within five years of opening ([Cityscape](https://www.huduser.gov/Portal/periodicals/cityscpe/vol20num1/ch8.pdf)); São Paulo's Line 5 increased built floor area near stations, mostly through more buildings, with effects growing over time ([IDB](https://publications.iadb.org/publications/english/document/Infrastructure-Imprint-Metro-Proximity-and-Property.pdf)); across 632 cities, subways barely change overall population growth but spread development out ([Gonzalez-Navarro & Turner 2018](https://www.nber.org/papers/w24996)); highways decentralised US cities ([Baum-Snow 2007](https://ideas.repec.org/a/oup/qjecon/v122y2007i2p775-805..html)). Transit therefore mostly redistributes development within a city, and uplift builds over 10 years or more.
 
-**Absorption check:** the brief expressed as years of the city's recent growth in built volume (GHS-BUILT-V).
+**Absorption check:** the brief expressed as years of the city's recent growth in built volume (GHS-BUILT-V). A location can justify a density that the city has no demand to fill, and the model cannot see this ([review](literature_review_v12.md), section 4).
+
+**Amenity check:** whether the residents and workers in the brief could support the amenities entered. Otherwise a high amenity number raises the prediction without a basis.
 
 ## 10. Precedent finder (removed in v0.9)
 
@@ -234,7 +249,7 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 4. In master-planned cities (Dubai, Riyadh), density partly reflects past developer and government decisions rather than market fundamentals.
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.
 6. Global land-use detail is limited (high-level classes only).
-7. Very large metropolises are clipped to 25 km from the centre (Tokyo, New York, Seoul, Manila) because of street-network computing time, so their outer edges are not yet covered.
+7. Very large metropolises are clipped to 25 km from the centre (Tokyo, New York, São Paulo, Seoul, Manila) because of street-network computing time, so their outer edges are not yet covered.
 8. Observed GFA is itself partly estimated outside the Netherlands (section 7.4), so part of every "error" is an error in the observation.
 9. Footprints are needed for every city: GHSL volume alone gives density levels 1.5–2.6 times the footprint method's in the cities tested ([twelve-city write-up](cities_v08.md)).
 

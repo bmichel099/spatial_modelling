@@ -1,11 +1,12 @@
 """Is the floor-count model better than reading heights from satellite data alone?
 
 new_city  each city predicted by a model that learned from the other cities only
+google    cities with Google heights, each predicted from the others, against Google height / 4 m; and metres per counted floor
 gaps      the city's own recorded floors help, but whole ~5 km2 areas are hidden and predicted
 dutch     the Dutch cities treated like any other city (OpenStreetMap floors only), against official floor area
 
 Compared with today's alternative, GHSL height / 3 m. Tests use buildings with known floors in well-covered hexagons.
-Run: python3 checks/floor_model.py [new_city|gaps|dutch ...]     -> data/out/floor_model_test.csv
+Run: python3 checks/floor_model.py [new_city|google|gaps|dutch ...]     -> data/out/floor_model_test.csv
 """
 import sys
 from pathlib import Path
@@ -16,7 +17,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import DATA
-from s10_floor_model import FLOOR_M, INPUTS, NAMES, ONE_FLOOR, ORDER, OUTLINE, SATELLITE, draw, fit, floors, load, raw, usable, well_covered
+from s10_floor_model import FLOOR_M, INPUTS, NAMES, ONE_FLOOR, ORDER, OUTLINE, SATELLITE, covered, draw, google_floors, fit, floors, load, raw, usable, well_covered
 
 FILE = DATA / "out" / "floor_model_test.csv"
 MOST_TESTED, FEWEST = 150_000, 4_000
@@ -50,7 +51,9 @@ def score(f, p, how, s):
     for unit, smallest in (("r9", 3_000), ("r8", 20_000)):
         g = pd.DataFrame({"u": f[unit].to_numpy(), "a": a, "t": a * t, "p": a * p}).groupby("u").sum()
         g = g[g.a > smallest]
-        o[f"error_{unit}"], o[f"corr_floors_{unit}"] = (g.p / g.t - 1).abs().median(), np.corrcoef(np.log(g.p / g.a), np.log(g.t / g.a))[0, 1]
+        predicted, true = np.log(g.p / g.a), np.log(g.t / g.a)
+        o[f"error_{unit}"], o[f"corr_floors_{unit}"] = (g.p / g.t - 1).abs().median(), np.corrcoef(predicted, true)[0, 1]
+        o[f"slope_{unit}"] = np.polyfit(predicted, true, 1)[0]                 # above 1: tall areas too low and low areas too high
     return o
 
 
@@ -67,16 +70,33 @@ def new_city(test, train):
     return rows
 
 
+def google(test, train):
+    rows = []
+    for s, f in ((s, f) for s, f in test.items() if covered(s)):
+        others = train[train.set != s]
+        same = others[[covered(o) for o in others.set]]
+        rows += [score(f, google_floors(f), "Google / 4 m", s),
+                 score(f, floors(fit(others), f), "new city, all cities", s), score(f, floors(fit(same), f), "new city, Google cities", s)]
+    for s in (s for s in ORDER if covered(s)):
+        c = load(s)
+        c = c[c.inside & (c.how == "floors") & (c.known >= 2) & (c.cls != ONE_FLOOR) & c.google_h.notna()]
+        print(f"{NAMES[s]:13s} {len(c):6d} buildings with counted floors: {(c.A * c.google_h).sum() / (c.A * c.known).sum():.2f} m of Google height per floor")
+    return rows
+
+
 def gaps(test, train):
     rows = []
-    for how, inputs in (("own floors, + satellite", OUTLINE + SATELLITE), ("own floors, + Google", INPUTS)):
-        p = {s: np.zeros(len(f)) for s, f in test.items()}
+    with_google = train.set.map({s: covered(s) for s in ORDER})
+    google_cities = [s for s in test if covered(s)]
+    for how, inputs, learn, cities in (("own floors, + satellite", OUTLINE + SATELLITE, train, list(test)), ("own floors, + Google", INPUTS, train, list(test)),
+                                       ("own floors, + Google, Google cities only", INPUTS, train[with_google], google_cities)):
+        p = {s: np.zeros(len(test[s])) for s in cities}
         for k in range(5):
-            model = fit(train[train.fold != k], inputs)
-            for s, f in test.items():
+            model = fit(learn[learn.fold != k], inputs)
+            for s, f in ((s, test[s]) for s in cities):
                 hidden = (f.fold == k).to_numpy()
                 p[s][hidden] = floors(model, f[hidden], inputs)
-        rows += [score(f, p[s], how, s) for s, f in test.items()]
+        rows += [score(test[s], p[s], how, s) for s in cities]
     return rows
 
 
@@ -105,12 +125,12 @@ def dutch(test, train):
 
 if __name__ == "__main__":
     data, rows = samples(), []
-    for name in sys.argv[1:] or ("new_city", "gaps", "dutch"):
+    for name in sys.argv[1:] or ("new_city", "google", "gaps", "dutch"):
         rows += globals()[name](*data)
     if rows:
         r = pd.DataFrame(rows)
         r.to_csv(FILE, index=False)
-        for k in ("error_r9", "error_r8", "corr_floors_r9", "total", "tall_area_captured"):
+        for k in ("error_r9", "error_r8", "corr_floors_r9", "slope_r9", "slope_r8", "total", "tall_area_captured"):
             t = r.pivot_table(index="city", columns="how", values=k, sort=False)
             t.loc["AVERAGE"] = t.mean()
             print(f"\n{k}\n{t.round(2).to_string()}")

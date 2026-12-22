@@ -61,9 +61,13 @@ def find_centres():
     return s
 
 
+def classifier(train, target):
+    return lgb.LGBMClassifier(**{**m.TREES, "n_estimators": 250}, n_jobs=1).fit(m.inputs(train, 0, INPUTS), target[train])
+
+
 def _held_out(job):
     test, target = job
-    trees = lgb.LGBMClassifier(**{**m.TREES, "n_estimators": 250}, n_jobs=1).fit(m.inputs(~test, 0, INPUTS), target[~test])
+    trees = classifier(~test, target)
     return trees.predict_proba(m.inputs(test, 8, INPUTS))[:, 1]
 
 

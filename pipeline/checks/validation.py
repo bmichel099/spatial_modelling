@@ -8,9 +8,10 @@ linear   an ordinary regression with city effects on the same inputs, as a bench
          errors clustered on the ~36 km2 areas
 drivers  the model without one driver or group at a time
 shorter  the model without several drivers at once, also for unseen cities
+position accuracy near the centre, in between and at the edge of the city, where the practice plans
 fairness observed against predicted, by how dense the model expects a site to be compared with its surroundings
 
-Run: python3 checks/validation.py [folds|gap|weights|linear|drivers|shorter|fairness ...]     -> data/out/validation.json
+Run: python3 checks/validation.py [folds|gap|weights|linear|drivers|shorter|position|fairness ...]     -> data/out/validation.json
 """
 import json
 import multiprocessing as mp
@@ -124,12 +125,35 @@ def shorter():
     return out_of_fold({f"{d}, {t}": {"names": without(*names), "folds": f} for d, names in drop.items() for t, f in tests.items()})
 
 
+def predicted(folds):
+    """Prediction for every hexagon by a model that did not see its fold."""
+    jobs = [(folds == k, folds != k, m.INPUTS, None, False) for k in np.unique(folds)]
+    pred = np.zeros(len(b))
+    with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex:
+        for (test, *_), p in zip(jobs, ex.map(one, jobs)):
+            pred[test] = p
+    return pred
+
+
+def position():
+    """Thirds of each city's sites by distance to the centre."""
+    out = {}
+    for name, pred in (("area not seen", predicted(m.area_folds())), ("city not seen", predicted(city)), ("surroundings only", b[f"ctx{VIEW}"].to_numpy())):
+        s = m.sites(pred, SIZE)
+        s["d"] = s.site.map(b.groupby("r8").rel_d_centre.mean())
+        s["where"] = pd.cut(s.groupby("city").d.rank(pct=True), [0, 1 / 3, 2 / 3, 1], labels=["centre", "between", "edge"])
+        s["error"], s["o"], s["p"] = (s.pred / s.obs - 1).abs(), np.log(s.obs / s.area), np.log(s.pred / s.area)
+        by = s.groupby(["city", "where"], observed=True)
+        t = pd.DataFrame({"typical_error": by.error.median(), "level": by.pred.sum() / by.obs.sum(), "r2": by.apply(lambda g: m.r2(g.o, g.p))})
+        mean = t.groupby("where", observed=True).mean().round(3)
+        out[name] = mean.to_dict("index") | {"edge_by_city": t.xs("edge", level="where").round(3).to_dict("index")}
+        print(f"{name}\n{mean.to_string()}")
+    return out
+
+
 def fairness():
-    pred, cut = np.zeros(len(b)), [0, .1, .25, .5, .75, .9, .95, .99, 1]
-    area = m.area_folds()
-    for k in range(m.FOLDS):
-        pred[area == k] = sum(m.predict(m.fit(area != k, jobs=4), area == k, VIEW))
-    s = m.sites(pred, SIZE)
+    cut = [0, .1, .25, .5, .75, .9, .95, .99, 1]
+    s = m.sites(predicted(m.area_folds()), SIZE)
     s["p"], s["o"] = np.log(s.pred / s.area) - s.ctx, np.log(s.obs / s.area) - s.ctx
     t = s.groupby(pd.qcut(s.p, cut)).agg(sites=("n", "size"), obs=("obs", "sum"), pred=("pred", "sum"), p=("p", "median"), o=("o", "median"))
     T = pd.DataFrame({"sites": t.sites, "predicted x surroundings": np.exp(t.p), "observed x surroundings": np.exp(t.o), "observed / predicted GFA": t.obs / t.pred}).round(2)
@@ -140,6 +164,6 @@ def fairness():
 
 if __name__ == "__main__":
     out = json.loads(FILE.read_text()) if FILE.exists() else {}
-    for name in sys.argv[1:] or ("folds", "gap", "weights", "linear", "drivers", "shorter", "fairness"):
+    for name in sys.argv[1:] or ("folds", "gap", "weights", "linear", "drivers", "shorter", "position", "fairness"):
         out[name] = globals()[name]()
         FILE.write_text(json.dumps(out, indent=1))

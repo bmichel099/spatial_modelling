@@ -101,7 +101,7 @@ The practice tries to create centres. Theory says these are a special case.
 - Evidence from real change is mixed. Around Paris's regional rail, each kilometre closer to a station raised employment growth by 2% and population growth by 1% on average between 1968 and 2010; [within 13 km of a station](https://doi.org/10.2139/SSRN.2664538) the figures are 12% and 8%. Population responded first; jobs showed no effect in the first part of the period. Across the 632 largest cities, subways had [no meaningful effect on city population](https://scispace.com/papers/subways-and-urban-growth-evidence-from-earth-30h1yp0ga5) and spread activity outwards.
 - **Together these suggest that a station mostly moves growth within a city *(our reading)*.** A higher GFA on the site is then partly GFA not built elsewhere. The tool does not show this.
 
-For question B, model results should therefore be compared with published before-and-after studies, and larger effects treated as doubtful.
+For question B, model results are therefore limited to what published before-and-after studies support (*done in v1.2: [evidence and limits](lever_evidence_v12.md)*).
 
 ## 7. What a difference between observed and predicted means
 
@@ -121,7 +121,7 @@ In order of value:
 
 1. **Estimate missing floor counts**, because everything is measured against observed GFA. *Done in v1.1.*
 2. **Model centres in two steps** (section 5), because that is the practice's main question. *Tested in v1.1: the likelihood is kept, the split of GFA is not.*
-3. **Set limits on the levers from published studies** before the site tool is built.
+3. **Set limits on the levers from published studies** before the site tool is built. *Done in v1.2.*
 4. **Quick checks:** the correction for flattened extremes (*v1.1: not needed*), and the distances at which each driver works.
 
 Not recommended now: a quantitative spatial model (needs prices, jobs and commuting data by zone), SLEUTH, GWR, or population maps as drivers.

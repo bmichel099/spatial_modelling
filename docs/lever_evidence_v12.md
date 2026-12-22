@@ -1,0 +1,79 @@
+# How much can a lever change density? Evidence and limits (v1.2)
+
+*December 2026. Marked (A): only the abstract or a summary could be read, so the figure still has to be checked in the full paper.*
+
+## Why limits are needed
+
+The model learns from cities as they are. Dense places have more stations, finer streets and more shops, so the model links them with density. That does not prove that adding one creates the other. Stations are often built where demand already exists, and shops follow residents.
+
+Economists have made the general point: models of neighbouring places [describe patterns well but rarely identify causes](https://scispace.com/papers/mostly-pointless-spatial-econometrics-35wrnftv4r) (A). So each lever is now held within what independent studies support.
+
+## Two kinds of evidence
+
+1. **Direct studies** compare places before and after a change with similar places that did not change.
+2. **Price studies converted to floor area.** Many more studies measure prices. A price effect becomes a floor-area effect when multiplied by how strongly building responds to price:
+   - about **0.5** on average across urban neighbourhoods in the United States, and higher further from the centre ([Baum-Snow and Han](https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/728110)) (A);
+   - about **1.75** for the average metropolitan area ([Saiz 2010](https://ideas.repec.org/a/oup/qjecon/v125y2010i3p1253-1296..html)) (A).
+
+   Both are for the United States. Edge sites should lie between the two *(our reading)*.
+
+## Stations
+
+**Direct studies: no significant change**
+
+| Place | Finding |
+|---|---|
+| Kuala Lumpur, 2015–2017 stations | [+0.1%, range −5% to +5%](amenities_and_split_v09.md) by 2023 (our own test). On land with little built, +13%, but the range includes zero |
+| Taipei, 2000–2009 | [No effect on population or job density](https://scispace.com/papers/does-the-metro-system-change-urban-form-a-difference-in-3b06un39) within 800 m (A) |
+| Tokyo, 2000–2010 | [No significant effect](https://scispace.com/papers/impacts-of-urban-railway-investment-on-regional-economies-2thj0orl88) on population or job density; land prices rose (A) |
+| Amsterdam North–South Line | [Weak or insignificant](https://scispace.com/papers/impacts-of-new-light-rail-investment-on-accessibility-and-01tesestab2h) change in housing density (A) |
+| Toronto, 14 years after opening | [Not significant](https://scispace.com/papers/does-subway-station-proximity-spur-residential-development-d19sxnql) for housing units within 1 km (A) |
+| San Diego, three decades | [No consistent densification](https://scispace.com/papers/long-term-land-use-effects-of-new-rail-investment-lessons-2lkghrcq5m) around stations (A) |
+
+**Direct studies: growth**
+
+| Place | Finding |
+|---|---|
+| São Paulo, Line 5 | Built area rose by [half of the average built area of places without the metro](https://scispace.com/papers/infrastructures-imprint-metro-proximity-and-property-kn905bpr3wdr), starting before opening and growing with time (A) |
+| Portland suburbs | Housing grew [faster than the region near stations opened by 2004](https://scispace.com/papers/if-you-build-rail-transit-in-suburbs-will-development-come-31d7lep6k6), but little near later ones, with supportive policy everywhere (A) |
+| Madrid suburbs | New housing areas near new commuter stations [grew faster than comparable areas](https://scispace.com/papers/new-urban-developments-and-commuter-rail-madrid-case-study-1grk2xbssy) (A) |
+| Mexico City, Line B | [Density rose around the stations](https://scispace.com/papers/mexico-city-s-suburban-land-use-and-transit-connection-1di8yxaxi2) in the suburbs (A) |
+| Paris region, 1968–2010 | Each kilometre closer to a station: [population growth +1%, job growth +2%](https://doi.org/10.2139/SSRN.2664538) |
+
+**Prices.** Homes near stations sell for [about 4% more](https://link.springer.com/article/10.1007/s11146-007-9032-z) on average (A), [4–8%](https://scispace.com/papers/do-new-light-rail-stations-enhance-property-values-in-mature-92d9hk92khdn) in three UK cities (A) and [8%](https://scispace.com/papers/take-the-q-train-value-capture-of-public-infrastructure-379ixrs3uz) in New York (A). In Dubai the effect is [positive, and stronger for commercial property](https://conservancy.umn.edu/items/98696ad1-9a0f-4f68-b078-44667a7f6c22) (A). Not everywhere, though: near Jakarta's first metro line, office rents fell and [flat rents did not change](https://scispace.com/papers/the-impact-of-urban-transportation-investment-on-property-hln5w7bhko3o) (A). Converted, 4–8% means about **+2% to +14%** floor area.
+
+**The pattern:** growth shows up mostly in suburbs and on open land, and rarely in areas that are already built up *(our reading)*.
+
+**Limit: 0 to +10%** for any station type. It sits towards the top of the converted range because the practice builds on open land, where building responds most. São Paulo is above it, but its baseline is unclear from the abstract.
+
+**What makes the effect larger.** Permission to build: in a model of Bengaluru, the gains from the metro are [several times larger](https://scispace.com/papers/faster-taller-better-transit-improvements-and-land-use-46z251szsw) if density limits are relaxed (A). In Auckland, allowing more density [roughly doubled building permits](https://scispace.com/papers/can-zoning-reform-increase-housing-construction-evidence-6m6qklc9a140) within five years (A). In São Paulo, denser zoning around stations raised housing supply, [mostly in affluent, well-connected areas](https://scispace.com/papers/upzoning-and-property-development-housebuilders-response-to-0y4rrtnze9ew) where plots could be assembled (A). Permission works where there is demand.
+
+## Stations and new centres
+
+This is the strongest evidence for the practice's own aim. Around Paris between 1968 and 2010, a station raised a suburban municipality's chance of belonging to a job centre [by 5–10%](https://scispace.com/papers/next-train-to-the-polycentric-city-the-effect-of-railroads-32x0umzgkt) (A). A later study of the same region finds [the strongest association for regional express stations](https://scispace.com/papers/transportation-and-urban-spatial-structure-evidence-from-48tow5301s), especially far from the centre (A).
+
+**Limit: 0 to +10 percentage points** on the likelihood of a centre. The abstract says "%"; we read it as percentage points.
+
+## Street layout
+
+- Regular plots raised land values by [20–30% on flat land](https://scispace.com/papers/the-demarcation-of-land-and-the-role-of-coordinating-2b517d7imd) in Ohio, and differences in density lasted 150 years (A). This was farmland, so it is an indirect guide.
+- Buildings respond to land price: 10% higher land prices went with [3–4.5% more height](https://eprints.lse.ac.uk/84873) in Chicago. Converted: **+6% to +14%**.
+- In seven Tanzanian cities, neighbourhoods laid out in advance have [larger buildings and better housing](https://scispace.com/papers/planning-ahead-for-better-neighborhoods-long-run-evidence-3m5zs6mrm9) decades later (A).
+- In 1,800 African cities, [denser and more even central roads](https://scispace.com/papers/within-city-roads-and-urban-growth-1iztagxlpt) went with faster growth (A).
+
+**Limit: 0 to +10%** for moving from a poorly to a well-connected layout (25th to 75th percentile of the city).
+
+## Main roads
+
+Suburbs of Spanish cities whose highway access improved [grew 4.6% faster](https://scispace.com/papers/suburbanization-and-highways-when-the-romans-the-bourbons-4vzf03nrtq) over 20 years, while central cities lost people (A). In China, radial highways [moved about 4% of central population outwards](https://scispace.com/papers/roads-railroads-and-decentralization-of-chinese-cities-27c6m79dox) (A).
+
+**Limit: −5% to +5%.** The sign depends on where the site is.
+
+## Amenities
+
+- Shops mostly follow residents: in Amsterdam they [adjust to who lives there](https://scispace.com/papers/location-sorting-and-endogenous-amenities-evidence-from-gbutmrkredzw) (A).
+- Their effect on prices is small: [+0.5–3.7%](https://scispace.com/papers/does-entry-of-food-and-drink-establishments-raise-local-ns55omonievt) for new food and drink places in London (A), [+1.4%, fading with time](https://scispace.com/papers/the-external-effects-of-inner-city-shopping-centers-evidence-3wtdty1zhh) for renewed Dutch shopping centres. Converted: **0 to +7%**.
+
+**Limit: 0 to +5%** for doubling amenities. The input stays useful for another reason: it tells the model what kind of place is planned. A brief with many amenities describes a centre, and centres are denser.
+
+## The limits and the model

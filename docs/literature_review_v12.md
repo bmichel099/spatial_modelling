@@ -1,0 +1,145 @@
+# Literature review, third round: what other studies teach this tool (v1.2)
+
+*December 2026. Follows the [first review](review_literature_v1.md), the [methods review](methods_review_v2.md) and the [theory review](theory_review_v1.md). The evidence on stations, streets and amenities has its [own page](lever_evidence_v12.md).*
+
+**How the sources were read.** Journal sites cannot be opened from the working environment. Unless marked "full text", a paper was read as an abstract or summary, so its figures should be checked in the paper before they are quoted elsewhere.
+
+## In short
+
+| Question | Lesson | What we did |
+|---|---|---|
+| Is the accuracy test right? | Test the way the tool will be used | Kept: empty sites, and cities the model has never seen |
+| Do new towns work? | Often, but transport and an economic base decide it | Centre likelihood stays a separate view |
+| Is 3 m per floor right? | Not for offices and shops: about 4 m | **Changed** |
+| Which satellite heights to trust? | Google's, where they exist, checked locally | **Changed:** Google's height ÷ 4 m where a city has hardly any recorded floors |
+| Are estimated floors biased? | Estimates shrink towards the average | SHRINK_RESULT |
+| Would image embeddings help? | Little on average, and less in the Global South | Not added |
+| Does "below prediction" mean room to grow? | Theory says partly | Not used that way: a test in Nairobi is inconclusive |
+
+## 1. Comparable models of building density
+
+| Study | What it predicts | Finding |
+|---|---|---|
+| [Recife, Brazil](https://scispace.com/papers/understanding-the-land-use-intensity-of-residential-35xwk13qnf) | Floor area ratio of residential plots | Tree-based machine learning beats ordinary and local regression |
+| [Beijing](https://scispace.com/papers/urban-intensity-in-theory-and-practice-empirical-determining-4kg94zrd) | Floor area ratio of plots | Business and shopping services, land price and travel cost matter; schools and clinics do not |
+| [Wuhan](https://scispace.com/papers/development-of-urban-space-pattern-prediction-models-based-y6r1yhr21ot2) | Floor area ratio of zones | Average error of 0.59 in floor area ratio |
+| [Sri Lanka](https://scispace.com/papers/a-modeling-framework-to-analyze-the-relationship-between-3xkhg1gy4h) | Density, from land use and access | R² above 0.70 in three urban areas |
+| [Bergen, Norway](https://scispace.com/papers/strategies-for-integrated-densification-with-urban-qualities-gqoh6u1gng) | Where a city can densify | Combines street integration, public transport, density and mix, then adds property rights and plans |
+| [Seoul](https://scispace.com/papers/seoulsi-gaebalmildoe-yeonghyangeul-micineun-yosoyi-byeonhwae-109jltwvlx) | Development density, 2002 and 2011 | Zoning, share of roads, population and land price matter in both years |
+
+The closest study to this tool's purpose models [how built volume grows around new stations](https://scispace.com/papers/modelling-volumetric-growth-of-emerging-urban-areas-around-2wggpm99lu) in new towns in India, 20 years ahead. It learns from growth over time, where ours learns from cities as they stand. We could only read its summary, so it is on the list in section 7.
+
+- **What we share:** access, streets and amenities as drivers, and tree-based machine learning.
+- **What they have and we do not:** land price and zoning. Neither exists worldwide as open data.
+- **A useful complement: sharing GFA out inside a site.** A 2025 method takes a fixed total floor area and [gives more of it to the blocks with better street access](https://scispace.com/papers/from-accessibility-to-allocation-an-integrated-workflow-for-udyb86zvumbs), then does the same for land uses. Our tool predicts the total for a site, so the two fit together. Its summary reports no check against real districts.
+- **What we have and they do not report:** a test on another city. None of the summaries we could read mentions one.
+
+## 2. Testing accuracy
+
+- **Test as you will use it.** Splitting a map into random points flatters a model, and holding out large areas can [make it look worse than it is](https://scispace.com/papers/moving-beyond-spatial-and-random-cross-validation-in-2r40mme5af1s). The advice is to imitate the real use. Ours is an empty site next to a built-up area, or a city the model has not seen, and both are tested.
+- **Moving between cities costs accuracy.** A study that infers building types from outlines kept [86% of its accuracy](https://scispace.com/papers/quantifying-the-cross-city-transferability-of-morphology-wqb1uk0wctre) in another European city. Ours loses less, because it starts from the density of the surroundings.
+- **The cleanest test is a place chosen after the model was fixed.** Air-pollution models built the same way as ours looked better in their own tests [than at independent sites](https://scispace.com/papers/evaluation-of-land-use-regression-models-for-no2-and-2eyol0bec5) across 20 European areas, partly because [their drivers were picked on the same data](https://scispace.com/papers/a-new-technique-for-evaluating-land-use-regression-models-4t418k9yev). Our 14 drivers were fixed before São Paulo and Nairobi were added, so those two are such a test ([results](cities_v12.md)).
+- **Published scores near 0.9 are not comparable with ours.** Models that simulate the growth of cities in three dimensions report R² of [0.86](https://scispace.com/papers/three-dimensional-simulation-model-for-synergistically-n4m9q03s), [0.91](https://scispace.com/papers/integrating-ssps-and-multi-model-ensembles-in-exploring-50unyxuqv1) and [0.92](https://scispace.com/papers/hybrid-scp-ca-scp-deep-learning-model-for-scp-3d-scp-urban-fz0ne12g1mzy) for building height. The first works on 30 m cells in one city and holds back 20% of them. Its summary does not say whether those cells sit next to cells it learned from; if they do, the score is flattered *(our reading)*. None of the three summaries mentions a test on another city.
+- **Know when a place is too unusual.** A standard method flags places [whose conditions are unlike anything the model learned from](https://scispace.com/papers/predicting-into-unknown-space-estimating-the-area-of-17juhqhm3w). This suits masterplans, which can combine conditions no existing place has. We suggest it for the site tool, as a warning rather than another number.
+- **Explaining is easier than forecasting.** In Lyon, access explained density well in each year studied, yet [did not predict how density changed](https://scispace.com/papers/urban-growth-and-accessibility-interest-and-limits-of-2qlt8u8eri) between 1990 and 2006. Our Nairobi test points the same way (section 6).
+- **"What if" questions need their own evidence.** A review of land-change models finds their use for causal questions [still underdeveloped](https://scispace.com/papers/review-of-counterfactual-land-change-modeling-for-causal-24pnuinq) and recommends several models and repeated testing. In Shenzhen, a method built for causal questions found that turning industrial land into housing [added 3.7 floors on average](https://scispace.com/papers/inferring-the-heterogeneous-effect-of-urban-land-use-on-1v475tdmbp). It needs building data for two dates, which few cities publish. This is why the tool limits its lever effects with outside evidence instead of trusting the model alone.
+
+## 3. New towns and new centres
+
+This is the literature closest to the practice's own aim.
+
+- **They can work.** Five new towns around Paris are credited with [18% more metropolitan population and 11% more output](https://scispace.com/papers/accommodating-the-rise-in-urbanisation-are-new-towns-a-good-36uqf1qu2l) by 2015. The study checks this against 314 new towns worldwide.
+- **Planned centres did better in Beijing.** Most planned subcentres [became real job centres](https://scispace.com/papers/polycentric-development-and-the-role-of-urban-polycentric-52b7lo70ig), and gained more jobs than unplanned ones.
+- **A plan alone is not enough.** In Melbourne, designated activity centres showed [little evidence of faster job concentration](https://scispace.com/papers/activity-centre-policy-effects-on-employment-clustering-a-1xrexz4jd8) after five years. In Queensland, employment centres in masterplanned communities depended on [economic conditions beyond the developer's control](https://scispace.com/papers/evaluating-employment-centres-in-master-planned-communities-boo343qxnuwf). Around Chinese high-speed stations, activity [did not shift towards the station](https://scispace.com/papers/high-speed-rail-and-distribution-of-economic-activities-3gzvnq0yw0).
+- **What helped.** A comparison of 16 new cities points to [anchor institutions, transport, supportive policy and private partners](https://scispace.com/papers/creating-a-successful-new-city-development-within-a-city-2m6vwcs7).
+
+- **Mixing uses does not make shops viable by itself.** In three Canadian cities, shops in new mixed-use suburbs [often struggled](https://scispace.com/papers/where-is-the-cafe-the-challenge-of-making-retail-uses-viable-2xkb6arm8l), because residents drove to malls. Sites with passing trade did better, such as those next to a station. In Shanghai, a metro station within 500 m was [the strongest success factor](https://scispace.com/papers/appraisal-of-mixed-use-developments-through-multiple-q5pzrubcxx) for shops in mixed-use projects.
+- **Lasting centres hold more than shops.** Across 26 outer London centres, [services, offices and small industry](https://scispace.com/papers/the-spatial-signature-of-suburban-active-centres-4mgftqk783) also kept them active, along streets connected at several scales. This supports counting workplaces as well as amenities when we define a centre.
+- **Offices often do without a centre.** In 13 large US markets, [about 37% of office space](https://scispace.com/papers/beyond-edge-city-office-geography-in-the-new-metropolis-3akk1wzi0f) sits scattered outside any centre, more than in downtowns. An office brief at the edge does not prove that a centre will form.
+- **Distance matters.** In a simulation of Shanghai, new subcentres [10–20 km from the existing core](https://scispace.com/papers/modelling-spatial-trade-offs-in-urban-sub-centre-planning-a-mxngvthj3edr) raised land values most. Those further out did more for residents' welfare but returned less money. No scenario with jobs and homes out of balance did well on both.
+- **Economic simulations have limits at this scale.** For small areas, the effects such models predict are [small next to the randomness of individual choices](https://scispace.com/papers/spatial-economics-for-granular-settings-roogw3zrsj). This supports checking against real cases instead of adding a full economic simulation.
+
+**In the practice's own cities:**
+
+- **Dubai builds ahead of demand.** Dubai Marina was laid out from 2003 for more than 100,000 residents and [had 28,361 in 2014](https://scispace.com/papers/the-role-of-mega-projects-in-redefining-housing-development-3qvmhis7d6). The same study estimates 40% oversupply in the upper market, and names isolated compounds and missing schools and services as limits. Observed GFA there shows what was built, not what is occupied.
+- **Riyadh already has a land-use model.** The [Riyadh PECAS model](https://scispace.com/papers/housing-travel-and-energy-spatial-temporal-simulation-of-ks1cdzlmtzwr) simulates housing, jobs and travel. It finds that New Murabba's location away from the centre could raise car travel by 6% compared with market-led growth. It answers questions about travel that ours cannot, but needs detailed local data and serves one city.
+- **Kuala Lumpur.** On the city's edge, the effect of station-area policies [depends on how long they have been in place](https://scispace.com/papers/transport-policies-transit-oriented-and-development-4hz85pmo8k).
+
+**For the tool:** transport and streets are in the model. Anchors, policy and partners are not, and cannot come from a map. A high centre likelihood is a necessary condition, not a promise *(our reading)*.
+
+## 4. How far building can follow demand
+
+- Beijing's rail investment brought denser development [only where rules allowed it](https://scispace.com/papers/urban-rail-investment-and-transit-oriented-development-in-4g87v6eg8h).
+- In São Paulo, redevelopment is likelier where [more floor area is allowed but unused](https://scispace.com/papers/where-does-the-city-grow-residual-floor-area-and-the-bwddmf2i4ysp), and where plots are less fragmented.
+- Dutch cities are less dense than land prices would justify, because [buildings last](https://scispace.com/papers/are-current-cities-dense-enough-a-case-study-for-the-3x1h16gjol).
+- In Markham, near Toronto, planning could [only moderately speed up or slow down](https://scispace.com/papers/municipal-visions-market-realities-does-planning-guide-2uwlueq2ld) what the market was already doing.
+- New edge areas in 59 US cities [kept getting denser for about two decades](https://scispace.com/papers/density-of-development-in-newly-urbanized-areas-over-time-20074moye5), faster where the city itself grew faster.
+
+**For the tool:** predictions describe mature places. A new neighbourhood will reach its predicted density late, not at opening.
+
+### The limit the tool does not know: how much the city can absorb
+
+A location can justify a density without the city having the demand to fill it. The tool compares places within a city, so it cannot see this.
+
+- **Centres.** Across about 9,000 US cities, the number of job subcentres [rises with population](https://scispace.com/papers/modeling-the-polycentric-transition-of-cities-3dwkg0kay2). In Chicago's region they form at [highway interchanges, along rail lines and in former satellite towns](https://scispace.com/papers/employment-subcenters-in-chicago-past-present-and-future-443lt1wi3o). A city has room for a limited number.
+- **Sizes are very uneven.** In 359 US metropolitan areas, job centres differ in size [far more than the cities themselves](https://scispace.com/papers/the-size-distribution-of-employment-centers-within-the-us-1hfg1d3rjs): a few are large and most are small.
+- **Speed.** In nine Australian projects of more than 3,000 homes each, average output was [34% of the best rate reached](https://scispace.com/papers/whats-the-rush-new-housing-market-absorption-rate-metrics-wjh06z50), because developers release homes at the pace the market takes them.
+- **Occupancy.** In a new district of Xiamen, homes with better access to jobs were [more likely to be occupied](https://scispace.com/papers/study-on-the-effect-of-job-accessibility-and-residential-1w5b8fwn). Stations built far out in shrinking Chinese cities brought [land supply but hardly any activity](https://scispace.com/papers/remote-high-speed-rail-stations-urban-land-supply-and-the-2vttuf8ziazw).
+- **Amenities need customers.** In Korea a convenience store needs [about 1,400–1,600 residents, a department store 370,000–500,000](https://scispace.com/papers/estimation-of-effective-population-size-for-maintaining-11t6pu826m).
+
+**Suggestions for the site tool, when it is built.** Neither needs a new driver:
+- show the brief's GFA next to the floor area the city adds in a year;
+- check that the residents and workers in the brief could support the amenities entered. Otherwise a high amenity number raises the predicted GFA without a basis.
+
+## 5. Measuring floor area
+
+- **Metres per floor.** A survey of Tokyo finds [3.3 m for flats, 3.6 m for houses, 4.1 m for offices and 4.4 m for shops](https://scispace.com/papers/optimal-floor-height-to-estimate-building-height-from-the-rtayz2aoh51d). Our own data agree (section 6).
+- **Floor counts are hard above five floors.** A Dutch model of floor counts reaches [94.5% accuracy up to five floors](https://scispace.com/papers/inferring-the-number-of-floors-for-residential-buildings-k9o8dmdj), but gains little above that, because few tall buildings are available to learn from. Ours has the same weakness.
+- **Google's heights.** Tested in Nairobi, Kathmandu and Quito, they were [better than another image-based model in two of three cities, but too high](https://scispace.com/papers/narrowing-the-gap-for-city-building-height-predictions-lbqfo6vnvcbj). The authors advise a local check.
+- **Outlines.** Among seven global datasets, Overture, which we use, [matches reference outlines best](https://scispace.com/papers/a-comparative-assessment-of-global-building-and-settlement-ytx2kz96es2m). All of them are [less accurate in Africa and Asia](https://scispace.com/papers/global-building-area-estimation-products-how-accurate-are-ea9dmotdffs2).
+- **Estimates shrink towards the average.** Machine-learning maps make high values too low and low values too high, which [weakens effects measured from them](https://scispace.com/papers/debiasing-machine-learning-predictions-for-causal-inference-4ycloifc6n52).
+- **Embeddings.** Across 31 cities, ready-made satellite embeddings improved on simple image features by [about 0.01, not clearly different from zero](https://scispace.com/papers/how-reliable-are-geospatial-foundation-model-embeddings-for-qf48u4uuj26j), and one of them did worse in the Global South. This settles an idea raised at the start of the project: not worth adding now.
+
+## 6. Our own tests
+
+**Heights in São Paulo against a laser survey** (56 areas of about 0.3 km², 42,000 buildings, [public survey](https://registry.opendata.aws/pmsp-lidar/), mostly 2017–2018)
+
+| Source | Level | Typical error per area, same total | Correlation |
+|---|---|---|---|
+| Google heights | 16% too high | **7%** | **0.97** |
+| Heights recorded on the map | 11% too low | 8% | 0.95 |
+| GHSL, the global satellite layer | 63% too high | 21% | 0.61 |
+
+**Metres per floor.** One counted floor equals 3.6–4.3 m of Google height, weighted by floor area, in all five cities Google covers: São Paulo 3.6, Kuala Lumpur 3.7, Nairobi 3.8, Singapore 4.2, Manila 4.3. Dividing by 4 m is therefore a fair rule for all of them. In São Paulo it means about 3.4 m of measured height per floor.
+
+**Is observed GFA right?** Two independent checks, after giving both sides the same total:
+
+| | Typical error | Correlation | Measured height per floor of ours |
+|---|---|---|---|
+| São Paulo, 53 areas of about 0.3 km², laser survey | **7%** | 0.96 | 3.4 m |
+| Nairobi, 455 sites of 70 ha, [published study](https://zenodo.org/records/3948449) for 2015 | **20%** | 0.93 | 3.3 m |
+
+- 3.3–3.4 m per floor is a normal floor height, so the level is right as well.
+- In São Paulo, buildings above 40 m keep 94% of their measured height. The survey covers the city proper, where 81% of the sampled floor area has recorded heights; further out, more is estimated.
+- Part of Nairobi's difference is real: the city has built since 2015, and the study outlines buildings its own way (coverage alone differs by 11%).
+
+**Which rule for a city without recorded floors?** Each Google-covered city was hidden in turn (typical error of floor area, 70 ha site):
+
+| | Kuala Lumpur | Singapore | Manila | São Paulo | Average |
+|---|---|---|---|---|---|
+| Our floor model, learned elsewhere | 16% | 25% | 17% | 34% | 23% |
+| **Google height ÷ 4 m** | 19% | 13% | 15% | 8% | **14%** |
+
+**Does a gap foretell growth?** For 1,476 hexagons of Nairobi, the [published volumes for 2004 and 2015](https://zenodo.org/records/3948449) allow a test. Among places equally dense in 2004, those the model expected to be denser did grow slightly more, but the effect is too uncertain to rely on (0.12, standard error 0.07). A gap between observed and predicted GFA is a reason to look, not a forecast.
+
+SHRINK_TEXT
+
+## 7. Papers we would like to read in full
+
+| Paper | Why it matters here |
+|---|---|
+| [Modelling volumetric growth around new transit stations](https://www.nature.com/articles/s42949-024-00171-y) (Karmarkar, Jana and Velaga 2024, free) | The closest study to this tool. How fast built volume grows after a station opens, and how far from it |
+| [Infrastructure Imprint: Metro Proximity and Property Development](https://publications.iadb.org/publications/english/document/Infrastructure-Imprint-Metro-Proximity-and-Property.pdf) (Grimaldi, Mitnik and Zimmermann 2024, free) | São Paulo's Line 5, a city now in the tool: floor area added, by distance and over time |
+| [Next train to the polycentric city](https://hdl.handle.net/2445/112566) (Garcia-López, Hémet and Viladecans-Marsal 2017, free) | The only estimate of how much a station raises the chance of a new centre. We need to confirm whether "5–10%" means percentage points |
+| [The Microgeography of Housing Supply](https://conference.nber.org/conf_papers/f138769.pdf) (Baum-Snow and Han, free draft) | How strongly building responds to prices at the city edge. All the limits depend on it |
+| [Are New Towns a Good Solution?](https://ideas.repec.org/a/oup/econjl/v134y2024i662p2530-2557..html) (Loumeau 2024, behind a paywall) | Which conditions made planned centres work |

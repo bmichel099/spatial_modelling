@@ -1,21 +1,22 @@
 # spatial_modelling
 
-**[Open the city map](web/)** – observed and predicted floor area (GFA) for sixteen cities: Amsterdam, Rotterdam, The Hague, Utrecht, London, Prague, Rome, Dubai, Riyadh, Kuala Lumpur, Singapore, Manila, Seoul, Tokyo, Sydney and New York.
+**[Open the city map](web/)** – observed and predicted floor area (GFA) for eighteen cities: Amsterdam, Rotterdam, The Hague, Utrecht, London, Prague, Rome, Dubai, Riyadh, Nairobi, Kuala Lumpur, Singapore, Manila, Seoul, Tokyo, Sydney, New York and São Paulo.
 
 The tool estimates how much floor area a location can sustain, from worldwide data only, and compares it with what is built. It is made for masterplanning: which conditions – public transport, streets, main roads, amenities – go with which density? One model covers all cities, on hexagons of about 10 ha (H3 resolution 9).
 
 ## Documents
 
 **Start here**
-- [Methodology v1.1](docs/methodology.md) – what the tool does and why
-- [Floors, centres and model review](docs/model_review_v11.md) – the latest version: accuracy, tests, known weaknesses
+- [Methodology v1.2](docs/methodology.md) – what the tool does and why
+- [São Paulo, Nairobi and limits on the levers](docs/cities_v12.md) – the latest version: accuracy, checks against independent data, known weaknesses
+- [How much can a lever change density?](docs/lever_evidence_v12.md) – published evidence on stations, streets, main roads and amenities
 
 **Background**
-- [Theory review](docs/theory_review_v1.md) and [literature review](docs/review_literature_v1.md)
+- Literature: [latest review](docs/literature_review_v12.md), [theory review](docs/theory_review_v1.md) and [first review](docs/review_literature_v1.md)
 - [Methods review](docs/methods_review_v2.md): LandScan, WorldPop, spatial econometrics, skewed densities
 
 **Earlier versions**
-- [v1.0](docs/cities_v10.md) Manila, Rome, Seoul, Singapore · [v0.9](docs/amenities_and_split_v09.md) amenities, split prediction, lever checks · [v0.8](docs/cities_v08.md) Sydney, Tokyo, New York, Prague
+- [v1.1](docs/model_review_v11.md) floors, centres and model review · [v1.0](docs/cities_v10.md) Manila, Rome, Seoul, Singapore · [v0.9](docs/amenities_and_split_v09.md) amenities, split prediction, lever checks · [v0.8](docs/cities_v08.md) Sydney, Tokyo, New York, Prague
 - [Accuracy review 1](docs/accuracy_review_v1.md) and [2](docs/accuracy_review_v2.md) · [Kuala Lumpur](docs/kuala_lumpur_v1.md) · Dutch pilot [1](docs/pilot_nl_v1.md) and [2](docs/pilot_nl_v2.md)
 
 ## Code

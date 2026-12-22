@@ -52,7 +52,16 @@ SAT_SETS = {
                 bbox=(126.45, 37.15, 127.50, 37.95)),
     "sgp": dict(crs="EPSG:32648", cities={"singapore": {"name": "Singapore", "centre": (103.8517, 1.2897), "country": "SG"}},         # City Hall / Padang
                 bbox=(103.55, 1.15, 104.10, 1.60)),
+    # v1.2 cities: Latin America (heights measured for nearly every building of the municipality) and Africa.
+    "sao": dict(crs="EPSG:32723", cities={"sao_paulo": {"name": "São Paulo", "centre": (-46.6339, -23.5503), "max_radius_km": 25}},      # Praça da Sé
+                bbox=(-47.10, -23.95, -46.17, -23.15)),
+    "nbo": dict(crs="EPSG:32737", cities={"nairobi": {"name": "Nairobi", "centre": (36.8219, -1.2864)}},             # City centre (KICC)
+                bbox=(36.50, -1.60, 37.25, -0.95)),
 }
+WORK_CLASSES = [4, 5, 6, 9]          # building classes of s09 with higher floors than homes: offices and commerce, retail, industry, education and health
+GOOGLE_FLOOR_M = 4.0                 # Google's heights run high: 3.6-4.3 m per counted floor, weighted by floor area (checks/floor_model.py google)
+FLOOR_M, WORK_FLOOR_M = 3.0, 4.0     # metres per floor: homes and unknown use; offices, shops, industry, schools and hospitals.
+# Tokyo survey: homes 3.3-3.6 m, offices 4.1 m, shops 4.4 m (https://scispace.com/papers/optimal-floor-height-to-estimate-building-height-from-the-rtayz2aoh51d)
 # Data corrections: segregated metro stations that s03 would count as street trams, because the map lacks a tunnel tag
 # (Manila MRT-3 under EDSA) or the track runs fenced off beside a road (London DLR).
 KEEP_METRO = {"mnl": ["Ayala", "Buendia", "Boni"], "ldn": ["Beckton Park"]}.get(CITYSET, [])

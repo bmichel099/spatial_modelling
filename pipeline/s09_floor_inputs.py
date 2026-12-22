@@ -13,7 +13,7 @@ n, cov, ml, big + 50/100/250/500 m  neighbours: number, coverage, mean log area,
 rel100, rel500  own log area minus that of the neighbours
 gh, gh3, gh9, ghx  GHSL mean height: own 100 m pixel, 300 m and 900 m average, highest pixel around
 vh, v3  GHSL built volume per m2 of outline, and built volume (300 m)
-known, how  recorded floors (count, else height / 3 m; Dutch cities: official) and their source
+known, how  recorded floors (count, else height / 3 m, or 4 m for workplaces; Dutch cities: official) and their source
 
 Output: data/raw_<set>/floor_features.parquet, same order as buildings_full.parquet      Run: CITYSET=dxb python3 s09_floor_inputs.py
 """
@@ -31,7 +31,7 @@ from scipy.ndimage import maximum_filter, uniform_filter
 from scipy.signal import fftconvolve
 from scipy.spatial import cKDTree
 
-from config import CITYSET, CRS_LOCAL, GHSL_H_2018, GHSL_V_2020, OUT, PROXY_HOSTPORT, RAW
+from config import CITYSET, CRS_LOCAL, FLOOR_M, GHSL_H_2018, GHSL_V_2020, OUT, PROXY_HOSTPORT, RAW, WORK_CLASSES, WORK_FLOOR_M
 
 CLASS = {"apartments": 1, "dormitory": 1, "residential": 2, "house": 3, "detached": 3, "semidetached_house": 3, "terrace": 3, "bungalow": 3,
          "commercial": 4, "office": 4, "hotel": 4, "retail": 5, "supermarket": 5, "mall": 5, "industrial": 6, "warehouse": 6, "factory": 6,
@@ -39,7 +39,7 @@ CLASS = {"apartments": 1, "dormitory": 1, "residential": 2, "house": 3, "detache
          "farm_auxiliary": 7, "parking": 8, "school": 9, "university": 9, "hospital": 9, "college": 9}
 SUBTYPE = {"residential": 2, "commercial": 4, "industrial": 6, "outbuilding": 7, "agricultural": 7, "education": 9, "medical": 9, "civic": 9,
            "religious": 10, "transportation": 8}
-GRID_M, LARGE_M2, FLOOR_M, MOST_FLOORS = 25, 500, 3.0, 170
+GRID_M, LARGE_M2, MOST_FLOORS = 25, 500, 170
 
 
 def outline(shapes):
@@ -109,9 +109,9 @@ def official_floors(shapes):
     return out, np.where(np.isfinite(out), "official", "")
 
 
-def recorded_floors(b):
+def recorded_floors(b, cls):
     count, height = b.num_floors.fillna(0).to_numpy(float), b.height.fillna(0).to_numpy(float)
-    known = np.where(count > 0, count, np.where(height > 0, np.maximum(1, height / FLOOR_M), np.nan))
+    known = np.where(count > 0, count, np.where(height > 0, np.maximum(1, height / np.where(cls.isin(WORK_CLASSES), WORK_FLOOR_M, FLOOR_M)), np.nan))
     return known, np.select([count > 0, height > 0], ["floors", "height"], "")
 
 
@@ -123,7 +123,7 @@ add_neighbours(f, x, y)
 add_satellite(f, x, y)
 f["cls"] = b["class"].map(CLASS).fillna(b.subtype.map(SUBTYPE)).fillna(0).astype(int)
 f["ml"] = (~b.source.eq("OpenStreetMap")).astype(int)
-f["known"], f["how"] = official_floors(b.geometry) if CITYSET == "nl" else recorded_floors(b)
+f["known"], f["how"] = official_floors(b.geometry) if CITYSET == "nl" else recorded_floors(b, f.cls)
 f.loc[f.known > MOST_FLOORS, ["known", "how"]] = [np.nan, ""]
 lon, lat = Transformer.from_crs(CRS_LOCAL, "EPSG:4326", always_xy=True).transform(x, y)
 cell, grid = [h3.latlng_to_cell(a, o, 10) for a, o in zip(lat, lon)], set(pd.read_parquet(OUT / "grid.parquet").h3)
