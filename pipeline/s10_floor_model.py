@@ -1,6 +1,7 @@
 """Step 10 – floors of every building: recorded where the map has them, estimated elsewhere.
 
-Order of use: recorded floor count; recorded height / metres per floor of that city; this model. LightGBM
+Order of use: floors of the parts of the building, where it is mapped in parts (building_parts.py); recorded floor count; recorded height
+/ metres per floor of that city; this model. LightGBM
 predicts the mean number of floors (Poisson loss, so that floor area adds up) from the outline, the outlines around it, the
 building class (s09) and satellite heights: GHSL (100 m), Google (4 m, five cities) and Chen et al. (10 m, height_map.py).
 Glasshouses, sheds, garages, carports, canopies and barns have one floor unless a count is recorded.
@@ -51,6 +52,7 @@ INPUTS = OUTLINE + SATELLITE + GOOGLE + HEIGHT_MAP
 SETTINGS = dict(objective="poisson", learning_rate=.08, num_leaves=63, min_data_in_leaf=200, feature_fraction=.7, bagging_fraction=.8,
                 bagging_freq=1, lambda_l2=5, max_bin=127, num_threads=4, verbose=-1)
 FOLDS, MODELS = 5, DATA / "floor_models"
+PARTS_COVER = .8                     # share of the outline that the parts of a building must cover
 PER_CITY, FEWEST, LARGEST_M2, MOST_FLOORS, ONE_FLOOR = 40_000, 1_000, 5_000, 80, 7        # ONE_FLOOR: class of sheds etc.
 HEIGHTS, HIGHEST, HOMES, WORK = Path(__file__).with_name("floor_heights.csv"), 170, "homes and unknown", "workplaces"
 
@@ -106,19 +108,24 @@ def heights():
 
 
 def recorded(f, s):
-    """Recorded floors and their source: the count, else height / metres per floor of the city; sheds have one floor."""
+    """Recorded floors and their source: the parts of the building, else the count, else height / metres per floor of the city; sheds
+    have one floor."""
     t = pd.read_csv(HEIGHTS).query("set == @s").set_index("use").metres_per_floor
     per_floor = np.where(f.cls == ONE_FLOOR, np.inf, np.where(f.cls.isin(WORK_CLASSES), t[WORK], t[HOMES]))
-    known = np.select([f["count"] > 0, f.height > 0], [f["count"], np.maximum(1, f.height / per_floor)], np.nan)
+    in_parts = f.parts_share >= PARTS_COVER
+    known = np.select([in_parts, f["count"] > 0, f.height > 0],
+                      [np.maximum(1, f.parts_floors + f.parts_height / per_floor), f["count"], np.maximum(1, f.height / per_floor)], np.nan)
     known[known > HIGHEST] = np.nan
-    how = np.select([np.isnan(known), f["count"] > 0], ["", "floors"], "height")
+    how = np.select([np.isnan(known), in_parts, f["count"] > 0], ["", "parts", "floors"], "height")
     return known.astype("float32"), how
 
 
 def load(s):
     """Measurements of every building of a city set, its recorded floors, the 10 m height map, and the Google height where Google
     covers the city."""
-    f = pd.read_parquet(raw(s) / "floor_features.parquet").join(pd.read_parquet(raw(s) / "height_map.parquet"))
+    f = pd.read_parquet(raw(s) / "floor_features.parquet")
+    for name in ("height_map", "building_parts"):
+        f = f.join(pd.read_parquet(raw(s) / f"{name}.parquet"))
     f["known"], f["how"] = recorded(f, s)
     f["google_h"] = pd.read_parquet(raw(s) / "google_h.parquet").google_h if covered(s) else np.float32(np.nan)
     return f

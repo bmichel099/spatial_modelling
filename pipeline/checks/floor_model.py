@@ -3,21 +3,23 @@
 new_city  each city predicted by a model that learned from the other cities only
 google    cities with Google heights, each predicted from the others, against Google height / 4 m; and metres per counted floor
 gaps      the city's own recorded floors help, but whole ~5 km2 areas are hidden and predicted; without and with one factor per city
+size      would a correction for the size of the outline help in every city? Learned from the city's own areas or from the other cities
 dutch     the Dutch cities treated like any other city (OpenStreetMap floors only), against official floor area
 
 Compared with today's alternative, GHSL height / 3 m. Tests use buildings with known floors in well-covered hexagons.
-Run: python3 checks/floor_model.py [new_city|google|gaps|dutch ...]     -> data/out/floor_model_test.csv
+Run: python3 checks/floor_model.py [new_city|google|gaps|size|dutch ...]     -> data/out/floor_model_test.csv
 """
 import sys
 from pathlib import Path
 
 import h3
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import DATA
-from s10_floor_model import FLOOR_M, INPUTS, NAMES, ONE_FLOOR, ORDER, OUTLINE, covered, draw, google_floors, fit, floors, load, raw, area_fold, recorded, usable, well_covered
+from s10_floor_model import FLOOR_M, FOLDS, INPUTS, MODELS, NAMES, ONE_FLOOR, ORDER, OUTLINE, covered, draw, google_floors, fit, floors, load, raw, area_fold, recorded, usable, well_covered
 
 FILE = DATA / "out" / "floor_model_test.csv"
 MOST_TESTED, FEWEST = 150_000, 4_000
@@ -96,6 +98,46 @@ def gaps(test, train):
     return rows
 
 
+def size(test, train):
+    """Each fifth of the areas is hidden in turn, from the floor model and from the correction."""
+    models = [lgb.Booster(model_file=MODELS / f"{k}.txt") for k in range(FOLDS)]
+    settings = dict(objective="regression", learning_rate=.05, num_leaves=15, min_data_in_leaf=60, verbose=-1, seed=0)
+    for s, f in test.items():
+        e = np.zeros(len(f))
+        for k in range(FOLDS):
+            hidden = (f.fold == k).to_numpy()
+            e[hidden] = floors(models[k], f[hidden])
+        test[s] = f = f[["A", "known", "r9", "r8", "fold"]].assign(e=e, size=pd.cut(f.A, [0, 150, 400, 1000, 3000, np.inf], labels=False))
+        f["off"] = np.log(f.known / f.e * (f.A * f.e).sum() / (f.A * f.known).sum())
+
+    def trees(d):
+        return lgb.train(settings, lgb.Dataset(d[["e", "A"]], d.off, weight=d.A.clip(upper=3000)), 150)
+
+    def factor(d, p):
+        return (d.A * d.known).sum() / (d.A * p).sum()
+
+    rows = []
+    for s, f in test.items():
+        others = trees(pd.concat([g.sample(min(len(g), 8_000), random_state=1) for k, g in test.items() if k != s]))
+        p = {how: pd.Series(np.nan, f.index) for how in ("one factor (in use)", "own, by size", "own, trees", "others, trees")}
+        for k in range(FOLDS):
+            a, b = f[f.fold != k], f[f.fold == k]
+            p["one factor (in use)"][b.index] = b.e * factor(a, a.e)
+            g = a.assign(t=a.A * a.known, p=a.A * a.e * factor(a, a.e), n=1).groupby("size")[["t", "p", "n"]].sum()
+            by_size = (g.t / g.p * g.n + 200) / (g.n + 200)          # sizes with few buildings stay close to the factor of the city
+            p["own, by size"][b.index] = b.e * factor(a, a.e) * b["size"].map(by_size).fillna(1)
+            for how, model in (("own, trees", trees(a)), ("others, trees", others)):
+                learned = a.e * np.exp(model.predict(a[["e", "A"]]))
+                p[how][b.index] = b.e * np.exp(model.predict(b[["e", "A"]])) * factor(a, learned)
+        rows += [score(f, x, how, s) for how, x in p.items()]
+    r = pd.DataFrame(rows)
+    for k in ("error_r8", "error_r9", "tall_area_captured"):
+        t = r.pivot_table(index="city", columns="how", values=k, sort=False)
+        t.loc["AVERAGE"] = t.mean()
+        print(f"\n{k}\n{(t * 100).round(1).to_string()}")
+    return []
+
+
 def dutch(test, train):
     f = load("nl")
     counts = pd.read_parquet(raw("nl") / "buildings_full.parquet", columns=["num_floors", "height"])
@@ -122,7 +164,7 @@ def dutch(test, train):
 
 if __name__ == "__main__":
     data, rows = samples(), []
-    for name in sys.argv[1:] or ("new_city", "google", "gaps", "dutch"):
+    for name in sys.argv[1:] or ("new_city", "google", "gaps", "size", "dutch"):
         rows += globals()[name](*data)
     if rows:
         r = pd.DataFrame(rows)

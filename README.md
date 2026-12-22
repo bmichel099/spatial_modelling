@@ -7,12 +7,13 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 ## Documents
 
 **Start here**
-- [Methodology v1.8](docs/methodology.md) – what the tool does and why
+- [Methodology v1.9](docs/methodology.md) – what the tool does and why
 - [One regression](docs/regression_v16.md) – the equation in use, what each variable goes with, what was gained and lost, and what research says about regression or machine learning
 - [Could the model do without the surroundings and the amenities?](docs/causes_only.md) – tests of a model built on causes only: access, centrality, geography
 - [Are planning rules the missing cause?](docs/zoning_new_york.md) – floor-area limits tested in New York, and a check of its observed GFA
 - [Dense places, and multipliers by city](docs/dense_places_and_cities.md) – tests: dense places are not predicted too low in general, but towers are under-recorded in some cities; what city-specific multipliers would add
 - [From building height to floors](docs/floor_height.md) – v1.8: metres per floor measured in every city instead of 3 m, how it is done step by step, and how it was tested
+- [Towers and stepped buildings](docs/building_parts.md) – v1.9: floors from the parts of a building, one rule for all cities, checked against official floor area in New York; what was not transferable
 - [Access to jobs, prices and building heights](docs/access_prices_heights.md) – tests: access, travel times and prices add nothing once the surroundings are known; a finer height map improves observed GFA (in use since v1.7)
 - [Which variables matter](docs/variables_v15.md) – v1.5: eight variables instead of fourteen, how much each one goes with density, and whether they overlap
 - [What counts as a centre, and a ceiling for a site](docs/ceiling_and_centres.md) – the centre definition in use and how it was tested; a ceiling that depends on the city and the place (proposal).

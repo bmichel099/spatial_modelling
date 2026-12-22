@@ -146,7 +146,7 @@ This is where access could matter most: the plan changes the site's access, whil
 - **Riyadh:** it covers 99% of the buildings, but only 254 of those have counted floors, too few to judge.
 - **Its licence rules out commercial use** (CC BY-NC 4.0), so it stays a benchmark either way.
 
-**A lead for Dubai, without any new data.** In the same tests, correcting our own estimates for the size of the outline, learned from Dubai's counted buildings, cuts the 70 ha error there from 32% to 25% in areas not used for it. In Kuala Lumpur, Singapore and Seoul the gain is under 1 point. It has not been adopted.
+**A lead for Dubai that did not hold elsewhere.** In the same tests, correcting our own estimates for the size of the outline, learned from Dubai's counted buildings, cuts the 70 ha error there from 32% to 25% in areas not used for it. In Kuala Lumpur, Singapore and Seoul the gain is under 1 point. It has not been adopted: tried in thirteen cities, it makes eight of them worse ([towers and stepped buildings](building_parts.md), section 5).
 
 Figures for our own floors differ slightly between the two tables, because each dataset covers a different set of buildings. Both checks are in `pipeline/checks/height_products.py`.
 

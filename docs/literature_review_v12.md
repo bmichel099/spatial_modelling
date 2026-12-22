@@ -154,6 +154,7 @@ Read since this review, from PDFs supplied:
 - Tsai 2014 (Taipei), Chen, Hasan, Jiang and Parkhomenko 2023 with its appendix (Bengaluru) and Claassens et al. 2026 (Amsterdam): see [a model built on causes only](causes_only.md), section 5.
 - Brueckner, Fu, Gu and Zhang 2017 (China) and Moon 2019 (New York): see [floor-area limits in New York](zoning_new_york.md), section 4.
 - Usui 2022 (Tokyo): see [floor heights](floor_height.md), sections 1 and 3.
+- Commandeur 2012 (TU Delft thesis, abstract only; found for v1.9), on splitting outlines into parts of different height: see [towers and stepped buildings](building_parts.md), section 1.
 - Che et al. 2024 with its supplement (3D-GloBFP, building heights worldwide): see [better building heights](access_prices_heights.md), section 4.
 
 Still wanted, most useful first:

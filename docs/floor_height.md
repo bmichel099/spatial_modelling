@@ -4,6 +4,8 @@
 
 **How the sources were read.** P = paper read in full. A = abstract only. D = the provider's own documentation. Points marked *(our reading)* are ours.
 
+*Since v1.9, buildings mapped in parts are counted differently, which brings New York closer to its records ([towers and stepped buildings](building_parts.md)). The figures below are those of v1.8.*
+
 ## Short answer
 
 1. **Floor heights differ a lot between cities:** 2.9 m per floor for homes in London and Rome, 3.4 m in New York, 3.6 m in Tokyo and 4.0 m in Dubai. Workplaces take 3.4 to 4.9 m.
