@@ -199,6 +199,8 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 | Without amenities | 30% / 0.43 | 19% / 0.64 | 14% / 0.72 |
 | Copying the surroundings | 31% / 0.34 | 20% / 0.58 | 15% / 0.66 |
 
+**Other algorithms and inputs (v1.3).** With the same inputs, regression, random forest, neural network and larger trees all land within one point of the model (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%; station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
+
 **At the edge of the city,** where the practice plans, the typical error of a 70 ha site is 17%, the same as near the centre ([write-up](cities_v12.md), section 2). Sites beyond the last buildings have not been tested.
 
 **More cities.** Accuracy on an unseen city rises quickly up to four training cities and little after that ([twelve-city write-up](cities_v08.md)). Further cities serve mainly to check the tool in unfamiliar places.

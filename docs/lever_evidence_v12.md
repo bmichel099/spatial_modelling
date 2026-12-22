@@ -78,17 +78,17 @@ Suburbs of Spanish cities whose highway access improved [grew 4.6% faster](https
 
 ## The limits and the model
 
-Test sites are 34,907 hexagons in the outer half of each city with no train or metro within 2 km (`pipeline/checks/levers.py`). The effects are typical (median) changes in predicted GFA.
+Test sites are 35,361 hexagons in the outer half of each city with no train or metro within 2 km (`pipeline/checks/levers.py`). The effects are typical (median) changes in predicted GFA, updated for v1.3 after stations that are not open were removed.
 
 | Lever | What the model says | **Within the limits** | If amenities are left to follow |
 |---|---|---|---|
 | Metro station at 400 m | +4% | **+4%** | +14% |
 | Train station at 400 m | 0% | **0%** | +9% |
-| Tram stop at 400 m | +1% | **+1%** | +4% |
+| Tram stop at 400 m | +3% | **+3%** | +5% |
 | Better street layout | +9% | **+9%** | +20% |
 | More main roads | –7% | **–5%** | –2% |
 | Amenities doubled | +11% | **+5%** | – |
-| Metro, streets and amenities together | +27% | **+18%** | – |
+| Metro, streets and amenities together | +26% | **+18%** | – |
 
 "Better" and "more" mean moving from the poorest quarter of a city's sites to the best quarter.
 
