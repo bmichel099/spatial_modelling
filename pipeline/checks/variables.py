@@ -69,8 +69,8 @@ def score(p):
     """Typical error, R2 (as in model.accuracy), and the squared log error of every site, each city counting the same."""
     pred = np.bincount(_site, m.to_gfa(p) * m.area / 1e4)[_enough]
     e, o = np.log(pred / _obs), pd.Series(np.log(_obs / _land))
-    error = pd.Series(np.abs(pred / _obs - 1)).groupby(_city).median().mean()
-    r2 = (1 - pd.Series(e ** 2).groupby(_city).sum() / ((o - o.groupby(_city).transform("mean")) ** 2).groupby(_city).sum()).mean()
+    error = m.over_cities(pd.Series(np.abs(pred / _obs - 1)).groupby(_city).median())
+    r2 = m.over_cities(1 - pd.Series(e ** 2).groupby(_city).sum() / ((o - o.groupby(_city).transform("mean")) ** 2).groupby(_city).sum())
     return error, r2, pd.DataFrame({"block": _block, "loss": e ** 2 / _per_city})
 
 

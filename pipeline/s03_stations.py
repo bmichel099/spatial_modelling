@@ -80,7 +80,7 @@ light = rail[rail["class"].isin(["light_rail", "tram"])].reset_index(drop=True)
 
 # light-rail / tram track sampled every 10 m: at ground level along a street, or not
 L = light.length.to_numpy(); n = np.maximum(1, np.ceil(L / 10).astype(int))
-gi = np.repeat(np.arange(len(light)), n); fr = (np.concatenate([np.arange(k) for k in n]) + 0.5) / np.repeat(n, n)
+gi = np.repeat(np.arange(len(light)), n); fr = (np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n) + 0.5) / np.repeat(n, n)      # also when a city has none
 sep = np.zeros(len(gi), bool); start = np.r_[0, np.cumsum(n)]
 for i, iv in enumerate(light.rail_flags.map(separated)):
     if iv:

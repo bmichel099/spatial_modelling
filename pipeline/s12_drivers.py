@@ -52,7 +52,7 @@ stops = gpd.read_parquet(RAW / "overture_transit.parquet")
 for mode in ("rail", "metro", "tram"):
     t[f"d_{mode}_m"] = metres_to_stop(stops, mode)
 t["stops_800"] = sum(g.get(f"cc_{mode}_800_nw", 0) for mode in ("rail", "metro", "tram", "bus"))
-t["integ_800"] = g.cc_hillier_800_ang
+t["integ_800"] = g.get("cc_hillier_800_ang", np.nan)                      # for the checks only; not measured in every city
 t["node_density_800"] = g.cc_density_800
 t["d_water_km"] = km_to(gpd.read_parquet(RAW / "overture_water.parquet"))
 t["d_park_km"] = km_to(gpd.read_parquet(RAW / "overture_parks.parquet"))

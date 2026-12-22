@@ -3,7 +3,7 @@
 folds    other random divisions into training and test areas
 gap      a 1.4 km gap between training and test areas, so no training hexagon has a test hexagon in its surroundings
          (Roberts et al. 2017, https://doi.org/10.1111/ecog.02881)
-weights  every city counts equally in training, whatever its size
+weights  every city counts equally in training, whatever its size; and the four Dutch cities left out
 drivers  the model without one variable or group at a time
 trees    the same variables in more flexible models: a sum of curves (one variable per tree) and the tree model of v1.5; for all
          sites and for the densest, the least dense and those much denser than their surroundings
@@ -53,10 +53,17 @@ def gap():
 
 
 def weights():
-    fold, p, w = m.area_folds(), np.zeros(len(b)), 1 / b.groupby("city").r9.transform("size").to_numpy()
-    for k in np.unique(fold):
-        p[fold == k] = x[VIEW].loc[fold == k, m.MAP].to_numpy() @ m.fit(x[0], m.MAP, fold != k, w)
-    return {"every city weighs the same": report("every city weighs the same", p)}
+    fold, region, out = m.area_folds(), pd.Series(city).map(m.SET_OF), {}
+    equal = {k: 1 / v.groupby(v).transform("size").to_numpy() for k, v in (("every city", pd.Series(city)), ("every city, the Dutch as one", region))}
+    ways = {"every hexagon weighs the same (the tool)": np.ones(len(b)), **{f"{k} weighs the same": v for k, v in equal.items()}, "without the Dutch cities": (region != "nl").to_numpy(float)}
+    for version, names in (("map", m.MAP), ("masterplan", m.MASTERPLAN)):
+        for how, w in ways.items():
+            p = np.zeros(len(b))
+            for k in np.unique(fold):
+                p[fold == k] = x[VIEW].loc[fold == k, names].to_numpy() @ m.fit(x[0], names, fold != k, w)
+            out[f"{version}, {how}"] = report(f"{version}, {how}", p) | {"weights": m.fit(x[0], names, weight=w).round(3).to_dict()}
+    print(pd.DataFrame({k: v["weights"] for k, v in out.items() if k.startswith("map")}).round(2).to_string())
+    return out
 
 
 def drivers():
@@ -110,7 +117,7 @@ def position():
         s["error"], s["o"], s["p"] = (s.pred / s.obs - 1).abs(), np.log(s.obs / s.area), np.log(s.pred / s.area)
         by = s.groupby(["city", "where"], observed=True)
         t = pd.DataFrame({"typical_error": by.error.median(), "level": by.pred.sum() / by.obs.sum(), "r2": by.apply(lambda g: m.r2(g.o, g.p))})
-        mean = t.groupby("where", observed=True).mean().round(3)
+        mean = t.groupby("where", observed=True).agg(lambda v: m.over_cities(v.droplevel("where"))).round(3)
         out[name] = mean.to_dict("index") | {"edge_by_city": t.xs("edge", level="where").round(3).to_dict("index")}
         print(f"{name}\n{mean.to_string()}")
     return out

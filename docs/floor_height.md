@@ -113,6 +113,8 @@ Large buildings therefore count for more, as they do in GFA. This is a *ratio es
 
 One Dutch municipality [assumes 0.75 to 0.85](https://gemeenteraad.bloemendaal.nl/Documenten/03-Definitief-rapport-Herijken-afkoopsom-sociale-woningbouw-Bloemendaal-bijlagen-2019006982.pdf) for homes (read from a search summary). The new figures fall inside that range and the old ones did not. They also follow the register slightly better from place to place (5.6% against 6.0% typical difference per 70 ha).
 
+**Since v2.0** the Dutch cities use heights from the open map instead of the 3D BAG, like every other city ([why and what it costs](cities_v20.md)). The next paragraph describes v1.8 and v1.9.
+
 **What changed for the Dutch cities.** Their floor counts came from the 3D BAG. Those are [estimates by a model](https://scispace.com/papers/inferring-the-number-of-floors-for-residential-buildings-k9o8dmdj) (A), and give 20% more floor area than the floors people counted on the same buildings. Attics are the likely reason *(our reading)*: OpenStreetMap [does not count floors inside the roof](https://wiki.openstreetmap.org/wiki/Key:building:levels) (D). All cities now follow that definition. Industry keeps 6 m per floor, which the register confirms.
 
 ## 4. What it changes

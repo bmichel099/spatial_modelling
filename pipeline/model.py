@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from config import OUT
-from model_table import FOLDERS, RINGS, SITE_DRIVERS, TESTED, built as b, cells
+from model_table import FOLDERS, RINGS, SET_OF, SITE_DRIVERS, TESTED, built as b, cells
 
 warnings.filterwarnings("ignore")
 SURROUNDINGS = "density of surroundings"
@@ -47,6 +47,12 @@ city, area, y = b.city.to_numpy(), b.cell_area_m2.to_numpy(), b.log_fsi
 def city_mean(v, rows=slice(None)):
     """Average of v per city over the given rows, returned for every hexagon."""
     return v[rows].groupby(city[rows]).mean().reindex(city).to_numpy()
+
+
+def over_cities(v):
+    """Average of a figure per city, every city counted once; the four Dutch cities are one region and count as one city together."""
+    v = pd.Series(v)
+    return float(v.groupby(v.index.map(SET_OF)).mean().mean())
 
 
 # ---------------------------------------------------------------- variables
@@ -206,7 +212,7 @@ def accuracy(log_density, size):
           for k, i in s.groupby("city").groups.items()}
     within = lambda v: v - v.groupby(s.city).transform("mean")
     p, o = within(lp - s.ctx), within(lo - s.ctx)
-    return {"mean": {k: float(np.mean([z[k] for z in by.values()])) for k in ("r2", "median_error", "within_25pct")}, "by_city": by,
+    return {"mean": {k: over_cities({c: z[k] for c, z in by.items()}) for k in ("r2", "median_error", "within_25pct")}, "by_city": by,
             "uplift_r2": r2(o, p), "fairness": float((p * o).sum() / (p * p).sum()) if (p * p).sum() > 1e-9 else None, "n": len(s)}
 
 

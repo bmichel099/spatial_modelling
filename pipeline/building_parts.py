@@ -31,7 +31,7 @@ def download():
     area = gpd.read_file(OUT / "study_areas.gpkg", layer="urban_centre").to_crs("EPSG:4326")
     bucket = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=PROXY)
     parts, found = ds.dataset(f"{OVERTURE_BUCKET}/theme=buildings/type=building_part/", filesystem=bucket, format="parquet"), []
-    for a in (area.geometry if CITYSET == "nl" else [area.union_all()]):          # the Dutch cities are far apart: one box each
+    for a in area.geometry:                                                              # one box per city
         x0, y0, x1, y1 = a.bounds
         box = ((pc.field("bbox", "xmin") < x1) & (pc.field("bbox", "xmax") > x0) & (pc.field("bbox", "ymin") < y1) & (pc.field("bbox", "ymax") > y0))
         found.append(parts.scanner(columns=["id", "building_id", "num_floors", "height", "geometry"], filter=box, batch_readahead=2, fragment_readahead=2).to_table().to_pandas())

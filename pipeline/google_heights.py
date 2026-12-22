@@ -52,6 +52,13 @@ def building_heights(bg):
     return np.where(den > 0, num / np.where(den > 0, den, 1), np.nan)
 
 if __name__ == "__main__":                    # CITYSET=sgp python3 google_heights.py -> height per building of buildings_full.parquet
-    import warnings, pandas as pd, geopandas as gpd; from config import RAW; warnings.filterwarnings("ignore")
-    bg = gpd.read_parquet(RAW / "buildings_full.parquet", columns=["geometry"]).to_crs(CRS_LOCAL)
-    h = building_heights(bg); pd.DataFrame({"google_h": h.astype("float32")}).to_parquet(RAW / "google_h.parquet"); print("Google sees", round(float(np.isfinite(h).mean()), 2), "of", len(h), "buildings")
+    import warnings, geopandas as gpd, pandas as pd
+    from config import OUT, RAW
+    warnings.filterwarnings("ignore")
+    if tiles(gpd.read_file(OUT / "study_areas.gpkg", layer="urban_centre").to_crs(CRS_LOCAL).union_all()):
+        bg = gpd.read_parquet(RAW / "buildings_full.parquet", columns=["geometry"]).to_crs(CRS_LOCAL)
+        h = building_heights(bg)
+        pd.DataFrame({"google_h": h.astype("float32")}).to_parquet(RAW / "google_h.parquet")
+        print("Google sees", round(float(np.isfinite(h).mean()), 2), "of", len(h), "buildings")
+    else:
+        print("Google has no heights here")

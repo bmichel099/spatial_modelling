@@ -1,8 +1,7 @@
 """Is the density model only accurate because part of the observed GFA is itself estimated?
 
 Compares ~70 ha sites whose floor area rests mostly on recorded floors (a count or a height on the map) with sites where
-floors are mostly estimated: the third of sites with the highest and the lowest recorded share in each city. The Dutch
-cities are left out (official data). Predictions are the out-of-fold ones on the map, summed over each site.
+floors are mostly estimated: the third of sites with the highest and the lowest recorded share in each city. Predictions are the out-of-fold ones on the map, summed over each site.
 
 Run: python3 checks/recorded_floors.py     -> data/out/recorded_floors.json
 """
@@ -15,10 +14,10 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import DATA, OUT, SAT_SETS
+from config import DATA, OUT, SETS
 
 per_hexagon = []
-for s in SAT_SETS:
+for s in SETS:
     f = pd.read_parquet(DATA / f"raw_{s}" / "floor_features.parquet", columns=["A", "count", "height", "inside", "r9"])
     f["gfa"] = f.A * pd.read_parquet(DATA / f"raw_{s}" / "storeys.parquet").storeys.to_numpy()
     f["recorded"] = f.gfa * ((f["count"] > 0) | (f.height > 0))

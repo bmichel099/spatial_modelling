@@ -31,7 +31,7 @@ import shapely
 from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import DATA, SAT_SETS, WORK_CLASSES  # noqa: E402
+from config import DATA, SETS, WORK_CLASSES  # noqa: E402
 from s10_floor_model import FOLDS, HEIGHTS, HOMES, MODELS, WORK, area_fold, floors, load  # noqa: E402
 
 
@@ -59,7 +59,7 @@ def read_gba(box):
 
 def matched(s, path=None):
     """Our buildings with the height that the dataset gives at the same place (3D-GloBFP from a file, else GlobalBuildingAtlas)."""
-    d, crs = load(s), SAT_SETS[s]["crs"]
+    d, crs = load(s), SETS[s]["crs"]
     d = d[d.inside].reset_index(drop=True)
     lon, lat = Transformer.from_crs(crs, 4326, always_xy=True).transform(d.x.to_numpy(), d.y.to_numpy())
     box = (lon.min(), lat.min(), lon.max(), lat.max())

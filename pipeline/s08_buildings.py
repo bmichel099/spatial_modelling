@@ -10,7 +10,7 @@ sa = gpd.read_file(OUT / "study_areas.gpkg", layer="urban_centre").to_crs("EPSG:
 fs = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=PROXY)
 d = ds.dataset(f"{OVERTURE_BUCKET}/theme=buildings/type=building/", filesystem=fs, format="parquet")
 parts, PIECES = [], 4                                                                # read in west-east strips: keeps memory low
-for a in (sa.geometry if CITYSET == "nl" else [sa.union_all()]):          # the Dutch cities are far apart: one box each
+for a in sa.geometry:                                                                # one box per city
     b = a.bounds
     edge = [-180.0, *(b[0] + (b[2] - b[0]) * i / PIECES for i in range(1, PIECES)), b[2]]
     for west, east in zip(edge[:-1], edge[1:]):

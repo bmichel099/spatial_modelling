@@ -13,12 +13,10 @@ n, cov, ml, big + 50/100/250/500 m  neighbours: number, coverage, mean log area,
 rel100, rel500  own log area minus that of the neighbours
 gh, gh3, gh9, ghx  GHSL mean height: own 100 m pixel, 300 m and 900 m average, highest pixel around
 vh, v3  GHSL built volume per m2 of outline, and built volume (300 m)
-count, height  recorded number of floors and height in metres, 0 where unknown (Dutch cities: official roof height, 3D BAG); s10 turns them into floors
+count, height  recorded number of floors and height in metres, 0 where unknown; s10 turns them into floors
 
 Output: data/raw_<set>/floor_features.parquet, same order as buildings_full.parquet      Run: CITYSET=dxb python3 s09_floor_inputs.py
 """
-import glob
-
 import geopandas as gpd
 import h3
 import numpy as np
@@ -95,19 +93,6 @@ def add_satellite(f, x, y):
     f["vh"] = np.minimum(f.v3 / np.maximum(uniform_filter(footprint, 3)[at], 50), 200)
 
 
-def official_heights(shapes):
-    """3D BAG: roof height of the official building under the middle of each outline. Its floor counts are not used: they are estimates."""
-    b = pd.concat([pd.read_parquet(p) for p in glob.glob(str(RAW / "bag3d" / "*.parquet"))], ignore_index=True).drop_duplicates("identificatie")
-    for k in ("b3_h_70p", "b3_h_maaiveld", "b3_opp_grond"):
-        b[k] = pd.to_numeric(b[k], errors="coerce")
-    b["height"] = b.b3_h_70p - b.b3_h_maaiveld
-    b = b[(b.height > 1.5) & (b.b3_opp_grond > 0)]
-    i, j = shapely.STRtree(shapely.make_valid(shapely.from_wkb(b.wkb.values))).query(shapely.point_on_surface(shapes.values), predicate="intersects")
-    height = np.zeros(len(shapes))
-    height[i] = b.height.to_numpy(float)[j]
-    return height
-
-
 b = gpd.read_parquet(RAW / "buildings_full.parquet")
 middle = b.geometry.centroid
 x, y = middle.x.to_numpy(), middle.y.to_numpy()
@@ -117,7 +102,7 @@ add_satellite(f, x, y)
 f["cls"] = b["class"].map(CLASS).fillna(b.subtype.map(SUBTYPE)).fillna(0).astype(int)
 f["ml"] = (~b.source.eq("OpenStreetMap")).astype(int)
 f["count"] = b.num_floors.fillna(0).astype(float)
-f["height"] = official_heights(b.geometry) if CITYSET == "nl" else b.height.fillna(0).astype(float)
+f["height"] = b.height.fillna(0).astype(float)
 lon, lat = Transformer.from_crs(CRS_LOCAL, "EPSG:4326", always_xy=True).transform(x, y)
 cell, grid = [h3.latlng_to_cell(a, o, 10) for a, o in zip(lat, lon)], set(pd.read_parquet(OUT / "grid.parquet").h3)
 f["inside"] = [c in grid for c in cell]

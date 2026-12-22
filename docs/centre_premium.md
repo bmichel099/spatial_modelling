@@ -2,6 +2,8 @@
 
 **22 December 2026, second version: measured on eighteen cities, ~70 ha sites. The premiums and the test in section 5 are those of v1.8 ([corrected floor heights](floor_height.md)); they moved by three points at most. The rule in section 5 is agreed and part of the methodology. It will be used once the site-testing tool is built; the city map does not need it.**
 
+**v2.0 update: measured again on twenty-four cities** ([why](cities_v20.md)). The average stays at +30% (95% range 27% to 32%), from +5% in Riyadh to +53% in Sydney. In the six new cities it is +21% to +33%: Santiago +21%, Dhaka +25%, Bangkok +27%, Istanbul +27%, Cairo +28%, Houston +33%. The rule still gives centres the right GFA: the middle centre is predicted at 104% of what is built, and centres are 10% or more off in 4 of 24 cities. Current figures for every city are in `pipeline/centre_rule.csv`; the tables below are those of v1.8.
+
 The aim is not to find places that could become centres. It is to know how much more GFA goes with being one, so that a masterplan with the conditions of a centre is credited for it.
 
 **How the sources were read.** P = read in the relevant parts from a PDF supplied. A = abstract only. Points marked *(our reading)* are ours.

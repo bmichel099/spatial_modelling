@@ -1,14 +1,19 @@
-"""Dutch cities – download official building data for the study areas, in 1 km tiles.
+"""Official Dutch building data for the check dutch_official.py: download building data for the study areas, in 1 km tiles.
 
 - 3D BAG (data.3dbag.nl WFS, layer lod12): per building height (70th percentile of roof points),
   ground level, estimated storeys, footprint area, volume, construction year.
 - BAG verblijfsobjecten (PDOK WFS): per unit usable floor area ('oppervlakte') and use ('gebruiksdoel').
-Each tile is saved separately so the download can resume. Output: data/raw/{bag3d,vbo}/<tile>.parquet
+Each tile is saved separately so the download can resume. Output: data/raw_nl/{bag3d,vbo}/<tile>.parquet. Run: CITYSET=nl python3 checks/dutch_download.py
 """
 import json, time, sys, requests, numpy as np, pandas as pd, geopandas as gpd
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from shapely.geometry import box, shape
-from config import OUT, RAW, WFS_3DBAG, WFS_BAG, PROXY
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from config import OUT, PROXY, RAW  # noqa: E402
+
+WFS_3DBAG = "https://data.3dbag.nl/api/BAG3D/wfs"
+WFS_BAG = "https://service.pdok.nl/lv/bag/wfs/v2_0"
 
 S = requests.Session(); S.proxies = {"https": PROXY}
 T = 1000  # tile size (m)

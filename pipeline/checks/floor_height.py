@@ -117,7 +117,7 @@ def new_york():
 
 def dutch():
     def read(folder, columns):
-        d = pd.concat([x for x in map(pd.read_parquet, glob.glob(str(DATA / "raw" / folder / "*.parquet"))) if len(x)], ignore_index=True)
+        d = pd.concat([x for x in map(pd.read_parquet, glob.glob(str(raw("nl") / folder / "*.parquet"))) if len(x)], ignore_index=True)
         return d[columns].drop_duplicates("identificatie")
     b = read("bag3d", ["identificatie", "b3_h_70p", "b3_h_maaiveld", "b3_bouwlagen", "b3_opp_grond", "cx", "cy"]).set_index("identificatie").apply(pd.to_numeric, errors="coerce")
     b["height"] = b.b3_h_70p - b.b3_h_maaiveld

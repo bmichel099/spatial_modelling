@@ -1,13 +1,14 @@
 # spatial_modelling
 
-**[Open the city map](web/)** – observed and predicted floor area (GFA) for eighteen cities: Amsterdam, Rotterdam, The Hague, Utrecht, London, Prague, Rome, Dubai, Riyadh, Nairobi, Kuala Lumpur, Singapore, Manila, Seoul, Tokyo, Sydney, New York and São Paulo.
+**[Open the city map](web/)** – observed and predicted floor area (GFA) for twenty-four cities: Amsterdam, Rotterdam, The Hague, Utrecht, London, Prague, Rome, Istanbul, Dubai, Riyadh, Cairo, Nairobi, Dhaka, Bangkok, Kuala Lumpur, Singapore, Manila, Seoul, Tokyo, Sydney, New York, Houston, São Paulo and Santiago.
 
-The tool estimates how much floor area a location can sustain, from worldwide data only, and compares it with what is built. It is made for masterplanning: which conditions – public transport, streets, main roads, amenities – go with which density? One regression covers all cities, on hexagons of about 10 ha (H3 resolution 9): every variable has one effect that can be read and questioned.
+The tool estimates how much floor area a location can sustain, from worldwide data only, and compares it with what is built. It is made for masterplanning: which conditions – public transport, streets, main roads, amenities – go with which density? One regression covers all cities, with the same data and rules in each, on hexagons of about 10 ha (H3 resolution 9): every variable has one effect that can be read and questioned.
 
 ## Documents
 
 **Start here**
-- [Methodology v1.9](docs/methodology.md) – what the tool does and why
+- [Methodology v2.0](docs/methodology.md) – what the tool does and why
+- [Six lightly regulated cities, and the Dutch cities like the others](docs/cities_v20.md) – v2.0: why these cities, how well they were predicted blind, whether the variables count for more where rules bind less, and what the Dutch switch changed
 - [One regression](docs/regression_v16.md) – the equation in use, what each variable goes with, what was gained and lost, and what research says about regression or machine learning
 - [Could the model do without the surroundings and the amenities?](docs/causes_only.md) – tests of a model built on causes only: access, centrality, geography
 - [Are planning rules the missing cause?](docs/zoning_new_york.md) – floor-area limits tested in New York, and a check of its observed GFA

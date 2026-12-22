@@ -134,8 +134,8 @@ def part_bounds():
 def part_accuracy():
     import model as m
     t, out, x = table(), {}, {k: m.terms(k) for k in (0, 8)}
-    err = lambda p, i=slice(None): float((np.exp(np.log(p) - np.log(t.obs)) - 1).abs()[i].groupby(t.city[i]).median().mean())
-    r2 = lambda p: float(np.mean([1 - ((np.log(t.dens[i]) - np.log(p[i] / t.area[i])) ** 2).sum() / ((np.log(t.dens[i]) - np.log(t.dens[i]).mean()) ** 2).sum() for i in t.groupby("city").groups.values()]))
+    err = lambda p, i=slice(None): m.over_cities((np.exp(np.log(p) - np.log(t.obs)) - 1).abs()[i].groupby(t.city[i]).median())
+    r2 = lambda p: m.over_cities({k: 1 - ((np.log(t.dens[i]) - np.log(p[i] / t.area[i])) ** 2).sum() / ((np.log(t.dens[i]) - np.log(t.dens[i]).mean()) ** 2).sum() for k, i in t.groupby("city").groups.items()})
     site = lambda p: m.sites(p, "70 ha").set_index("site").pred.reindex(t.index)
     ordinary = {0: x[0], 8: x[8].assign(centre=0.)}                                        # every site predicted as an ordinary place
     p = {"map": site(m.held_out(x, m.MAP, 8)), "unaware": site(m.held_out(x, [k for k in m.MASTERPLAN if k != "centre"], 8)),
@@ -224,13 +224,13 @@ def part_sizes():
     return out
 
 
-THIN = ("riyadh", "dubai", "nairobi")              # too few places are mapped to compare a plan with
+FEWEST = .3                                          # amenities per hectare of an ordinary place: below, too few are mapped to compare a plan with
 
 
 def part_rule():
     read = lambda p: json.loads((OUT / f"centre_premium_{p}.json").read_text())
     size, ha = read("premium")["by city"], read("plan")["amenities per hectare"]
-    r = pd.DataFrame({k: {"amenities_per_ha": v["sub-centre outside the core"], "extra_gfa": round(size[k]["pooled"] / 100, 3), "ready": k not in THIN} for k, v in ha.items()}).T.rename_axis("city")
+    r = pd.DataFrame({k: {"amenities_per_ha": v["sub-centre outside the core"], "extra_gfa": round(size[k]["pooled"] / 100, 3), "ready": v["typical other place"] >= FEWEST} for k, v in ha.items()}).T.rename_axis("city")
     r.to_csv(Path(__file__).resolve().parents[1] / "centre_rule.csv")
     print(r.to_string())
     return r.to_dict("index")

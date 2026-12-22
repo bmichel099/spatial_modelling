@@ -1,4 +1,4 @@
-"""Step 11 – observed GFA per hexagon for every city without official data: building outline x floors.
+"""Step 11 – observed GFA per hexagon in every city: building outline x floors.
 
 Buildings (s08) are split over the H3 res-10 hexagons they touch, by area. Floors come from s10. The share of every hexagon
 covered by large water bodies and parks is added, because hexagons that are mostly water or park are not judged.

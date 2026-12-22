@@ -21,7 +21,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m
-from config import DATA, SAT_SETS
+from config import DATA, SETS
 
 VERSIONS = {"map": m.MAP, "masterplan": m.MASTERPLAN}
 b, city, x = m.b, m.city, {v: m.terms(v) for v in (0, 8)}
@@ -185,14 +185,12 @@ def form():
 
 def recorded():
     f = []
-    for s in SAT_SETS:
+    for s in SETS:
         t = pd.read_parquet(DATA / f"raw_{s}" / "floor_features.parquet", columns=["A", "count", "height", "inside", "r9"])
         gfa = t.A * pd.read_parquet(DATA / f"raw_{s}" / "storeys.parquet").storeys.to_numpy()
         f.append(pd.DataFrame({"r9": t.r9, "gfa": gfa, "rec": gfa * ((t["count"] > 0) | (t.height > 0))})[t.inside].groupby("r9").sum())
     f = pd.concat(f)
-    official = ["amsterdam", "rotterdam", "den_haag", "utrecht"]
     share = b.r9.map(f.rec / f.gfa)
-    share[b.city.isin(official)] = np.nan
     # within the same cities: those with enough hexagons of both kinds
     hi, lo = (share >= .6).to_numpy(), (share < .4).to_numpy()
     n = pd.DataFrame({"hi": hi, "lo": lo}).groupby(city).sum()
@@ -202,7 +200,7 @@ def recorded():
     site = f.groupby(b.drop_duplicates("r9").set_index("r9").r8.reindex(f.index)).sum()
     for name, p in predictions().items():
         s = site_table(p)
-        known = s.site.map(site.rec / site.gfa).where(~s.city.isin(official), 1)
+        known = s.site.map(site.rec / site.gfa)
         s = s.assign(floors=np.select([known >= .6, known < .4], ["recorded", "estimated"], "between"))[rank(s.p, s) > .9]
         t = s.groupby(["city", "floors"]).agg(sites=("obs", "size"), pred=("pred", "sum"), obs=("obs", "sum"))
         t["ratio"] = t.pred / t.obs

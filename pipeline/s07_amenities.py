@@ -8,14 +8,13 @@ Output: <raw>/overture_amenities.parquet (all places in the study area + 3 km), 
 """
 import sys, numpy as np, pandas as pd, geopandas as gpd, h3, pyarrow.fs as pafs, pyarrow.dataset as ds, pyarrow.compute as pc
 import shapely
-from config import DATA, OVERTURE_BUCKET, PROXY, SAT_SETS
+from config import DATA, OVERTURE_BUCKET, PROXY, SETS
 
-SETS = {"nl": (DATA / "raw", DATA / "out")} | {k: (DATA / f"raw_{k}", DATA / f"out_{k}") for k in SAT_SETS}
 only = sys.argv[1:] or list(SETS)
 fs = pafs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=PROXY)
 places = ds.dataset(f"{OVERTURE_BUCKET}/theme=places/type=place/", filesystem=fs, format="parquet")
 for key in only:
-    raw, out = SETS[key]; cache = raw / "overture_amenities.parquet"
+    raw, out = DATA / f"raw_{key}", DATA / f"out_{key}"; cache = raw / "overture_amenities.parquet"
     if not cache.exists():
         buf = gpd.read_file(out / "study_areas.gpkg", layer="network_buffer").to_crs("EPSG:4326"); b = buf.total_bounds
         f = (pc.field("bbox", "xmin") < b[2]) & (pc.field("bbox", "xmax") > b[0]) & (pc.field("bbox", "ymin") < b[3]) & (pc.field("bbox", "ymax") > b[1])
@@ -44,7 +43,7 @@ def group(l0, cat):
     return None
 GROUPS = ["shops", "food", "services", "health", "education", "leisure"]
 for key in only:
-    raw, out = SETS[key]; p = pd.read_parquet(raw / "overture_amenities.parquet")
+    raw, out = DATA / f"raw_{key}", DATA / f"out_{key}"; p = pd.read_parquet(raw / "overture_amenities.parquet")
     p = p[(p.conf >= 0.5) & ~p.status.fillna("open").isin(["permanently_closed", "temporarily_closed"])]
     u = p[["l0", "cat"]].drop_duplicates(); u["g"] = [group(a, c) for a, c in zip(u.l0, u.cat)]
     p = p.merge(u, on=["l0", "cat"], how="left"); p = p[p.g.notna()]

@@ -20,8 +20,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m
 
 VERSIONS = {"map": m.MAP, "masterplan": m.MASTERPLAN}
-REGION = {"Europe": ["amsterdam", "rotterdam", "den_haag", "utrecht", "london", "prague", "rome"], "Gulf": ["dubai", "riyadh"],
-          "Asia": ["kuala_lumpur", "manila", "singapore", "seoul", "tokyo"], "other": ["new_york", "sydney", "sao_paulo", "nairobi"]}
+REGION = {"Europe": ["amsterdam", "rotterdam", "den_haag", "utrecht", "london", "prague", "rome"], "Middle East": ["dubai", "riyadh", "cairo", "istanbul"],
+          "Asia": ["kuala_lumpur", "manila", "singapore", "seoul", "tokyo", "bangkok", "dhaka"], "Americas": ["new_york", "houston", "sao_paulo", "santiago"],
+          "other": ["sydney", "nairobi"]}
 region_of = {c: r for r, cs in REGION.items() for c in cs}
 b, city, x = m.b, m.city, {v: m.terms(v) for v in (0, 8)}
 CITIES = sorted(set(city))

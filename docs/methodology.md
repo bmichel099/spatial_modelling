@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 1.9 – draft for agreement (22 December 2026)**
+**Version 2.0 – draft for agreement (22 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 2.0 | Six major cities where planning rules shape less of what is built (Houston, Santiago, Istanbul, Cairo, Bangkok, Dhaka) added after a blind test; the four Dutch cities follow the same method as every other city, official data serve as a check only, and they count as one city in every average (sections 7.4 and 8, agreed) ([write-up](cities_v20.md)); same model and variables |
 | 1.9 | Buildings that the map draws in parts, such as a tower on a podium, get the average floors of their parts instead of the highest floor over the whole outline (section 7.4) ([write-up](building_parts.md)); observed GFA of all cities outside the Netherlands recomputed and the regression measured again: same variables, same effects |
 | 1.8 | Recorded heights are turned into floors with the metres per floor measured in each city, for homes and for workplaces, instead of 3 m and 4 m; the Dutch cities follow the same rule (section 7.4) ([write-up](floor_height.md)); observed GFA of all cities recomputed and the regression measured again: same variables, same effects |
 | 1.7 | A 10 m height map improves the estimated floors, and one factor per city brings them in line with recorded floors (section 7.4) ([write-up](access_prices_heights.md), section 4); all cities outside the Netherlands recomputed and the regression measured again: same variables, nearly the same effects. A model built on causes only was tested and not adopted ([write-up](causes_only.md)) |
@@ -44,7 +45,7 @@ It has two streams:
 1. **Build on urban economics.** The structure follows established models of urban density: densities fall with distance from centres, with city-specific levels and gradients ([Bertaud & Malpezzi 2003](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf); [Liotta, Viguié & Lepetit 2022](https://arxiv.org/abs/2111.02112)), height responds to land value and construction cost ([Ahlfeldt & McMillen 2018](https://eprints.lse.ac.uk/84873); [Ahlfeldt & Barr 2022](https://researchonline.lse.ac.uk/id/eprint/112791)), and larger cities develop sub-centres ([McMillen & Smith 2003](https://ideas.repec.org/a/eee/juecon/v53y2003i3p321-338.html)).
 2. **Only use drivers that can be known before development.** No variables that are themselves outcomes of density (population density, night lights, existing building form, land prices). One deliberate exception since v0.9: amenity density, because a masterplan sets it. It is partly an outcome of density, so its effect is read as a consistency check, not as a cause.
 3. **One readable regression.** Every variable has one effect that can be read, questioned and compared with published studies. A more flexible model runs in the background as a yardstick; the choice is looked at again if it predicts clearly better in cities it has not seen (v1.6).
-4. **Test where the truth is known before trusting it where it is not.** Every step is validated in cities with official building data before being applied to data-poor cities.
+4. **The same method in every city.** No city has data, rules or variables of its own, so that a new city can be added anywhere in the world. Official building data serve as a check only (v2.0): the Netherlands, New York and São Paulo have them.
 5. **State uncertainty.** The output is a single predicted GFA, always shown with the typical error for a site of that size.
 
 ## 3. Spatial unit and outputs
@@ -55,7 +56,7 @@ It has two streams:
   - Why not resolution 8 (≈74 ha)? It is more accurate (0.45–0.49 / 0.34–0.37) but too coarse to show where density goes within a masterplan. Site totals for large sites reach similar accuracy anyway, because they add up many resolution-9 cells.
 - **Output per hexagon:** observed GFA, predicted GFA and the difference, in m² per hectare of land including streets and open space (10,000 m² per hectare = floor area ratio 1). Building data are collected at finer resolution and summed to resolution 9.
 - **Main land use per hexagon** (kept in the data for project testing, not shown on the map since v0.9): residential / office / mixed-use, from the share of floor area in each use (threshold to be agreed, for example 75% for a single use). Industrial and logistics is a fourth class used in training only, so that low-rise sheds on city edges do not distort the office signal. Hotels count as mixed-use for now.
-- **Study area per city:** the [GHSL urban centre](https://human-settlement.emergency.copernicus.eu/ghs_smod2023.php) (degree-of-urbanisation class 30, 2020) that contains the city centre. For the largest metropolises (Tokyo, New York) it is clipped to 25 km from the centre to keep the street-network computation feasible, so their outer edges are not covered.
+- **Study area per city:** the [GHSL urban centre](https://human-settlement.emergency.copernicus.eu/ghs_smod2023.php) (degree-of-urbanisation class 30, 2020) that contains the city centre. The largest metropolises are clipped to 25 km from the centre to keep the street-network computation feasible, so their outer edges are not covered: Tokyo, New York, Houston, São Paulo, Seoul, Manila, Bangkok, Dhaka, Cairo and Istanbul.
 - **Site level:** total GFA (sum of hexagon FSI × hexagon area within the site), with the typical error measured for sites of that size as if they were empty (surroundings taken from outside the site only).
 
 ## 4. Defining "expected"
@@ -117,7 +118,7 @@ Effects differ by type in the literature:
 
 Separate types are kept because the user's plans name the type and the types barely overlap ([write-up](variables_v15.md)); together they are worth about as much as one "nearest station" distance. BRT is hard to identify in Overture/OpenStreetMap, so existing BRT may be under-counted.
 
-**Street layout.** Densities follow movement in the street grid ([Hillier 1996](https://discovery-pp.ucl.ac.uk/id/eprint/1403); [Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). In the eighteen cities, 50% more junctions than the surroundings goes with +4% GFA, in the same direction in 15 of them. The pattern is too small and uneven to improve the prediction: the model does slightly better without it ([tests](regression_v16.md), section 3). It stays in for now because the masterplan sets the street layout. Street grids and density were built together, so this is association, not proof of cause.
+**Street layout.** Densities follow movement in the street grid ([Hillier 1996](https://discovery-pp.ucl.ac.uk/id/eprint/1403); [Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). In the twenty-four cities, 50% more junctions than the surroundings goes with +5% GFA, in the same direction in 19 of them. The pattern is too small and uneven to improve the prediction: the model does slightly better without it ([tests](regression_v16.md), section 3). It stays in for now because the masterplan sets the street layout. Street grids and density were built together, so this is association, not proof of cause.
 
 **Space syntax.** Angular integration at 800 m was in the model until v1.4. It overlaps strongly with junction density, so only one of the two is kept: junction density since v1.5 ([write-up](variables_v15.md)), because it needs no analysis of the whole network. In the regression, integration predicts slightly better than junctions, but no better than having neither ([tests](regression_v16.md), section 3). City-scale choice (NACH, designed to compare cities of different size: [Hillier, Yang & Turner 2012](https://discovery.ucl.ac.uk/id/eprint/1389938/)) was used until v1.0 and added nothing next to the other drivers. This says that integration adds nothing *on top of the other variables*, not that street centrality is unrelated to density: network centrality combined with built density has been shown to explain pedestrian movement across cities ([Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). Measures are computed consistently for every city on Overture / OpenStreetMap networks (candidate tool: [cityseer](https://arxiv.org/abs/2106.15314); its angular measure to be checked against Depthmap definitions). The practice's internal space syntax models can later be used to check these values and to feed in proposed layouts. Internal data is never committed to this public repository.
 
@@ -130,7 +131,7 @@ The practice aims to create new centres. The question is not where a centre coul
    - **City core:** more activity than 99% of what random shuffling of the city would give ([de Bellefon et al.](https://scispace.com/papers/delineating-urban-areas-using-building-density-87b1tgoa2a)). The first test cannot see the core, because the smooth pattern peaks there.
 
    Centres are defined by activity and not by density or network centrality, so that the definition does not contain the answer. Tests: [write-up](ceiling_and_centres.md), sections 1 and 2.
-2. **How much more GFA goes with it.** Centres are compared with places in the same city that have similar conditions, but are not centres: about 30% more GFA on average, from 5% in Riyadh to 54% in Sydney ([write-up](centre_premium.md)).
+2. **How much more GFA goes with it.** Centres are compared with places in the same city that have similar conditions, but are not centres: about 30% more GFA on average, from 5% in Riyadh to 53% in Sydney ([write-up](centre_premium.md)).
 3. **On the city map nothing changes.** Amenities are known there, and they already tell the model whether a place is a centre. A two-step model (first the likelihood, then a separate density for centres and other places) predicts GFA no better ([write-up](model_review_v11.md), section 2). The Centre potential view (v1.1 to v1.4) was removed in v1.5.
 4. **Limits.** The premium is an association: shops also follow buildings. It does not tell an office district from a mixed-use centre.
 
@@ -149,12 +150,12 @@ Height and land use are linked: height responds more to land value for commercia
 
 | Tier | Dataset | Coverage |
 |---|---|---|
-| Official | National / city 3D data: [3D BAG](https://3dbag.nl) (Netherlands), PLATEAU (Japan), PLUTO (New York), [BD TOPO](https://www.data.gouv.fr/datasets/61489083dc4223219e50cc35) (France) | Pilot cities with official data |
+| Official | National / city 3D data: [3D BAG](https://3dbag.nl) (Netherlands), PLATEAU (Japan), PLUTO (New York), [BD TOPO](https://www.data.gouv.fr/datasets/61489083dc4223219e50cc35) (France) | Checks only since v2.0 (Netherlands, New York) |
 | Satellite / modelled | [GHS-BUILT-H](https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_H) and [GHS-BUILT-V](https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_V) (100 m; volume 1975–2030 in five-year steps, later epochs projected) | Global |
 | Satellite / modelled | [WSF 3D](https://geoservice.dlr.de/web/datasets/wsf_3d) (90 m) | Global |
 | Satellite / modelled | [3D-GloBFP](https://essd.copernicus.org/articles/16/5357/2024/) (building level, 2020; R² 0.66–0.96 by region according to its authors) | Global. Tested in Dubai, Kuala Lumpur and Singapore and [not used](access_prices_heights.md): it hardly tells towers apart |
 | Satellite / modelled | [Google Open Buildings 2.5D Temporal](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1) (annual 2016–2023, heights capped at 100 m) | Africa, South and South-East Asia, Latin America and the Caribbean – includes Kuala Lumpur, not the Gulf |
-| Satellite / modelled | [Chen et al. 2025](https://zenodo.org/records/13285155) (10 m, reference year not stated on its page, CC BY 4.0) | Global: in use for all cities outside the Netherlands since v1.7 |
+| Satellite / modelled | [Chen et al. 2025](https://zenodo.org/records/13285155) (10 m, reference year not stated on its page, CC BY 4.0) | Global: in use since v1.7 |
 | Satellite / modelled | [GlobalBuildingAtlas](https://zenodo.org/records/18361667) (building level, worldwide; CC BY-NC 4.0) | Benchmark only: ranks Dutch sites less well than the tool's footprint method (0.75 vs 0.80), and finds [less than half of the floor area of towers](access_prices_heights.md) |
 | Official, sampled | Environment Agency 1 m lidar ([OGL](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb)) | London check: dropped in v0.8 (not needed; the service was rate-limited) |
 | Partial | [Microsoft building footprints](https://github.com/microsoft/globalmlbuildingfootprints) (heights for a subset only); [Overture buildings](https://docs.overturemaps.org/schema/reference/buildings/building/) `height` / `num_floors`; OpenStreetMap `building:levels` | Patchy, to be measured per city |
@@ -175,14 +176,14 @@ Height and land use are linked: height responds more to land value for commercia
 
 ### 7.4 Observed GFA: floors of every building
 
-Observed GFA is building outline × floors. In the Dutch cities outlines, heights and uses are official. Elsewhere the outlines come from Overture. The floors come from, in this order:
+Observed GFA is building outline × floors, worked out in the same way in every city (until v1.9 the Dutch cities used official data). The outlines come from Overture. The floors come from, in this order:
 
 1. the parts of the building, where the map draws it in parts that cover at least 80% of the outline: the average floors over the outline, so that a tower does not count for the whole podium (v1.9, [how and why](building_parts.md));
 2. the recorded floor count;
-3. the recorded height ÷ the metres per floor of the city, one figure for homes and unknown uses (2.9 to 4.0 m) and one for offices, shops, industry, schools and hospitals (3.4 to 4.9 m). They are measured on the city's own buildings with both a counted number of floors and a measured height; cities with few such buildings move towards the average of all cities (v1.8, [how and why](floor_height.md)). The Dutch cities have an official height for every building, so all their floors come from this step, with 6 m for industry;
+3. the recorded height ÷ the metres per floor of the city, one figure for homes and unknown uses (2.9 to 4.0 m) and one for offices, shops, industry, schools and hospitals (2.9 to 5.1 m). They are measured on the city's own buildings with both a counted number of floors and a measured height; cities with few such buildings move towards the average of all cities (v1.8, [how and why](floor_height.md));
 4. an estimate by a second model, trained on buildings with known floors in all cities. Its inputs are the shape of the outline, the outlines around it, the building class and satellite heights (GHSL at 100 m; [Chen et al.](https://zenodo.org/records/13285155) at 10 m since v1.7; Google's 4 m heights where available), following [Stipek et al. 2024](https://doi.org/10.1038/s41598-024-66467-2) and [LandScan Mosaic](https://doi.org/10.1038/s41598-025-28125-z). Drivers of the density model are left out, so that its accuracy is not flattered. Since v1.7 one factor per city brings the total of the estimates in line with the city's own recorded floors. Riyadh has too few recorded floors for a factor, so it has none.
 
-Where a city has hardly any recorded floors but is covered by Google's 4 m heights (Nairobi), Google's height ÷ 4 m replaces the estimate. With each Google city hidden in turn, this is closer to recorded floors than the model (typical error of a 70 ha site 14% against 22%), and one counted floor equals 3.6–4.3 m of Google height in all five cities covered (v1.2).
+Where a city has hardly any recorded floors but is covered by Google's 4 m heights (Nairobi, Cairo), Google's height ÷ 4 m replaces the estimate. With each of the nine Google cities hidden in turn, this is closer to recorded floors than the model (typical error of a 70 ha site 21% against 24%; v2.0). One counted floor is 2.4 m of Google height in Dhaka and 4.4 m in Manila, so the total of such a city can be off by about a quarter. Cairo's is probably about a fifth too low.
 
 Known weaknesses: buildings above 12 floors are still estimated too low (the 10 m map and the factor help, [tests](access_prices_heights.md)), and the use of most buildings is unknown, so many workplaces are still converted as if they were homes. Floors inside the roof are not counted. A tower on a podium is still counted too high where the map does not draw its parts. Tests: [building parts](building_parts.md), [floor heights](floor_height.md), [v1.1 write-up](model_review_v11.md), section 1, and [v1.2 write-up](cities_v12.md).
 
@@ -193,7 +194,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low (the 10 
 1. **Form:** the logarithm of GFA per hectare = level of the city + one weight per variable. In plain terms: the density of the surroundings, times one multiplier per variable.
 2. **Variables:** those of section 5, each as the difference between the site and its surroundings. Distances count as closeness, which halves every 700 m for stations and every 350 m for main roads; stops, junctions and amenities count in proportion.
 3. **Two versions:** the city map uses the number of amenities, because it is known. A masterplan uses "is it a centre?" instead (section 9).
-4. **City level:** each city's predicted total GFA equals its observed total. The variables have the same weight in every city, by choice: weights by city would lower the typical error by 0.2 points for a masterplan and 0.4 on the map ([test](dense_places_and_cities.md)). Only the centre premium of a masterplan differs by city (section 9).
+4. **City level:** each city's predicted total GFA equals its observed total. The variables have the same weight in every city, by choice: weights by city would lower the typical error by 0.4 points for a masterplan and 0.6 on the map (`checks/city_multipliers.py`; first [test](dense_places_and_cities.md)). Only the centre premium of a masterplan differs by city (section 9).
 5. **Uncertainty of each weight:** standard errors allow for neighbouring sites being alike (areas of ~36 km²). All weights are in `pipeline/coefficients.csv`.
 6. **Parts:** the contribution of each group of variables is its weight times its value, turned into GFA parts that add up exactly to the prediction.
 
@@ -206,22 +207,24 @@ Known weaknesses: buildings above 12 floors are still estimated too low (the 10 
 - **Observed GFA is checked too,** against a laser survey in São Paulo and a published study in Nairobi (v1.2).
 - **Fairness:** observed differences from the surroundings are regressed on predicted ones ([Mincer & Zarnowitz 1969](https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts)). A slope of 1 means that differences are neither exaggerated nor understated.
 
-**Accuracy of v1.9** (average over eighteen cities; by city on the [map](../web/))
+**Accuracy of v2.0** (average over twenty-four cities, the four Dutch cities counted as one; by city on the [map](../web/))
 
 | Typical error / R² | 9 ha hexagon | 70 ha site | 5 km² area |
 |---|---|---|---|
-| City map (amenities known) | 29.5% / 0.45 | 17.6% / 0.67 | 12.0% / 0.76 |
-| The same, city never seen | 29.5% / 0.45 | 17.6% / 0.67 | 12.0% / 0.76 |
-| Masterplan (is it a centre?) | 30.5% / 0.40 | 18.7% / 0.63 | 13.3% / 0.72 |
-| Without amenities or centre | 30.8% / 0.39 | 19.4% / 0.61 | 13.8% / 0.69 |
-| Copying the surroundings | 31.1% / 0.34 | 19.7% / 0.59 | 14.7% / 0.67 |
-| *Yardstick: decision trees (v1.5), amenities known* | – | *16.6% / 0.70* | – |
+| City map (amenities known) | 29.3% / 0.48 | 17.8% / 0.69 | 12.3% / 0.79 |
+| The same, city never seen | 29.3% / 0.47 | 17.8% / 0.69 | 12.3% / 0.79 |
+| Masterplan (is it a centre?) | 30.3% / 0.43 | 18.9% / 0.66 | 13.2% / 0.75 |
+| Without amenities or centre | 30.5% / 0.42 | 19.4% / 0.64 | 14.0% / 0.73 |
+| Copying the surroundings | 31.0% / 0.38 | 20.0% / 0.61 | 15.0% / 0.70 |
+| *Yardstick: decision trees (v1.5), amenities known* | – | *16.9% / 0.71* | – |
+
+Until v1.9 the Dutch cities counted as four. Counted as one, v1.9 stood at 17.9% on the map and 19.0% for a masterplan (70 ha), so accuracy has not changed ([write-up](cities_v20.md), section 6).
 
 The regression captures 97% of what the trees can predict from the same variables. The masterplan row uses one centre effect for all cities; with each city's own premium the result is the same ([write-up](regression_v16.md), section 2).
 
 **Other algorithms and inputs (tested in v1.3, with fourteen variables).** With the same inputs, regression, random forest, neural network and larger trees all landed within one point of each other (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%, but would under-predict places that act as a centre in low-density surroundings, so it stays out ([tests](transformative_masterplans.md)); station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
 
-**At the edge of the city** the typical error of a 70 ha site is 18%, against 17% near the centre. Sites beyond the last buildings have not been tested.
+**At the edge of the city** the typical error of a 70 ha site is 18%, the same as near the centre. Sites beyond the last buildings have not been tested.
 
 **More cities.** Accuracy on an unseen city rises quickly up to four training cities and little after that ([twelve-city write-up](cities_v08.md)). Further cities serve mainly to check the tool in unfamiliar places.
 
@@ -246,7 +249,7 @@ Without a road layout, the site is given a street network typical of the city's 
 2. If the plan's amenities per hectare reach the level of the city's sub-centres, the plan has a centre: the ~70 ha around it get the city's centre premium. Amenities have no other effect.
 3. The result is one predicted GFA, compared with the brief.
 
-The amenity level and the premium of every city are in `pipeline/centre_rule.csv`. The rule is not ready for Riyadh, Dubai and Nairobi, where too few shops are mapped to compare a plan with ([tests](centre_premium.md), section 5). The premium is an average of places that work as centres today, not a promise: shops also follow buildings, so it sits at the top of the plausible range.
+The amenity level and the premium of every city are in `pipeline/centre_rule.csv`. The rule is not ready for Riyadh, Dubai, Nairobi, Cairo and Dhaka, where too few shops are mapped to compare a plan with (fewer than 0.3 amenities per hectare in an ordinary place) ([tests](centre_premium.md), section 5). The premium is an average of places that work as centres today, not a promise: shops also follow buildings, so it sits at the top of the plausible range.
 
 **Limits on lever effects (v1.2).** The model learns from cities as they stand, so its lever effects are associations. Each effect is therefore kept within what published before-and-after studies support ([evidence and sources](lever_evidence_v12.md); values in `pipeline/lever_limits.csv`):
 
@@ -283,7 +286,7 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 4. In master-planned cities (Dubai, Riyadh), density partly reflects past developer and government decisions rather than market fundamentals.
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.
 6. Global land-use detail is limited (high-level classes only).
-7. Very large metropolises are clipped to 25 km from the centre (Tokyo, New York, São Paulo, Seoul, Manila) because of street-network computing time, so their outer edges are not yet covered.
+7. Very large metropolises are clipped to 25 km from the centre (list in section 3) because of street-network computing time, so their outer edges are not yet covered.
 8. Observed GFA is itself partly estimated (section 7.4), so part of every "error" is an error in the observation. Estimated floors also flatten real differences between places to about 75–80%, so effects may be understated where few floors are recorded. The *level* of a city can be off too: New York is still about a fifth above its official records after the corrections of v1.8 and v1.9, and São Paulo is uncertain by about 10% ([floor heights](floor_height.md)). Observed and predicted GFA are then off together, and so is a masterplan's GFA in m².
 9. Footprints are needed for every city: GHSL volume alone gives density levels 1.5–2.6 times the footprint method's in the cities tested ([twelve-city write-up](cities_v08.md)).
 
@@ -295,7 +298,8 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 4. **London (v0.7.1):** footprint-based density (the planned lidar check was dropped).
 5. **Tokyo, New York, Sydney, Prague (v0.8):** broaden the common relationship to five world regions.
 6. **Manila, Rome, Seoul, Singapore (v1.0) and São Paulo, Nairobi (v1.2):** blind tests on unfamiliar cities, and the first cities in Latin America and Africa.
-7. **Stream B:** site boundary, road layout and station inputs; scenarios. On hold until the levers are agreed.
+7. **Houston, Santiago, Istanbul, Cairo, Bangkok, Dhaka (v2.0):** major cities where planning rules shape less of what is built; the Dutch cities, no longer a pilot, move to the common method and count as one city in every average.
+8. **Stream B:** site boundary, road layout and station inputs; scenarios. On hold until the levers are agreed.
 
 No city-specific modules (local zoning data, timetables, equilibrium models such as the Cities Spatial Model) are added for now.
 

@@ -13,10 +13,10 @@ are the ones they replaced, kept in the table so that the checks can be repeated
 import h3
 import numpy as np
 import pandas as pd
-from config import DATA, SAT_SETS
+from config import DATA, SETS
 
-# folder with the results of each city set; the four Dutch cities share one
-FOLDERS = {"nl": DATA / "out"} | {k: DATA / f"out_{k}" for k in SAT_SETS}
+FOLDERS = {k: DATA / f"out_{k}" for k in SETS}                          # results of each city set
+SET_OF = {city: k for k, v in SETS.items() for city in v["cities"]}
 
 # column: (label, group)
 SITE_DRIVERS = {

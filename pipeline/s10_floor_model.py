@@ -1,9 +1,9 @@
 """Step 10 – floors of every building: recorded where the map has them, estimated elsewhere.
 
 Order of use: floors of the parts of the building, where it is mapped in parts (building_parts.py); recorded floor count; recorded height
-/ metres per floor of that city; this model. LightGBM
-predicts the mean number of floors (Poisson loss, so that floor area adds up) from the outline, the outlines around it, the
-building class (s09) and satellite heights: GHSL (100 m), Google (4 m, five cities) and Chen et al. (10 m, height_map.py).
+/ metres per floor of that city; this model. LightGBM predicts the mean number of floors (Poisson loss, so that floor area adds up)
+from the outline, the outlines around it, the building class (s09) and satellite heights: GHSL (100 m), Google (4 m, where it covers
+the city) and Chen et al. (10 m, height_map.py).
 Glasshouses, sheds, garages, carports, canopies and barns have one floor unless a count is recorded.
 
 Metres per floor (step "heights", floor_heights.csv), for homes and for workplaces, in every city:
@@ -14,9 +14,10 @@ Metres per floor (step "heights", floor_heights.csv), for homes and for workplac
 3. Own figures are combined as in a random-effects meta-analysis (DerSimonian and Laird): a city keeps its own figure as far as it is
    precise, and moves towards the average of all cities as far as it is not. A city without such buildings gets the average.
 
-Exception: cities covered by Google's 4 m heights that have hardly any recorded floors of their own (Nairobi). There, Google
-height / 4 m replaces the model. With each Google city hidden in turn, its typical error for a 70 ha site is 14%, against 22% for
-the model, and one counted floor equals 3.6-4.3 m of Google height in all five cities (checks/floor_model.py google).
+Exception: cities covered by Google's 4 m heights that have hardly any recorded floors of their own (Nairobi, Cairo). There, Google
+height / 4 m replaces the model. With each of the nine Google cities hidden in turn, its typical error for a 70 ha site is 21%,
+against 24% for the model. One counted floor is 2.4 m of Google height in Dhaka and 4.4 m in Manila, so the level of a city can be
+off by about a quarter; differences within a city are more reliable (checks/floor_model.py google).
 
 What it learns from: 40,000 buildings per city, drawn in proportion to outline area (at most 5,000 m2 each).
 - People map the floors of tall, well-known buildings first (Dubai: 4% known, 16% of them above 12 floors), so only ~10 ha
@@ -40,11 +41,11 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from config import DATA, FLOOR_M, GOOGLE_FLOOR_M, SAT_SETS, WORK_CLASSES
+from config import DATA, FLOOR_M, GOOGLE_FLOOR_M, SETS, WORK_CLASSES
 from height_map import MEASURES as HEIGHT_MAP
 
-NAMES = {"nl": "Dutch cities"} | {k: next(iter(v["cities"].values()))["name"] for k, v in SAT_SETS.items()}
-ORDER = ["nl", *SAT_SETS]
+NAMES = {k: next(iter(v["cities"].values()))["name"] for k, v in SETS.items()} | {"nl": "Dutch cities"}
+ORDER = list(SETS)
 OUTLINE = ["la", "ipq", "nv", "short", "long", "rect", "nn", "cls", "ml", "rel100", "rel500"] + [f"{k}{r}" for r in (50, 100, 250, 500) for k in ("n", "cov", "ml", "big")]
 SATELLITE = ["gh", "gh3", "gh9", "ghx", "vh", "v3"]
 GOOGLE = ["google_h"]
@@ -58,7 +59,7 @@ HEIGHTS, HIGHEST, HOMES, WORK = Path(__file__).with_name("floor_heights.csv"), 1
 
 
 def raw(s):
-    return DATA / ("raw" if s == "nl" else f"raw_{s}")
+    return DATA / f"raw_{s}"
 
 
 def covered(s):
@@ -213,5 +214,5 @@ def predict(s):
 if __name__ == "__main__":
     if sys.argv[1] in ("heights", "learn"):
         globals()[sys.argv[1]]()
-    for city in sys.argv[2:] if sys.argv[1] == "predict" else ():          # the Dutch cities use official data
+    for city in sys.argv[2:] if sys.argv[1] == "predict" else ():
         predict(city)

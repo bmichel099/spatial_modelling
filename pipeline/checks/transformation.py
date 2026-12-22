@@ -104,8 +104,8 @@ def who(t, names, out):
     for g, i in groups.items():
         out[g] = {"n": int(i.sum()), "share": float(i.mean())} | {k: float((t[k] / t.obs)[i].median()) for k in names}
         print(f"{g:40s}{int(i.sum()):7d} sites {i.mean():6.1%} " + "".join(f"{out[g][k]:21.2f}" for k in names))
-    acc = {k: (float(((t[k] / t.obs - 1).abs()).groupby(t.city).median().mean()),
-               float(np.mean([m.r2(np.log(g.obs / g.area), np.log(g[k] / g.area)) for _, g in t.groupby("city")]))) for k in names}
+    acc = {k: (m.over_cities((t[k] / t.obs - 1).abs().groupby(t.city).median()),
+               m.over_cities({c: m.r2(np.log(g.obs / g.area), np.log(g[k] / g.area)) for c, g in t.groupby("city")})) for k in names}
     out["accuracy"] = acc
     print("typical error / R2:", {k: f"{e:.1%} / {r:.3f}" for k, (e, r) in acc.items()})
 

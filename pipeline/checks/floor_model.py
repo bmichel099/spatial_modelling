@@ -4,22 +4,20 @@ new_city  each city predicted by a model that learned from the other cities only
 google    cities with Google heights, each predicted from the others, against Google height / 4 m; and metres per counted floor
 gaps      the city's own recorded floors help, but whole ~5 km2 areas are hidden and predicted; without and with one factor per city
 size      would a correction for the size of the outline help in every city? Learned from the city's own areas or from the other cities
-dutch     the Dutch cities treated like any other city (OpenStreetMap floors only), against official floor area
 
-Compared with today's alternative, GHSL height / 3 m. Tests use buildings with known floors in well-covered hexagons.
-Run: python3 checks/floor_model.py [new_city|google|gaps|size|dutch ...]     -> data/out/floor_model_test.csv
+Against official floor area: checks/dutch_official.py. Compared with today's alternative, GHSL height / 3 m. Tests use buildings with known floors in well-covered hexagons.
+Run: python3 checks/floor_model.py [new_city|google|gaps|size ...]     -> data/out/floor_model_test.csv
 """
 import sys
 from pathlib import Path
 
-import h3
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import DATA
-from s10_floor_model import FLOOR_M, FOLDS, INPUTS, MODELS, NAMES, ONE_FLOOR, ORDER, OUTLINE, covered, draw, google_floors, fit, floors, load, raw, area_fold, recorded, usable, well_covered
+from s10_floor_model import FLOOR_M, FOLDS, INPUTS, MODELS, NAMES, ONE_FLOOR, ORDER, OUTLINE, covered, draw, google_floors, fit, floors, load, area_fold, usable
 
 FILE = DATA / "out" / "floor_model_test.csv"
 MOST_TESTED, FEWEST = 150_000, 4_000
@@ -138,33 +136,9 @@ def size(test, train):
     return []
 
 
-def dutch(test, train):
-    f = load("nl")
-    counts = pd.read_parquet(raw("nl") / "buildings_full.parquet", columns=["num_floors", "height"])
-    osm = counts.num_floors.where(counts.num_floors.between(1, 170))
-    f, osm, height = f[f.inside], osm[f.inside], counts.height.fillna(0)[f.inside]
-    others, inputs = train[train.set != "nl"], INPUTS
-    own = f.assign(known=osm.astype(float))[well_covered(f, osm.notna()) & osm.notna()]
-    official = pd.read_parquet(DATA / "out" / "hex_truth.parquet", columns=["h3", "gfa", "foot", "cell_area_m2"])
-    for how, p in (("GHSL", ghsl(f)), ("model, new city", floors(fit(others, inputs), f, inputs)),
-                   ("model, with Dutch OpenStreetMap floors", floors(fit(pd.concat([others, draw(own, seed=1)]), inputs), f, inputs)),
-                   ("official floors (best possible)", f.known.fillna(1))):
-        p = pd.Series(np.maximum(1, np.nan_to_num(np.asarray(p, float), nan=1)), index=f.index)
-        if not how.startswith("official"):
-            open_map = recorded(f.assign(count=osm.fillna(0), height=height), "nl")[0]
-            p = np.where(np.isnan(open_map), p, open_map)
-        for unit, res in (("r9", 9), ("r8", 8)):
-            q = official.groupby([h3.cell_to_parent(x, res) for x in official.h3])[["gfa", "foot", "cell_area_m2"]].sum()
-            q["p"] = (f.A * p).groupby(f[unit]).sum()
-            q = q[(q.foot / q.cell_area_m2 > .05) & (q.p > 0) & (q.cell_area_m2 > .5 * h3.average_hexagon_area(res, unit="m^2"))]
-            off = np.abs(q.p / q.p.sum() / (q.gfa / q.gfa.sum()) - 1).median()
-            print(f"{how:40s} {unit} correlation {np.corrcoef(np.log(q.p), np.log(q.gfa))[0, 1]:.3f} | typical error, same total {off:.3f} | total {q.p.sum() / q.gfa.sum():.2f}", flush=True)
-    return []
-
-
 if __name__ == "__main__":
     data, rows = samples(), []
-    for name in sys.argv[1:] or ("new_city", "google", "gaps", "size", "dutch"):
+    for name in sys.argv[1:] or ("new_city", "google", "gaps", "size"):
         rows += globals()[name](*data)
     if rows:
         r = pd.DataFrame(rows)

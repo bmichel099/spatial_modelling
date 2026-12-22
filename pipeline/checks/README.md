@@ -9,8 +9,10 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `levers.py` | What does a station, more junctions, a main road or a centre go with, before and after the limits from published studies (`lever_limits.csv`)? |
 | `centres_two_steps.py` | Would a separate model for centres predict GFA better? (No) |
 | `recorded_floors.py` | Is accuracy as good where floors are recorded as where they are estimated? (Yes) |
-| `floor_model.py` | How far off are estimated floors, in a known and in a new city, against Google heights, and against official Dutch data? Do they flatten real differences? Would a correction for building size help in every city? (No) |
+| `floor_model.py` | How far off are estimated floors, in a known and in a new city, and against Google heights? Do they flatten real differences? Would a correction for building size help in every city? (No) |
+| `dutch_official.py` (data: `dutch_download.py`) | Is observed GFA right in the four Dutch cities, against the official 3D model and building register? |
 | `ground_truth.py` | Is observed GFA right where independent measurements exist? São Paulo against a laser survey, Nairobi against a published study |
+| `regulation.py` | Do the variables work differently in cities where planning rules shape less of what is built? (Broadly the same; streets perhaps more, stations less, but six cities are too few to be sure) |
 | `new_cities.py` | How well are cities predicted before the model has learned anything from them? |
 | `later_growth.py` | Does a gap between observed and predicted density foretell growth? Nairobi, 2004 to 2015 |
 | `algorithms.py` | Would a more modern algorithm predict better from the same inputs? Regression, trees, random forest, neural network and a simplified graph neural network, under strict and lenient tests |
@@ -31,6 +33,6 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `centre_methods.py` | How to mark centres from activity: four published methods, on official centres, official Dutch floor area and with missing data |
 | `centre_premium.py` | How much more GFA comes with being a centre, by city; what a masterplan should get for it (writes `centre_rule.csv`); does the size of a centre matter? |
 
-Checks on algorithms, stations, transformation, ceilings and new cities use the tree model (`tree_model.py`) that was in use when they were made.
+Checks on algorithms, stations, transformation and ceilings use the tree model (`tree_model.py`) that was in use when they were made.
 
 Accuracy for a city the model has never seen is part of `model.py` ("new city"). `floor_model.py` needs only steps 8–10, and `ground_truth.py` steps 8–11 plus the data named in the script.

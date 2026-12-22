@@ -16,7 +16,7 @@ there is no worldwide source. A site is a centre if its activity passes one of t
 Compared with other methods in checks/centre_methods.py.
 
 The likelihood compares like with like, so it uses every condition that may matter for a centre, also those left out of the
-density model (TESTED in model_table.py): public transport, streets, main roads, location and the density of the surroundings. It is
+density model (TESTED in model_table.py; except street integration, not measured in every city): public transport, streets, main roads, location and the density of the surroundings. It is
 fitted with flexible trees (tree_model.py), as double machine learning asks for. It leaves out amenities and the density of the
 site itself, because those are what a centre brings.
 
@@ -38,7 +38,7 @@ from config import DATA
 
 WORKPLACES = {"professional_service", "financial_service", "corporate_or_business_office", "real_estate_service", "media_service",
               "design_service", "technical_service", "legal_service", "government_office", "hotel"}
-CONDITIONS = [*m.SITE_DRIVERS, *m.TESTED]
+CONDITIONS = [*m.SITE_DRIVERS, *(k for k in m.TESTED if k != "integ_800")]        # street integration is not measured in every city
 INPUTS = CONDITIONS + ["ctx"] + [f"dif_{k}" for k in CONDITIONS]
 CLOSED = ["permanently_closed", "temporarily_closed"]
 
@@ -48,7 +48,7 @@ def count_places():
     for key, folder in m.FOLDERS.items():
         t = pd.read_parquet(folder / "amenities_r9.parquet")
         amenities.update(zip(t.r9, t["all"]))
-        p = pd.read_parquet(DATA / ("raw" if key == "nl" else f"raw_{key}") / "overture_amenities.parquet")
+        p = pd.read_parquet(DATA / f"raw_{key}" / "overture_amenities.parquet")
         p = p[(p.conf >= .5) & p.l1.isin(WORKPLACES) & ~p.status.fillna("open").isin(CLOSED)]
         workplaces.update(pd.Series([h3.latlng_to_cell(la, lo, 9) for la, lo in zip(p.lat, p.lon)]).value_counts().to_dict())
     return amenities, workplaces
@@ -119,7 +119,7 @@ def likelihood(centre, group):
 
 def rank_quality(centre, chance, city):
     """Average over cities of how often a centre is ranked above a non-centre (AUC; 0.5 = guessing)."""
-    return float(np.mean([roc_auc_score(centre[city == k], chance[city == k]) for k in city.unique()]))
+    return m.over_cities({k: roc_auc_score(centre[city == k], chance[city == k]) for k in city.unique()})
 
 
 if __name__ == "__main__":

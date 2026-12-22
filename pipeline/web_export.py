@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import DBSCAN
 
-from config import DATA, NL_CITIES, NL_CRS, OUT, ROOT, SAT_SETS
+from config import DATA, OUT, ROOT, SETS
 
 WEB = ROOT / "web" / "data"
 WGS = "EPSG:4326"
@@ -58,16 +58,28 @@ def water_and_stations(raw, out, crs):
     return polygons, stations
 
 
+def floors_known(raw, out):
+    """Share of observed GFA, per city, whose floors are recorded on the map, estimated, or read from Google's heights."""
+    f = pd.read_parquet(raw / "floor_features.parquet", columns=["A", "inside", "r9"]).join(pd.read_parquet(raw / "storeys.parquet"))[lambda t: t.inside]
+    grid = pd.read_parquet(out / "grid.parquet", columns=["h3", "city"])
+    city = f.r9.map(dict(zip((h3.cell_to_parent(x, 9) for x in grid.h3), grid.city)))
+    how = f.src.map({"parts": "recorded", "floors": "recorded", "height": "recorded"}).fillna(f.src)
+    gfa = (f.A * f.storeys).groupby([city, how]).sum().unstack(fill_value=0)
+    return gfa.div(gfa.sum(axis=1), axis=0).round(3).to_dict("index")
+
+
 def main():
     summary = json.loads((OUT / "model_summary.json").read_text())
     write_cities(summary["groups"])
-    sets = [(DATA / "raw", DATA / "out", NL_CRS)] + [(DATA / f"raw_{k}", DATA / f"out_{k}", v["crs"]) for k, v in SAT_SETS.items()]
+    sets = [(DATA / f"raw_{k}", DATA / f"out_{k}", v["crs"]) for k, v in SETS.items()]
     water, stations = [], []
     for one in sets:
+        for city, v in floors_known(*one[:2]).items():
+            summary["per_city"][city]["floors"] = v
         w, s = water_and_stations(*one)
         water += w
         stations += s
-    cities = NL_CITIES | {k: v for s in SAT_SETS.values() for k, v in s["cities"].items()}
+    cities = {k: v for s in SETS.values() for k, v in s["cities"].items()}
     centres = {k: [v["name"], *v["centre"]] for k, v in cities.items()}
     (WEB / "context.json").write_text(compact({"water": water, "stations": stations, "centres": centres}))
     (WEB / "summary.json").write_text(json.dumps(summary, indent=1))
