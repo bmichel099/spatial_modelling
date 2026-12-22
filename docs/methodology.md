@@ -93,7 +93,7 @@ Only drivers that can be computed for any city from worldwide open data are used
 | Street layout | Junction density (800 m) | **Masterplan** |
 | Main roads | Distance to the nearest trunk, primary or secondary road (capped at 5 km) | **Masterplan** / public investment |
 | Amenities | Shops, food and drink, daily services, health, education and leisure per hectare (offices and hotels not counted) over the ~70 ha around the hexagon, relative to the city average | **Masterplan** (also partly an outcome of density) |
-| Dropped in v1.5 | Street integration (repeats junction density); main-road length within 800 m (repeats distance to a main road); jobs reachable by car, distance to the centre, to water and to parks (no change in accuracy once the surroundings are known) | – |
+| Dropped in v1.5 | Street integration (repeats junction density); main-road length within 800 m (repeats distance to a main road); jobs reachable by car, distance to the centre, to water and to parks (no change in accuracy once the surroundings are known). Access to jobs was tested again in December 2026, by car and rail, with real travel times and with home prices: [still no change](access_prices_heights.md) | – |
 | Dropped in v1.1 | Residents reachable by car, car time to the centre, city-scale street choice (4.8 km), distance to motorways: they repeated the others and added no accuracy ([write-up](model_review_v11.md), section 4) | – |
 | Excluded | Population density, night lights, existing building form, land prices | – (outcomes, not drivers) |
 
@@ -179,7 +179,7 @@ Observed GFA is building outline × floors. In the Dutch cities both are officia
 
 Where a city has hardly any recorded floors but is covered by Google's 4 m heights (Nairobi), Google's height ÷ 4 m replaces the estimate. With each Google city hidden in turn, this is closer to recorded floors than the model (typical error of a 70 ha site 14% against 22%), and one counted floor equals 3.6–4.3 m of Google height in all five cities covered (v1.2).
 
-Known weaknesses: buildings above 12 floors are still estimated too low, and the use of most buildings is unknown, so many workplaces are still converted at 3 m. Tests: [v1.1 write-up](model_review_v11.md), section 1, and [v1.2 write-up](cities_v12.md).
+Known weaknesses: buildings above 12 floors are still estimated too low ([a finer height map reduces this](access_prices_heights.md), tested but not yet in use), and the use of most buildings is unknown, so many workplaces are still converted at 3 m. Tests: [v1.1 write-up](model_review_v11.md), section 1, and [v1.2 write-up](cities_v12.md).
 
 ## 8. Models and validation
 

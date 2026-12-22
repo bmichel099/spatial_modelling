@@ -65,7 +65,7 @@ SLEUTH simulates urban spread and has been [applied to over 100 cities and regio
 
 | Nuance | Why it matters | Status | Could we add it? |
 |---|---|---|---|
-| Access to jobs and people | Core of every economic model of density | **Have** | – |
+| Access to jobs and people | Core of every economic model of density | **Tested, left out** since v1.5: the density of the surroundings already carries it ([test](access_prices_heights.md)) | – |
 | Several centres, not one | The main centre [still dominates, but the same logic extends to cities with several centres](https://scispace.com/papers/testing-for-monocentricity-49uyiaeikm) | **Partly**: through the surroundings and job access | See section 5 |
 | Neighbour effects | Similar densities cluster | **Have** | – |
 | Effects that bend and interact | Found in Recife and here | **Have** | – |
@@ -74,7 +74,7 @@ SLEUTH simulates urban spread and has been [applied to over 100 cities and regio
 | Results at several scales | Findings [change with the unit used](https://scispace.com/papers/the-modifiable-areal-unit-problem-in-multivariate-2lngba0mjx) | **Have**: 9 ha, 70 ha, 5 km² | – |
 | Estimated floor counts | Better observed GFA | **Missing** | Yes, next |
 | Uncertainty in the observed data | Weak in Riyadh, Tokyo, Seoul | **Partly**: described, not calculated | Internally, for checking |
-| Land price and construction cost | The mechanism that turns access into height | **Missing** | No free worldwide source found |
+| Land price and construction cost | The mechanism that turns access into height | **Tested, left out:** home prices and rents exist for 192 cities and do not improve the prediction ([test](access_prices_heights.md)). Construction cost is missing | – |
 | Homes and offices respond differently | In Chicago in 2000, 10% higher land prices went with about 4.5% more height for [commercial buildings and 3% for residential](https://eprints.lse.ac.uk/84873) | **Missing**: one total GFA | Where land use is known |
 | Zoning and height limits | In Chicago, zoning may matter [more than geography or transport](https://scispace.com/papers/zoning-and-the-economic-geography-of-cities-4m5k7xx9aj) for where commerce and industry locate | **Missing** | Only as a user input for a site |
 | History and lock-in | Small past differences can have [lasting consequences](https://scispace.com/papers/persistence-and-path-dependence-in-the-spatial-economy-529c7zm7ky) | **Partly**, through the surroundings | No worldwide source of building age |

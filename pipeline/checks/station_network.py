@@ -20,7 +20,8 @@ Per ~10 ha hexagon (centre point, walking at 5 km/h in a straight line x 1.3):
 
 The tracks are downloaded from Overture on the first run.
 
-Run: CITYSET=kl python3 checks/station_network.py     -> data/out_<set>/station_network_r9.parquet, stations_network.parquet
+Run: CITYSET=kl python3 checks/station_network.py     -> data/out_<set>/station_network_r9.parquet, stations_network.parquet,
+     stations_links.parquet
 """
 import sys
 from pathlib import Path
@@ -142,6 +143,7 @@ between = np.array([v for _, v in sorted(nx.betweenness_centrality(R, k=min(n_st
 stations = pd.DataFrame({"x": centre[:, 0], "y": centre[:, 1], "directions": directions, "reach": (T <= 30).sum(axis=1) - 1, "between": between,
                          "name": st.name.groupby(label).agg(lambda v: v.mode().iat[0] if v.notna().any() else None).to_numpy()})
 stations.assign(open=has_track).to_parquet(OUT / "stations_network.parquet", index=False)
+pd.DataFrame(R.edges(data="minutes"), columns=["a", "b", "minutes"]).to_parquet(OUT / "stations_links.parquet", index=False)      # for job_access.py
 
 # 4. hexagons
 cells = pd.read_parquet(OUT / "model_table.parquet", columns=["h3"]).h3

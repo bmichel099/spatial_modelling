@@ -97,7 +97,7 @@ The advances are in the inputs and the tests, not in the last calculation:
 | Testing on unseen areas ([Ploton et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894)) | Every accuracy figure | Honest numbers |
 | Explainable trees (SHAP) | The build-up shown for every hexagon | Each prediction can be read as baseline plus parts |
 
-**What would change the picture:** new information rather than a new method. Candidates are planning rules (allowed floor area), land prices, and real public-transport travel times to jobs. None exists worldwide in open form today. The practice's own space syntax analyses would be a useful test.
+**What would change the picture:** new information rather than a new method. Candidates are planning rules (allowed floor area), land prices, and real public-transport travel times to jobs. None exists worldwide in open form today. *(Corrected on 22 December 2026: open travel times and home prices for 192 cities were found since, and they [do not improve the prediction](access_prices_heights.md).)* The practice's own space syntax analyses would be a useful test.
 
 ## 3. Do interchanges and station density drive density?
 
