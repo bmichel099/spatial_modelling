@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 1.3 – draft for agreement (22 December 2026)**
+**Version 1.4 – draft for agreement (22 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 1.4 | Centres defined with two published statistical tests instead of fixed cut-offs, checked against official Dutch floor area (section 6); the proposed ceiling for a site now depends on the city and the place instead of one factor (section 9, not yet agreed); GFA predictions unchanged ([write-up](ceiling_and_centres.md)) |
 | 1.3 | Stations that are planned, unfinished or closed no longer count (section 5); station density and rail-network centrality tested as drivers; regression, trees, random forest and neural networks compared on the same inputs (section 8) ([write-up](algorithms_and_stations_v13.md)) |
 | 1.2 | São Paulo and Nairobi added (eighteen cities) after a blind test and checks against independent measurements; lever effects limited to what published studies support (section 9, [evidence](lever_evidence_v12.md)); 4 m per floor for workplaces and for Google heights (section 7.4); third literature round ([review](literature_review_v12.md)) ([write-up](cities_v12.md)) |
 | 1.1 | Missing floor counts estimated building by building (section 7.4); centre potential added as a separate signal (section 6); model and code reviewed, drivers cut from 18 to 14 at no loss, tests tidied (sections 5 and 8) ([write-up](model_review_v11.md)) |
@@ -116,7 +117,11 @@ In the Dutch data, separate types add no accuracy over one "nearest station" dis
 
 The practice aims to create new centres, so the tool shows how likely a centre is at a location, next to the predicted GFA.
 
-1. **What counts as a centre.** A ~70 ha site with at least twice the activity of its surroundings and among the busiest fifth of its city. Activity is amenities plus workplaces (offices, professional, financial and public services, hotels) from Overture places. This is the residual idea of McMillen, as applied to Paris by [Garcia-López, Hémet & Viladecans-Marsal](https://doi.org/10.2139/SSRN.2664538), with places standing in for jobs, for which there is no worldwide source. Centres are defined by activity and not by density, so that the definition does not contain the answer.
+1. **What counts as a centre.** Activity of a ~70 ha site: amenities plus workplaces (offices, professional, financial and public services, hotels) from Overture places, which stand in for jobs. A site is a centre if it passes one of two published tests:
+   - **Sub-centre:** significantly more activity than its part of the city would suggest. The smooth pattern of the city comes from a locally weighted regression ([McMillen 2001](https://ideas.repec.org/a/eee/juecon/v50y2001i3p448-473.html)), with the settings and the 10% significance level used for Paris by [Garcia-López, Hémet & Viladecans-Marsal](https://doi.org/10.2139/SSRN.2664538).
+   - **City core:** more activity than 99% of what random shuffling of the city would give ([de Bellefon et al.](https://scispace.com/papers/delineating-urban-areas-using-building-density-87b1tgoa2a)). The first test cannot see the core, because the smooth pattern peaks there.
+
+   Centres are defined by activity and not by density or network centrality, so that the definition does not contain the answer. Tests: [write-up](ceiling_and_centres.md), sections 1 and 2.
 2. **Centre potential.** The likelihood that a location holds a centre, from public transport, streets, main roads, position in the city and the density of the surroundings. The amenities and density of the site itself are left out, because those are what a centre brings. Shown in three classes: mostly housing, some potential, strong potential.
 3. **One predicted GFA.** A two-step model (first the likelihood, then a separate density for centres and other places) was tested and predicts GFA no better than the single model, because amenity density already tells the model whether a site is a centre ([write-up](model_review_v11.md), section 2). In a masterplan, entering the planned amenities plays the same role.
 4. **Limits.** The likelihood is an association: stations are often built where centres already are. It does not tell an office district from a mixed-use centre.
@@ -232,7 +237,7 @@ Without a road layout, the site is given a street network typical of the city's 
 | Amenities per hectare, doubled | 0 | +5% |
 | A station's effect on the chance of a centre | 0 | +10 points |
 
-These limits suit one change at a time. **Proposed, not yet agreed:** one ceiling per site, which only one in ten places with the same conditions passes (predicted GFA × 1.35 for ~70 ha), compared with the brief ([tests and recommendation](ceiling_and_centres.md)). It would replace these limits for a site, and the earlier idea of two predictions.
+These limits suit one change at a time. **Proposed, not yet agreed:** one ceiling per site, compared with the brief: the density that one in ten comparable places passes, from a quantile regression calibrated on the city itself ([tests and recommendation](ceiling_and_centres.md), sections 3 to 5). It would replace these limits for a site, and the earlier idea of two predictions.
 
 **Outputs:**
 - predicted GFA in the current context (baseline) and under the proposal, with the part added by each lever;

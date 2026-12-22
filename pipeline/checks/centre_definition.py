@@ -4,8 +4,7 @@ Every definition marks the same number of ~70 ha sites per city, with the same r
 its surroundings. They are compared on official centres, which none of them has seen (located by their main station):
 London Plan 2021 metropolitan and international centres, Tokyo's centre and seven sub-centres, Seoul's downtowns and
 metropolitan centres, Singapore's downtown, regional, sub-regional and fringe centres.
-part "definitions"   share of official centres found; overlap between definitions
-part "thresholds"    how much today's definition depends on its two cut-offs
+This settled what to measure (activity). How to mark centres from activity is settled in centre_methods.py.
 Run: python3 checks/centre_definition.py      -> data/out/centre_definition.json
 """
 import json
@@ -31,7 +30,7 @@ OFFICIAL = {
 }
 
 
-def official():
+def official(res=8):
     rows = []
     for town, (key, names) in OFFICIAL.items():
         t = gpd.read_parquet(DATA / f"raw_{key}" / "overture_transit.parquet").to_crs(4326)
@@ -40,8 +39,8 @@ def official():
             q = t[t.name.fillna("").str.match(rf"^{n}(역|駅|\b|$)")]
             q = q[~q.name.str.contains("North|East|West|International", regex=True)] if n in ("Woodlands", "Tampines", "Stratford") else q
             assert len(q), n
-            rows.append((town, n, h3.latlng_to_cell(q.geometry.y.median(), q.geometry.x.median(), 8)))
-    return pd.DataFrame(rows, columns=["city", "name", "r8"])
+            rows.append((town, n, h3.latlng_to_cell(q.geometry.y.median(), q.geometry.x.median(), res)))
+    return pd.DataFrame(rows, columns=["city", "name", f"r{res}"])
 
 
 def signals():
@@ -95,7 +94,7 @@ if __name__ == "__main__":
                       "activity + near a station": ("activity (today)", "near a train or metro")}.items():
         level[new], around[new] = (sum(z(d[k]) for k in pair) for d in (level, around))
     flags = {k: mark(t, level[k], around[k], count) for k in level}
-    flags["today's exact rule"] = s.centre.fillna(False).astype(bool)
+    flags["rule in use"] = s.centre.fillna(False).astype(bool)
     out = {"official centres": off.groupby("city").size().to_dict(), "definitions": {}}
     any_site = pd.Series(np.random.default_rng(0).random(len(t)), index=t.index)
     flags["at random"] = any_site.groupby(t.city).rank() <= t.city.map(count)
@@ -103,27 +102,9 @@ if __name__ == "__main__":
     print(len(off), out["official centres"], "sites marked in every definition:", int(count.sum()))
     for k, f in flags.items():
         a = found(f, off)
-        same = float((f & flags["today's exact rule"]).sum() / f.sum())
+        same = float((f & flags["rule in use"]).sum() / f.sum())
         out["definitions"][k] = {"official centres marked": a[0], "marked, or next to": a[1], "by city": {c: found(f, g)[0] for c, g in off.groupby("city")},
                                  "also centres today": same, "density/surroundings": float(dens[f].median())}
         print(f"{k:40s} marked {a[0]:.0%} | or next to {a[1]:.0%} | also centres today {same:.0%} | density/surroundings {dens[f].median():.2f} |", {c: f"{found(f, g)[0]:.0%}" for c, g in off.groupby("city")})
-    print("missed by today's rule:", off[~off.r8.map(flags["today's exact rule"])][["city", "name"]].values.tolist())
-    out["thresholds"] = {}
-    now = flags["today's exact rule"]
-    for times in (1.5, 2, 2.5, 3):
-        for top in (.7, .8, .9):
-            f = ((s.activity + .5) / (s.around + .5) >= times) & (s.activity >= s.groupby("city").activity.transform(lambda v: v.quantile(top)))
-            a = found(f, off)
-            out["thresholds"][f"{times}x, top {1 - top:.0%}"] = r = {"share of sites": float(f.mean()), "official": a, "overlap with today": float((f & now).sum() / (f | now).sum()), "density/surroundings": float(dens[f].median())}
-            print(f"{times}x, top {1 - top:.0%}: {r['share of sites']:.1%} of sites | official {a[0]:.0%} / {a[1]:.0%} | overlap {r['overlap with today']:.0%} | density/surroundings {r['density/surroundings']:.2f}")
-    # the city's core is busy all around, so it cannot stand out from its surroundings: count the busiest sites as well
-    out["or among the busiest"] = {}
-    for top in (.02, .03, .05):
-        busiest = s.activity >= s.groupby("city").activity.transform(lambda v: v.quantile(1 - top))
-        f = now | busiest
-        a = found(f, off)
-        out["or among the busiest"][f"{top:.0%}"] = r = {"share of sites": float(f.mean()), "official": a, "density/surroundings": float(dens[f].median()), "by city": {c: found(f, g)[0] for c, g in off.groupby("city")}}
-        print(f"today's rule, or busiest {top:.0%} of the city: {r['share of sites']:.1%} of sites | official {a[0]:.0%} / {a[1]:.0%} | density/surroundings {r['density/surroundings']:.2f} |", {k: f"{v:.0%}" for k, v in r["by city"].items()})
-        last = off[~off.r8.map(f)][["city", "name"]].values.tolist()
-    print("still missed at 5%:", last)
+    print("missed by the rule in use:", off[~off.r8.map(flags["rule in use"])][["city", "name"]].values.tolist())
     (m.OUT / "centre_definition.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))

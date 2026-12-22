@@ -7,8 +7,8 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 ## Documents
 
 **Start here**
-- [Methodology v1.3](docs/methodology.md) – what the tool does and why
-- [One ceiling, and what counts as a centre](docs/ceiling_and_centres.md) – the density few comparable places have passed, tested as the output for a site (recommendation).
+- [Methodology v1.4](docs/methodology.md) – what the tool does and why
+- [What counts as a centre, and a ceiling for a site](docs/ceiling_and_centres.md) – the centre definition in use and how it was tested; a ceiling that depends on the city and the place (proposal).
 - [Transformative masterplans](docs/transformative_masterplans.md) – does the model copy local density, and how does it treat a place that becomes a centre (tests).
 - [Algorithms and stations](docs/algorithms_and_stations_v13.md) – the latest version: why a more modern algorithm adds little, whether interchanges matter, stations not yet open removed
 - [São Paulo, Nairobi and limits on the levers](docs/cities_v12.md) – accuracy by city, checks against independent data, known weaknesses

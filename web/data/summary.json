@@ -1864,21 +1864,22 @@
  },
  "centres": {
   "sites": 16852,
-  "share_centres": 0.08758604319962023,
-  "auc": 0.7871712744825818,
-  "auc_new_city": 0.7744161576658934,
+  "share_centres": 0.08515309755518632,
+  "auc": 0.8465278301542142,
+  "auc_new_city": 0.8373980531280957,
+  "auc_outside_core": 0.7627657688111916,
   "classes": {
    "low": {
-    "share_of_sites": 0.45395205316876336,
-    "are_centres": 0.019215686274509803
+    "share_of_sites": 0.6027771184429148,
+    "are_centres": 0.020378027170702893
    },
    "some": {
-    "share_of_sites": 0.4703892713031094,
-    "are_centres": 0.10848997098524031
+    "share_of_sites": 0.3075005934013767,
+    "are_centres": 0.11482053261289077
    },
    "strong": {
-    "share_of_sites": 0.07565867552812723,
-    "are_centres": 0.367843137254902
+    "share_of_sites": 0.08972228815570853,
+    "are_centres": 0.41865079365079366
    }
   }
  }

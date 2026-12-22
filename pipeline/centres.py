@@ -1,10 +1,16 @@
 """Centre potential: how likely a location is to hold a mixed-use centre rather than mostly housing.
 
 What counts as a centre is set by activity, not by density. Activity of a ~70 ha site = amenities + workplaces (offices,
-professional, financial and public services, hotels) per hexagon, from Overture places. A centre has at least twice the
-activity of its surroundings and is in the top fifth of its city. This is the residual idea of McMillen (2001) as applied to
-Paris by Garcia-Lopez et al. 2015 (https://doi.org/10.2139/SSRN.2664538); places stand in for jobs, for which there is no
-worldwide source.
+professional, financial and public services, hotels) per hexagon, from Overture places; they stand in for jobs, for which
+there is no worldwide source. A site is a centre if its activity passes one of two published tests:
+  sub-centre   significantly above a smooth surface of its city: locally weighted regression of log activity on location, over
+               the nearest 50% of sites, residual above 1.64 local standard errors (McMillen 2001,
+               https://ideas.repec.org/a/eee/juecon/v50y2001i3p448-473.html; 10% level, as applied to Paris by Garcia-Lopez et al.
+               2015, https://doi.org/10.2139/SSRN.2664538)
+  city core    above 99% of what ~70 ha would hold if the city's hexagons were shuffled at random (de Bellefon et al.,
+               https://scispace.com/papers/delineating-urban-areas-using-building-density-87b1tgoa2a); needed because the smooth
+               surface of the first test peaks at the core and hides it
+Compared with other methods in checks/centre_methods.py.
 
 The likelihood uses public transport, streets, main roads, location and the density of the surroundings. It leaves out
 amenities and the density of the site itself, because those are what a centre brings. It is an association: stations are
@@ -43,22 +49,46 @@ def count_places():
     return amenities, workplaces
 
 
+def smoother(sites, nearest=.5):
+    """Weights that turn log activity into its locally weighted regression on location (tricube kernel), and the kernel weights."""
+    lat, lon = np.array([h3.cell_to_latlng(x) for x in sites]).T
+    xy = np.c_[lat * 111.32, lon * 111.32 * np.cos(np.radians(lat.mean()))]
+    n, d = max(int(nearest * len(xy)), 20), np.linalg.norm(xy[:, None] - xy[None], axis=2)
+    w = np.clip(1 - (d / np.partition(d, n - 1, axis=1)[:, [n - 1]]) ** 3, 0, None) ** 3
+    X = np.concatenate([np.ones((*d.shape, 1)), xy[None] - xy[:, None]], axis=2)
+    A = np.linalg.inv(np.einsum("pni,pn,pnj->pij", X, w, X, optimize=True))[:, 0]
+    return np.einsum("pi,pni->pn", A, X, optimize=True) * w, w / w.sum(axis=1, keepdims=True)
+
+
+def above_surface(activity, weights):
+    """How far log activity is above the smooth surface of the city, in local standard errors."""
+    v, (fit, kernel) = np.log(activity + .5), weights
+    r = v - fit @ v
+    return r / np.sqrt(kernel @ r ** 2)
+
+
+def by_chance(counts, level=.99, runs=30):
+    """Activity that ~70 ha of the city would exceed with a chance of 1% if its hexagons were shuffled."""
+    rng, v = np.random.default_rng(0), np.asarray(counts, float)
+    return np.quantile([rng.permutation(v)[: 7 * (len(v) // 7)].reshape(-1, 7).mean(axis=1) for _ in range(runs)], level)
+
+
 def find_centres():
     """One row per ~70 ha site: amenities and workplaces per hexagon, and whether it is a centre."""
     amenities, workplaces = count_places()
     inside, rows = set(m.cells.r9), []
-    per_hexagon = lambda count, group: sum(count.get(x, 0) for x in group) / max(len(group), 1)
     for site, g in m.b.groupby("r8"):
         own = [x for x in h3.cell_to_children(site, 9) if x in inside]
-        near = set().union(*(h3.grid_disk(x, max(m.RINGS)) for x in g.r9)) - set(own)
-        near = [x for x in near if x in inside]
-        rows.append((site, g.city.iloc[0], len(g), per_hexagon(amenities, own), per_hexagon(workplaces, own),
-                     per_hexagon(amenities, near) + per_hexagon(workplaces, near)))
-    s = pd.DataFrame(rows, columns=["r8", "city", "n", "amenities", "workplaces", "around"]).set_index("r8")
+        a, w = np.array([amenities.get(x, 0) for x in own]), np.array([workplaces.get(x, 0) for x in own])
+        rows.append((site, g.city.iloc[0], len(g), a.mean(), w.mean(), a + w))
+    s = pd.DataFrame(rows, columns=["r8", "city", "n", "amenities", "workplaces", "hexagons"]).set_index("r8")
     s["activity"] = s.amenities + s.workplaces
-    top_fifth = s.activity >= s.groupby("city").activity.transform(lambda v: v.quantile(.8))
-    s["centre"] = ((s.activity + .5) / (s.around + .5) >= 2) & top_fifth
-    return s
+    for _, g in s.groupby("city"):
+        s.loc[g.index, "sub_centre"] = above_surface(g.activity.to_numpy(), smoother(g.index)) > 1.64
+        s.loc[g.index, "core"] = g.activity > by_chance(np.concatenate(g.hexagons.to_list()))
+    s = s.astype({"sub_centre": bool, "core": bool})
+    s["centre"] = s.sub_centre | s.core
+    return s.drop(columns="hexagons")
 
 
 def classifier(train, target):
@@ -94,6 +124,7 @@ if __name__ == "__main__":
     q = s[s.n >= 5]
     summary = {"sites": len(q), "share_centres": float(q.centre.mean()), "auc": rank_quality(q.centre, q.chance, q.city),
                "auc_new_city": rank_quality(q.centre, q.chance_new_city, q.city),
+               "auc_outside_core": rank_quality(q.centre[~q.core], q.chance[~q.core], q.city[~q.core]),
                "classes": {c: {"share_of_sites": float((q.cls == i).mean()), "are_centres": float(q.centre[q.cls == i].mean())} for i, c in enumerate(CLASSES)}}
     s.reset_index().to_parquet(m.OUT / "centres.parquet")
     (m.OUT / "centres_summary.json").write_text(json.dumps(summary, indent=1))
