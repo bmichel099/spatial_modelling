@@ -208,7 +208,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 
 **Other algorithms and inputs (tested in v1.3, with fourteen variables).** With the same inputs, regression, random forest, neural network and larger trees all land within one point of the model (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%, but would under-predict places that act as a centre in low-density surroundings, so it stays out ([tests](transformative_masterplans.md)); station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
 
-**At the edge of the city** the typical error of a 70 ha site is 17%, the same as near the centre ([write-up](cities_v12.md), section 2). Sites beyond the last buildings have not been tested.
+**At the edge of the city** the typical error of a 70 ha site is 18%, against 17% near the centre (v1.5). Sites beyond the last buildings have not been tested.
 
 **More cities.** Accuracy on an unseen city rises quickly up to four training cities and little after that ([twelve-city write-up](cities_v08.md)). Further cities serve mainly to check the tool in unfamiliar places.
 
@@ -229,7 +229,7 @@ Without a road layout, the site is given a street network typical of the city's 
 
 **One prediction for a masterplan (agreed, v1.5).**
 
-1. The tool predicts the site's GFA as an ordinary place, from its surroundings and the proposed stations, stops, junctions and main roads. Amenities are left out of this step.
+1. The tool predicts the site's GFA as an ordinary place, from its surroundings and the proposed stations, stops, junctions and main roads. Amenities are left out of this step, and so is the average chance that such a place is a centre.
 2. If the plan's amenities per hectare reach the level of the city's sub-centres, the plan has a centre: the ~70 ha around it get the city's centre premium. Amenities have no other effect.
 3. The result is one predicted GFA, compared with the brief.
 
