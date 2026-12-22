@@ -1,10 +1,9 @@
-"""Step 4 – Overture Maps layers for the driver calculations (study areas + 3 km network buffer).
+"""Step 2 – Overture Maps layers for the driver calculations (study areas + 3 km network buffer).
 
 - transportation/segment (roads): street network, split at every connector so junctions are real nodes
-- base/infrastructure (transit): rail, metro, tram and bus stations/stops
 - base/water: rivers, lakes, sea (for waterfront access)
 - base/land_use (park): large parks
-Output: data/raw/overture_<layer>.parquet (GeoParquet, EPSG:28992)
+Stops follow in s03. Output: data/raw_<set>/overture_<layer>.parquet      Run: CITYSET=rom python3 s02_overture.py
 """
 import numpy as np, pandas as pd, geopandas as gpd, shapely, pyarrow.fs as pafs, pyarrow.dataset as ds, pyarrow.compute as pc
 from shapely import wkb
@@ -38,27 +37,6 @@ for cls, geom, con in zip(seg["class"], seg.geometry, seg.connectors):
 edges = gpd.GeoDataFrame(parts, columns=["class", "geometry"], crs=CRS_LOCAL)
 edges = edges[edges.length > 0.5]
 edges.to_parquet(RAW / "overture_roads.parquet"); print("road edges", len(edges))
-
-inf = read("base", "infrastructure", ["class", "names", "source_tags"], pc.field("subtype") == "transit")
-inf = inf[inf.intersects(area)]
-tags = inf.source_tags.apply(lambda x: dict(x) if x is not None else {})
-def mode(c, t):
-    """Public-transport type, as in methodology v0.6: train / metro (subway, grade-separated light rail, monorail) /
-    tram (street-level) / bus. Freight stations are dropped."""
-    st = t.get("station")
-    if st == "freight": return None
-    if c == "subway_station" or st in ("subway", "light_rail", "monorail") or t.get("subway") == "yes" \
-            or t.get("monorail") == "yes" or (t.get("light_rail") == "yes" and t.get("tram") != "yes"):
-        return "metro"
-    if c in ("railway_station", "railway_halt"): return "rail"
-    if t.get("tram") == "yes": return "tram"
-    if c in ("bus_station", "bus_stop") or t.get("bus") == "yes": return "bus"
-    return None
-inf["mode"] = [mode(c, t) for c, t in zip(inf["class"], tags)]
-inf["name"] = inf.names.apply(lambda x: x["primary"] if x is not None else None)
-st = inf[inf["mode"].notna()][["class", "mode", "name", "geometry"]].copy()
-st["geometry"] = st.geometry.representative_point()
-st.to_parquet(RAW / "overture_transit.parquet"); print(st.groupby("mode").size())
 
 w = read("base", "water", ["subtype", "class"])
 w = w[w.geom_type.isin(["Polygon", "MultiPolygon"]) & w.intersects(area)]

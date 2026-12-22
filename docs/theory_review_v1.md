@@ -2,7 +2,7 @@
 
 21 December 2026 · companion to the [methods review](methods_review_v2.md), which holds the tests
 
-**How the sources were read.** Journal sites are not reachable from the working environment, so nearly all papers below were read as abstracts, not in full. Points marked *(our reading)* are our own inference, not a finding of the cited paper.
+**How the sources were read.** Journal sites are not reachable from the working environment, so most papers below were read as abstracts, not in full. Four were supplied as PDFs and their main sections read: LandScan Mosaic, Stipek et al. (building height from outlines), Ahlfeldt & McMillen (tall buildings) and Garcia-López et al. (Paris regional rail). Points marked *(our reading)* are our own inference, not a finding of the cited paper.
 
 ## 1. The starting point: the tool asks two different questions
 
@@ -75,7 +75,7 @@ SLEUTH simulates urban spread and has been [applied to over 100 cities and regio
 | Estimated floor counts | Better observed GFA | **Missing** | Yes, next |
 | Uncertainty in the observed data | Weak in Riyadh, Tokyo, Seoul | **Partly**: described, not calculated | Internally, for checking |
 | Land price and construction cost | The mechanism that turns access into height | **Missing** | No free worldwide source found |
-| Homes and offices respond differently | Height rises faster with land price for [commercial than for residential buildings](https://scispace.com/papers/tall-buildings-and-land-values-height-and-construction-cost-52db13qi9u) | **Missing**: one total GFA | Where land use is known |
+| Homes and offices respond differently | In Chicago in 2000, 10% higher land prices went with about 4.5% more height for [commercial buildings and 3% for residential](https://eprints.lse.ac.uk/84873) | **Missing**: one total GFA | Where land use is known |
 | Zoning and height limits | In Chicago, zoning may matter [more than geography or transport](https://scispace.com/papers/zoning-and-the-economic-geography-of-cities-4m5k7xx9aj) for where commerce and industry locate | **Missing** | Only as a user input for a site |
 | History and lock-in | Small past differences can have [lasting consequences](https://scispace.com/papers/persistence-and-path-dependence-in-the-spatial-economy-529c7zm7ky) | **Partly**, through the surroundings | No worldwide source of building age |
 | Building later means building denser | On fringe land, [plots developed later are built more densely](https://scispace.com/papers/urban-spatial-development-a-real-options-approach-5f2jgl7crx) | **Missing**: we learn from all existing buildings | A test on Dutch data moved the level by about 4% |
@@ -91,14 +91,14 @@ The practice tries to create centres. Theory says these are a special case.
 - Work on edge cities stresses [coordination among firms](https://scispace.com/papers/urban-industrial-relocation-the-theory-of-edge-cities-2itl9unavh), which a masterplan can provide.
 - In Los Angeles, centres grew more where [workers and the network were within easier reach](https://scispace.com/papers/network-accessibility-and-employment-centres-1sxev0899r).
 
-**What this implies *(our reading)*.** A model that predicts one typical density averages the places that became centres with similar places that did not. It will always sit too low for the first group. This is a likely reason why places at least twice as dense as their surroundings are predicted at about 58% of their real GFA, and it would not be cured by more data of the same kind.
+**What this implies *(our reading)*.** A model that predicts one typical density averages the places that became centres with similar places that did not. It will always sit too low for the first group and too high for the second. This cannot be cured by more data of the same kind. It is not a bias against dense places, as an earlier version of this review suggested: grouped by what the model predicts, dense places come out right ([v1.1 write-up](model_review_v11.md), section 3).
 
-**What would address it.** Ask two questions in sequence: how likely is a centre here, given access, competing centres and scale? And what density follows if one forms? The output stays one predicted GFA, and the first answer also says whether the site suits housing only or a true mixed-use centre.
+**What would address it.** Ask two questions in sequence: how likely is a centre here, given access, competing centres and scale? And what density follows if one forms? The output stays one predicted GFA, and the first answer also says whether the site suits housing only or a true mixed-use centre. **Tested in v1.1:** the first question can be answered usefully and is now on the map as centre potential. Splitting the GFA prediction in two did not make it more accurate ([write-up](model_review_v11.md), section 2).
 
 ## 6. Levers: what can be claimed
 
 - Models calibrated on a single point in time have known limits for testing policies. Three land-use and transport models applied to Sacramento [gave different answers](https://scispace.com/papers/comparisons-from-sacramento-model-test-bed-2e0sbpzvbr) to the same scenarios. Ours is also calibrated on one point in time.
-- Evidence from real change is mixed. Near Paris's regional rail, each kilometre closer to a station raised employment growth by 12% and population growth by 8%, [within 13 km](https://scispace.com/papers/how-does-transportation-shape-intrametropolitan-growth-an-5fprucz8i8), but with no effect on jobs in the first part of the period. Across the 632 largest cities, subways had [no meaningful effect on city population](https://scispace.com/papers/subways-and-urban-growth-evidence-from-earth-30h1yp0ga5) and spread activity outwards.
+- Evidence from real change is mixed. Around Paris's regional rail, each kilometre closer to a station raised employment growth by 2% and population growth by 1% on average between 1968 and 2010; [within 13 km of a station](https://doi.org/10.2139/SSRN.2664538) the figures are 12% and 8%. Population responded first; jobs showed no effect in the first part of the period. Across the 632 largest cities, subways had [no meaningful effect on city population](https://scispace.com/papers/subways-and-urban-growth-evidence-from-earth-30h1yp0ga5) and spread activity outwards.
 - **Together these suggest that a station mostly moves growth within a city *(our reading)*.** A higher GFA on the site is then partly GFA not built elsewhere. The tool does not show this.
 
 For question B, model results should therefore be compared with published before-and-after studies, and larger effects treated as doubtful.
@@ -119,9 +119,9 @@ Keep the approach; do not switch to another family. Each family has a role:
 
 In order of value:
 
-1. **Estimate missing floor counts**, because everything is measured against observed GFA.
-2. **Model centres in two steps** (section 5), because that is the practice's main question and the largest known error.
+1. **Estimate missing floor counts**, because everything is measured against observed GFA. *Done in v1.1.*
+2. **Model centres in two steps** (section 5), because that is the practice's main question. *Tested in v1.1: the likelihood is kept, the split of GFA is not.*
 3. **Set limits on the levers from published studies** before the site tool is built.
-4. **Quick checks:** the correction for flattened extremes, and the distances at which each driver works.
+4. **Quick checks:** the correction for flattened extremes (*v1.1: not needed*), and the distances at which each driver works.
 
 Not recommended now: a quantitative spatial model (needs prices, jobs and commuting data by zone), SLEUTH, GWR, or population maps as drivers.

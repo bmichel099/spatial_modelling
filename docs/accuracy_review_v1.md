@@ -2,7 +2,7 @@
 
 > **Correction (v0.9):** the errors below for 70 ha sites and 5 km² areas are too low, because the surroundings used for the prediction included part of the site itself. Corrected figures are in [the v0.9 write-up](amenities_and_split_v09.md), section 2.
 
-**21 December 2026 – methodology v0.7.** Code: `pipeline/s14_context.py`, `pipeline/s06c_truth_footprints.py`, `pipeline/diagnostics/accuracy_tests.py`, `footprint_truth_check.py`; model in `pipeline/s11_v06.py`.
+**21 December 2026 – methodology v0.7.** Code: `pipeline/archive/s14_context.py`, `pipeline/archive/s06c_truth_footprints.py`, `pipeline/archive/accuracy_tests.py`, `footprint_truth_check.py`; model in `pipeline/archive/s11_v06.py`.
 
 ## 1. How do global spatial models report high R²?
 

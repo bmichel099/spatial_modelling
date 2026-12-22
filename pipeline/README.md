@@ -1,0 +1,39 @@
+# Pipeline
+
+Three stages: collect worldwide data for a city, work out its observed GFA, then fit one model on all cities.
+
+| Order | Script | What it does | Main output |
+|---|---|---|---|
+| | `config.py` | City list, study areas, data sources | – |
+| 1 | `s01_study_area.py` | Study area and hexagon grid | `grid.parquet` |
+| 2 | `s02_overture.py` | Roads, stops, water and parks from Overture Maps | `overture_*.parquet` |
+| 3 | `s03_stations.py` | Stops by type: train, metro, tram, bus | `overture_transit.parquet` |
+| 4 | `s04_network.py` | Street integration, junction density, walking distance to stops | `network_hex.parquet` |
+| 5 | `s05_main_roads.py` | Main-road length and distance | `main_roads_hex.parquet` |
+| 6 | `s06_car_access.py` | Jobs reachable by car | `access_hex.parquet` |
+| 7 | `s07_amenities.py` | Amenities per hexagon | `amenities_r9.parquet` |
+| 8 | `s08_buildings.py` | All building outlines | `buildings_full.parquet` |
+| 9 | `google_heights.py`, `s09_floor_inputs.py` | Inputs of the floor-count model: outline, neighbours, satellite heights | `floor_features.parquet` |
+| 10 | `s10_floor_model.py` | Floors of every building: recorded, else estimated (all cities at once) | `storeys.parquet` |
+| 11 | `s11_observed_gfa.py` | Observed GFA per hexagon | `hex_truth.parquet` |
+| | `nl_download.py`, `nl_observed_gfa.py` | The same for the Dutch cities, from official data | `hex_truth.parquet` |
+| 12 | `s12_drivers.py` | One table per city: observed GFA and raw drivers | `model_table.parquet` |
+| 13 | `model_table.py` | All cities together at ~10 ha; **the list of drivers is here** | – |
+| 14 | `model.py` | **The model**, its predictions and its accuracy | `model_cells.parquet`, `model_summary.json` |
+| 15 | `centres.py` | Centre potential | `centres.parquet` |
+| 16 | `web_export.py` | Data behind the map | `web/data/` |
+
+Run everything for a city, then refit the model on all cities:
+
+```bash
+./run_city.sh rom
+```
+
+```bash
+./run_model.sh
+```
+
+A new city needs one entry in `config.py` (coordinate system, centre, region box). The Google heights exist for Africa, South and South-East Asia and Latin America only; elsewhere that step is skipped.
+
+- `checks/` – tests of the current model ([list](checks/README.md)).
+- `archive/` – earlier versions and one-off tests that the documents in `docs/` refer to. They were written for older tables and names; to run them, check out commit `52cd6ce` (v1.0).

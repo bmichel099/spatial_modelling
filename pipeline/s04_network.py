@@ -1,14 +1,14 @@
-"""Step 5 – street network and transit access measures (cityseer), per urban area.
+"""Step 4 – street network and transit access measures (cityseer), per urban area.
 
 Network = Overture roads (no footpaths/cycleways/service roads), study area + 3 km buffer.
 Measures (computed on network nodes, then averaged to each hexagon within 150 m of its centre):
-- harmonic closeness and betweenness, shortest metric paths, at 800 m / 1,600 m / 4,800 m
-- angular ('simplest path', space-syntax-like) harmonic closeness and betweenness at 800 m / 4,800 m
+- junction density and shortest-path centrality at 800 m
+- angular ('simplest path', space-syntax-like) integration at 800 m
 - network distance to the nearest rail, metro, tram and bus stop (stops merged within 150 m)
 Only nodes within 1 km of the urban area are computed ("live"); the rest of the buffer is used for routes only.
 This gives the same values as computing every node, in less time.
 Large cities: STAGE=metric and STAGE=angular can run as two processes, then STAGE=hex joins them (default: all three).
-Output: data/out/network_hex.parquet
+Output: data/out_<set>/network_hex.parquet      Run: CITYSET=rom python3 s04_network.py
 """
 import os, gc, time, numpy as np, pandas as pd, geopandas as gpd, h3
 from scipy.spatial import cKDTree
@@ -17,7 +17,7 @@ from cityseer.tools import io, graphs
 from cityseer.metrics import networks, layers
 from shapely.geometry import Point
 from shapely import prepared
-from config import OUT, RAW, CRS_LOCAL, CITYSET
+from config import OUT, RAW, CRS_LOCAL
 
 STAGE = os.environ.get("STAGE", "all")
 grid = pd.read_parquet(OUT / "grid.parquet")
@@ -48,8 +48,9 @@ for m, g in st.groupby("mode"):
 stops = pd.concat(stops, ignore_index=True); stops["uid"] = stops.index.astype(str)
 print(stops.groupby("mode").size().to_dict(), flush=True)
 
-# shortest-path measures beyond 800 m are only used by the Dutch diagnostics, not by the model: skipped elsewhere (saves time)
-D_SHORT, D_ANG, D_ACC = [800, 1600, 4800] if CITYSET == "nl" else [800], [800, 4800], [400, 800, 1600, 3200]
+# Only the 800 m angular result is used, but it depends on the longest distance asked for (simplest paths are searched up to
+# that length). 4,800 m must therefore stay the same for every city.
+D_SHORT, D_ANG, D_ACC = [800], [800, 4800], [800, 3200]
 live_area = prepared.prep(live_area)
 for i, area in enumerate(buf.geometry):
     if STAGE in ("all", "metric") and not part("metric", i).exists():

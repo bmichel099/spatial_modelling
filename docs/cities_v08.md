@@ -7,8 +7,8 @@
 ## 1. What changed
 
 - **Four cities added:** Sydney, Tokyo, New York and Prague. The model is now trained on twelve cities in five world regions: Europe (four Dutch cities, London, Prague), the Gulf (Dubai, Riyadh), Asia (Kuala Lumpur, Tokyo), Australia (Sydney) and North America (New York).
-- **Main-road density adopted** as a driver, with two measures: length of trunk, primary and secondary roads per km² within 800 m, and distance to the nearest one (capped at 5 km). Both come from Overture roads, so they cost no extra data. In Stream B they follow from the road layout the user enters. Script: `pipeline/s15_main_roads.py`.
-- **Public-transport stops classified more carefully** (`pipeline/s04b_transit_modes.py`, applied to every city):
+- **Main-road density adopted** as a driver, with two measures: length of trunk, primary and secondary roads per km² within 800 m, and distance to the nearest one (capped at 5 km). Both come from Overture roads, so they cost no extra data. In Stream B they follow from the road layout the user enters. Script: `pipeline/s05_main_roads.py`.
+- **Public-transport stops classified more carefully** (`pipeline/s03_stations.py`, applied to every city):
   - a station serving several modes now counts for each of them. Before, an interchange such as Amsterdam Amstel counted only as a metro station;
   - light rail that runs mostly on streets counts as tram, and segregated light rail as metro. "On streets" means at grade, within 12 m of a road centreline, with no metro track within 150 m. Re-classed: Sydney's light rail (124 stop points), Tokyo's Toden Arakawa and Tokyu Setagaya lines (34), New Jersey's Hudson–Bergen line (21), Utrecht's sneltram and RandstadRail (50).
 - **A new accuracy measure:** each city is also scored by a model trained on *all other* cities. That is what a new city gets from the tool; before, "unseen" meant trained on the Dutch cities only.
@@ -29,7 +29,7 @@
 - **"Actual" density** uses the footprint method of [accuracy review 1](accuracy_review_v1.md): Overture footprints × storeys, with storeys from floor counts, else measured height ÷ 3 m, else the [GHSL](https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_H) average net building height ÷ 3 m. New York's footprints almost all carry measured heights; Tokyo's mostly rely on GHSL heights.
 - **Tokyo and New York are clipped to 25 km from the centre.** Their urban centres are two to three times larger. Tokyo's street network alone took 3.5 hours of computing (325,000 junctions, 487,000 street segments for the angular analysis), against about 35 minutes for London.
 - **Tokyo's street grid is unlike any other city's:** a median of 185 junctions within 800 m, against about 70 in London and New York. 6% of Tokyo sites fall outside the range of junction density seen in the other cities.
-- **Pipeline changes for large cities** (`pipeline/s05_network.py`), giving identical values (checked on Prague: 71 of 71 measures unchanged):
+- **Pipeline changes for large cities** (`pipeline/s04_network.py`), giving identical values (checked on Prague: 71 of 71 measures unchanged):
   - only streets within 1 km of the study area are computed; the rest of the 3 km buffer still carries routes;
   - the junction-based and segment-based measures can run as two processes.
 
@@ -73,7 +73,7 @@ By city, public transport ranks highest in New York (distance to metro 5.1%) and
 
 ## 4. Does the model still improve as cities are added?
 
-For each city, a model is trained on k of the other eleven cities (up to four random combinations per k) and scored on the held-out city (R² of log FSI at res 9, city level removed). Script: `pipeline/diagnostics/learning_curve.py`.
+For each city, a model is trained on k of the other eleven cities (up to four random combinations per k) and scored on the held-out city (R² of log FSI at res 9, city level removed). Script: `pipeline/archive/learning_curve.py`.
 
 | Training cities | 1 | 2 | 3 | 4 | 6 | 8 | 11 |
 |---|---|---|---|---|---|---|---|
@@ -104,7 +104,7 @@ For each city, a model is trained on k of the other eleven cities (up to four ra
 
 ## 5. Main roads
 
-Effect of the two main-road measures, R² of log FSI at res 9 (city level removed), mean over twelve cities. Script: `pipeline/diagnostics/main_roads_effect.py`.
+Effect of the two main-road measures, R² of log FSI at res 9 (city level removed), mean over twelve cities. Script: `pipeline/archive/main_roads_effect.py`.
 
 | Drivers | Seen | Unseen (all other cities) |
 |---|---|---|

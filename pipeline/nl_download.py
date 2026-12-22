@@ -1,4 +1,4 @@
-"""Step 2 – download official Dutch building data for the study areas, in 1 km tiles.
+"""Dutch cities – download official building data for the study areas, in 1 km tiles.
 
 - 3D BAG (data.3dbag.nl WFS, layer lod12): per building height (70th percentile of roof points),
   ground level, estimated storeys, footprint area, volume, construction year.

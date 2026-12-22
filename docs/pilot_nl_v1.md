@@ -7,12 +7,12 @@
 | Step | Script | Result |
 |---|---|---|
 | Study areas | `s01_study_area.py` | GHSL "urban centre" (GHS-SMOD 2020, class 30) around each city centre. Rotterdam and The Hague form one GHSL urban centre (678 km²); hexagons are given to the nearer city centre. 85,716 H3 res-10 hexagons (≈1.26 ha each at this latitude). |
-| Official buildings | `s02_download_official.py` | 3D BAG (data.3dbag.nl): 1.49 million buildings with height, footprint, storeys and outline. BAG (PDOK): 2.37 million units with usable floor area and function. |
+| Official buildings | `nl_download.py` | 3D BAG (data.3dbag.nl): 1.49 million buildings with height, footprint, storeys and outline. BAG (PDOK): 2.37 million units with usable floor area and function. |
 | Satellite data | `s03_ghsl.py` | GHS-BUILT-V 2020 volume and GHS-BUILT-H 2018 height, read directly from the global files on AWS. |
-| Context layers | `s04_overture.py` | Overture Maps 2026-12-16: 351,329 street segments, rail / metro / tram / bus stops, large water bodies and parks. |
-| Network measures | `s05_network.py` | cityseer: metric closeness and betweenness (800 m, 1.6 km, 4.8 km); angular (space-syntax-style) integration and choice on the segment (dual) graph (800 m, 4.8 km); network walking distance to the nearest stop by mode. |
-| Ground truth | `s06_ground_truth.py` | Per hexagon: FSI, GSI, storeys, height, 90th percentile height, use shares and main use (75% rule). Buildings are split across hexagons by footprint area. |
-| Model table | `s07_features.py` | 18 drivers tagged fixed / public investment / masterplan; NACH normalisation of angular choice. 51,046 "built" hexagons (coverage > 5%, < 50% large water or park). |
+| Context layers | `s02_overture.py` | Overture Maps 2026-12-16: 351,329 street segments, rail / metro / tram / bus stops, large water bodies and parks. |
+| Network measures | `s04_network.py` | cityseer: metric closeness and betweenness (800 m, 1.6 km, 4.8 km); angular (space-syntax-style) integration and choice on the segment (dual) graph (800 m, 4.8 km); network walking distance to the nearest stop by mode. |
+| Ground truth | `nl_observed_gfa.py` | Per hexagon: FSI, GSI, storeys, height, 90th percentile height, use shares and main use (75% rule). Buildings are split across hexagons by footprint area. |
+| Model table | `s12_drivers.py` | 18 drivers tagged fixed / public investment / masterplan; NACH normalisation of angular choice. 51,046 "built" hexagons (coverage > 5%, < 50% large water or park). |
 | Models | `s08_model.py` | OLS density-gradient baseline vs LightGBM; leave-city-out tests; out-of-fold expected values; SHAP driver importance. |
 
 **Data decisions taken along the way**
@@ -34,7 +34,7 @@ GHSL orders districts reasonably well but overstates density by about 1.5×, par
 
 ## 3. How well do the drivers predict density?
 
-Main test: train on three cities, predict the fourth (whole city), district FSI at H3 res 8 (`pipeline/diagnostics/district_fsi_test.py`):
+Main test: train on three cities, predict the fourth (whole city), district FSI at H3 res 8 (`pipeline/archive/district_fsi_test.py`):
 
 | Model | Amsterdam | The Hague | Rotterdam | Utrecht | Mean | Hexagon R² (mean) |
 |---|---|---|---|---|---|---|

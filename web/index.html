@@ -14,7 +14,8 @@
 --water:light-dark(#dbe7f0,#1b2a36);--unbuilt:light-dark(#eceef1,#20262d);--station:light-dark(#101418,#eef1f4);
 --s0:light-dark(#cce3fd,#0e3d7e);--s1:light-dark(#9dc8f7,#0f4a96);--s2:light-dark(#6aabf1,#1757ac);--s3:light-dark(#338ced,#1b64be);
 --s4:light-dark(#257de0,#2370cd);--s5:light-dark(#1b64be,#338ced);--s6:light-dark(#0f4a96,#6aabf1);--s7:light-dark(#0e3d7e,#b6d5f8);
---d0:light-dark(#b3262b,#eb6263);--d1:light-dark(#f09a9a,#7a3436);--d2:light-dark(#c5cad1,#4d5560);--d3:light-dark(#84b9f3,#1757ac);--d4:light-dark(#1b64be,#6aabf1)}
+--d0:light-dark(#b3262b,#eb6263);--d1:light-dark(#f09a9a,#7a3436);--d2:light-dark(#c5cad1,#4d5560);--d3:light-dark(#84b9f3,#1757ac);--d4:light-dark(#1b64be,#6aabf1);
+--c0:light-dark(#d8cce9,#43385c);--c1:light-dark(#a684d1,#7f64c0);--c2:light-dark(#54209a,#d6bdfa);--cdot:light-dark(#101418,#ffffff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -68,7 +69,7 @@ a{color:light-dark(#1b64be,#84b9f3)}
 </head>
 <body>
 <main>
-  <p class="sub">Expected density map · sixteen cities in Europe, the Gulf, Asia, Australia and North America · methodology v1.0</p>
+  <p class="sub">Expected density map · sixteen cities in Europe, the Gulf, Asia, Australia and North America · methodology v1.1</p>
   <h1 id="headline">Observed and predicted floor area, city by city</h1>
   <p class="sub">Each hexagon (about 9 ha) compares the gross floor area (GFA) that is built with the GFA one worldwide model predicts. The prediction starts from the density of the surroundings, then adds or removes GFA for the site's own transport, streets, main roads, amenities and location. Single hexagons are hard to predict, so read a difference as a prompt to look closer, not as a verdict.</p>
   <div class="figs" id="figs"></div>
@@ -109,14 +110,15 @@ a{color:light-dark(#1b64be,#84b9f3)}
     <h2>How to read this</h2>
     <ul>
       <li><b>GFA</b> is shown in m² per hectare of land, streets and open space included. 10,000 m² per hectare equals a floor area ratio of 1.</li>
-      <li><b>Observed GFA</b> in the Dutch cities comes from official building data: heights and footprints from <a href="https://3dbag.nl">3D BAG</a> and floor area from the national building register (BAG, via PDOK). In all other cities it comes from building footprints (Overture Maps: OpenStreetMap and Microsoft) with floor counts or measured heights where present and satellite heights elsewhere. Floor counts or measured heights cover from about 1% of floor area in Riyadh and a fifth in Tokyo to over 90% in New York. Checked against official Dutch data, this method has a correlation of 0.80 at site scale and runs about 12% high.</li>
-      <li><b>Satellite heights</b> differ in quality. <b>Kuala Lumpur, Singapore</b> and <b>Manila</b> use <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a> (2023), scaled to the buildings whose floor counts are known; checked building by building, it follows known floor counts well (correlation 0.77–0.87). Google does not cover the other cities, which use GHSL, a 100 m average that makes low buildings too tall and tall ones too low (0.22 in Seoul, 0.46 in Rome). Read <b>Riyadh, Tokyo</b> and <b>Seoul</b> with most care.</li>
-      <li><b>Predicted GFA</b> comes from one model that uses only data available for any city: street network, stops and amenities from <a href="https://docs.overturemaps.org">Overture Maps</a>, jobs and residents from the <a href="https://human-settlement.emergency.copernicus.eu">Global Human Settlement Layer</a>, and the density of the area 0.6–1.4 km away. Each hexagon is predicted by a model that did not see the 36 km² around it. Each city's predicted total is set equal to its observed total, so the map shows where in the city GFA is higher or lower than predicted, not whether the whole city is.</li>
-      <li><b>Amenities</b> are shops, food and drink, daily services, health, education and leisure per hectare (offices and hotels are not counted), counted over the 70 ha around each hexagon and compared with the city average. Map coverage differs a lot between countries (it is thin in Riyadh and Dubai), so compare amenity counts within a city, not between cities. Amenities lower the typical error for a 70 ha site in every city except Riyadh, though only slightly in Amsterdam and The Hague.</li>
+      <li><b>Observed GFA</b> in the Dutch cities comes from official building data: <a href="https://3dbag.nl">3D BAG</a> and the national building register. In all other cities it is building outlines from <a href="https://docs.overturemaps.org/guides/buildings/">Overture Maps</a> multiplied by floors. Where the map has a floor count or a height, that is used. Where it has neither, a second model estimates the floors from the shape of the building, the buildings around it and satellite heights.</li>
+      <li><b>How good are the estimated floors?</b> Tested on buildings whose floors are known, the floor area of a 9 ha hexagon is typically 17% off (about 29% in a city with hardly any recorded floors, such as Riyadh), against 43% with satellite heights alone. Buildings above 12 floors are still estimated too low, so towers in <b>Riyadh, Manila, Kuala Lumpur, Dubai</b> and <b>Tokyo</b>, where most floors are estimated, are probably higher than shown. Recorded heights are converted at 3 m per floor, which is too little for offices and hotels (about 4 m), so office districts in <b>New York</b>, London, Sydney and Rome can look up to about 30% denser than they are.</li>
+      <li><b>Predicted GFA</b> comes from one model that uses only data available for any city: street network, stops and amenities from <a href="https://docs.overturemaps.org">Overture Maps</a>, jobs (non-residential building volume) from the <a href="https://human-settlement.emergency.copernicus.eu">Global Human Settlement Layer</a>, and the density of the area 0.6–1.4 km away. Each hexagon is predicted by a model that did not see the 36 km² around it. Each city's predicted total is set equal to its observed total, so the map shows where in the city GFA is higher or lower than predicted, not whether the whole city is.</li>
+      <li><b>Amenities</b> are shops, food and drink, daily services, health, education and leisure per hectare (offices and hotels are not counted), counted over the 70 ha around each hexagon and compared with the city average. Map coverage differs a lot between countries (it is thin in Riyadh and Dubai), so compare amenity counts within a city, not between cities. Amenities lower the typical error for a 70 ha site in most cities; they make no real difference in Amsterdam, The Hague and Singapore, and slightly raise it in Riyadh.</li>
       <li><b>Not judged:</b> hexagons that are mostly water or park, have under 5% building coverage, or are cut by the edge of the study area are shown in light grey.</li>
       <li><b>Not in the model:</b> regulation, heritage and the era an area was built in. A hexagon far below its prediction may be a protected historic area rather than an opportunity.</li>
-      <li><b>Tokyo, New York, Seoul</b> and <b>Manila</b> are covered within 25 km of their centres only. <b>Singapore</b> stops at the national border. Tokyo's observed GFA relies mostly on satellite heights (78% of floor area), so its level is less certain.</li>
-      <li>Method and tests: <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/methodology.md">methodology v1.0</a>, <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/amenities_and_split_v09.md">amenities, split prediction and lever checks</a>, <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/cities_v10.md">Manila, Rome, Seoul and Singapore</a> and <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/review_literature_v1.md">literature review</a>.</li>
+      <li><b>Centre potential</b> shows how likely a mixed-use centre is at a location, judged from its public transport, streets, main roads and position in the city. A centre is a 70 ha site with at least twice the shops, services and workplaces of its surroundings and among the busiest fifth of its city. The amenities and density of the site itself are left out, because those are what a centre brings. Stations were often built where centres already were, so this shows which places resemble centres, not what a new station would cause. It does not tell an office district from a mixed-use centre.</li>
+      <li><b>Tokyo, New York, Seoul</b> and <b>Manila</b> are covered within 25 km of their centres only. <b>Singapore</b> stops at the national border.</li>
+      <li>Method and tests: <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/methodology.md">methodology v1.1</a>, <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/model_review_v11.md">floors, centres and model review</a>, <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/theory_review_v1.md">what the theory says</a> and <a href="https://github.com/bmichel099/spatial_modelling/blob/main/docs/review_literature_v1.md">literature review</a>.</li>
     </ul>
   </section>
 </main>
@@ -125,19 +127,12 @@ a{color:light-dark(#1b64be,#84b9f3)}
 {
 const CITY_NAMES = {amsterdam: "Amsterdam", rotterdam: "Rotterdam", den_haag: "The Hague", utrecht: "Utrecht", london: "London", prague: "Prague", rome: "Rome", dubai: "Dubai", riyadh: "Riyadh", kuala_lumpur: "Kuala Lumpur", singapore: "Singapore", manila: "Manila", seoul: "Seoul", tokyo: "Tokyo", sydney: "Sydney", new_york: "New York"};
 const HASH = {amsterdam: "amsterdam", rotterdam: "rotterdam", den_haag: "the-hague", utrecht: "utrecht", london: "london", prague: "prague", rome: "rome", dubai: "dubai", riyadh: "riyadh", kuala_lumpur: "kuala-lumpur", singapore: "singapore", manila: "manila", seoul: "seoul", tokyo: "tokyo", sydney: "sydney", new_york: "new-york"};
-const TRUTH_NOTE = {kuala_lumpur: "Observed GFA from building footprints (Overture) with floor counts for about a sixth of floor area, else satellite heights (Google Open Buildings 2023).",
-  singapore: "Observed GFA from building footprints (Overture) with floor counts for just over half of floor area, else satellite heights (Google Open Buildings 2023). The study area stops at the border with Malaysia. The overall level is probably too high.",
-  manila: "Observed GFA from building footprints (Overture) with floor counts for about a fifth of floor area, else satellite heights (Google Open Buildings 2023). Study area clipped to 25 km from the centre.",
-  seoul: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts for about half of floor area, else satellite heights (GHSL). Study area clipped to 25 km from the centre.",
-  rome: "Observed GFA from building footprints (Overture) with measured heights or floor counts for two-thirds of floor area, else satellite heights (GHSL).",
-  dubai: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts where present, else satellite heights (GHSL).",
-  riyadh: "Observed GFA from building footprints (Overture) with satellite heights (GHSL); few floor counts available.",
-  london: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts or measured heights for two-thirds of floor area, else satellite heights (GHSL).",
-  prague: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts for about three-quarters of floor area, else satellite heights (GHSL).",
-  sydney: "Observed GFA from building footprints (Overture) with measured heights or floor counts for about 60% of floor area, else satellite heights (GHSL).",
-  tokyo: "Observed GFA from building footprints (Overture) with OpenStreetMap floor counts for about a fifth of floor area, else satellite heights (GHSL). Study area clipped to 25 km from the centre.",
-  new_york: "Observed GFA from building footprints (Overture) with measured heights or floor counts for over 90% of floor area, else satellite heights (GHSL). Study area clipped to 25 km from the centre."};
-const LAYERS = [["obs", "Observed GFA"], ["pred", "Predicted GFA"], ["diff", "Difference"]];
+// share of floor area whose floors are recorded on the map (a count or a height), %; the rest is estimated
+const RECORDED = {kuala_lumpur: 18, singapore: 58, manila: 14, seoul: 60, rome: 67, dubai: 27, riyadh: 1, london: 67, prague: 79, sydney: 66, tokyo: 30, new_york: 93};
+const EDGE_NOTE = {singapore: " The study area stops at the border with Malaysia.", manila: " Only the area within 25 km of the centre is covered.", seoul: " Only the area within 25 km of the centre is covered.", tokyo: " Only the area within 25 km of the centre is covered.", new_york: " Only the area within 25 km of the centre is covered.", riyadh: " Read the pattern with care: almost all floors are estimated."};
+const truthNote = k => RECORDED[k] ? `Observed GFA: building outlines × floors. The number of floors is recorded on the map for ${RECORDED[k]}% of floor area and estimated for the rest.${EDGE_NOTE[k] || ""}` : "Observed GFA from official Dutch building data (3D BAG and the national building register).";
+const LAYERS = [["obs", "Observed GFA"], ["pred", "Predicted GFA"], ["diff", "Difference"], ["centre", "Centre potential"]];
+const CENTRE_CLASSES = [["mostly housing", "--c0"], ["some potential", "--c1"], ["strong potential", "--c2"]];
 const GFA_BREAKS = [2500, 5000, 7500, 10000, 15000, 20000, 30000];
 const GFA_LABELS = ["< 2,500", "2,500–5,000", "5,000–7,500", "7,500–10,000", "10,000–15,000", "15,000–20,000", "20,000–30,000", "> 30,000"];
 const DIFF_CLASSES = [["less than half", "--d0"], ["20–50% lower", "--d1"], ["close to predicted", "--d2"], ["25–100% higher", "--d3"], ["more than double", "--d4"]];
@@ -159,15 +154,17 @@ const toScreen = (lon, lat) => [mx(lon) * view.s + view.tx, -my(lat) * view.s + 
 const probe = document.createElement("span"); probe.style.display = "none"; document.body.appendChild(probe);
 function readColors() {
   // custom properties hold light-dark(...) text; resolve each through a real colour property for the active theme
-  const names = ["--water", "--unbuilt", "--station", "--line", "--bg", "--ink"].concat([0,1,2,3,4,5,6,7].map(i => "--s" + i), [0,1,2,3,4].map(i => "--d" + i));
+  const names = ["--water", "--unbuilt", "--station", "--line", "--bg", "--ink", "--c0", "--c1", "--c2", "--cdot"].concat([0,1,2,3,4,5,6,7].map(i => "--s" + i), [0,1,2,3,4].map(i => "--d" + i));
   for (const n of names) { probe.style.color = `var(${n})`; colors[n] = getComputedStyle(probe).color; }
 }
 
-const judged = c => c.length > 3;   // c = [h3, observed, predicted, baseline, parts…, amenities per ha]
+const judged = c => c.length > 3;   // c = [h3, observed, predicted, baseline, parts…, amenities per ha, centre potential 0–2, centre today 0/1]
+const pot = c => c[c.length - 2], isCentre = c => c[c.length - 1] === 1;
 function gfaColor(v) { let i = 0; while (i < GFA_BREAKS.length && v >= GFA_BREAKS[i]) i++; return colors["--s" + i]; }
 function diffIndex(c) { const q = c[1] / c[2]; return q < 0.5 ? 0 : q < 0.8 ? 1 : q <= 1.25 ? 2 : q <= 2 ? 3 : 4; }
 function fill(c) {
   if (!judged(c)) return colors["--unbuilt"];
+  if (layer === "centre") return colors[CENTRE_CLASSES[pot(c)][1]];
   return layer === "diff" ? colors[DIFF_CLASSES[diffIndex(c)][1]] : gfaColor(c[layer === "obs" ? 1 : 2]);
 }
 
@@ -201,13 +198,19 @@ function render() {
   if (!cells.length) return;
   ctx.fillStyle = colors["--water"];
   for (const p of context.water) drawPoly(p);
-  ctx.lineWidth = 1; ctx.strokeStyle = colors["--bg"];
+  ctx.lineWidth = 1; ctx.strokeStyle = colors["--bg"]; const dots = [];
   for (const i of cityIdx) {
     const g = geom[i]; ctx.beginPath();
     for (let k = 0; k < 12; k += 2) { const [x, y] = toScreen(g[k], g[k + 1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.closePath(); ctx.fillStyle = fill(cells[i]); ctx.fill();
     if (view.s > 400000) ctx.stroke();
+    if (layer === "centre" && judged(cells[i]) && isCentre(cells[i])) {
+      let x = 0, y = 0; for (let k = 0; k < 12; k += 2) { const q = toScreen(g[k], g[k + 1]); x += q[0] / 6; y += q[1] / 6; }
+      dots.push([x, y]);
+    }
   }
+  ctx.fillStyle = colors["--cdot"]; const dr = Math.min(4, Math.max(1.2, cellR * view.s * 0.28));
+  for (const [x, y] of dots) { ctx.beginPath(); ctx.arc(x, y, dr, 0, 2 * Math.PI); ctx.fill(); }
   if (showStations) {
     for (const [m, lo, la] of context.stations) {
       const [x, y] = toScreen(lo, la); if (x < -10 || y < -10 || x > r.width + 10 || y > r.height + 10) continue;
@@ -244,10 +247,19 @@ function tipHtml(c) {
   return `<b>${name}</b> <span class="k">GFA, m² per hectare</span>
     <table>${row("Observed GFA", num(c[1]), "main")}${row("Predicted GFA", num(c[2]), "main")}${row("Difference", `${signed(d)} (${signed(100 * d / c[2])}%)`, "main")}</table>
     <div class="k" style="margin-top:6px">How the prediction builds up</div>
-    <table>${row("Surroundings", num(c[3]))}${g.map((n, i) => row(esc(n) + (n === "Amenities" ? ` (${esc(c[4 + g.length])} per ha)` : ""), signed(c[4 + i]))).join("")}${row("Predicted GFA", num(c[2]), "sum")}</table>`;
+    <table>${row("Surroundings", num(c[3]))}${g.map((n, i) => row(esc(n) + (n === "Amenities" ? ` (${esc(c[4 + g.length])} per ha)` : ""), signed(c[4 + i]))).join("")}${row("Predicted GFA", num(c[2]), "sum")}</table>${centreText(c)}`;
+}
+
+function centreText(c) {
+  const q = summary.centres.classes[["low", "some", "strong"][pot(c)]].are_centres;
+  return `<div class="k" style="margin-top:6px">Mixed-use centre or housing?</div><div>${esc(CENTRE_CLASSES[pot(c)][0][0].toUpperCase() + CENTRE_CLASSES[pot(c)][0].slice(1))}: ${pct(q)} of similar locations are centres. ${isCentre(c) ? "This is a centre today." : "Not a centre today."}</div>`;
 }
 
 function legend() {
+  if (layer === "centre") {
+    $("legend").innerHTML = `<div class="t">How likely is a mixed-use centre here?</div><div class="row">` + CENTRE_CLASSES.concat([["not judged", "--unbuilt"]]).map(([l, v], i) => `<span><i style="background:${colors[v]}"></i>${l}</span>`).join("") + `<span><i style="background:${colors["--cdot"]};width:8px;height:8px;border-radius:50%;vertical-align:1px"></i>centre today</span></div>`;
+    return;
+  }
   const diff = layer === "diff", t = diff ? "Observed compared with predicted GFA" : `${layer === "obs" ? "Observed" : "Predicted"} GFA, m² per hectare`;
   const rows = (diff ? DIFF_CLASSES : GFA_LABELS.map((l, i) => [l, "--s" + i])).concat([["not judged", "--unbuilt"]]);
   $("legend").innerHTML = `<div class="t">${t}</div><div class="row">` + rows.map(([l, v]) => `<span><i style="background:${colors[v]}"></i>${l}</span>`).join("") + "</div>";
@@ -263,7 +275,7 @@ async function setCity(k, push = true) {
     if (city !== k) return;  // another city was chosen while this one loaded
     $("status").style.display = "none";
   }
-  cells = store[k].c; geom = store[k].g; buildIndex(); fit(); renderDrivers(); $("cityNote").textContent = TRUTH_NOTE[k] || "Observed GFA from official Dutch building data (3D BAG and the national building register).";
+  cells = store[k].c; geom = store[k].g; buildIndex(); fit(); renderDrivers(); $("cityNote").textContent = truthNote(k);
   if (push && location.hash !== "#" + HASH[k]) history.replaceState(null, "", "#" + HASH[k]);
 }
 function setLayer(k) { layer = k; for (const b of $("layers").children) b.setAttribute("aria-pressed", b.dataset.k === k); legend(); draw(); }

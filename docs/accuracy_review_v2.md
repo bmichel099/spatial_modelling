@@ -6,7 +6,7 @@
 
 ## 1. Does the model improve as cities are added?
 
-Yes, with diminishing returns. For each city, a model is trained on 1–7 of the *other* cities (up to six random combinations per number) and scored on the held-out city (R² of log FSI at H3 res 9, city level removed). Script: `pipeline/diagnostics/learning_curve.py`.
+Yes, with diminishing returns. For each city, a model is trained on 1–7 of the *other* cities (up to six random combinations per number) and scored on the held-out city (R² of log FSI at H3 res 9, city level removed). Script: `pipeline/archive/learning_curve.py`.
 
 | Training cities | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@ With all seven others: Amsterdam 0.40 · The Hague 0.37 · Rotterdam 0.38 · Utr
 
 - **Most of the gain comes from the first three or four cities.** After that, each extra city adds about 0.005–0.008.
 - **Cities from a new region matter more than more of the same.** Trained on the Dutch cities only, Kuala Lumpur, Dubai and Riyadh score 0.23, 0.31 and 0.40. Trained on all other cities, they score 0.29, 0.40 and 0.48.
-- **London itself adds little to the other cities:** +0.002 R² on average, from −0.007 (Rotterdam) to +0.007 (Amsterdam, Riyadh). Script: `pipeline/diagnostics/london_effect.py`.
+- **London itself adds little to the other cities:** +0.002 R² on average, from −0.007 (Rotterdam) to +0.007 (Amsterdam, Riyadh). Script: `pipeline/archive/london_effect.py`.
 
 **Implication:** add a few training cities in each region where the tool will be used, rather than many cities from regions already covered.
 
@@ -55,11 +55,11 @@ London is the best-predicted city so far. Its score is not mainly a by-product o
 **Official check (Environment Agency lidar): pending.**
 - The 1 m lidar surface and terrain models are open data ([Environment Agency, Open Government Licence](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb)).
 - Their download service has answered "too many requests" to every request from this session since 13:04.
-- A sampler (`pipeline/s06d_truth_lidar.py`) retries politely, with waits of up to 30 minutes. It will measure 50 random 1 km tiles, stratified by distance from the centre: building height = median of lidar surface minus terrain inside each footprint.
+- A sampler (`pipeline/archive/s06d_truth_lidar.py`) retries politely, with waits of up to 30 minutes. It will measure 50 random 1 km tiles, stratified by distance from the centre: building height = median of lidar surface minus terrain inside each footprint.
 
 ## 3. How good are the global "actual density" sources?
 
-The model can only be scored against the density data it is given. Where two independent measures of the same place disagree, no model can match both. Comparison at H3 res 9 (≈9 ha), log floor area. Script: `pipeline/diagnostics/gba_check.py`.
+The model can only be scored against the density data it is given. Where two independent measures of the same place disagree, no model can match both. Comparison at H3 res 9 (≈9 ha), log floor area. Script: `pipeline/archive/gba_check.py`.
 
 | Reference | Compared source | Correlation | Level (source ÷ reference) |
 |---|---|---|---|
@@ -77,7 +77,7 @@ The model can only be scored against the density data it is given. Where two ind
 
 ## 4. Extra worldwide drivers tested
 
-R² of log FSI at res 9, city level removed, mean over the eight cities. Seen = 2 km spatial-block cross-validation; unseen = trained on the seven other cities. Scripts: `pipeline/diagnostics/extra_drivers.py`, `global_drivers_test.py`.
+R² of log FSI at res 9, city level removed, mean over the eight cities. Seen = 2 km spatial-block cross-validation; unseen = trained on the seven other cities. Scripts: `pipeline/archive/extra_drivers.py`, `global_drivers_test.py`.
 
 | Drivers | Seen | Unseen | Cities improved |
 |---|---|---|---|

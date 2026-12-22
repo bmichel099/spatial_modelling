@@ -1,12 +1,12 @@
-"""Step 15 – main-road drivers (v0.8), per H3 res-10 cell, for any city set.
+"""Step 5 – main-road drivers per H3 res-10 cell.
 
 Main roads = Overture road classes trunk, primary and secondary (motorways have their own driver).
 - main_road_800: length of main road within 800 m of the cell centre, km per km²;
 - d_main_road_m: distance to the nearest main road, capped at 5 km.
-Roads are sampled every ~25 m and counted with a KD-tree. In Stream B the same measures are recomputed from the
-road layout a user enters, so the road hierarchy becomes a masterplan lever.
+Roads are sampled every ~25 m and counted with a KD-tree. For a masterplan the same measures can be recomputed
+from its road layout, so the road hierarchy is a lever.
 Tested in docs/accuracy_review_v2.md: +0.006 R² on average, better in 7–8 of 8 cities.
-Run: CITYSET=<set> python3 s15_main_roads.py  -> <out>/main_roads_hex.parquet
+Output: data/out_<set>/main_roads_hex.parquet      Run: CITYSET=rom python3 s05_main_roads.py
 """
 import math, numpy as np, pandas as pd, geopandas as gpd, h3, shapely
 from scipy.spatial import cKDTree

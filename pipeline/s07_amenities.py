@@ -1,10 +1,10 @@
-"""Step 16 – amenity density (v0.9), for every city set.
+"""Step 7 – amenity density, for every city set or the ones named.
 
 Source: Overture places (points of interest). Kept: open places with confidence >= 0.5, sorted into six groups that
 a masterplanner programmes: shops, food and drink, daily services, health, education, leisure and culture. The model
 uses their total. Offices, hotels, business services, industry, transport and religious places are left out.
 Output: <raw>/overture_amenities.parquet (all places in the study area + 3 km), <out>/amenities_r9.parquet
-        (H3 res-9 cell, count per group)
+        (H3 res-9 cell, count per group)      Run: python3 s07_amenities.py [rom ...]
 """
 import sys, numpy as np, pandas as pd, geopandas as gpd, h3, pyarrow.fs as pafs, pyarrow.dataset as ds, pyarrow.compute as pc
 import shapely

@@ -1,4 +1,4 @@
-"""Step 6 – official ground truth per hexagon (3D BAG + BAG), plus masks.
+"""Dutch cities – observed GFA per hexagon from official data (3D BAG + BAG), plus the water and park shares.
 
 Per building (3D BAG lod12): height = 70th percentile roof height - ground level; storeys = 3D BAG estimate
 (b3_bouwlagen, only given up to 5 storeys), else height / typical floor-to-floor height for the building's use
@@ -100,8 +100,6 @@ for name in ("water", "parks"):
     share = inter.assign(a=inter.area).groupby("h3").a.sum()
     g[f"{name}_share"] = g.h3.map(share).fillna(0) / g.cell_area_m2
 
-ghsl = pd.read_parquet(OUT / "ghsl_hex.parquet")
-g = g.merge(ghsl, on="h3", how="left")
 g.to_parquet(OUT / "hex_truth.parquet", index=False)
-print(g.groupby("city")[["fsi", "gsi", "storeys", "height", "ghsl_fsi"]].median().round(2))
+print(g.groupby("city")[["fsi", "gsi", "storeys", "height"]].median().round(2))
 print(g.groupby(["city", "main_use"]).size().unstack(fill_value=0))

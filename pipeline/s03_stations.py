@@ -1,17 +1,16 @@
-"""Step 4b – public-transport stops by type (v0.8), for any city set. Replaces the stop list written by s04.
+"""Step 3 – public-transport stops by type: train, metro, tram, bus.
 
 1. Interchanges count for every type they serve: a station tagged train and subway (e.g. Amsterdam Amstel) is both a
-   train station and a metro station (s04 kept only one type, so major hubs were missing as train stations).
+   train station and a metro station.
 2. Street-running light rail counts as tram.
 
 Methodology: metro = subway, light metro, monorail (segregated); tram = tram, street-running light rail, BRT.
 OpenStreetMap's "light rail" tag covers both: Kuala Lumpur's elevated LRT and London's DLR (segregated light metro)
-as well as Sydney's or The Hague's street-running light rail. s04 counts all of it as metro.
+as well as Sydney's or The Hague's street-running light rail.
 Rule here, worldwide: a stop classed as metro becomes tram when there is no subway or monorail track within 150 m and
 at least half of the light-rail / tram track within 150 m runs at ground level along a street (rail sample points
 within 12 m of a road centreline, not on a bridge or in a tunnel; Overture rail_flags).
-Output: <raw>/overture_transit.parquet (overwrites the s04 version).
-Changes station distances, so s05b_transit_access.py and s07 are re-run afterwards.
+Output: data/raw_<set>/overture_transit.parquet      Run (after s02): CITYSET=rom python3 s03_stations.py
 """
 import numpy as np, pandas as pd, geopandas as gpd, shapely, pyarrow.fs as pafs, pyarrow.dataset as ds, pyarrow.compute as pc
 from scipy.spatial import cKDTree
@@ -84,7 +83,6 @@ heavy_pts = shapely.line_interpolate_point(heavy.geometry.to_numpy()[np.repeat(n
                                            np.tile(np.linspace(0, 1, 20), len(heavy)), normalized=True) if len(heavy) else None
 heavy_tree = cKDTree(np.c_[shapely.get_x(heavy_pts), shapely.get_y(heavy_pts)]) if len(heavy) else None
 
-st["mode_s04"] = st["mode"]
 cand = np.where(st["mode"] == "metro")[0]
 xy = np.c_[st.geometry.x.to_numpy()[cand], st.geometry.y.to_numpy()[cand]]
 near = track.query_ball_point(xy, 150) if len(light) else [[] for _ in cand]
@@ -96,7 +94,7 @@ if KEEP_METRO:                 # named data corrections (config.py): every stop 
     named = st.name.iloc[cand].fillna("").str.startswith(tuple(KEEP_METRO)).to_numpy()
     to_tram &= ~(cKDTree(xy[named]).query(xy)[0] < 200)
 st.loc[st.index[cand[to_tram]], "mode"] = "tram"
-st.drop(columns="mode_s04").to_parquet(RAW / "overture_transit.parquet")
+st.to_parquet(RAW / "overture_transit.parquet")
 ch = st.iloc[cand[to_tram]]
 print(f"rail segments: {len(heavy)} subway/monorail, {len(light)} light rail/tram | metro points re-classed as tram: "
       f"{len(ch)} of {len(cand)}", flush=True)

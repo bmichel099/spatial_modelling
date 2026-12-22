@@ -1,6 +1,6 @@
 # Critical review of the approach against the literature
 
-**21 December 2026 – reviews methodology v0.5 and the Dutch pilot (iterations 1–2).** Tests: `pipeline/diagnostics/complexity_test.py`, `site_scale_test.py`, `review_tests.py`.
+**21 December 2026 – reviews methodology v0.5 and the Dutch pilot (iterations 1–2).** Tests: `pipeline/archive/complexity_test.py`, `site_scale_test.py`, `review_tests.py`.
 
 ## 1. Where our approach sits
 

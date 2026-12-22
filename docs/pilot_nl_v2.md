@@ -1,6 +1,6 @@
 # Dutch pilot – iteration 2: stronger drivers
 
-**19 December 2026 – Amsterdam, Rotterdam, The Hague, Utrecht.** Follows [iteration 1](pilot_nl_v1.md). New code: `pipeline/s09_access.py` (regional accessibility) and `pipeline/s10_compare.py` (driver comparison); `s07`/`s08` updated.
+**19 December 2026 – Amsterdam, Rotterdam, The Hague, Utrecht.** Follows [iteration 1](pilot_nl_v1.md). New code: `pipeline/s06_car_access.py` (regional accessibility) and `pipeline/archive/s10_compare.py` (driver comparison); `s07`/`s08` updated.
 
 ## 1. New drivers
 
@@ -84,7 +84,7 @@ By group: **public investment 70%**, **masterplan 24%**, **fixed 6%**.
 3. **The Netherlands is a hard case for location-based models.** Regulation and polycentricity flatten density gradients ([Bertaud & Malpezzi 2003](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf); [Liotta et al. 2022](https://arxiv.org/abs/2111.02112)). A less planning-dominated market such as Kuala Lumpur is the natural next test.
 4. **Gap maps are still not shown.** With about 55% of district variation unexplained, most gaps would still be model error.
 
-## 6. Why a monocentric model alone predicts poorly (`pipeline/diagnostics/monocentric_test.py`, `ring_vs_district.py`)
+## 6. Why a monocentric model alone predicts poorly (`pipeline/archive/monocentric_test.py`, `ring_vs_district.py`)
 
 Model: ln(density) = a − b × distance to the CBD (negative exponential), fitted per city.
 
@@ -111,7 +111,7 @@ Same test on satellite data (GHSL), district FSI R² with the stated CBD (best s
 
 Consistent with: polycentricity flattening gradients ([Liotta et al. 2022](https://arxiv.org/abs/2111.02112)); density reflecting when each area was built ([Harrison & Kain 1974](https://ideas.repec.org/a/eee/juecon/v1y1974i1p61-98.html)); and regulation ([Bertaud & Malpezzi 2003](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf)).
 
-## 7. Can planning era be measured worldwide? (`pipeline/diagnostics/global_era_test.py`)
+## 7. Can planning era be measured worldwide? (`pipeline/archive/global_era_test.py`)
 
 Worldwide proxy tested: [GHS-AGE R2025A](https://registry.opendata.aws/ghs-age/) (100 m). For each cell it gives the period in which half of the 2020 built surface was first reached: before 1975, then five-year bands to 2010–2020.
 

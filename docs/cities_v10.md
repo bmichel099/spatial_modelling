@@ -26,7 +26,7 @@ The model itself is unchanged from v0.9: same drivers, same settings, one model 
 
 ## 3. Accuracy
 
-**The blind test.** A model trained only on the twelve earlier cities predicted the four new ones. It was given their streets, stations and amenities, the density around each site and the city's total GFA, but had never learned from them (`pipeline/diagnostics/blind_test.py`; 70 ha sites, treated as empty).
+**The blind test.** A model trained only on the twelve earlier cities predicted the four new ones. It was given their streets, stations and amenities, the density around each site and the city's total GFA, but had never learned from them (`pipeline/archive/blind_test.py`; 70 ha sites, treated as empty).
 
 | Typical error / R² | Copying the surroundings | **Blind prediction** | After adding the city to the training |
 |---|---|---|---|
@@ -52,12 +52,12 @@ The model itself is unchanged from v0.9: same drivers, same settings, one model 
 - **The average is slightly worse, for two reasons.** Seoul and Singapore are harder than the earlier cities, and Kuala Lumpur's observed GFA changed. The other eleven cities moved by less than one percentage point.
 - **Kuala Lumpur's error rose from 24% to 27%** because its observed GFA is now sharper. The old source smoothed the towers away, which made the city look easier to predict than it is. The same is probably still true of Riyadh and Tokyo.
 - **Amenities still help:** without them the error at 70 ha is 20% instead of 18%, and R² 0.62 instead of 0.68. The typical error falls in every city except Riyadh (17% without, 18% with).
-- **Dense centres are still under-predicted.** Sites at least twice as dense as their surroundings are predicted at 58% of their real GFA, as before.
+- **Dense centres are still under-predicted.** Sites at least twice as dense as their surroundings are predicted at 58% of their real GFA, as before. **Correction (v1.1):** this figure was misleading, because it picks the sites on their outcome. Judged on what the model could know beforehand, dense places are not under-predicted ([v1.1 write-up](model_review_v11.md), section 3).
 - **Levers barely changed:** a metro station at 400 m goes with +2% GFA when amenities are held fixed and +13% when they are left out (v0.9: +3% and +17%). These are patterns between places, not proven effects.
 
 ## 4. Observed GFA: which satellite heights to trust
 
-Most cities have floor counts for only part of their buildings. The rest need satellite heights, and the two free sources differ a lot. Checked building by building against known floor counts (`pipeline/diagnostics/building_height_check.py`; Seoul, Rome and Prague also use measured heights at 3 m per storey):
+Most cities have floor counts for only part of their buildings. The rest need satellite heights, and the two free sources differ a lot. Checked building by building against known floor counts (`pipeline/archive/building_height_check.py`; Seoul, Rome and Prague also use measured heights at 3 m per storey):
 
 | Correlation with known floor counts (logs) | Buildings checked | GHSL (100 m average) | Google Open Buildings 2.5D (4 m) |
 |---|---|---|---|

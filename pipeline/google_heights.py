@@ -50,3 +50,8 @@ def building_heights(bg):
         s = (cc >= 0) & (cc < W) & (rr >= 0) & (rr < H) & (den[i] == 0); j, p = i[s], pres[rr[s], cc[s]]; p = np.where(p >= 0.2, p, 0)
         num[j] += p * hgt[rr[s], cc[s]]; den[j] += p
     return np.where(den > 0, num / np.where(den > 0, den, 1), np.nan)
+
+if __name__ == "__main__":                    # CITYSET=sgp python3 google_heights.py -> height per building of buildings_full.parquet
+    import warnings, pandas as pd, geopandas as gpd; from config import RAW; warnings.filterwarnings("ignore")
+    bg = gpd.read_parquet(RAW / "buildings_full.parquet", columns=["geometry"]).to_crs(CRS_LOCAL)
+    h = building_heights(bg); pd.DataFrame({"google_h": h.astype("float32")}).to_parquet(RAW / "google_h.parquet"); print("Google sees", round(float(np.isfinite(h).mean()), 2), "of", len(h), "buildings")

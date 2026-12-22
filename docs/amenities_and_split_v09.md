@@ -9,7 +9,7 @@
 - **Amenity density is a driver.** It is also something a masterplan sets, so it becomes an input for project testing.
 - **Site errors are corrected.** The errors published with v0.8 were too low for larger sites, because the "surroundings" included part of the site. They now treat the site as empty.
 
-Scripts: `pipeline/features_r9.py`, `s16_amenities.py`, `s17_split_model.py`; tests in `pipeline/diagnostics/` (`amenity_measures.py`, `levers_v09.py`, `kl_temporal.py`, `kl_before_after.py`).
+Scripts: `pipeline/archive/features_r9.py`, `s07_amenities.py`, `s17_split_model.py`; tests in `pipeline/archive/` (`amenity_measures.py`, `levers_v09.py`, `kl_temporal.py`, `kl_before_after.py`).
 
 ## 2. Accuracy
 
@@ -25,7 +25,7 @@ Averages over twelve cities. Sites are treated as empty: surroundings come from 
 
 - For 80% of 70 ha sites, observed GFA is 0.72 to 1.37 times the prediction.
 - Single 9 ha hexagons: R² 0.49, typical error 28%.
-- **Centres are still under-predicted.** Sites at least twice as dense as their surroundings are predicted at 58% of their observed GFA (53% without amenities).
+- **Centres are still under-predicted.** Sites at least twice as dense as their surroundings are predicted at 58% of their observed GFA (53% without amenities). **Correction (v1.1):** this figure was misleading, because it picks the sites on their outcome. Judged on what the model could know beforehand, dense places are not under-predicted ([v1.1 write-up](model_review_v11.md), section 3).
 
 | Typical error by city | 9 ha | 70 ha | 5 km² |
 |---|---|---|---|

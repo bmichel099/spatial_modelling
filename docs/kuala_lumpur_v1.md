@@ -1,6 +1,6 @@
 # Kuala Lumpur – first test outside the Netherlands
 
-**21 December 2026.** Kuala Lumpur added to the v0.6 pipeline with worldwide data only. Code: the city-set switch in `pipeline/config.py` (`CITYSET=kl`), `pipeline/s06b_truth_satellite.py` (satellite ground truth) and the shared steps (`s01`, `s03`–`s05`, `s07`, `s09`, `s11`, `s12`).
+**21 December 2026.** Kuala Lumpur added to the v0.6 pipeline with worldwide data only. Code: the city-set switch in `pipeline/config.py` (`CITYSET=kl`), `pipeline/archive/s06b_truth_satellite.py` (satellite ground truth) and the shared steps (`s01`, `s03`–`s05`, `s07`, `s09`, `s11`, `s12`).
 
 ## 1. Data
 

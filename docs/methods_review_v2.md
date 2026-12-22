@@ -1,6 +1,6 @@
 # Methods review: LandScan, WorldPop, spatial econometrics and skewed densities
 
-21 December 2026 · tests on fourteen cities (Manila and Seoul not yet ready) · scripts: `pipeline/diagnostics/method_checks.py`, `pipeline/diagnostics/worldpop_check.py`
+21 December 2026 · tests on fourteen cities (Manila and Seoul not yet ready) · scripts: `pipeline/archive/method_checks.py`, `pipeline/archive/worldpop_check.py`
 
 All predictions below are out of fold on areas of about 36 km², and each city's predicted total equals its observed total. Figures compare methods with each other; they are not the published accuracy figures, because the 70 ha scores in sections 3 and 4 do not treat the site as empty.
 
@@ -64,7 +64,7 @@ GFA per hectare is strongly right-skewed: mean skewness 3.5 across the cities, a
 | *Current two-step model (log)* | *0.485* | *0.512* | *29.5%* | *16.2%* |
 
 - The choice of target hardly matters; the two-step structure matters more.
-- **The densest places stay under-predicted whatever the target.** The densest tenth of hexagons is predicted at about 75% of its real GFA, and at 70–72% in every one-step version. The log is not the cause; the drivers do not identify those places well enough.
+- **The densest places stay under-predicted whatever the target.** The densest tenth of hexagons is predicted at about 75% of its real GFA, and at 70–72% in every one-step version. The log is not the cause; the drivers do not identify those places well enough. **Correction (v1.1):** picking the densest places by their outcome makes any model look too low. Grouped by what the model predicts, dense places are not under-predicted ([v1.1 write-up](model_review_v11.md), section 3).
 
 ## 4. Spatial econometrics
 
