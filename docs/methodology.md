@@ -26,7 +26,7 @@ This document records the methodology agreed so far for a tool that estimates th
 
 ## 1. Purpose
 
-The practice plans new neighbourhoods – small to large – on the edge of the core urban area of existing cities, and often aims to create a **new centre** there. The tool helps answer: *what density, and what kind of centre, can this location sustain – now, and under which conditions?*
+The practice plans new neighbourhoods – small to large – in existing cities, anywhere from the centre to the edge, and often aims to create a **new centre** there. The tool helps answer: *what density, and what kind of centre, can this location sustain – now, and under which conditions?*
 
 It has two streams:
 
@@ -201,7 +201,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 
 **Other algorithms and inputs (v1.3).** With the same inputs, regression, random forest, neural network and larger trees all land within one point of the model (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%; station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
 
-**At the edge of the city,** where the practice plans, the typical error of a 70 ha site is 17%, the same as near the centre ([write-up](cities_v12.md), section 2). Sites beyond the last buildings have not been tested.
+**At the edge of the city** the typical error of a 70 ha site is 17%, the same as near the centre ([write-up](cities_v12.md), section 2). Sites beyond the last buildings have not been tested.
 
 **More cities.** Accuracy on an unseen city rises quickly up to four training cities and little after that ([twelve-city write-up](cities_v08.md)). Further cities serve mainly to check the tool in unfamiliar places.
 

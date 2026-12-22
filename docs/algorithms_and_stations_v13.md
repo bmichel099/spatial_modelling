@@ -48,6 +48,16 @@ This gain is larger than any gain from switching algorithm. What helps, with the
 | Drivers of every ring, without densities | 16.9% / 0.70 | 17.0% / 0.70 |
 | Everything | 15.0% / 0.75 | 15.2% / 0.75 |
 
+**What the two measures are,** for a typical 70 ha site (seven hexagons):
+
+| | Surroundings (today) | Next door (tested) |
+|---|---|---|
+| Which hexagons | All within about 1.4 km of the site, about 84 | Only those touching the site, about 12 |
+| What it says | What kind of district is this? | What stands directly across the street? |
+| Match with the site's own density (1 = perfect) | 0.81 | 0.86 |
+
+Both leave out the site itself. The touching hexagons are part of the surroundings too, but count for only about one in seven there. On the map, where every hexagon is predicted by itself, the surroundings start at 0.6 km and leave the touching hexagons out. In about a third of sites the two differ by more than 20%.
+
 **One number does nearly all of it: the density next door.** It also helps in the outer third of the city, where the error falls from 17.5% to 15.9%. This is less a triumph of a new method than the oldest rule of geography: near things are alike.
 
 It has a price, which is why v0.7 left the immediate neighbours out. The more a prediction leans on the density next door, the more the map only shows how a place differs from its neighbours, and the less room is left for stations, streets and amenities to matter. On open land there may be no neighbour to look at. The effect on the levers has not been tested yet.
