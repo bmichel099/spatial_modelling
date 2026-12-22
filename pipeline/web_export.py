@@ -1,13 +1,12 @@
-"""Write the data behind the city map (web/data/). Run after model.py and centres.py: python3 web_export.py
+"""Write the data behind the city map (web/data/). Run after model.py: python3 web_export.py
 
 city/<city>.json  {"c": hexagons, "g": outlines}, loaded when the city is opened
-    c  judged hexagons:  [h3, observed GFA, predicted GFA, baseline, one uplift part per summary.groups, amenities per hectare,
-                          centre potential (0 mostly housing, 1 some, 2 strong), centre today (0/1)]
+    c  judged hexagons:  [h3, observed GFA, predicted GFA, baseline, one uplift part per summary.groups, amenities per hectare]
        others:           [h3, observed GFA, reason it is not judged]
        GFA in m2 per hectare; baseline + parts = predicted
     g  outlines in the same order: [lon1, lat1, ..., lon6, lat6], so that the page needs no H3 library
 context.json      large water bodies, train and metro stations, city centres
-summary.json      accuracy and figures per city (from model.py and centres.py)
+summary.json      accuracy and figures per city (from model.py)
 """
 import json
 import shutil
@@ -29,14 +28,11 @@ def hexagon_record(x, groups):
     if not x["built"]:
         return [x["r9"], round(x["fsi"] * 1e4), x["mask"] or "edge of the study area"]
     parts = [round(x["base_ha"])] + [round(x["part_" + g]) for g in groups]           # rounded parts still add up
-    return [x["r9"], round(x["obs_ha"]), sum(parts), *parts, round(x["am_ha"], 1), int(x["cls"]), int(x["centre"])]
+    return [x["r9"], round(x["obs_ha"]), sum(parts), *parts, round(x["am_ha"], 1)]
 
 
 def write_cities(groups):
     cells = pd.read_parquet(OUT / "model_cells.parquet")
-    centres = pd.read_parquet(OUT / "centres.parquet").set_index("r8")
-    site = pd.Series([h3.cell_to_parent(x, 8) for x in cells.r9])
-    cells["cls"], cells["centre"] = site.map(centres.cls), site.map(centres.centre)
     shutil.rmtree(WEB / "city", ignore_errors=True)
     (WEB / "city").mkdir(parents=True)
     for city, g in cells.groupby("city", sort=False):
@@ -64,7 +60,6 @@ def water_and_stations(raw, out, crs):
 
 def main():
     summary = json.loads((OUT / "model_summary.json").read_text())
-    summary["centres"] = json.loads((OUT / "centres_summary.json").read_text())
     write_cities(summary["groups"])
     sets = [(DATA / "raw", DATA / "out", NL_CRS)] + [(DATA / f"raw_{k}", DATA / f"out_{k}", v["crs"]) for k, v in SAT_SETS.items()]
     water, stations = [], []

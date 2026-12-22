@@ -1,8 +1,8 @@
 """The density model: predicted GFA = baseline from the surroundings x uplift from the site's own conditions.
 
 1. Baseline: density of the built hexagons 0.6-1.4 km away, with one slope for all cities.
-2. Uplift: gradient-boosted trees (LightGBM) on what the baseline leaves unexplained. Inputs are public transport, street
-   layout, main roads, location and amenity density, each as its own value and as the difference from the surroundings.
+2. Uplift: gradient-boosted trees (LightGBM) on what the baseline leaves unexplained. Inputs are public transport, junction
+   density, distance to a main road and amenity density, each as its own value and as the difference from the surroundings.
    More amenities can never lower the prediction.
 3. Level: each city's predicted total equals its observed total, so differences show where a city is denser or less dense
    than its conditions suggest.
@@ -26,13 +26,13 @@ import numpy as np
 import pandas as pd
 
 from config import OUT
-from model_table import FOLDERS, RINGS, SITE_DRIVERS, built as b, cells
+from model_table import FOLDERS, RINGS, SITE_DRIVERS, TESTED, built as b, cells
 
 warnings.filterwarnings("ignore")
 DRIVERS = list(SITE_DRIVERS) + ["amen"]
-LABEL = {k: v[0] for k, v in SITE_DRIVERS.items()} | {"amen": "amenities per hectare", "ctx": "density of surroundings"}
+LABEL = {k: v[0] for k, v in SITE_DRIVERS.items()} | TESTED | {"amen": "amenities per hectare", "ctx": "density of surroundings"}
 GROUPS = {g: [k for k, v in SITE_DRIVERS.items() if v[1] == g] for g in ("Public transport", "Street layout", "Main roads")}
-GROUPS |= {"Amenities": ["amen"], "Location": [k for k, v in SITE_DRIVERS.items() if v[1] == "Location"]}
+GROUPS |= {"Amenities": ["amen"]}
 INPUTS = DRIVERS + ["ctx"] + [f"dif_{k}" for k in DRIVERS]          # own values, density of surroundings, differences
 TREES = dict(learning_rate=0.03, n_estimators=400, num_leaves=15, min_child_samples=50, subsample=0.7, subsample_freq=1,
              colsample_bytree=0.6, reg_lambda=5.0, verbose=-1)
@@ -64,12 +64,13 @@ def relative_amenities(per_ha):
 
 def add_surroundings(view, neighbours):
     """neighbours: for every hexagon, the row numbers of its surroundings. Adds their density and the differences."""
-    values, dens = b[list(SITE_DRIVERS) + ["am_own"]].to_numpy(float), y.to_numpy()
+    names = [*SITE_DRIVERS, *TESTED]
+    values, dens = b[names + ["am_own"]].to_numpy(float), y.to_numpy()
     empty = np.full(values.shape[1], np.nan)
     key = {id(n): n for n in neighbours}
     mean = {k: (np.nanmean(values[n], axis=0) if len(n) else empty, dens[n].mean() if len(n) else np.nan) for k, n in key.items()}
     m = np.array([mean[id(n)][0] for n in neighbours])
-    new = {f"dif{view}_{k}": b[k] - m[:, j] for j, k in enumerate(SITE_DRIVERS)}
+    new = {f"dif{view}_{k}": b[k] - m[:, j] for j, k in enumerate(names)}
     new[f"dif{view}_amen"] = b.amen - relative_amenities(pd.Series(m[:, -1], index=b.index))
     new[f"ctx{view}"] = pd.Series([mean[id(n)][1] for n in neighbours], index=b.index).fillna(pd.Series(city_mean(y), index=b.index))
     return pd.concat([b, pd.DataFrame(new)], axis=1)
@@ -89,7 +90,7 @@ b = b.copy()
 
 def inputs(rows, view=0, names=INPUTS):
     """Model inputs for the given hexagons, with the surroundings taken from the given view."""
-    source = [k if k in DRIVERS else f"ctx{view}" if k == "ctx" else k.replace("dif_", f"dif{view}_") for k in names]
+    source = [f"ctx{view}" if k == "ctx" else k.replace("dif_", f"dif{view}_") for k in names]
     return b.loc[rows, source].set_axis(names, axis=1)
 
 

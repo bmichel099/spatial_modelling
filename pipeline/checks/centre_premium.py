@@ -12,8 +12,9 @@ part "accuracy"  what perfect knowledge of the GFA of centres could add to accur
 part "plan"      what a masterplan would get: ordinary sites given the amenities per hectare of their city's centres, nothing else
                  changed; and how many amenities per hectare make a centre in each city
 part "sizes"     the same centre tests on ~9, 70, 190 and 360 ha around the same points
-Run (after centres.py and ceiling.py fit): python3 checks/centre_premium.py premium | bounds | accuracy | plan | sizes
-Output: data/out/centre_premium_<part>.json
+part "rule"      after "premium" and "plan": writes centre_rule.csv, what a masterplan with a centre is credited with in each city
+Run (after centres.py and ceiling.py fit): python3 checks/centre_premium.py premium | bounds | accuracy | plan | sizes | rule
+Output: data/out/centre_premium_<part>.json, centre_rule.csv
 """
 import json
 import sys
@@ -32,7 +33,8 @@ def table():
     t = pd.read_parquet(OUT / "ceiling_sites.parquet")
     t = t[(t.how == "areas") & (t["size"] == "70 ha")].set_index("site")
     c = pd.read_parquet(OUT / "centres.parquet").set_index("r8")
-    t = t.join(c[["sub_centre", "core", "centre", "chance", "amenities", "activity", "cls"]])
+    t = t.join(c[["sub_centre", "core", "centre", "chance", "amenities", "activity"]])
+    t["cls"] = np.digitize(t.chance, [.06, .2])                  # few, some or most of the conditions of a centre; .09 on average
     t["y"], t["y_amen"], t["y_ctx"] = np.log(t.obs / t["no amenities"]), np.log(t.obs / t.model), np.log(t.obs / t.surroundings)
     t["dens"], t["low"] = t.obs / t.area, t.ctx.groupby(t.city).rank(pct=True) <= .5
     return t
@@ -144,7 +146,11 @@ def part_accuracy():
         th = np.log(1 + t.city[i].map(lambda c: r[c]["pooled"]) / 100)
         ordinary[i] = base[i] - th * t.chance[i]
         rule[i] = ordinary[i] + th * t.centre[i]
-    for name, v in {"without knowing it is a centre": base, "premium rule": rule, "amenities entered (the city map)": np.log(t.model)}.items():
+    import model as m                                                                     # the same with one ordinary regression (checks/variables.py)
+    import variables
+    x = {k: variables.terms(k) for k in (0, 8)}
+    plain = m.sites(variables.cross_validated(["density of surroundings", *variables.SHORT, "centre"], x), "70 ha").set_index("site").pred.reindex(t.index)
+    for name, v in {"without knowing it is a centre": base, "premium rule": rule, "ordinary regression, centre as a variable": np.log(plain), "amenities entered (the city map)": np.log(t.model)}.items():
         v = np.exp(v + (np.log(t.obs) - v).groupby(t.city).transform("mean"))
         out[name] = {"typical error": err(v), "centres": err(v, t.centre), "r2": r2(v), "centres, predicted / observed GFA": float(v[t.centre].sum() / t.obs[t.centre].sum()),
                      "middle centre, predicted / observed": float((v / t.obs)[t.centre].median()), "cities where centres are 10% or more off": int(((v / t.obs)[t.centre].groupby(t.city[t.centre]).median() - 1).abs().ge(.1).sum())}
@@ -235,7 +241,19 @@ def part_sizes():
     return out
 
 
+THIN = ("riyadh", "dubai", "nairobi")              # too few places are mapped to compare a plan with
+
+
+def part_rule():
+    read = lambda p: json.loads((OUT / f"centre_premium_{p}.json").read_text())
+    size, ha = read("premium")["by city"], read("plan")["amenities per hectare"]
+    r = pd.DataFrame({k: {"amenities_per_ha": v["sub-centre outside the core"], "extra_gfa": round(size[k]["pooled"] / 100, 3), "ready": k not in THIN} for k, v in ha.items()}).T.rename_axis("city")
+    r.to_csv(Path(__file__).resolve().parents[1] / "centre_rule.csv")
+    print(r.to_string())
+    return r.to_dict("index")
+
+
 if __name__ == "__main__":
     part = sys.argv[1]
-    res = {"premium": part_premium, "bounds": part_bounds, "accuracy": part_accuracy, "plan": part_plan, "sizes": part_sizes}[part]()
+    res = {"premium": part_premium, "bounds": part_bounds, "accuracy": part_accuracy, "plan": part_plan, "sizes": part_sizes, "rule": part_rule}[part]()
     (OUT / f"centre_premium_{part}.json").write_text(json.dumps(res, indent=1))

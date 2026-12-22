@@ -32,7 +32,7 @@ def as_centre(x, train, test, centre):
     """Inputs of the test hexagons with a metro at 400 m and the streets, roads and amenities of the city's centres."""
     x = x.copy()
     source = train if (train & np.isin(city, city[test])).any() else np.ones(len(b), bool)      # a new city uses its own centres' conditions, not their density
-    for k in ("integ_800", "node_density_800", "main_road_800", "d_main_road_m", "amen"):
+    for k in ("node_density_800", "d_main_road_m", "amen"):
         v = b[k].where(centre & source).groupby(city).transform("median")[test]
         x[f"dif_{k}"] += v - x[k]
         x[k] = v

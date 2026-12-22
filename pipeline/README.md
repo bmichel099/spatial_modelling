@@ -8,9 +8,9 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | 1 | `s01_study_area.py` | Study area and hexagon grid | `grid.parquet` |
 | 2 | `s02_overture.py` | Roads, stops, water and parks from Overture Maps | `overture_*.parquet` |
 | 3 | `s03_stations.py` | Stops by type: train, metro, tram, bus | `overture_transit.parquet` |
-| 4 | `s04_network.py` | Street integration, junction density, walking distance to stops | `network_hex.parquet` |
-| 5 | `s05_main_roads.py` | Main-road length and distance | `main_roads_hex.parquet` |
-| 6 | `s06_car_access.py` | Jobs reachable by car | `access_hex.parquet` |
+| 4 | `s04_network.py` | Junction density, walking distance to stops (and street integration, for the checks only) | `network_hex.parquet` |
+| 5 | `s05_main_roads.py` | Distance to a main road (and main-road length, for the checks only) | `main_roads_hex.parquet` |
+| 6 | `s06_car_access.py` | Jobs reachable by car (for the checks only since v1.5) | `access_hex.parquet` |
 | 7 | `s07_amenities.py` | Amenities per hexagon | `amenities_r9.parquet` |
 | 8 | `s08_buildings.py` | All building outlines | `buildings_full.parquet` |
 | 9 | `google_heights.py`, `s09_floor_inputs.py` | Inputs of the floor-count model: outline, neighbours, satellite heights | `floor_features.parquet` |
@@ -20,7 +20,7 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | 12 | `s12_drivers.py` | One table per city: observed GFA and raw drivers | `model_table.parquet` |
 | 13 | `model_table.py` | All cities together at ~10 ha; **the list of drivers is here** | – |
 | 14 | `model.py` | **The model**, its predictions and its accuracy | `model_cells.parquet`, `model_summary.json` |
-| 15 | `centres.py` | Centre potential | `centres.parquet` |
+| 15 | `centres.py` | Which places are centres, and how likely each is to be one; used for `centre_rule.csv` | `centres.parquet` |
 | 16 | `web_export.py` | Data behind the map | `web/data/` |
 
 Run everything for a city, then refit the model on all cities:

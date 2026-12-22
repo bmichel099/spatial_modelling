@@ -1,5 +1,5 @@
 #!/bin/bash
-# Floors, observed GFA, model, centre potential and map data for all cities. Needs run_city.sh for every city first.
+# Floors, observed GFA, model, centres and map data for all cities. Needs run_city.sh for every city first.
 set -e
 python3 s10_floor_model.py predict
 for city in $(python3 -c "from config import SAT_SETS; print(*SAT_SETS)"); do

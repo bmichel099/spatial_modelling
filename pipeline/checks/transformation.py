@@ -185,8 +185,8 @@ def levers(out):
     centre = b.r8.map(centres.find_centres().centre).to_numpy(bool)
     rows = ((b.d_rail_m > 1000) & (b.d_metro_m > 1000) & ~centre).to_numpy()
     typical = lambda k: b[k].where(centre).groupby(city).transform("median")[rows]
-    new = {"metro at 400 m": {"d_metro_m": 400}, "streets of a centre": {k: typical(k) for k in ("integ_800", "node_density_800")},
-           "main roads of a centre": {k: typical(k) for k in ("main_road_800", "d_main_road_m")}, "amenities of a centre": {"amen": typical("amen")}}
+    new = {"metro at 400 m": {"d_metro_m": 400}, "streets of a centre": {k: typical(k) for k in ("node_density_800",)},
+           "main roads of a centre": {k: typical(k) for k in ("d_main_road_m",)}, "amenities of a centre": {"amen": typical("amen")}}
     new["all four"] = {k: v for d in new.values() for k, v in d.items()}
     slope, today = m.fit(everything, jobs=2)
     t = lgb.LGBMRegressor(**m.TREES, n_jobs=2, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in CONDITIONS])

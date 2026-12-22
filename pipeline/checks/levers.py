@@ -15,7 +15,6 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import centres
 import model as m
 
 b = m.b
@@ -39,24 +38,22 @@ def change(x, new):
     return x
 
 
-STREETS = ("integ_800", "node_density_800")
-low_roads = {"main_road_800": quantile("main_road_800", .25), "d_main_road_m": quantile("d_main_road_m", .75)}
-high_roads = {"main_road_800": quantile("main_road_800", .75), "d_main_road_m": quantile("d_main_road_m", .25)}
-mid_streets, good_streets = {k: quantile(k, .25) for k in STREETS}, {k: quantile(k, .75) for k in STREETS}
+far_road, near_road = {"d_main_road_m": quantile("d_main_road_m", .75)}, {"d_main_road_m": quantile("d_main_road_m", .25)}
+few_junctions, many_junctions = {"node_density_800": quantile("node_density_800", .25)}, {"node_density_800": quantile("node_density_800", .75)}
 more_amenities = {"amen": m.relative_amenities(2 * b.am_ha)[rows]}
 LEVERS = {
     "metro station at 400 m": ({}, {"d_metro_m": 400}),
     "train station at 400 m": ({}, {"d_rail_m": 400}),
     "tram stop at 400 m": ({}, {"d_tram_m": 400}),
-    "main roads, 25th to 75th percentile": (low_roads, high_roads),
-    "street layout, 25th to 75th percentile": (mid_streets, good_streets),
+    "main road, 75th to 25th percentile of distance": (far_road, near_road),
+    "junction density, 25th to 75th percentile": (few_junctions, many_junctions),
     "amenities doubled": ({}, more_amenities),
-    "package: metro, streets and amenities": (mid_streets, {"d_metro_m": 400} | good_streets | more_amenities),
+    "package: metro, streets and amenities": (few_junctions, {"d_metro_m": 400} | many_junctions | more_amenities),
 }
 LIMIT_OF = {"metro station at 400 m": "station", "train station at 400 m": "station", "tram stop at 400 m": "station",
-            "main roads, 25th to 75th percentile": "main roads", "street layout, 25th to 75th percentile": "street layout",
+            "main road, 75th to 25th percentile of distance": "main roads", "junction density, 25th to 75th percentile": "street layout",
             "amenities doubled": "amenities"}
-PACKAGE = ("metro station at 400 m", "street layout, 25th to 75th percentile", "amenities doubled")
+PACKAGE = ("metro station at 400 m", "junction density, 25th to 75th percentile", "amenities doubled")
 limits = pd.read_csv(Path(m.__file__).with_name("lever_limits.csv")).set_index("lever")
 out, limited = {"sites": int(rows.sum())}, {}
 for lever, (before, after) in LEVERS.items():
@@ -71,14 +68,4 @@ for lever, (before, after) in LEVERS.items():
             out[lever]["limited"] = np.quantile(limited[lever], [.5, .25, .75]).round(3).tolist()
     print(f"{lever:40s}", {k: f"{v[0]:+.0%} ({v[1]:+.0%} to {v[2]:+.0%})" for k, v in out[lever].items()})
 
-# the same levers and the chance that the place is a centre (percentage points)
-target = b.r8.map(centres.find_centres().centre).to_numpy(bool)
-trees = centres.classifier(everything, target)
-for lever in ("metro station at 400 m", "train station at 400 m", "street layout, 25th to 75th percentile"):
-    before, after = LEVERS[lever]
-    d = trees.predict_proba(change(sites, after)[centres.INPUTS])[:, 1] - trees.predict_proba(change(sites, before)[centres.INPUTS])[:, 1]
-    out[lever]["centre_likelihood"] = [round(float(d.mean()), 3)]
-    if "station" in lever:
-        out[lever]["centre_likelihood_limited"] = [round(float(d.clip(*limits.loc["station on centre likelihood", ["low", "high"]]).mean()), 3)]
-    print(f"{lever:40s} chance of a centre, points", out[lever]["centre_likelihood"], out[lever].get("centre_likelihood_limited", ""))
 (m.OUT / "levers.json").write_text(json.dumps(out, indent=1))

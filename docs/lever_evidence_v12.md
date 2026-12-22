@@ -54,7 +54,7 @@ Economists have made the general point: models of neighbouring places [describe 
 
 This is the strongest evidence for the practice's own aim. Around Paris between 1968 and 2010, a station raised a suburban municipality's chance of belonging to a job centre [by 4–5 percentage points, and by 10–14 for a regional express station](https://hdl.handle.net/2445/112566) (2016 working paper, read in full). A later study of the same region finds [the strongest association for regional express stations](https://scispace.com/papers/transportation-and-urban-spatial-structure-evidence-from-48tow5301s), especially far from the centre (A).
 
-**Limit: 0 to +10 percentage points** on the likelihood of a centre. Regional express stations can go beyond it.
+**Limit: 0 to +10 percentage points** on the likelihood of a centre. Regional express stations can go beyond it. (No longer used since v1.5: whether a plan has a centre follows from its amenities, see [the centre rule](centre_premium.md).)
 
 ## Street layout
 

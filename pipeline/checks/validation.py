@@ -7,11 +7,10 @@ weights  every city counts equally in training, whatever its size
 linear   an ordinary regression with city effects on the same inputs, as a benchmark; its coefficients come with standard
          errors clustered on the ~36 km2 areas
 drivers  the model without one driver or group at a time
-shorter  the model without several drivers at once, also for unseen cities
 position accuracy near the centre, in between and at the edge of the city, where the practice plans
 fairness observed against predicted, by how dense the model expects a site to be compared with its surroundings
 
-Run: python3 checks/validation.py [folds|gap|weights|linear|drivers|shorter|position|fairness ...]     -> data/out/validation.json
+Run: python3 checks/validation.py [folds|gap|weights|linear|drivers|position|fairness ...]     -> data/out/validation.json
 """
 import json
 import multiprocessing as mp
@@ -117,14 +116,6 @@ def drivers():
     return out_of_fold(v)
 
 
-def shorter():
-    """Would an even shorter list do? Two divisions into areas, and cities the model has never seen."""
-    drop = {"all drivers": [], "without water and parks": ["d_water_km", "d_park_km"], "without main roads within 800 m": ["main_road_800"],
-            "only surroundings and amenities": list(m.SITE_DRIVERS)}
-    tests = {"areas 0": m.area_folds(0), "areas 1": m.area_folds(1), "new city": city}
-    return out_of_fold({f"{d}, {t}": {"names": without(*names), "folds": f} for d, names in drop.items() for t, f in tests.items()})
-
-
 def predicted(folds):
     """Prediction for every hexagon by a model that did not see its fold."""
     jobs = [(folds == k, folds != k, m.INPUTS, None, False) for k in np.unique(folds)]
@@ -164,6 +155,6 @@ def fairness():
 
 if __name__ == "__main__":
     out = json.loads(FILE.read_text()) if FILE.exists() else {}
-    for name in sys.argv[1:] or ("folds", "gap", "weights", "linear", "drivers", "shorter", "position", "fairness"):
+    for name in sys.argv[1:] or ("folds", "gap", "weights", "linear", "drivers", "position", "fairness"):
         out[name] = globals()[name]()
         FILE.write_text(json.dumps(out, indent=1))

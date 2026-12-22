@@ -1,6 +1,6 @@
 # What counts as a centre, and a ceiling for a site
 
-**22 December 2026, second version. The centre definition is in use (methodology v1.4). The ceiling is a proposal: it is not in the tool.**
+**22 December 2026, second version. The centre definition is in use (since methodology v1.4). The ceiling is a proposal: it is not in the tool. All figures are from v1.4, with fourteen variables.**
 
 The first version of this note proposed one fixed factor (predicted GFA × 1.35) as the ceiling, and a repair of the old centre rule. The fixed factor was rightly questioned as weak and unlikely to hold everywhere. This version replaces both with published methods and tests them. How much more GFA goes with being a centre is in a [separate note](centre_premium.md).
 
@@ -42,7 +42,7 @@ The first test cannot see the core, because the smooth pattern peaks there. The 
 - **Prime Locations looks for few, dominant centres** (2.3 per city in [their study of 125 cities](https://scispace.com/papers/prime-locations-dvn0eaar923j), P, December 2024 version). That is too few for a tool about new local centres. We used its threshold in our own code, not the authors' package.
 - **The settings are not decisive.** With the nearest 30% or 70% of sites instead of 50%, the sub-centre test marks 6.0–6.4% of sites and finds 57–64% of official centres. A looser core test (5% instead of 1%) marks 11% of sites and finds 79%.
 
-**What it changes on the map.** Only the Centre potential view. Raffles Place, Tokyo Station and Seoul City Hall now count as centres. A centre is ranked above another place in 85 of 100 pairs (79 before). Most of that gain comes from the city cores, which are easy to predict. **Outside the cores it is 76 of 100**, so potential for a *new* sub-centre is no more certain than before.
+**What it changed on the map.** Only the Centre potential view, which was removed in v1.5: the question is how much GFA goes with being a centre, not where one could appear. Raffles Place, Tokyo Station and Seoul City Hall now count as centres. A centre is ranked above another place in 85 of 100 pairs (79 before). Most of that gain comes from the city cores, which are easy to predict. **Outside the cores it is 76 of 100**, so potential for a *new* sub-centre is no more certain than before.
 
 ## 2. Why activity and not network centrality
 

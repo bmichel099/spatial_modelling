@@ -1,4 +1,7 @@
-"""Centre potential: how likely a location is to hold a mixed-use centre rather than mostly housing.
+"""Centres: which places are one today, and how likely each place is to be one given its conditions.
+
+Neither is shown on the map. They serve to measure how much more GFA goes with being a centre (checks/centre_premium.py), which
+a masterplan with the amenities of a centre is credited with (centre_rule.csv, docs/centre_premium.md).
 
 What counts as a centre is set by activity, not by density. Activity of a ~70 ha site = amenities + workplaces (offices,
 professional, financial and public services, hotels) per hexagon, from Overture places; they stand in for jobs, for which
@@ -12,9 +15,9 @@ there is no worldwide source. A site is a centre if its activity passes one of t
                surface of the first test peaks at the core and hides it
 Compared with other methods in checks/centre_methods.py.
 
-The likelihood uses public transport, streets, main roads, location and the density of the surroundings. It leaves out
-amenities and the density of the site itself, because those are what a centre brings. It is an association: stations are
-often built where centres already are.
+The likelihood compares like with like, so it uses every condition that may matter for a centre, also those left out of the
+density model (TESTED in model_table.py): public transport, streets, main roads, location and the density of the surroundings. It
+leaves out amenities and the density of the site itself, because those are what a centre brings.
 
 Outputs: data/out/centres.parquet, data/out/centres_summary.json      Run (after model.py): python3 centres.py
 """
@@ -33,8 +36,8 @@ from config import DATA
 
 WORKPLACES = {"professional_service", "financial_service", "corporate_or_business_office", "real_estate_service", "media_service",
               "design_service", "technical_service", "legal_service", "government_office", "hotel"}
-INPUTS = [k for k in m.INPUTS if k not in ("amen", "dif_amen")]
-CLASSES, LIMITS = ["low", "some", "strong"], [.06, .2]          # chance of a centre; about .09 on average
+CONDITIONS = [*m.SITE_DRIVERS, *m.TESTED]
+INPUTS = CONDITIONS + ["ctx"] + [f"dif_{k}" for k in CONDITIONS]
 CLOSED = ["permanently_closed", "temporarily_closed"]
 
 
@@ -120,12 +123,10 @@ def rank_quality(centre, chance, city):
 if __name__ == "__main__":
     s = find_centres()
     s["chance"], s["chance_new_city"] = likelihood(s.centre, m.area_folds()), likelihood(s.centre, m.city)
-    s["cls"] = np.digitize(s.chance, LIMITS)
     q = s[s.n >= 5]
     summary = {"sites": len(q), "share_centres": float(q.centre.mean()), "auc": rank_quality(q.centre, q.chance, q.city),
                "auc_new_city": rank_quality(q.centre, q.chance_new_city, q.city),
-               "auc_outside_core": rank_quality(q.centre[~q.core], q.chance[~q.core], q.city[~q.core]),
-               "classes": {c: {"share_of_sites": float((q.cls == i).mean()), "are_centres": float(q.centre[q.cls == i].mean())} for i, c in enumerate(CLASSES)}}
+               "auc_outside_core": rank_quality(q.centre[~q.core], q.chance[~q.core], q.city[~q.core])}
     s.reset_index().to_parquet(m.OUT / "centres.parquet")
     (m.OUT / "centres_summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))

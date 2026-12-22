@@ -4,7 +4,8 @@ cells  every hexagon of the study areas: observed GFA, building coverage and, if
 built  hexagons the model is trained and judged on: coverage above 5%, less than half water or park, not cut by the
        edge of the study area; with every driver except amenities (added in model.py, because they are relative)
 
-Drivers are listed in SITE_DRIVERS. Two rules keep them comparable between cities:
+Drivers are listed in SITE_DRIVERS: one per idea, and only those that matter (checks/variables.py, docs/variables_v15.md). TESTED
+are the ones they replaced, kept in the table so that the checks can be repeated. Two rules keep them comparable between cities:
 - jobs within reach and distance to the centre are measured relative to the city, because their absolute values mostly tell
   cities apart instead of places within a city;
 - distances to stations and main roads stop at 5 km ("none nearby").
@@ -17,23 +18,25 @@ from config import DATA, SAT_SETS
 # folder with the results of each city set; the four Dutch cities share one
 FOLDERS = {"nl": DATA / "out"} | {k: DATA / f"out_{k}" for k in SAT_SETS}
 
-# column: (label, group). The order matters only for exact reproducibility.
+# column: (label, group)
 SITE_DRIVERS = {
     "d_rail_m": ("distance to train station", "Public transport"),
     "d_metro_m": ("distance to metro", "Public transport"),
     "d_tram_m": ("distance to tram stop", "Public transport"),
     "stops_800": ("stops within 800 m", "Public transport"),
-    "integ_800": ("local street integration", "Street layout"),
     "node_density_800": ("junction density", "Street layout"),
-    "d_water_km": ("distance to water", "Location"),
-    "d_park_km": ("distance to park", "Location"),
-    "main_road_800": ("main roads within 800 m", "Main roads"),
     "d_main_road_m": ("distance to main road", "Main roads"),
-    "rel_cma_car": ("jobs reachable by car", "Location"),
-    "rel_d_centre": ("distance to centre", "Location"),
+}
+TESTED = {
+    "integ_800": "local street integration",
+    "main_road_800": "main roads within 800 m",
+    "rel_cma_car": "jobs reachable by car",
+    "rel_d_centre": "distance to centre",
+    "d_water_km": "distance to water",
+    "d_park_km": "distance to park",
 }
 RELATIVE = {"rel_cma_car": "log_cma_car", "rel_d_centre": "d_centre_km"}
-RAW_DRIVERS = [RELATIVE.get(k, k) for k in SITE_DRIVERS]
+RAW_DRIVERS = [RELATIVE.get(k, k) for k in [*SITE_DRIVERS, *TESTED]]
 STATION_CAP_M = 5000
 RINGS = (2, 3, 4)                       # surroundings: built hexagons 2-4 rings away, about 0.6-1.4 km
 

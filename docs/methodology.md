@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 1.4 – draft for agreement (22 December 2026)**
+**Version 1.5 – draft for agreement (22 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 1.5 | Drivers cut from 14 to 8 so that each is meaningful and none repeats another (section 5) ([write-up](variables_v15.md)); a masterplan that works as a centre gets its city's centre premium (section 9, agreed) ([write-up](centre_premium.md)); the Centre potential view is removed from the map |
 | 1.4 | Centres defined with two published statistical tests instead of fixed cut-offs, checked against official Dutch floor area (section 6); the proposed ceiling for a site now depends on the city and the place instead of one factor (section 9, not yet agreed); GFA predictions unchanged ([write-up](ceiling_and_centres.md)) |
 | 1.3 | Stations that are planned, unfinished or closed no longer count (section 5); station density and rail-network centrality tested as drivers; regression, trees, random forest and neural networks compared on the same inputs (section 8) ([write-up](algorithms_and_stations_v13.md)) |
 | 1.2 | São Paulo and Nairobi added (eighteen cities) after a blind test and checks against independent measurements; lever effects limited to what published studies support (section 9, [evidence](lever_evidence_v12.md)); 4 m per floor for workplaces and for Google heights (section 7.4); third literature round ([review](literature_review_v12.md)) ([write-up](cities_v12.md)) |
@@ -50,7 +51,6 @@ It has two streams:
   - Why not resolution 8 (≈74 ha)? It is more accurate (0.45–0.49 / 0.34–0.37) but too coarse to show where density goes within a masterplan. Site totals for large sites reach similar accuracy anyway, because they add up many resolution-9 cells.
 - **Output per hexagon:** observed GFA, predicted GFA and the difference, in m² per hectare of land including streets and open space (10,000 m² per hectare = floor area ratio 1). Building data are collected at finer resolution and summed to resolution 9.
 - **Main land use per hexagon** (kept in the data for project testing, not shown on the map since v0.9): residential / office / mixed-use, from the share of floor area in each use (threshold to be agreed, for example 75% for a single use). Industrial and logistics is a fourth class used in training only, so that low-rise sheds on city edges do not distort the office signal. Hotels count as mixed-use for now.
-- **Centre potential per ~70 ha site:** mostly housing / some potential / strong potential for a mixed-use centre (section 6).
 - **Study area per city:** the [GHSL urban centre](https://human-settlement.emergency.copernicus.eu/ghs_smod2023.php) (degree-of-urbanisation class 30, 2020) that contains the city centre. For the largest metropolises (Tokyo, New York) it is clipped to 25 km from the centre to keep the street-network computation feasible, so their outer edges are not covered.
 - **Site level:** total GFA (sum of hexagon FSI × hexagon area within the site), with the typical error measured for sites of that size as if they were empty (surroundings taken from outside the site only).
 
@@ -67,7 +67,7 @@ This mirrors standard practice in urban economics, where density and rent gradie
 ### 4.2 One prediction in two steps (v0.9)
 
 - **Baseline:** the GFA per hectare that goes with the density of the surroundings (0.6–1.4 km away).
-- **Uplift:** what the site's own public transport, street layout, main roads, amenities and location add or take away, each measured as its own value and as the difference from the surroundings. Distances to stations and main roads stop at 5 km.
+- **Uplift:** what the site's own public transport, street layout, main roads and amenities add or take away, each measured as its own value and as the difference from the surroundings. Distances to stations and main roads stop at 5 km.
 - **Predicted GFA = baseline + uplift parts.** The parts add up exactly, so the map can show how each prediction builds up.
 - **Difference = observed − predicted GFA.** It replaces the typical / achievable range and the under-provision flag used until v0.8.
 
@@ -79,16 +79,18 @@ This mirrors standard practice in urban economics, where density and rent gradie
 
 ## 5. Drivers
 
-Only drivers that can be computed for any city from worldwide open data are used: Overture Maps (streets, stops, amenities, water, parks) and GHSL (jobs proxy). There are **14 since v1.1**, down from 18. Public-transport timetables are not used: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
+**The principle.** The tool looks for the variables that determine density, measures how much each one goes with it, and uses that to predict the GFA a masterplan could reach. So every variable has to matter, and no two should say the same thing. From v1.5 the list is the shortest one that predicts as well as the full list, within its statistical noise (one-standard-error rule, from [Breiman et al. 1984](https://doi.org/10.1201/9781315139470)). One exception: distance to a train station stays, because it matters where amenities are not known. Tests, sizes and overlaps: [write-up](variables_v15.md).
 
-| Group | Variables (14) | Influenced by |
+Only drivers that can be computed for any city from worldwide open data are used, all from Overture Maps (streets, stops, amenities). There are **8 since v1.5**, down from 14. Public-transport timetables are not used: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
+
+| Group | Variables (8) | Influenced by |
 |---|---|---|
-| Surroundings | Density of the surrounding area: mean log FSI of built hexagons 0.6–1.4 km away | Fixed (existing city) |
-| Public transport | Walking distance to the nearest train, metro and tram stop (capped at 5 km: "none nearby"); number of stops within 800 m | Public investment |
-| Street layout | Local integration (angular, 800 m); junction density (800 m) | **Masterplan** |
-| Main roads | Length of trunk, primary and secondary roads per km² within 800 m; distance to the nearest one (capped at 5 km) | **Masterplan** / public investment |
+| Surroundings | Density of the surrounding area: mean log FSI of built hexagons 0.6–1.4 km away. Not a cause of density: it stands in for what cannot be measured everywhere, such as rules, land value and history | Fixed (existing city) |
+| Public transport | Walking distance to the nearest train, metro and tram stop (capped at 5 km: "none nearby"); number of stops within 800 m, mostly bus | Public investment |
+| Street layout | Junction density (800 m) | **Masterplan** |
+| Main roads | Distance to the nearest trunk, primary or secondary road (capped at 5 km) | **Masterplan** / public investment |
 | Amenities | Shops, food and drink, daily services, health, education and leisure per hectare (offices and hotels not counted) over the ~70 ha around the hexagon, relative to the city average | **Masterplan** (also partly an outcome of density) |
-| Location | Jobs reachable by car, relative to the city's median (≈7% less weight per minute, as in the [IGC Cities Spatial Model](https://cran.r-project.org/web/packages/IGC.CSM/index.html) defaults; jobs proxy = GHSL non-residential volume; destinations within 2.5 km excluded); straight-line distance to the city centre (÷ city radius); distance to large water and large parks | Fixed / public investment (roads) |
+| Dropped in v1.5 | Street integration (repeats junction density); main-road length within 800 m (repeats distance to a main road); jobs reachable by car, distance to the centre, to water and to parks (no change in accuracy once the surroundings are known) | – |
 | Dropped in v1.1 | Residents reachable by car, car time to the centre, city-scale street choice (4.8 km), distance to motorways: they repeated the others and added no accuracy ([write-up](model_review_v11.md), section 4) | – |
 | Excluded | Population density, night lights, existing building form, land prices | – (outcomes, not drivers) |
 
@@ -107,24 +109,24 @@ Effects differ by type in the literature:
 - effects vary with rail type and with how long a line has been open ([Mohammad et al. 2013](https://ideas.repec.org/a/eee/transa/v50y2013icp158-170.html));
 - Seoul's median-lane BRT led owners to replace houses with apartments, with land-price premiums up to 10% within 300 m for homes and over 25% within 150 m for non-residential uses ([Cervero & Kang 2011](https://ideas.repec.org/a/eee/trapol/v18y2011i1p102-116.html)).
 
-In the Dutch data, separate types add no accuracy over one "nearest station" distance (R² 0.32 / 0.26 vs 0.32 / 0.27). The fitted lever sizes still differ (rail +20%, metro and tram +14% for a stop moving from 2 km to 400 m). Types are kept because the cost is low and other cities differ. BRT is hard to identify in Overture/OpenStreetMap, so existing BRT may be under-counted.
+Separate types are kept because the user's plans name the type and the types barely overlap ([write-up](variables_v15.md)); together they are worth about as much as one "nearest station" distance. BRT is hard to identify in Overture/OpenStreetMap, so existing BRT may be under-counted.
 
 **Street layout.** Densities follow movement in the street grid ([Hillier 1996](https://discovery-pp.ucl.ac.uk/id/eprint/1403); [Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). In the Dutch data, removing the street-network measures costs 0.03–0.04 R², and moving local layout from the 25th to the 75th percentile goes with +9% expected FSI. Street grids and density were built together, so this is association, not proof of cause.
 
-**Space syntax.** Angular integration at 800 m is the measure in use. City-scale choice (NACH, designed to compare cities of different size: [Hillier, Yang & Turner 2012](https://discovery.ucl.ac.uk/id/eprint/1389938/)) was used until v1.0 and added nothing next to the other drivers. Network centrality combined with built density has been shown to explain pedestrian movement across cities ([Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). Measures are computed consistently for every city on Overture / OpenStreetMap networks (candidate tool: [cityseer](https://arxiv.org/abs/2106.15314); its angular measure to be checked against Depthmap definitions). The practice's internal space syntax models can later be used to check these values and to feed in proposed layouts. Internal data is never committed to this public repository.
+**Space syntax.** Angular integration at 800 m was in the model until v1.4. It overlaps strongly with junction density, and of the two junction density predicts better, so integration left in v1.5 ([write-up](variables_v15.md)). City-scale choice (NACH, designed to compare cities of different size: [Hillier, Yang & Turner 2012](https://discovery.ucl.ac.uk/id/eprint/1389938/)) was used until v1.0 and added nothing next to the other drivers. This says that integration adds nothing *on top of the other variables*, not that street centrality is unrelated to density: network centrality combined with built density has been shown to explain pedestrian movement across cities ([Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). Measures are computed consistently for every city on Overture / OpenStreetMap networks (candidate tool: [cityseer](https://arxiv.org/abs/2106.15314); its angular measure to be checked against Depthmap definitions). The practice's internal space syntax models can later be used to check these values and to feed in proposed layouts. Internal data is never committed to this public repository.
 
 ## 6. Centres and land use
 
-The practice aims to create new centres, so the tool shows how likely a centre is at a location, next to the predicted GFA.
+The practice aims to create new centres. The question is not where a centre could appear, but how much more GFA goes with being one, so that a masterplan with the conditions of a centre is credited for it (section 9).
 
 1. **What counts as a centre.** Activity of a ~70 ha site: amenities plus workplaces (offices, professional, financial and public services, hotels) from Overture places, which stand in for jobs. A site is a centre if it passes one of two published tests:
    - **Sub-centre:** significantly more activity than its part of the city would suggest. The smooth pattern of the city comes from a locally weighted regression ([McMillen 2001](https://ideas.repec.org/a/eee/juecon/v50y2001i3p448-473.html)), with the settings and the 10% significance level used for Paris by [Garcia-López, Hémet & Viladecans-Marsal](https://doi.org/10.2139/SSRN.2664538).
    - **City core:** more activity than 99% of what random shuffling of the city would give ([de Bellefon et al.](https://scispace.com/papers/delineating-urban-areas-using-building-density-87b1tgoa2a)). The first test cannot see the core, because the smooth pattern peaks there.
 
    Centres are defined by activity and not by density or network centrality, so that the definition does not contain the answer. Tests: [write-up](ceiling_and_centres.md), sections 1 and 2.
-2. **Centre potential.** The likelihood that a location holds a centre, from public transport, streets, main roads, position in the city and the density of the surroundings. The amenities and density of the site itself are left out, because those are what a centre brings. Shown in three classes: mostly housing, some potential, strong potential.
-3. **One predicted GFA.** A two-step model (first the likelihood, then a separate density for centres and other places) was tested and predicts GFA no better than the single model, because amenity density already tells the model whether a site is a centre ([write-up](model_review_v11.md), section 2). Centres hold about 30% more GFA than comparable places in the same city ([write-up](centre_premium.md)).
-4. **Limits.** The likelihood is an association: stations are often built where centres already are. It does not tell an office district from a mixed-use centre.
+2. **How much more GFA goes with it.** Centres are compared with places in the same city that have similar conditions, but are not centres: about 30% more GFA on average, from 7% in Riyadh to 52% in Sydney ([write-up](centre_premium.md)).
+3. **On the city map nothing changes.** Amenities are known there, and they already tell the model whether a place is a centre. A two-step model (first the likelihood, then a separate density for centres and other places) predicts GFA no better ([write-up](model_review_v11.md), section 2). The Centre potential view (v1.1 to v1.4) was removed in v1.5.
+4. **Limits.** The premium is an association: shops also follow buildings. It does not tell an office district from a mixed-use centre.
 
 Height and land use are linked: height responds more to land value for commercial than for residential buildings ([Ahlfeldt & McMillen, VoxEU summary](https://cepr.org/voxeu/columns/skyscrapers-and-land-values-evidence-chicago-costs-building-tall-cities)). Office-led and mixed briefs are therefore expected to depend more on accessibility levers.
 
@@ -194,17 +196,17 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 - **Observed GFA is checked too,** against a laser survey in São Paulo and a published study in Nairobi (v1.2).
 - **Fairness:** observed differences from the surroundings are regressed on predicted ones ([Mincer & Zarnowitz 1969](https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts)). A slope of 1 means that differences are neither exaggerated nor understated.
 
-**Accuracy of v1.3** (average over eighteen cities; by city in the [v1.2 write-up](cities_v12.md), section 2; removing stations that are not open changed no figure here by more than half a point)
+**Accuracy of v1.5** (average over eighteen cities; by city on the [map](../web/). With fourteen variables, v1.4 was at most 0.6 points more accurate)
 
 | Typical error / R² | 9 ha hexagon | 70 ha site | 5 km² area |
 |---|---|---|---|
-| Model | 28% / 0.49 | 17% / 0.70 | 12% / 0.79 |
-| City never seen | 29% / 0.48 | 17% / 0.69 | – |
+| Model | 29% / 0.47 | 17% / 0.70 | 11% / 0.79 |
+| City never seen | 29% / 0.47 | 17% / 0.69 | – |
 | Ordinary regression | – | 18% / 0.68 | – |
-| Without amenities | 30% / 0.43 | 19% / 0.64 | 14% / 0.72 |
+| Without amenities | 31% / 0.41 | 19% / 0.63 | 14% / 0.71 |
 | Copying the surroundings | 31% / 0.34 | 20% / 0.58 | 15% / 0.66 |
 
-**Other algorithms and inputs (v1.3).** With the same inputs, regression, random forest, neural network and larger trees all land within one point of the model (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%, but would under-predict places that act as a centre in low-density surroundings, so it stays out ([tests](transformative_masterplans.md)); station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
+**Other algorithms and inputs (tested in v1.3, with fourteen variables).** With the same inputs, regression, random forest, neural network and larger trees all land within one point of the model (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%, but would under-predict places that act as a centre in low-density surroundings, so it stays out ([tests](transformative_masterplans.md)); station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
 
 **At the edge of the city** the typical error of a 70 ha site is 17%, the same as near the centre ([write-up](cities_v12.md), section 2). Sites beyond the last buildings have not been tested.
 
@@ -221,30 +223,32 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 4. Stations: points with a type (train / metro / tram-light rail-BRT / bus) – optional.
 5. Amenities: one total number per hectare (shops, food and drink, services, health, education and leisure together; no offices or hotels) – optional (v0.9).
 
-Stations and amenities are entered together: in existing cities most of what goes with a station runs through the shops and services around it, so a station without amenities shows almost no uplift ([v0.9 write-up](amenities_and_split_v09.md), section 4).
-
 Without a road layout, the site is given a street network typical of the city's built-up areas, so that an empty greenfield site is not treated as unbuildable.
 
-**Process:** replace the streets inside the site with the proposed layout, join it to the existing network, add proposed stations, recompute the drivers for the site and a 3–5 km buffer, and predict. Recomputing street measures needs Python (cityseer) on a small server; it cannot run in a static web page.
+**Process:** replace the streets inside the site with the proposed layout, join it to the existing network, add proposed stations, recompute the drivers for the site, and predict. Only junctions, stops and walking distances are needed; street integration, which needs an angular analysis of the whole network, is not (v1.5).
+
+**One prediction for a masterplan (agreed, v1.5).**
+
+1. The tool predicts the site's GFA as an ordinary place, from its surroundings and the proposed stations, stops, junctions and main roads. Amenities are left out of this step.
+2. If the plan's amenities per hectare reach the level of the city's sub-centres, the plan has a centre: the ~70 ha around it get the city's centre premium. Amenities have no other effect.
+3. The result is one predicted GFA, compared with the brief.
+
+The amenity level and the premium of every city are in `pipeline/centre_rule.csv`. The rule is not ready for Riyadh, Dubai and Nairobi, where too few shops are mapped to compare a plan with ([tests](centre_premium.md), section 5). It is an average of places that work as centres today, not a promise: shops also follow buildings, so it sits at the top of the plausible range.
 
 **Limits on lever effects (v1.2).** The model learns from cities as they stand, so its lever effects are associations. Each effect is therefore kept within what published before-and-after studies support ([evidence and sources](lever_evidence_v12.md); values in `pipeline/lever_limits.csv`):
 
 | Lever | Smallest | Largest |
 |---|---|---|
 | A station within 400 m (train, metro or tram) | 0 | +10% |
-| Street layout, from poorly to well connected | 0 | +10% |
+| Street layout, from few to many junctions | 0 | +10% |
 | Main roads, from few to many | −5% | +5% |
-| Amenities per hectare, doubled | 0 | +5% |
-| A station's effect on the chance of a centre | 0 | +10 points |
-
-**Proposed, not yet agreed:** a masterplan whose amenities per hectare reach the level of the city's sub-centres gets the city's centre premium (+8% to +50%) on the ~70 ha around the centre, and amenities have no other effect ([tests and rule](centre_premium.md), section 5).
 
 The limits in the table suit one change at a time. **Proposed, not yet agreed:** one ceiling per site, compared with the brief: the density that one in ten comparable places passes, from a quantile regression calibrated on the city itself ([tests and recommendation](ceiling_and_centres.md), sections 3 to 5). It would replace these limits for a site, and the earlier idea of two predictions.
 
 **Outputs:**
 - predicted GFA in the current context (baseline) and under the proposal, with the part added by each lever;
 - the brief's GFA, and the difference from the prediction;
-- centre potential under the current and the proposed conditions;
+- whether the plan has the amenities of a centre, and what that adds;
 - distribution of density within the site;
 - a flag where the site lies outside what the model has learned.
 
