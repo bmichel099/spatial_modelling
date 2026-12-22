@@ -7,10 +7,11 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 ## Documents
 
 **Start here**
-- [Methodology v1.6](docs/methodology.md) – what the tool does and why
-- [One regression](docs/regression_v16.md) – the latest version: the equation, what each variable goes with, what was gained and lost, and what research says about regression or machine learning
+- [Methodology v1.7](docs/methodology.md) – what the tool does and why
+- [One regression](docs/regression_v16.md) – the equation in use, what each variable goes with, what was gained and lost, and what research says about regression or machine learning
+- [Could the model do without the surroundings and the amenities?](docs/causes_only.md) – tests of a model built on causes only: access, centrality, geography
 - [Dense places, and multipliers by city](docs/dense_places_and_cities.md) – tests: dense places are not predicted too low in general, but towers are under-recorded in some cities; what city-specific multipliers would add
-- [Access to jobs, prices and building heights](docs/access_prices_heights.md) – tests: access, travel times and prices add nothing once the surroundings are known; a finer height map does improve observed GFA
+- [Access to jobs, prices and building heights](docs/access_prices_heights.md) – tests: access, travel times and prices add nothing once the surroundings are known; a finer height map improves observed GFA (in use since v1.7)
 - [Which variables matter](docs/variables_v15.md) – v1.5: eight variables instead of fourteen, how much each one goes with density, and whether they overlap
 - [What counts as a centre, and a ceiling for a site](docs/ceiling_and_centres.md) – the centre definition in use and how it was tested; a ceiling that depends on the city and the place (proposal).
 - [How much more GFA comes with being a centre](docs/centre_premium.md) – the premium of a centre by city, and the rule that gives it to a masterplan (agreed).

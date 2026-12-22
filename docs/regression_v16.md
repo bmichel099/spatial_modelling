@@ -1,6 +1,6 @@
 # One regression for the map and for masterplans
 
-**22 December 2026, methodology v1.6. In use. Eighteen cities, 125,653 built hexagons.**
+**22 December 2026, methodology v1.6, still in use. Eighteen cities, 125,653 built hexagons. The table in section 1 was measured again for v1.7, after the [observed GFA was improved](access_prices_heights.md) (section 4 there): the effects hardly moved, and the typical error of a 70 ha site fell to 17.5% on the map and 18.1% for a masterplan with the centre rule. Sections 2 to 4 give the v1.6 figures.**
 
 Until v1.5 the tool combined a regression on the surroundings with a machine-learning model (gradient-boosted decision trees). It is now one ordinary regression: every variable has one effect, the same in every city. The variables, the data and the centre rule have not changed.
 
@@ -16,19 +16,19 @@ Until v1.5 the tool combined a regression on the surroundings with a machine-lea
 
 ## 1. The equation
 
-> GFA per hectare = level of the city × (GFA per hectare of the surroundings)^0.96 × one multiplier per variable
+> GFA per hectare = level of the city × (GFA per hectare of the surroundings)^0.95 × one multiplier per variable
 
-Every variable is the difference between the site and its surroundings (0.6–1.4 km away). A site that is like its surroundings gets their density, at the level usual in its city. (On the city map the power is 0.90 instead of 0.96.)
+Every variable is the difference between the site and its surroundings (0.6–1.4 km away). A site that is like its surroundings gets their density, at the level usual in its city. (On the city map the power is 0.90 instead of 0.95.)
 
 | Variable | Change | Masterplan | 95% range | Cities with the same direction | City map |
 |---|---|---|---|---|---|
 | Surroundings | 10% denser | × 1.10 | 1.09 – 1.10 | 18 of 18 | × 1.09 |
 | Metro station | At 400 m, none before | × 1.12 | 1.10 – 1.14 | 17 of 17 | × 1.06 |
-| Tram or light-rail stop | At 400 m, none before | × 1.12 | 1.07 – 1.16 | 10 of 14 | × 1.10 |
-| Train station | At 400 m, none before | × 1.09 | 1.07 – 1.10 | 13 of 18 | × 1.02 |
+| Tram or light-rail stop | At 400 m, none before | × 1.12 | 1.07 – 1.16 | 9 of 14 | × 1.10 |
+| Train station | At 400 m, none before | × 1.09 | 1.07 – 1.11 | 14 of 18 | × 1.02 |
 | Stops within 800 m (mostly bus) | 8 instead of 4 | × 1.11 | 1.10 – 1.12 | 18 of 18 | × 1.06 |
 | Junctions | 50% more than around | × 1.04 | 1.03 – 1.05 | 15 of 18 | × 1.01 |
-| Main road | At 100 m instead of 500 m | × 0.96 | 0.95 – 0.97 | 14 of 18 | × 0.91 |
+| Main road | At 100 m instead of 500 m | × 0.96 | 0.95 – 0.97 | 14 of 18 | × 0.92 |
 | Is a centre | Yes instead of no | × 1.25 on average; the city's own premium is used | 1.23 – 1.28 | 18 of 18 | – |
 | Amenities per hectare | Twice as many | – | | | × 1.17 |
 
@@ -38,7 +38,7 @@ Every variable is the difference between the site and its surroundings (0.6–1.
 
 **Why stations count for less on the map:** shops often come with a station. Once shops are counted, less is left for the station itself.
 
-*Invented example, Kuala Lumpur.* A site would hold 500,000 m² as it stands. The plan adds a metro station at 400 m (× 1.10, the most that published studies support), 50% more junctions than around (× 1.04) and the amenities of a centre (× 1.30, the premium of Kuala Lumpur): 500,000 × 1.48 = about 740,000 m².
+*Invented example, Kuala Lumpur.* A site would hold 500,000 m² as it stands. The plan adds a metro station at 400 m (× 1.10, the most that published studies support), 50% more junctions than around (× 1.04) and the amenities of a centre (× 1.29, the premium of Kuala Lumpur): 500,000 × 1.48 = about 740,000 m².
 
 All coefficients, with standard errors: [`pipeline/coefficients.csv`](../pipeline/coefficients.csv).
 

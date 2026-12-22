@@ -18,7 +18,8 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `dense_places.py` | Are dense places predicted too low, and do drivers count for more there? (Not in general; where towers have no recorded floors, probably yes) |
 | `city_multipliers.py` | How much do multipliers differ between cities, and would city-specific ones predict better? (They differ; the gain is small) |
 | `job_access.py` | Do jobs within reach by car or rail, rush-hour travel times, home prices or rents improve the regression? (No, once the surroundings are known) |
-| `height_map.py` | Does an open 10 m height map improve the estimated floors? (Yes, most where few floors are recorded) |
+| `height_map_test.py` | Does an open 10 m height map improve the estimated floors? (Yes, in use since v1.7) |
+| `causes.py` | Could the model do without the density of the surroundings and the amenities, and use only causes: access, centrality, geography? (Not yet: it gets about half-way) |
 | `transformation.py` | Does the model copy its surroundings? Places that act as a centre in low-density surroundings, neighbourhoods built since 2000, and what a site gets with the conditions of a centre |
 | `ceiling.py` | One ceiling per site from a fixed factor: first test. Its part `fit` prepares the predictions for the next check |
 | `ceiling_methods.py` | What should replace the fixed factor: city factor, quantile regression, trees, conformal calibration, stochastic frontier? |

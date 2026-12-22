@@ -2,7 +2,7 @@
 
 new_city  each city predicted by a model that learned from the other cities only
 google    cities with Google heights, each predicted from the others, against Google height / 4 m; and metres per counted floor
-gaps      the city's own recorded floors help, but whole ~5 km2 areas are hidden and predicted
+gaps      the city's own recorded floors help, but whole ~5 km2 areas are hidden and predicted; without and with one factor per city
 dutch     the Dutch cities treated like any other city (OpenStreetMap floors only), against official floor area
 
 Compared with today's alternative, GHSL height / 3 m. Tests use buildings with known floors in well-covered hexagons.
@@ -17,15 +17,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import DATA
-from s10_floor_model import FLOOR_M, INPUTS, NAMES, ONE_FLOOR, ORDER, OUTLINE, SATELLITE, covered, draw, google_floors, fit, floors, load, raw, usable, well_covered
+from s10_floor_model import FLOOR_M, INPUTS, NAMES, ONE_FLOOR, ORDER, OUTLINE, covered, draw, google_floors, fit, floors, load, raw, area_fold, usable, well_covered
 
 FILE = DATA / "out" / "floor_model_test.csv"
 MOST_TESTED, FEWEST = 150_000, 4_000
-
-
-def area_fold(r7, k=5):
-    cells, i = np.unique(r7, return_inverse=True)
-    return np.random.default_rng(7).integers(0, k, len(cells))[i]
 
 
 def samples():
@@ -65,7 +60,7 @@ def new_city(test, train):
     rows = [score(f, ghsl(f), "GHSL", s) for s, f in test.items()]
     for s, f in test.items():
         others = train[train.set != s]
-        for how, inputs in (("new city, outlines", OUTLINE), ("new city, + satellite", OUTLINE + SATELLITE)):
+        for how, inputs in (("new city, outlines", OUTLINE), ("new city, + satellite heights", INPUTS)):
             rows.append(score(f, floors(fit(others, inputs), f, inputs), how, s))
     return rows
 
@@ -85,18 +80,19 @@ def google(test, train):
 
 
 def gaps(test, train):
+    p = {s: np.zeros(len(f)) for s, f in test.items()}
+    for k in range(5):
+        model = fit(train[train.fold != k])
+        for s, f in test.items():
+            hidden = (f.fold == k).to_numpy()
+            p[s][hidden] = floors(model, f[hidden])
     rows = []
-    with_google = train.set.map({s: covered(s) for s in ORDER})
-    google_cities = [s for s in test if covered(s)]
-    for how, inputs, learn, cities in (("own floors, + satellite", OUTLINE + SATELLITE, train, list(test)), ("own floors, + Google", INPUTS, train, list(test)),
-                                       ("own floors, + Google, Google cities only", INPUTS, train[with_google], google_cities)):
-        p = {s: np.zeros(len(test[s])) for s in cities}
-        for k in range(5):
-            model = fit(learn[learn.fold != k], inputs)
-            for s, f in ((s, test[s]) for s in cities):
-                hidden = (f.fold == k).to_numpy()
-                p[s][hidden] = floors(model, f[hidden], inputs)
-        rows += [score(test[s], p[s], how, s) for s in cities]
+    for s, f in test.items():
+        a, scaled = f.A.to_numpy(), p[s].copy()
+        for k in range(5):                                  # the factor of the city, from the areas that are not hidden
+            hidden = (f.fold == k).to_numpy()
+            scaled[hidden] *= (a * f.known)[~hidden].sum() / (a * p[s])[~hidden].sum()
+        rows += [score(f, p[s], "own floors", s), score(f, scaled, "own floors, one factor per city", s)]
     return rows
 
 
@@ -105,7 +101,7 @@ def dutch(test, train):
     counts = pd.read_parquet(raw("nl") / "buildings_full.parquet", columns=["num_floors", "height"])
     osm = counts.num_floors.where(counts.num_floors.between(1, 170))
     f, osm, height = f[f.inside], osm[f.inside], counts.height.fillna(0)[f.inside]
-    others, inputs = train[train.set != "nl"], OUTLINE + SATELLITE
+    others, inputs = train[train.set != "nl"], INPUTS
     own = f.assign(known=osm.astype(float))[well_covered(f, osm.notna()) & osm.notna()]
     official = pd.read_parquet(DATA / "out" / "hex_truth.parquet", columns=["h3", "gfa", "foot", "cell_area_m2"])
     for how, p in (("GHSL", ghsl(f)), ("model, new city", floors(fit(others, inputs), f, inputs)),

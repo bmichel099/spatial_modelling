@@ -116,7 +116,8 @@ class Sites:
     """Predictions for empty ~70 ha sites that the regression has not seen, and their errors, on the given hexagons."""
 
     def __init__(self, m, x, rows=None):
-        self.m, self.x = m, x                          # x: view -> table of variables
+        level = x[0].groupby(m.city).transform("mean")  # so that every fold puts a city at the same level
+        self.m, self.x = m, {v: t - level for v, t in x.items()}       # x: view -> table of variables
         self.rows = np.ones(len(m.b), bool) if rows is None else rows
         self.site = m.b.groupby(["city", "r8"]).ngroup().to_numpy()
         self.folds = {"areas": m.area_folds(), "new city": m.city}
@@ -257,16 +258,16 @@ def prices(what):
         add(x, near, k, np.log(v[k]))
     for k in ("price", "Rent"):
         add(x, near, k, v[k])
+    own = [f"own {k}" for k in m.SITE]
+    for view in x:
+        for k in m.SITE:
+            x[view][f"own {k}"] = m.FORM[k](b[m.SITE[k]])
     rows = v[need].notna().all(axis=1).to_numpy()
     rows = rows & (pd.Series(rows).groupby(m.city).transform("sum").to_numpy() >= 200)
     s, out = Sites(m, x, rows), {}
     print(f"{what}: {rows.sum()} hexagons in {len(np.unique(m.city[rows]))} cities; correlation with density", {k: round(float(np.corrcoef(m.within(x[0][k], rows), m.within(m.y, rows))[0, 1]), 2) for k in need})
     for version, base in {"masterplan": m.MASTERPLAN, "map": m.MAP}.items():
         out[version] = s.compare({f"{version}: the tool": base} | {f"+ {k} ({how})": base + [k + tail] for k in need for how, tail in {"own value": "", "difference": ", difference"}.items()}, base)
-    own = [f"own {k}" for k in m.SITE]
-    for view in x:
-        for k in m.SITE:
-            x[view][f"own {k}"] = m.FORM[k](b[m.SITE[k]])
     out["without surroundings"] = s.compare({"site variables, without surroundings": own} | {f"+ {k}": own + [k] for k in need}, own)
     (m.OUT / f"prices_and_times_{what.replace(' ', '_')}.json").write_text(json.dumps(out, indent=1))
 

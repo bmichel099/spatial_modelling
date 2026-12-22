@@ -151,6 +151,15 @@ Read since this review, from PDFs supplied:
 
 - Karmarkar et al. 2024 (India), Grimaldi et al. 2024 (São Paulo), Garcia-López et al. 2016 (Paris) and the 2020 draft of Baum-Snow and Han: see [transformative masterplans](transformative_masterplans.md), section 4.
 - Owens, Rossi-Hansberg and Sarte 2017 (Detroit), Yang 2026 (Shanghai) and the 2023 draft of Tsivanidis (Bogotá): see [one ceiling, and what counts as a centre](ceiling_and_centres.md), section 4.
+- Tsai 2014 (Taipei), Chen, Hasan, Jiang and Parkhomenko 2023 with its appendix (Bengaluru) and Claassens et al. 2026 (Amsterdam): see [a model built on causes only](causes_only.md), section 5.
+
+Still wanted, most useful first:
+
+1. [Chen et al. 2025](https://doi.org/10.1016/j.habitatint.2025.103617), the paper behind the 10 m height map: it should say which buildings the map learned from.
+2. [Belmiro et al. 2023](https://scispace.com/papers/understanding-the-land-use-intensity-of-residential-35xwk13qnf) (Recife): the closest model to ours, with planning rules among its variables.
+3. [Brueckner et al. 2017](https://scispace.com/papers/measuring-the-stringency-of-land-use-regulation-the-case-of-3lxpwd2fik): how to measure how far floor-area limits hold density down.
+4. [Moon 2019](https://scispace.com/papers/the-effect-of-far-floor-area-ratio-regulations-on-land-4y17bg6aa6): floor-area limits in New York.
+5. [Krause and Seidel](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp): land scarcity and density inside cities.
 
 Not available to us in full, so used from their abstracts only: [Loumeau 2024](https://scispace.com/papers/accommodating-the-rise-in-urbanisation-are-new-towns-a-good-36uqf1qu2l) on new towns, and the [published version of Baum-Snow and Han](https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/728110).
 

@@ -1,6 +1,6 @@
 # Are dense places predicted too low, and should every city have its own multipliers?
 
-**22 December 2026. Tests only: the model (v1.6) and the map have not changed.** All figures: empty sites of ~70 ha in areas the model has not seen.
+**22 December 2026. Tests on v1.6; none of them changed the model. Repeated on the data of v1.7: the same conclusions, see the note in section 3.** All figures: empty sites of ~70 ha in areas the model has not seen.
 
 **How the sources were read.** A = abstract only. Points marked *(our reading)* are ours.
 
@@ -77,7 +77,7 @@ The tenth of sites expected to be densest, masterplan version, by how their floo
 - **In Dubai, Manila and Tokyo the two halves disagree.** The likely reason: estimated floors miss part of the towers, so observed GFA is too low there. The model learns from it.
 - **Part of the gap is selection:** mappers record the floors of towers first, so sites with recorded floors are the denser ones.
 - **It also flattens a driver.** A centre goes with 29% more GFA where floors are recorded and 22% where they are estimated (ten cities; larger than chance). Stations show no clear difference.
-- **What would help:** the [10 m height map](access_prices_heights.md), section 4. In Dubai it raises the share of tower floor area that is captured from 49% to 61%.
+- **The [10 m height map](access_prices_heights.md), in use since v1.7, does not close this gap.** The same table on the new data: Dubai 0.80 / 1.17, Manila 0.77 / 1.23, Tokyo 0.80 / 1.12. The map improves estimated floors on average, but towers are still smoothed out, and part of the gap is the selection above. What would help is local data: official floor counts or a 3D model of the city.
 
 ## 4. Typical or average density?
 
@@ -96,7 +96,7 @@ It gives stations slightly more, junctions nothing, and about the same accuracy.
 
 ## 5. One multiplier for all cities
 
-**What already differs by city:** the level (each city's total is matched), and the premium for a centre in a masterplan (from +7% to +52%). The multipliers of stations, stops, junctions, main roads and surroundings are the same everywhere.
+**What already differs by city:** the level (each city's total is matched), and the premium for a centre in a masterplan (from +6% to +52%). The multipliers of stations, stops, junctions, main roads and surroundings are the same everywhere.
 
 **Why it was built like this:** simplicity, no special treatment of single cities, and a tool that also works where few data exist. A city that is not in the data has no multipliers of its own.
 

@@ -13,7 +13,7 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | 6 | `s06_car_access.py` | Jobs reachable by car (for the checks only since v1.5) | `access_hex.parquet` |
 | 7 | `s07_amenities.py` | Amenities per hexagon | `amenities_r9.parquet` |
 | 8 | `s08_buildings.py` | All building outlines | `buildings_full.parquet` |
-| 9 | `google_heights.py`, `s09_floor_inputs.py` | Inputs of the floor-count model: outline, neighbours, satellite heights | `floor_features.parquet` |
+| 9 | `google_heights.py`, `s09_floor_inputs.py`, `height_map.py` | Inputs of the floor-count model: outline, neighbours, satellite heights (GHSL; Google where available; an open 10 m map since v1.7, which needs `bsdtar`: `apt-get install libarchive-tools`) | `floor_features.parquet`, `height_map.parquet` |
 | 10 | `s10_floor_model.py` | Floors of every building: recorded, else estimated (all cities at once) | `storeys.parquet` |
 | 11 | `s11_observed_gfa.py` | Observed GFA per hexagon | `hex_truth.parquet` |
 | | `nl_download.py`, `nl_observed_gfa.py` | The same for the Dutch cities, from official data | `hex_truth.parquet` |
