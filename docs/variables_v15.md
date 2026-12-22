@@ -1,6 +1,6 @@
 # Which variables matter, by how much, and do they overlap?
 
-**22 December 2026, methodology v1.5. Eighteen cities, 125,653 built hexagons. The shorter list is in use. Section 5 is a proposal.**
+**22 December 2026, methodology v1.5. Eighteen cities, 125,653 built hexagons. The shorter list is in use. The proposal in section 5 was adopted in v1.6 ([write-up](regression_v16.md)).**
 
 The principle of the tool: find the variables of a regression that determine density, measure how much each one goes with it, and use that to predict what a masterplan could reach. So every variable has to matter, and no two should say the same thing. This note checks the model against that.
 
@@ -12,7 +12,7 @@ The principle of the tool: find the variables of a regression that determine den
 2. **Six were dropped because they repeated others or changed nothing:** street integration, main-road length, jobs reachable by car, and distance to the centre, to water and to parks.
 3. **No serious overlap is left.** The most overlapping variable went from a score of 6.0 to 2.2 (above 5 is usually called a problem).
 4. **The surroundings and the amenities carry most of the prediction.** Stops, metro and junctions follow. Main roads work the other way: land next to one is less built.
-5. **For a masterplan, one ordinary regression predicts as well as the more complex model in use** (18.2% against 18.1%), and gives one clear effect per variable.
+5. **For a masterplan, one ordinary regression predicts as well as the more complex model of v1.5** (18.2% against 18.1%), and gives one clear effect per variable.
 
 ## 1. The eight variables
 
@@ -101,7 +101,7 @@ Log density of a hexagon on the variables above, within cities. Each enters once
 | + stations, stops, junctions, main road | 19.5% | 0.62 | 19.4% / 0.62 |
 | + is a centre (for a masterplan) | 18.8% | 0.64 | 18.9% / 0.64 |
 | + number of amenities instead (for the map) | 17.8% | 0.68 | 17.8% / 0.68 |
-| *Model in use (gradient-boosted trees), with amenities* | *17.1%* | *0.70* | *17.3% / 0.69* |
+| *Model of v1.5 (gradient-boosted trees), with amenities* | *17.1%* | *0.70* | *17.3% / 0.69* |
 
 ## 5. Does everything still fit the principle?
 
@@ -114,7 +114,7 @@ Log density of a hexagon on the variables above, within cities. Each enters once
 | Gradient-boosted trees | Only partly | They gain 0.7 points on the map and nothing for a masterplan, and give no single effect per variable |
 | A ceiling for a site | No | It adds a second output next to the predicted GFA. Not in the tool; we suggest leaving it out |
 
-**Proposal: use the one ordinary regression for both the map and masterplans.**
+**Proposal, adopted in v1.6: use the one ordinary regression for both the map and masterplans.** The figures below are those of the proposal; the final ones are in the [v1.6 write-up](regression_v16.md).
 
 - **For a masterplan it is as good:** 18.2% typical error against 18.1% for the trees with the centre rule, measured the same way ([table](centre_premium.md), section 5).
 - **On the map it costs 0.7 points** (17.8% against 17.1% for a 70 ha site; 29.7% against 28.7% for a single hexagon).

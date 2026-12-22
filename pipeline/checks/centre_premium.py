@@ -1,5 +1,8 @@
 """How much more GFA comes with being a centre, and how should a masterplan get it?
 
+The premium and the bounds use the tree model (tree_model.py) as the flexible first step that double machine learning asks for; the
+rule and what it is compared with use the tool's regression (model.py).
+
 part "premium"   GFA of centres against comparable places that are not centres. Comparable = same city, location, density around,
                  public transport, streets and main roads. Double machine learning (Chernozhukov et al. 2018): both the
                  density and the chance of being a centre are first predicted from those conditions, on areas not used in the
@@ -129,63 +132,43 @@ def part_bounds():
 
 
 def part_accuracy():
-    t, out = table(), {}
+    import model as m
+    t, out, x = table(), {}, {k: m.terms(k) for k in (0, 8)}
     err = lambda p, i=slice(None): float((np.exp(np.log(p) - np.log(t.obs)) - 1).abs()[i].groupby(t.city[i]).median().mean())
     r2 = lambda p: float(np.mean([1 - ((np.log(t.dens[i]) - np.log(p[i] / t.area[i])) ** 2).sum() / ((np.log(t.dens[i]) - np.log(t.dens[i]).mean()) ** 2).sum() for i in t.groupby("city").groups.values()]))
-    perfect = t.model.where(~t.centre, t.obs)
-    out = {"share of sites": float(t.centre.mean()), "share of GFA": float(t.obs[t.centre].sum() / t.obs.sum()), "typical error": err(t.model), "of centres": err(t.model, t.centre), "of others": err(t.model, ~t.centre),
-           "r2": r2(t.model), "if every centre were predicted perfectly": [err(perfect), r2(perfect)],
-           "share of squared error from centres": float((np.log(t.obs / t.model)[t.centre] ** 2).sum() / (np.log(t.obs / t.model) ** 2).sum()),
-           "centres, predicted / observed GFA": float(t.model[t.centre].sum() / t.obs[t.centre].sum()), "same without amenities": float(t["no amenities"][t.centre].sum() / t.obs[t.centre].sum()),
+    site = lambda p: m.sites(p, "70 ha").set_index("site").pred.reindex(t.index)
+    ordinary = {0: x[0], 8: x[8].assign(centre=0.)}                                        # every site predicted as an ordinary place
+    p = {"map": site(m.held_out(x, m.MAP, 8)), "unaware": site(m.held_out(x, [k for k in m.MASTERPLAN if k != "centre"], 8)),
+         "one": site(m.held_out(x, m.MASTERPLAN, 8)), "ordinary": site(m.held_out(ordinary, m.MASTERPLAN, 8))}
+    perfect = p["map"].where(~t.centre, t.obs)
+    out = {"share of sites": float(t.centre.mean()), "share of GFA": float(t.obs[t.centre].sum() / t.obs.sum()), "typical error": err(p["map"]), "of centres": err(p["map"], t.centre), "of others": err(p["map"], ~t.centre),
+           "r2": r2(p["map"]), "if every centre were predicted perfectly": [err(perfect), r2(perfect)],
+           "centres, predicted / observed GFA": float(p["map"][t.centre].sum() / t.obs[t.centre].sum()), "same without amenities": float(p["unaware"][t.centre].sum() / t.obs[t.centre].sum()),
            "rank correlation of amenities with activity": float(np.mean([g.amenities.corr(g.activity, method="spearman") for _, g in t.groupby("city")]))}
-    # the rule for a masterplan: amenities are not read; a centre gets the premium, estimated on the other areas only (pooled per city)
-    base = np.log(t["no amenities"])
-    ordinary, rule = base.copy(), base.copy()
+    # the rule for a masterplan: amenities are not read; a centre gets the premium of its city, estimated on the other areas only
+    premium_of = pd.Series(0., t.index)
     for k in t.fold.unique():
         i, r = t.fold == k, by_city(t[t.fold != k], quiet=True)
-        th = np.log(1 + t.city[i].map(lambda c: r[c]["pooled"]) / 100)
-        ordinary[i] = base[i] - th * t.chance[i]
-        rule[i] = ordinary[i] + th * t.centre[i]
-    import model as m                                                                     # the same with one ordinary regression (checks/variables.py)
-    import variables
-    x = {k: variables.terms(k) for k in (0, 8)}
-    plain = m.sites(variables.cross_validated(["density of surroundings", *variables.SHORT, "centre"], x), "70 ha").set_index("site").pred.reindex(t.index)
-    for name, v in {"without knowing it is a centre": base, "premium rule": rule, "ordinary regression, centre as a variable": np.log(plain), "amenities entered (the city map)": np.log(t.model)}.items():
+        premium_of[i] = np.log(1 + t.city[i].map(lambda c: r[c]["pooled"]) / 100)
+    trees = np.log(t["no amenities"]) - premium_of * t.chance
+    for name, v in {"not knowing that it is a centre": np.log(p["unaware"]), "the rule: ordinary place + premium of its city": np.log(p["ordinary"]) + premium_of * t.centre,
+                    "one premium for all cities": np.log(p["one"]), "the rule with decision trees (v1.5)": trees + premium_of * t.centre, "amenities entered (the city map)": np.log(p["map"])}.items():
         v = np.exp(v + (np.log(t.obs) - v).groupby(t.city).transform("mean"))
+        ratio = (v / t.obs)[t.centre]
         out[name] = {"typical error": err(v), "centres": err(v, t.centre), "r2": r2(v), "centres, predicted / observed GFA": float(v[t.centre].sum() / t.obs[t.centre].sum()),
-                     "middle centre, predicted / observed": float((v / t.obs)[t.centre].median()), "cities where centres are 10% or more off": int(((v / t.obs)[t.centre].groupby(t.city[t.centre]).median() - 1).abs().ge(.1).sum())}
+                     "middle centre, predicted / observed": float(ratio.median()), "cities where centres are 10% or more off": int((ratio.groupby(t.city[t.centre]).median() - 1).abs().ge(.1).sum())}
     print(json.dumps(out, indent=1))
     return out
 
 
-def _plan(job):
-    """One area fold: predictions now, with new amenities, and what the site would get if its amenities were like its surroundings."""
-    import model as m
-    test, changes = job
-    slope, trees = m.fit(~test)
-    x, base = m.inputs(test, 8), slope * m.b.ctx8.to_numpy()[test]
-    out = {"now": base + trees.predict(x)}
-    for name, amen in changes.items():
-        new = x.copy()
-        new["amen"], new["dif_amen"] = amen[test], x.dif_amen + amen[test] - x.amen
-        out[name] = base + trees.predict(new)
-    return out
-
-
 def part_plan():
-    import multiprocessing as mp
-    from concurrent.futures import ProcessPoolExecutor
+    """The map version of the regression, given other amenities: why a plan's amenities are not simply entered."""
     import model as m
-    b, t = m.b, table()
+    b, t, w = m.b, table(), m.fit(m.terms(0), m.MAP)
     centre, around = b.r8.map(t.centre).fillna(False).to_numpy(bool), b.amen - b.dif8_amen
     typical = lambda v: v.where(centre).groupby(m.city).transform("median").to_numpy()
     changes = {"typical centre of the city": typical(b.amen), "as much above its surroundings as centres are": (around + typical(b.dif8_amen)).to_numpy(), "as its surroundings": around.to_numpy()}
-    fold = m.area_folds()
-    tests = [fold == k for k in np.unique(fold)]
-    p = pd.DataFrame(index=b.index, columns=["now", *changes], dtype=float)
-    with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex:
-        for test, r in zip(tests, ex.map(_plan, [(i, changes) for i in tests])):
-            p.loc[test] = pd.DataFrame(r).to_numpy()
+    p = pd.DataFrame({"now": 0.} | {k: w["amenities"] * (v - b.amen) for k, v in changes.items()}, index=b.index)
     s = p.groupby(b.r8).mean().join(b.groupby("r8").agg(ha=("am_ha", "mean"))).join(t[["city", "centre", "low", "cls", "sub_centre", "core"]], how="inner")
     pc = lambda v: [round(100 * (np.exp(q) - 1), 1) for q in v.quantile([.5, .1, .9])]
     out, o = {}, s[~s.centre & (s.ha.groupby(s.city).rank(pct=True) < .8)]

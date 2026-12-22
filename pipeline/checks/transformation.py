@@ -26,10 +26,11 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import centres
 import model as m
+import tree_model as tm
 from config import GHSL
 
 b, y, city = m.b, m.y, m.city
-CONDITIONS = [k for k in m.INPUTS if k != "ctx"]
+CONDITIONS = [k for k in tm.INPUTS if k != "ctx"]
 NO_AMEN = [k for k in CONDITIONS if k not in ("amen", "dif_amen")]
 OUT = m.OUT / "transformation.json"
 
@@ -53,20 +54,20 @@ def one_fold(job):
     test = job
     train = ~test
     out = {"surroundings only": b.loc[test, "ctx8"].to_numpy(), "next door only": b.loc[test, "next8"].to_numpy()}
-    out["today's model"] = sum(m.predict(m.fit(train), test, 8))
+    out["today's model"] = sum(tm.predict(tm.fit(train), test, 8))
     # today's model plus next door, relative to the surroundings
-    slope, _ = m.fit(train)
+    slope, _ = tm.fit(train)
     rest = y - slope * b.ctx0
     rest = (rest - m.city_mean(rest, train))[train]
-    x0 = m.inputs(train, 0).assign(nxt=(b.next0 - b.ctx0)[train])
-    x8 = m.inputs(test, 8).assign(nxt=(b.next8 - b.ctx8)[test])
-    t = lgb.LGBMRegressor(**m.TREES, n_jobs=1).fit(x0, rest)
+    x0 = tm.inputs(train, 0).assign(nxt=(b.next0 - b.ctx0)[train])
+    x8 = tm.inputs(test, 8).assign(nxt=(b.next8 - b.ctx8)[test])
+    t = lgb.LGBMRegressor(**tm.TREES, n_jobs=1).fit(x0, rest)
     out["today's model + next door"] = slope * b.loc[test, "ctx8"].to_numpy() + t.predict(x8)
     # no density around the site at all: what do the conditions themselves support?
     within = (y - m.city_mean(y, train))[train]
     for name, names in {"conditions": CONDITIONS, "conditions without amenities": NO_AMEN}.items():
-        t = lgb.LGBMRegressor(**m.TREES, n_jobs=1, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in names])
-        out[name] = t.fit(m.inputs(train, 0, names), within).predict(m.inputs(test, 8, names)) + m.city_mean(y, train)[test]
+        t = lgb.LGBMRegressor(**tm.TREES, n_jobs=1, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in names])
+        out[name] = t.fit(tm.inputs(train, 0, names), within).predict(tm.inputs(test, 8, names)) + m.city_mean(y, train)[test]
     return out
 
 
@@ -188,10 +189,10 @@ def levers(out):
     new = {"metro at 400 m": {"d_metro_m": 400}, "streets of a centre": {k: typical(k) for k in ("node_density_800",)},
            "main roads of a centre": {k: typical(k) for k in ("d_main_road_m",)}, "amenities of a centre": {"amen": typical("amen")}}
     new["all four"] = {k: v for d in new.values() for k, v in d.items()}
-    slope, today = m.fit(everything, jobs=2)
-    t = lgb.LGBMRegressor(**m.TREES, n_jobs=2, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in CONDITIONS])
-    alone = t.fit(m.inputs(everything, 0, CONDITIONS), y - m.city_mean(y))
-    x = m.inputs(rows)
+    slope, today = tm.fit(everything, jobs=2)
+    t = lgb.LGBMRegressor(**tm.TREES, n_jobs=2, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in CONDITIONS])
+    alone = t.fit(tm.inputs(everything, 0, CONDITIONS), y - m.city_mean(y))
+    x = tm.inputs(rows)
     out["sites"], out["amenities per ha, now and in centres"] = int(rows.sum()), [float(b.am_ha[rows].median()), float(b.am_ha[centre].median())]
     limits, part = pd.read_csv(Path(m.__file__).with_name("lever_limits.csv")).set_index("lever"), {}
     limit_of = dict(zip(new, ("station", "street layout", "main roads", "amenities")))

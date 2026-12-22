@@ -30,6 +30,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m
+import tree_model as tm
 
 b, city, y = m.b, m.city, m.y
 net = pd.concat([pd.read_parquet(f / "station_network_r9.parquet") for f in m.FOLDERS.values()]).drop_duplicates("r9").set_index("r9")
@@ -68,16 +69,16 @@ def one(job):
     slope = 0 if alone else (x * t)[train].sum() / (x * x)[train].sum()
     rest = y - slope * b.ctx0
     rest = (rest - m.city_mean(rest, train))[train]
-    add = lambda rows, view: pd.concat([m.inputs(rows, view, names), NEW.loc[rows, extra]]
+    add = lambda rows, view: pd.concat([tm.inputs(rows, view, names), NEW.loc[rows, extra]]
                                        + ([] if alone else [DIF[view].loc[rows, extra].add_prefix("dif_")]), axis=1)
     X = add(train, 0)
-    trees = lgb.LGBMRegressor(**m.TREES, n_jobs=1, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in X]).fit(X, rest)
+    trees = lgb.LGBMRegressor(**tm.TREES, n_jobs=1, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in X]).fit(X, rest)
     return slope * b.loc[test, "ctx8"].to_numpy() + trees.predict(add(test, 8))
 
 
 def test(by, chosen):
     names = (list(m.SITE_DRIVERS) if by.endswith("location_only")
-             else [k for k in m.INPUTS if k not in ("amen", "dif_amen")] if by.endswith("no_amenities") else m.INPUTS)
+             else [k for k in tm.INPUTS if k not in ("amen", "dif_amen")] if by.endswith("no_amenities") else tm.INPUTS)
     folds = city if by.startswith("city") else m.area_folds()
     jobs = [(n, folds == k) for n in chosen for k in sorted(set(folds))]
     with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex:
@@ -97,14 +98,14 @@ def test(by, chosen):
 
 def table():
     """Hexagons within 800 m of a train or metro station, by the most track directions at one station."""
-    X = m.inputs(slice(None), 0, ["ctx"] + m.DRIVERS)
+    X = tm.inputs(slice(None), 0, ["ctx"] + tm.DRIVERS)
     X = X.fillna(X.median())
     d = within(y)
     near = net.directions_800 >= 1
     kind = np.select([net.directions_800 <= 2, net.directions_800 == 3, net.directions_800 == 4], ["1-2 one line", "3 branch", "4 two lines"], "5+ three or more")
     rel = lambda v: np.exp(v[near].groupby(kind[near]).mean() - v[near & (kind == "1-2 one line")].mean()).round(2)
     out = pd.DataFrame({"hexagons": pd.Series(kind[near]).value_counts(), "density": rel(d)})
-    for name, cols in {"same surroundings": ["ctx"], "+ all drivers but amenities": ["ctx"] + [k for k in m.DRIVERS if k != "amen"], "+ amenities": ["ctx"] + m.DRIVERS}.items():
+    for name, cols in {"same surroundings": ["ctx"], "+ all drivers but amenities": ["ctx"] + [k for k in tm.DRIVERS if k != "amen"], "+ amenities": ["ctx"] + tm.DRIVERS}.items():
         Z = X[cols].apply(within).to_numpy()
         out[name] = rel(d - Z @ np.linalg.lstsq(Z, d, rcond=None)[0])
     print(out.to_string())
@@ -114,7 +115,7 @@ def table():
           pd.DataFrame({"density": Z[list(NEW)].corrwith(d), "surroundings": Z[list(NEW)].corrwith(Z.ctx), "amenities": Z[list(NEW)].corrwith(Z.amen)}).round(2).to_string())
     coef = {}
     for k in NEW:
-        q = Z[["ctx"] + m.DRIVERS + [k]].to_numpy()
+        q = Z[["ctx"] + tm.DRIVERS + [k]].to_numpy()
         bread = np.linalg.inv(q.T @ q); beta = bread @ (q.T @ d); e = d.to_numpy() - q @ beta
         s = pd.DataFrame(q * e[:, None]).groupby(b.r6.to_numpy()).sum().to_numpy()
         coef[k] = {"effect of 1 sd": round(float(np.expm1(beta[-1])), 4), "t": round(float(beta[-1] / np.sqrt((bread @ s.T @ s @ bread)[-1, -1])), 1)}
@@ -124,9 +125,9 @@ def table():
 
 def centre_fold(job):
     test, extra, target = job
-    names = [k for k in m.INPUTS if k not in ("amen", "dif_amen")]
-    add = lambda rows, view: pd.concat([m.inputs(rows, view, names), NEW.loc[rows, extra], DIF[view].loc[rows, extra].add_prefix("dif_")], axis=1)
-    trees = lgb.LGBMClassifier(**{**m.TREES, "n_estimators": 250}, n_jobs=1).fit(add(~test, 0), target[~test])
+    names = [k for k in tm.INPUTS if k not in ("amen", "dif_amen")]
+    add = lambda rows, view: pd.concat([tm.inputs(rows, view, names), NEW.loc[rows, extra], DIF[view].loc[rows, extra].add_prefix("dif_")], axis=1)
+    trees = lgb.LGBMClassifier(**{**tm.TREES, "n_estimators": 250}, n_jobs=1).fit(add(~test, 0), target[~test])
     return trees.predict_proba(add(test, 8))[:, 1]
 
 
@@ -162,16 +163,16 @@ def lever():
     use = pd.concat(typical.values(), axis=1).notna().all(axis=1)                      # cities with both kinds of station
     cases = {"station on one line": (2, typical[2]), "station where two lines meet": (4, typical[4])}
     target, out = b.r8.map(centres.find_centres().centre).to_numpy(bool), {"sites": int(use.sum()), "cities": int(b.city[rows][use].nunique())}
-    no_amen = [k for k in m.INPUTS if k not in ("amen", "dif_amen")]
-    rest = m.y - (slope := m.fit(np.ones(len(b), bool), jobs=4)[0]) * b.ctx0
+    no_amen = [k for k in tm.INPUTS if k not in ("amen", "dif_amen")]
+    rest = m.y - (slope := tm.fit(np.ones(len(b), bool), jobs=4)[0]) * b.ctx0
     rest = rest - rest.groupby(city).transform("mean")
-    for name, names in {"GFA, amenities fixed": m.INPUTS, "GFA, amenities free": no_amen, "chance of a centre": no_amen}.items():
-        X = pd.concat([m.inputs(slice(None), 0, names), NEW[extra], DIF[0][extra].add_prefix("dif_")], axis=1)
+    for name, names in {"GFA, amenities fixed": tm.INPUTS, "GFA, amenities free": no_amen, "chance of a centre": no_amen}.items():
+        X = pd.concat([tm.inputs(slice(None), 0, names), NEW[extra], DIF[0][extra].add_prefix("dif_")], axis=1)
         if name == "chance of a centre":
-            trees = lgb.LGBMClassifier(**{**m.TREES, "n_estimators": 250}, n_jobs=4).fit(X, target)
+            trees = lgb.LGBMClassifier(**{**tm.TREES, "n_estimators": 250}, n_jobs=4).fit(X, target)
             f = lambda x: trees.predict_proba(x)[:, 1]
         else:
-            trees = lgb.LGBMRegressor(**m.TREES, n_jobs=4, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in X]).fit(X, rest)
+            trees = lgb.LGBMRegressor(**tm.TREES, n_jobs=4, monotone_constraints=[int(k in ("amen", "dif_amen")) for k in X]).fit(X, rest)
             f = trees.predict
         now = X[rows][use]
         for case, (lines, reach) in cases.items():

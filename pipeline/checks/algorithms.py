@@ -33,14 +33,15 @@ from sklearn.neural_network import MLPRegressor
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m
+import tree_model as tm
 
 warnings.filterwarnings("ignore")
 b, y = m.b, m.y
-BIG = m.TREES | dict(n_estimators=2000, num_leaves=63, min_child_samples=20, reg_lambda=1.0)
+BIG = tm.TREES | dict(n_estimators=2000, num_leaves=63, min_child_samples=20, reg_lambda=1.0)
 RINGS = ((1, 1), (2, 2), (3, 3), (4, 4), (5, 6), (7, 9))              # hexagon rings of ~350 m: next door to ~3 km away
 ALGORITHMS = {
     "linear": None,
-    "model": lambda: lgb.LGBMRegressor(**m.TREES, n_jobs=1),
+    "model": lambda: lgb.LGBMRegressor(**tm.TREES, n_jobs=1),
     "big": lambda: lgb.LGBMRegressor(**BIG, n_jobs=1),
     "forest": lambda: RandomForestRegressor(150, min_samples_leaf=10, max_features=.33, max_samples=.3, n_jobs=1, random_state=0),
     "network": lambda: MLPRegressor(hidden_layer_sizes=(64, 32), alpha=.01, batch_size=512, max_iter=12, random_state=0),
@@ -54,7 +55,7 @@ def ring_inputs():
     they would give away the density of the site that is being predicted.
     """
     row, r8 = {x: i for i, x in enumerate(b.r9)}, b.r8.to_numpy()
-    values = np.c_[b[m.DRIVERS].to_numpy(float), y]
+    values = np.c_[b[tm.DRIVERS].to_numpy(float), y]
     known, filled, out = (~np.isnan(values)).astype(float), np.nan_to_num(values), {}
     for lo, hi in RINGS:
         pairs = np.array([(i, j) for i, x in enumerate(b.r9) for k in range(lo, hi + 1) for z in h3.grid_ring(x, k)
@@ -64,7 +65,7 @@ def ring_inputs():
             t = (near @ filled) / (near @ known)
         t[:, :-1] -= values[:, :-1]                                   # drivers as differences from the hexagon's own
         t[:, -1] -= b.ctx8
-        out |= {f"ring{hi}_{k}": t[:, j] for j, k in enumerate(m.DRIVERS + ["density"])}
+        out |= {f"ring{hi}_{k}": t[:, j] for j, k in enumerate(tm.DRIVERS + ["density"])}
     return pd.DataFrame(out, index=b.index).astype("float32")
 
 
@@ -75,7 +76,7 @@ def one(job):
     slope = (x * t)[train].sum() / (x * x)[train].sum()
     rest = y - slope * b.ctx0
     rest = (rest - m.city_mean(rest, train))[train]
-    X, V = m.inputs(train), m.inputs(test, view)
+    X, V = tm.inputs(train), tm.inputs(test, view)
     if extra is not None:
         X, V = pd.concat([X, extra[train]], axis=1), pd.concat([V, extra[test]], axis=1)
     if name in ("linear", "network", "forest"):

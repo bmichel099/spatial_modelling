@@ -19,8 +19,8 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | | `nl_download.py`, `nl_observed_gfa.py` | The same for the Dutch cities, from official data | `hex_truth.parquet` |
 | 12 | `s12_drivers.py` | One table per city: observed GFA and raw drivers | `model_table.parquet` |
 | 13 | `model_table.py` | All cities together at ~10 ha; **the list of drivers is here** | – |
-| 14 | `model.py` | **The model**, its predictions and its accuracy | `model_cells.parquet`, `model_summary.json` |
-| 15 | `centres.py` | Which places are centres, and how likely each is to be one; used for `centre_rule.csv` | `centres.parquet` |
+| 14 | `centres.py` | Which places are centres, and how likely each is to be one; used for `centre_rule.csv` | `centres.parquet` |
+| 15 | `model.py` | **The model**: one regression, its predictions and its accuracy | `coefficients.csv`, `model_cells.parquet`, `model_summary.json` |
 | 16 | `web_export.py` | Data behind the map | `web/data/` |
 
 Run everything for a city, then refit the model on all cities:
@@ -35,5 +35,7 @@ Run everything for a city, then refit the model on all cities:
 
 A new city needs one entry in `config.py` (coordinate system, centre, region box). The Google heights exist for Africa, South and South-East Asia and Latin America only; elsewhere that step is skipped.
 
+- `coefficients.csv` – the effect of every variable, for the city map and for a masterplan. `centre_rule.csv` – amenity level and premium of a centre, by city. `lever_limits.csv` – limits from published studies.
+- `tree_model.py` – the machine-learning model used until v1.5, kept as a yardstick.
 - `checks/` – tests of the current model ([list](checks/README.md)).
 - `archive/` – earlier versions and one-off tests that the documents in `docs/` refer to. They were written for older tables and names; to run them, check out commit `52cd6ce` (v1.0).

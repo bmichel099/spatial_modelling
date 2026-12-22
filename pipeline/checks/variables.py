@@ -6,12 +6,12 @@ part "forms"       the fourteen variables entered in fewer ways: own value and d
                    with and without the density of the surroundings
 part "backward"    start from the fourteen and drop the variable that matters least, one at a time (with both its forms)
 part "shortlist"   today's list against the fourteen and against near alternatives; areas not seen (add "city": cities not seen)
-part "regression"  the short list in an ordinary regression: one coefficient per variable, its uncertainty, the number of cities
-                   that agree on the sign, and what a change that a masterplan can make goes with. With amenities (the map) and
-                   with "is a centre" instead (a masterplan, docs/centre_premium.md)
+part "regression"  the tool's model (model.py): what each group of variables adds, and the effect of every variable
+part "additions"   does the list hold for the regression? Each dropped variable added, and street layout measured in other ways
+All parts but the last two use the tree model (tree_model.py), in use when the list was cut.
 All tests: empty ~70 ha sites in areas the model has not seen, average over cities. A longer list is kept only if it is better by
 more than one standard error over the ~36 km2 areas (one-standard-error rule, Breiman et al. 1984).
-Run: python3 checks/variables.py overlap | forms | backward | shortlist | shortlist city | regression
+Run: python3 checks/variables.py overlap | forms | backward | shortlist | shortlist city | regression | additions
 Output: data/out/variables_<part>.json. "backward" takes about 9 minutes, "shortlist city" 3, the others 1 to 2.
 """
 import json
@@ -25,19 +25,20 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m
+import tree_model as tm
 
 b, city, folds = m.b, m.city, m.area_folds()
-FOURTEEN = [*m.DRIVERS, *m.TESTED]                                             # v1.4, with the density of the surroundings
+FOURTEEN = [*tm.DRIVERS, *m.TESTED]                                             # v1.4, with the density of the surroundings
 
 
 def one(job):
     test, names, surroundings = job[0], list(job[1]), job[2]
     if surroundings:
-        return sum(m.predict(m.fit(~test, names), test, 8))
+        return sum(tm.predict(tm.fit(~test, names), test, 8))
     import lightgbm as lgb                                                    # no baseline: the drivers alone
     rest = (m.y - m.city_mean(m.y, ~test))[~test]
-    trees = lgb.LGBMRegressor(**m.TREES, n_jobs=1, monotone_constraints=[int("amen" in k) for k in names]).fit(m.inputs(~test, 0, names), rest)
-    return trees.predict(m.inputs(test, 8, names))
+    trees = lgb.LGBMRegressor(**tm.TREES, n_jobs=1, monotone_constraints=[int("amen" in k) for k in names]).fit(tm.inputs(~test, 0, names), rest)
+    return trees.predict(tm.inputs(test, 8, names))
 
 
 def predictions(variants, folds=folds):
@@ -81,11 +82,11 @@ def worse(new, old):
 
 def overlap():
     out = {}
-    for name, names in {"fourteen variables (v1.4)": ["ctx"] + FOURTEEN, "today": ["ctx"] + m.DRIVERS}.items():
-        X = m.inputs(slice(None), 0, names)
+    for name, names in {"fourteen variables (v1.4)": ["ctx"] + FOURTEEN, "today": ["ctx"] + tm.DRIVERS}.items():
+        X = tm.inputs(slice(None), 0, names)
         X = X.fillna(X.median())
         c = (X - X.groupby(city).transform("mean")).corr()
-        vif = pd.Series(np.diag(np.linalg.inv(c.to_numpy())), [m.LABEL[k] for k in names]).round(2)
+        vif = pd.Series(np.diag(np.linalg.inv(c.to_numpy())), [tm.LABEL[k] for k in names]).round(2)
         pairs = c.where(np.triu(np.ones(c.shape), 1).astype(bool)).stack()
         pairs = pairs.reindex(pairs.abs().sort_values(ascending=False).index)[:6].round(2)
         print(f"\n{name}\n{vif.to_string()}\n{pairs.to_string()}")
@@ -110,8 +111,8 @@ def forms():
 
 
 def shortlist(where="areas"):
-    swap = lambda old, new: [k for k in m.DRIVERS if k != old] + new
-    lists = {"fourteen variables (v1.4)": FOURTEEN, "today": m.DRIVERS, "main-road density instead of distance": swap("d_main_road_m", ["main_road_800"]),
+    swap = lambda old, new: [k for k in tm.DRIVERS if k != old] + new
+    lists = {"fourteen variables (v1.4)": FOURTEEN, "today": tm.DRIVERS, "main-road density instead of distance": swap("d_main_road_m", ["main_road_800"]),
              "street integration instead of junctions": swap("node_density_800", ["integ_800"]), "no main roads": swap("d_main_road_m", []),
              "only surroundings and amenities": ["amen"], "without amenities: fourteen": swap("amen", list(m.TESTED)), "without amenities: today": swap("amen", [])}
     return compare({k: (both(v), True) for k, v in lists.items()}, folds if where == "areas" else city,
@@ -138,75 +139,48 @@ def backward():
     return out
 
 
-CLOSE_KM = {"d_main_road_m": .5}                                              # how far "near" reaches; 1 km for stations
-SHORT = {"train station": "d_rail_m", "metro station": "d_metro_m", "tram stop": "d_tram_m", "stops within 800 m": "stops_800",
-         "junction density": "node_density_800", "main road": "d_main_road_m"}
-near = lambda metres, km: np.exp(-metres / 1000 / km)
-
-
-def terms(view):
-    """One number per variable: how the site differs from its surroundings. Stations and main roads: closeness, exp(-distance / 1 km
-    or 0.5 km); stops and junctions: log. Plus the density of the surroundings, amenities, and whether the site is a centre."""
-    x = {"density of surroundings": b[f"ctx{view}"]}
-    for name, k in SHORT.items():
-        f = (lambda v: near(v, CLOSE_KM.get(k, 1.))) if k.startswith("d_") else np.log1p
-        x[name] = f(b[k]) - f((b[k] - b[f"dif{view}_{k}"]).clip(lower=0))
-    x["amenities"], x["amenities around"] = b.amen, b.amen - b[f"dif{view}_amen"]
-    x["centre"] = b.r8.map(pd.read_parquet(m.OUT / "centres.parquet").set_index("r8").centre).fillna(False).astype(float)
-    return pd.DataFrame(x).fillna(0)
-
-
-def within(v, rows=slice(None)):
-    return (v[rows] - v[rows].groupby(city[rows]).transform("mean")).to_numpy()
-
-
-def cross_validated(names, x, view=8, folds=folds):
-    p = np.zeros(len(b))
-    for k in np.unique(folds):
-        test, train = folds == k, folds != k
-        p[test] = x[view].loc[test, names].to_numpy() @ np.linalg.lstsq(within(x[0][names], train), within(m.y, train), rcond=None)[0]
-    return p
-
-
-def ols(names, x, rows=slice(None)):
-    """Coefficients within cities, standard errors clustered on ~36 km2 areas, overlap (VIF)."""
-    X, t = within(x[names], rows), within(m.y, rows)
-    bread = np.linalg.inv(X.T @ X)
-    beta = bread @ (X.T @ t)
-    score = pd.DataFrame(X * (t - X @ beta)[:, None]).groupby(b.r6[rows].to_numpy()).sum().to_numpy()
-    g = len(score)
-    return pd.DataFrame({"coefficient": beta, "se": np.sqrt(np.diag(bread @ (score.T @ score) @ bread * g / (g - 1))), "overlap (VIF)": np.diag(np.linalg.inv(np.corrcoef(X.T))) if len(names) > 1 else 1.}, index=names)
-
-
-# a change that a masterplan could make to the site itself, in the units of terms()
-station = near(400, 1) - near(1050, 1)                                         # 400 m from the site, about 1 km from the surroundings
-CHANGE = {"density of surroundings": ("surroundings 10% denser", np.log(1.1)), "train station": ("station at 400 m, none before", station),
-          "metro station": ("station at 400 m, none before", station), "tram stop": ("stop at 400 m, none before", station),
-          "stops within 800 m": ("8 stops instead of 4", np.log(9 / 5)), "junction density": ("50% more junctions than around", np.log(1.5)),
-          "main road": ("a main road at 100 m instead of 500 m", near(100, .5) - near(500, .5)), "centre": ("the site is a centre", 1.),
-          "amenities": ("twice the amenities", np.log(2))}
-
-
 def regression():
-    x, ctx, site, out = {v: terms(v) for v in (0, 8)}, ["density of surroundings"], list(SHORT), {}
-    lists = {"surroundings": ctx, "+ stations, stops, junctions, main road": ctx + site, "+ centre (masterplan)": ctx + site + ["centre"],
-             "+ amenities (city map)": ctx + site + ["amenities", "amenities around"]}
+    """What each group of variables adds to the regression, and its effects with and without the ones that overlap most."""
+    x, site, out = {v: m.terms(v) for v in (0, 8)}, list(m.SITE), {}
+    lists = {"surroundings": [m.SURROUNDINGS], "+ stations, stops, junctions, main road": [m.SURROUNDINGS, *site], "+ centre (masterplan)": m.MASTERPLAN, "+ amenities (city map)": m.MAP}
     for name, names in lists.items():
-        r = {where: dict(zip(("typical error", "r2"), score(cross_validated(names, x, 8, f)))) for where, f in {"areas": folds, "new city": city}.items()}
-        r["9 ha"] = m.accuracy(cross_validated(names, x, 0), "9 ha")["mean"]["median_error"]
+        r = {where: dict(zip(("typical error", "r2"), score(m.held_out(x, names, 8, f)))) for where, f in {"areas": folds, "new city": city}.items()}
         out[name] = r
-        print(f"{name:42s} areas {r['areas']['typical error']:.3f} R2 {r['areas']['r2']:.3f} | new city {r['new city']['typical error']:.3f} R2 {r['new city']['r2']:.3f} | 9 ha {r['9 ha']:.3f}", flush=True)
+        print(f"{name:42s} areas {r['areas']['typical error']:.3f} R2 {r['areas']['r2']:.3f} | new city {r['new city']['typical error']:.3f} R2 {r['new city']['r2']:.3f}", flush=True)
     for name in ("+ centre (masterplan)", "+ amenities (city map)"):
-        names, t = lists[name], ols(lists[name], x[0])
-        own = {k: city == k for k in np.unique(city)}                               # a city without trams has no tram coefficient
-        by = pd.DataFrame({k: ols([n for n in names if within(x[0][n], i).std() > 1e-6], x[0], i).coefficient for k, i in own.items()}).reindex(names)
-        t["change"] = [CHANGE.get(k, ("", np.nan))[0] for k in names]
-        size = np.array([CHANGE.get(k, ("", np.nan))[1] for k in names])
-        pc = lambda v: (100 * np.expm1(v * size)).round(1)
-        t["effect %"], t["low"], t["high"] = pc(t.coefficient), pc(t.coefficient - 1.96 * t.se), pc(t.coefficient + 1.96 * t.se)
-        t["same sign"], t["cities"] = np.sign(by).eq(np.sign(t.coefficient), axis=0).sum(axis=1), by.notna().sum(axis=1)
-        out[f"coefficients {name}"] = t.round(4).to_dict("index")
-        print(f"\n{name}\n{t.round(3).to_string()}", flush=True)
+        t = m.effects(x[0], lists[name])
+        out[f"coefficients {name}"] = t.to_dict("index")
+        print(f"\n{name}\n{t.to_string()}", flush=True)
+    return out
+
+
+def additions():
+    """The list was cut with the tree model. Does it hold for the regression? Each dropped variable added, and the street layout
+    measured in other ways; every variable as its difference from the surroundings."""
+    x, out = {k: m.terms(k) for k in (0, 8)}, {}
+    for k in x:
+        for c in m.TESTED:
+            f = np.log1p if b[c].min() >= 0 and c != "integ_800" else lambda v: v
+            x[k][c] = (f(b[c]) - f((b[c] - b[f"dif{k}_{c}"]).clip(lower=0) if f is np.log1p else b[c] - b[f"dif{k}_{c}"])).fillna(0)
+    streets = "junction density"
+    for version, base in {"map": m.MAP, "masterplan": m.MASTERPLAN}.items():
+        lists = {"the tool": base, "no street layout": [k for k in base if k != streets], "integration instead of junctions": [k for k in base if k != streets] + ["integ_800"]}
+        lists |= {f"+ {tm.LABEL[c]}": base + [c] for c in m.TESTED}
+        first = {}
+        for name, names in lists.items():
+            r = {"inputs": len(names)}
+            for where, f in {"areas": folds, "new city": city}.items():
+                e, r2, loss = score(m.held_out(x, names, 8, f))
+                first.setdefault(where, loss)
+                r[where] = {"typical error": e, "r2": r2, "worse by %": worse(loss, first[where])[0], "standard error": worse(loss, first[where])[1]}
+            new = [k for k in names if k not in base] or [streets] * (streets in names)
+            if new:                                                               # effect of moving from the 25th to the 75th percentile
+                t, (lo, hi) = m.effects(x[0], names).loc[new[0]], x[0][new[0]].quantile([.25, .75])
+                r |= {"effect, 25th to 75th percentile, %": float(100 * np.expm1(t.weight * (hi - lo))), "same direction": f"{t.cities_same_direction}/{t.cities}"}
+            out[f"{version}: {name}"] = r
+            a, c = r["areas"], r["new city"]
+            print(f"{version:10s} {name:36s} error {a['typical error']:.3f} R2 {a['r2']:.3f} | squared error, areas {a['worse by %']:+.1f}% ({a['standard error']:.1f}), new city {c['worse by %']:+.1f}% ({c['standard error']:.1f})"
+                  + (f" | effect {r['effect, 25th to 75th percentile, %']:+.1f}%, {r['same direction']} cities" if new else ""), flush=True)
     return out
 
 

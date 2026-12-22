@@ -1,0 +1,18 @@
+version,variable,weight,standard_error,overlap_vif,change,effect_pct,low_pct,high_pct,cities_same_direction,cities
+map,density of surroundings,0.9047,0.0076,2.39,surroundings 10% denser,9.0,8.9,9.2,18,18
+map,train station,0.0633,0.0221,1.05,"station at 400 m, none before",2.0,0.6,3.5,11,18
+map,metro station,0.167,0.0257,1.09,"station at 400 m, none before",5.5,3.8,7.2,16,17
+map,tram stop,0.2982,0.056,1.01,"stop at 400 m, none before",10.0,6.2,14.0,11,14
+map,stops within 800 m,0.1011,0.0076,1.46,8 stops instead of 4,6.1,5.2,7.1,18,18
+map,junction density,0.0274,0.0098,1.39,50% more junctions than around,1.1,0.3,1.9,11,18
+map,main road,-0.2,0.0143,1.1,a main road at 100 m instead of 500 m,-8.6,-9.8,-7.5,18,18
+map,amenities,0.2229,0.0051,2.94,"twice the amenities, same surroundings",16.7,15.9,17.5,18,18
+map,amenities around,-0.1673,0.0053,3.34,,,,,18,18
+masterplan,density of surroundings,0.9552,0.0044,1.08,surroundings 10% denser,9.5,9.4,9.6,18,18
+masterplan,train station,0.2554,0.0249,1.03,"station at 400 m, none before",8.5,6.8,10.2,13,18
+masterplan,metro station,0.3533,0.029,1.07,"station at 400 m, none before",12.0,10.0,14.0,17,17
+masterplan,tram stop,0.3389,0.0592,1.01,"stop at 400 m, none before",11.5,7.4,15.7,10,14
+masterplan,stops within 800 m,0.1839,0.0084,1.39,8 stops instead of 4,11.4,10.3,12.5,18,18
+masterplan,junction density,0.0966,0.0099,1.31,50% more junctions than around,4.0,3.2,4.8,15,18
+masterplan,main road,-0.0938,0.0146,1.08,a main road at 100 m instead of 500 m,-4.1,-5.4,-2.9,14,18
+masterplan,centre,0.2264,0.01,1.1,the site is a centre,25.4,23.0,27.9,18,18

@@ -20,6 +20,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m
+import tree_model as tm
 from config import DATA
 
 CELL_M2, FLOOR_M = 150 ** 2, 3.0
@@ -32,13 +33,13 @@ land = u.cells * CELL_M2
 u = u[(u.cells >= 3) & (u.c04 / land > .05) & (u.unknown < .1 * u.c04) & (u.v04 > 0)]
 u["own04"], u["growth"] = np.log(u.v04 / FLOOR_M / (u.cells * CELL_M2)), np.log(u.v15 / u.v04)
 
-names = [k for k in m.INPUTS if k not in ("amen", "dif_amen")]
-slope, trees = m.fit(m.city != "nairobi", names, jobs=4)
+names = [k for k in tm.INPUTS if k not in ("amen", "dif_amen")]
+slope, trees = tm.fit(m.city != "nairobi", names, jobs=4)
 own = u.own04.to_dict()
 b = m.b[(m.city == "nairobi") & m.b.r9.isin(u.index)].copy()
 b["around04"] = [np.mean(v) if (v := [own[z] for k in m.RINGS for z in h3.grid_ring(x, k) if z in own]) else np.nan for x in b.r9]
 b = b.dropna(subset="around04")
-x = m.inputs(b.index, 0, names)
+x = tm.inputs(b.index, 0, names)
 x["ctx"] = b.around04
 b["pred04"] = slope * b.around04 + trees.predict(x)
 d = b.join(u, on="r9")

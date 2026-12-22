@@ -4,9 +4,9 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 
 | Script | Question |
 |---|---|
-| `validation.py` | Do accuracy and the choice of drivers hold up? Other area divisions, a gap between training and test areas, equal city weights, an ordinary regression as benchmark, one driver or group left out at a time, accuracy near the centre against the edge of the city, fairness for dense places |
-| `variables.py` | Which variables matter, by how much, and do they overlap? Drops them one at a time, compares short lists, and fits one ordinary regression |
-| `levers.py` | How much does predicted GFA move when a station, streets, main roads or amenities change, before and after the limits from published studies (`lever_limits.csv`)? |
+| `validation.py` | Do accuracy and the choice of variables hold up? Other area divisions, a gap between training and test areas, equal city weights, decision trees as yardstick, one variable or group left out at a time, accuracy near the centre against the edge of the city, fairness for dense places |
+| `variables.py` | Which variables matter, by how much, and do they overlap? Drops them one at a time and compares short lists (with the trees, when the list was cut); shows the regression step by step, and tries every dropped variable again in it |
+| `levers.py` | What does a station, more junctions, a main road or a centre go with, before and after the limits from published studies (`lever_limits.csv`)? |
 | `centres_two_steps.py` | Would a separate model for centres predict GFA better? (No) |
 | `recorded_floors.py` | Is accuracy as good where floors are recorded as where they are estimated? (Yes) |
 | `floor_model.py` | How far off are estimated floors, in a known and in a new city, against Google heights, and against official Dutch data? Do they flatten real differences? |
@@ -21,5 +21,7 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `centre_definition.py` | What to measure for a centre: activity, street centrality, stations or density? Compared on 47 official centres |
 | `centre_methods.py` | How to mark centres from activity: four published methods, on official centres, official Dutch floor area and with missing data |
 | `centre_premium.py` | How much more GFA comes with being a centre, by city; what a masterplan should get for it (writes `centre_rule.csv`); does the size of a centre matter? |
+
+Checks on algorithms, stations, transformation, ceilings and new cities use the tree model (`tree_model.py`) that was in use when they were made.
 
 Accuracy for a city the model has never seen is part of `model.py` ("new city"). `floor_model.py` needs only steps 8–10, and `ground_truth.py` steps 8–11 plus the data named in the script.

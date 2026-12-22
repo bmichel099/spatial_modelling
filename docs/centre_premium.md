@@ -105,8 +105,8 @@ No. It is a choice: one hexagon of the coarser H3 grid, seven of the map's hexag
 
 | An ordinary site is given… | Predicted GFA |
 |---|---|
-| the amenities of a typical centre of its city | +61% (+30% to +103%) |
-| as many more than its surroundings as real centres have | +23% (+7% to +52%) |
+| the amenities of a typical centre of its city | +55% (+29% to +102%) |
+| as many more than its surroundings as real centres have | +26% (+8% to +51%) |
 | **the premium rule** | **+7% to +52%, by city** |
 
 A typical centre is often in the core: 8 amenities per hectare in Amsterdam, against 2 in its other centres and 1 elsewhere.
@@ -115,12 +115,13 @@ A typical centre is often in the core: 8 amenities per hectare in Amsterdam, aga
 
 | | Middle centre, predicted against observed | Cities where centres are off by 10% or more | Typical error, all sites | R² |
 |---|---|---|---|---|
-| Not knowing that it is a centre | 86% | 14 of 18 | 18.4% | 0.64 |
-| **Premium rule** | **103%** | **2 of 18** | **18.1%** | **0.65** |
-| One ordinary regression, with "is a centre" as a variable | 102% | 5 of 18 | 18.2% | 0.64 |
-| Amenities entered, as on the city map | 100% | 3 of 18 | 16.5% | 0.70 |
+| Not knowing that it is a centre | 85% | 14 of 18 | 18.5% | 0.62 |
+| **Premium rule** | **105%** | **1 of 18** | **18.3%** | **0.64** |
+| One premium for all cities | 102% | 5 of 18 | 18.2% | 0.64 |
+| Amenities entered, as on the city map | 98% | 4 of 18 | 17.0% | 0.68 |
+| *Premium rule with decision trees (v1.5)* | *103%* | *2 of 18* | *18.1%* | *0.65* |
 
-(City levels are set slightly differently here than in the published accuracy, 17.1%.) A single ordinary regression does as well as the tree model with the rule: see [which variables matter](variables_v15.md), section 5. The city map should keep reading amenities, because there they are known.
+(City levels are set slightly differently here than in the published accuracy, 17.8%. Figures updated for the regression of v1.6; sections 1 to 4 were measured with the trees as first step.) One premium for all cities is as accurate overall, but misses the centres of more cities. The city map should keep reading amenities, because there they are known.
 
 **Amenities per hectare in each city** (mapped shops, restaurants, services and so on; no offices or hotels):
 

@@ -22,9 +22,10 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import centres
 import model as m
+import tree_model as tm
 
 b, city = m.b, m.city
-NO_AMEN = [k for k in m.INPUTS if k not in ("amen", "dif_amen")]
+NO_AMEN = [k for k in tm.INPUTS if k not in ("amen", "dif_amen")]
 Q = .9
 
 
@@ -43,12 +44,12 @@ def as_centre(x, train, test, centre):
 
 def fold(job):
     test, centre = job
-    full, bare = m.fit(~test), m.fit(~test, NO_AMEN)
+    full, bare = tm.fit(~test), tm.fit(~test, NO_AMEN)
     out = {}
     for size, (view, *_) in m.SITES.items():
-        out["model", size], out["no amenities", size] = sum(m.predict(full, test, view)), sum(m.predict(bare, test, view))
+        out["model", size], out["no amenities", size] = sum(tm.predict(full, test, view)), sum(tm.predict(bare, test, view))
     slope, trees = full
-    out["as a centre", "70 ha"] = slope * b.loc[test, "ctx8"].to_numpy() + trees.predict(as_centre(m.inputs(test, 8), ~test, test, centre))
+    out["as a centre", "70 ha"] = slope * b.loc[test, "ctx8"].to_numpy() + trees.predict(as_centre(tm.inputs(test, 8), ~test, test, centre))
     return out
 
 

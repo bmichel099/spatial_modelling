@@ -2,13 +2,14 @@
 
 **[Open the city map](web/)** – observed and predicted floor area (GFA) for eighteen cities: Amsterdam, Rotterdam, The Hague, Utrecht, London, Prague, Rome, Dubai, Riyadh, Nairobi, Kuala Lumpur, Singapore, Manila, Seoul, Tokyo, Sydney, New York and São Paulo.
 
-The tool estimates how much floor area a location can sustain, from worldwide data only, and compares it with what is built. It is made for masterplanning: which conditions – public transport, streets, main roads, amenities – go with which density? One model covers all cities, on hexagons of about 10 ha (H3 resolution 9).
+The tool estimates how much floor area a location can sustain, from worldwide data only, and compares it with what is built. It is made for masterplanning: which conditions – public transport, streets, main roads, amenities – go with which density? One regression covers all cities, on hexagons of about 10 ha (H3 resolution 9): every variable has one effect that can be read and questioned.
 
 ## Documents
 
 **Start here**
-- [Methodology v1.5](docs/methodology.md) – what the tool does and why
-- [Which variables matter](docs/variables_v15.md) – the latest version: eight variables instead of fourteen, how much each one goes with density, and whether they overlap
+- [Methodology v1.6](docs/methodology.md) – what the tool does and why
+- [One regression](docs/regression_v16.md) – the latest version: the equation, what each variable goes with, what was gained and lost, and what research says about regression or machine learning
+- [Which variables matter](docs/variables_v15.md) – v1.5: eight variables instead of fourteen, how much each one goes with density, and whether they overlap
 - [What counts as a centre, and a ceiling for a site](docs/ceiling_and_centres.md) – the centre definition in use and how it was tested; a ceiling that depends on the city and the place (proposal).
 - [How much more GFA comes with being a centre](docs/centre_premium.md) – the premium of a centre by city, and the rule that gives it to a masterplan (agreed).
 - [Transformative masterplans](docs/transformative_masterplans.md) – does the model copy local density, and how does it treat a place that becomes a centre (tests).

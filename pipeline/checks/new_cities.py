@@ -16,11 +16,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m
+import tree_model as tm
 
 
 def one(test):
-    trees = m.fit(~test)
-    return {v: sum(m.predict(trees, test, v)) for v, _, _ in m.SITES.values()}
+    trees = tm.fit(~test)
+    return {v: sum(tm.predict(trees, test, v)) for v, _, _ in m.SITES.values()}
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 1.5 – draft for agreement (22 December 2026)**
+**Version 1.6 – draft for agreement (22 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 1.6 | One ordinary regression replaces the machine-learning model, for the city map and for masterplans: one effect per variable, the same in all cities (sections 4.2 and 8, agreed). The trees stay as a background check ([write-up](regression_v16.md)) |
 | 1.5 | Drivers cut from 14 to 8 so that each is meaningful and none repeats another (section 5) ([write-up](variables_v15.md)); a masterplan that works as a centre gets its city's centre premium (section 9, agreed) ([write-up](centre_premium.md)); the Centre potential view is removed from the map |
 | 1.4 | Centres defined with two published statistical tests instead of fixed cut-offs, checked against official Dutch floor area (section 6); the proposed ceiling for a site now depends on the city and the place instead of one factor (section 9, not yet agreed); GFA predictions unchanged ([write-up](ceiling_and_centres.md)) |
 | 1.3 | Stations that are planned, unfinished or closed no longer count (section 5); station density and rail-network centrality tested as drivers; regression, trees, random forest and neural networks compared on the same inputs (section 8) ([write-up](algorithms_and_stations_v13.md)) |
@@ -39,7 +40,7 @@ It has two streams:
 
 1. **Build on urban economics.** The structure follows established models of urban density: densities fall with distance from centres, with city-specific levels and gradients ([Bertaud & Malpezzi 2003](https://www2.lawrence.edu/fast/finklerm/Complete%20Spatial%20Distribution%20of%20Population%20in%2050%20World%20Ci.pdf); [Liotta, Viguié & Lepetit 2022](https://arxiv.org/abs/2111.02112)), height responds to land value and construction cost ([Ahlfeldt & McMillen 2018](https://eprints.lse.ac.uk/84873); [Ahlfeldt & Barr 2022](https://researchonline.lse.ac.uk/id/eprint/112791)), and larger cities develop sub-centres ([McMillen & Smith 2003](https://ideas.repec.org/a/eee/juecon/v53y2003i3p321-338.html)).
 2. **Only use drivers that can be known before development.** No variables that are themselves outcomes of density (population density, night lights, existing building form, land prices). One deliberate exception since v0.9: amenity density, because a masterplan sets it. It is partly an outcome of density, so its effect is read as a consistency check, not as a cause.
-3. **Machine learning must beat the economics baseline on unseen cities.** A flexible model is only used if it outperforms the classic density-gradient model in leave-city-out tests.
+3. **One readable regression.** Every variable has one effect that can be read, questioned and compared with published studies. A more flexible model runs in the background as a yardstick; the choice is looked at again if it predicts clearly better in cities it has not seen (v1.6).
 4. **Test where the truth is known before trusting it where it is not.** Every step is validated in cities with official building data before being applied to data-poor cities.
 5. **State uncertainty.** The output is a single predicted GFA, always shown with the typical error for a site of that size.
 
@@ -67,9 +68,11 @@ This mirrors standard practice in urban economics, where density and rent gradie
 ### 4.2 One prediction in two steps (v0.9)
 
 - **Baseline:** the GFA per hectare that goes with the density of the surroundings (0.6–1.4 km away).
-- **Uplift:** what the site's own public transport, street layout, main roads and amenities add or take away, each measured as its own value and as the difference from the surroundings. Distances to stations and main roads stop at 5 km.
+- **Uplift:** what the site's own public transport, street layout, main roads and amenities add or take away, each measured as the difference from the surroundings. Distances to stations and main roads stop at 5 km.
 - **Predicted GFA = baseline + uplift parts.** The parts add up exactly, so the map can show how each prediction builds up.
 - **Difference = observed − predicted GFA.** It replaces the typical / achievable range and the under-provision flag used until v0.8.
+
+Since v1.6 both steps are terms of one regression (section 8), measured together.
 
 ### 4.3 Safeguards
 
@@ -111,9 +114,9 @@ Effects differ by type in the literature:
 
 Separate types are kept because the user's plans name the type and the types barely overlap ([write-up](variables_v15.md)); together they are worth about as much as one "nearest station" distance. BRT is hard to identify in Overture/OpenStreetMap, so existing BRT may be under-counted.
 
-**Street layout.** Densities follow movement in the street grid ([Hillier 1996](https://discovery-pp.ucl.ac.uk/id/eprint/1403); [Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). In the Dutch data, removing the street-network measures costs 0.03–0.04 R², and moving local layout from the 25th to the 75th percentile goes with +9% expected FSI. Street grids and density were built together, so this is association, not proof of cause.
+**Street layout.** Densities follow movement in the street grid ([Hillier 1996](https://discovery-pp.ucl.ac.uk/id/eprint/1403); [Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). In the eighteen cities, 50% more junctions than the surroundings goes with +4% GFA, in the same direction in 15 of them. The pattern is too small and uneven to improve the prediction: the model does slightly better without it ([tests](regression_v16.md), section 3). It stays in for now because the masterplan sets the street layout. Street grids and density were built together, so this is association, not proof of cause.
 
-**Space syntax.** Angular integration at 800 m was in the model until v1.4. It overlaps strongly with junction density, and of the two junction density predicts better, so integration left in v1.5 ([write-up](variables_v15.md)). City-scale choice (NACH, designed to compare cities of different size: [Hillier, Yang & Turner 2012](https://discovery.ucl.ac.uk/id/eprint/1389938/)) was used until v1.0 and added nothing next to the other drivers. This says that integration adds nothing *on top of the other variables*, not that street centrality is unrelated to density: network centrality combined with built density has been shown to explain pedestrian movement across cities ([Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). Measures are computed consistently for every city on Overture / OpenStreetMap networks (candidate tool: [cityseer](https://arxiv.org/abs/2106.15314); its angular measure to be checked against Depthmap definitions). The practice's internal space syntax models can later be used to check these values and to feed in proposed layouts. Internal data is never committed to this public repository.
+**Space syntax.** Angular integration at 800 m was in the model until v1.4. It overlaps strongly with junction density, so only one of the two is kept: junction density since v1.5 ([write-up](variables_v15.md)), because it needs no analysis of the whole network. In the regression, integration predicts slightly better than junctions, but no better than having neither ([tests](regression_v16.md), section 3). City-scale choice (NACH, designed to compare cities of different size: [Hillier, Yang & Turner 2012](https://discovery.ucl.ac.uk/id/eprint/1389938/)) was used until v1.0 and added nothing next to the other drivers. This says that integration adds nothing *on top of the other variables*, not that street centrality is unrelated to density: network centrality combined with built density has been shown to explain pedestrian movement across cities ([Berghauser Pont, Stavroulaki & Marcus 2019](https://ideas.repec.org/a/sae/envirb/v46y2019i8p1549-1564.html)). Measures are computed consistently for every city on Overture / OpenStreetMap networks (candidate tool: [cityseer](https://arxiv.org/abs/2106.15314); its angular measure to be checked against Depthmap definitions). The practice's internal space syntax models can later be used to check these values and to feed in proposed layouts. Internal data is never committed to this public repository.
 
 ## 6. Centres and land use
 
@@ -180,35 +183,40 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 
 ## 8. Models and validation
 
-**The model** (`pipeline/model.py`)
+**The model** (`pipeline/model.py`): one ordinary regression, in use since v1.6 ([write-up](regression_v16.md)).
 
-1. **Baseline:** log density of the surroundings, with one slope for all cities.
-2. **Uplift:** one gradient-boosted tree model (LightGBM) on what the baseline leaves unexplained, with the drivers in section 5 and their differences from the surroundings. Trees are shallow and heavily regularised (15 leaves, at least 50 hexagons per leaf), which transfer better between places. More amenities can never lower the prediction; other drivers are not constrained, because constraining transport and street effects lowered accuracy (R² 0.67 against 0.69 for a 70 ha site in v0.9).
-3. **City level:** each city's predicted total GFA equals its observed total. Nothing else is city-specific.
-4. **Contributions** of each driver group (SHAP) are turned into GFA parts that add up exactly to the prediction.
+1. **Form:** the logarithm of GFA per hectare = level of the city + one weight per variable. In plain terms: the density of the surroundings, times one multiplier per variable.
+2. **Variables:** those of section 5, each as the difference between the site and its surroundings. Distances count as closeness, which halves every 700 m for stations and every 350 m for main roads; stops, junctions and amenities count in proportion.
+3. **Two versions:** the city map uses the number of amenities, because it is known. A masterplan uses "is it a centre?" instead (section 9).
+4. **City level:** each city's predicted total GFA equals its observed total. Nothing else is city-specific.
+5. **Uncertainty of each weight:** standard errors allow for neighbouring sites being alike (areas of ~36 km²). All weights are in `pipeline/coefficients.csv`.
+6. **Parts:** the contribution of each group of variables is its weight times its value, turned into GFA parts that add up exactly to the prediction.
 
 **Validation**
 
 - **Never tested on what it has seen.** Predictions for a hexagon come from a model that was not given the ~36 km² around it, or, in the second test, the whole city. Random splits would overstate accuracy ([Ploton et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894)).
 - **Sites are treated as empty:** the density of the surroundings is taken from outside the site only.
-- **Three benchmarks:** copying the surroundings, an ordinary regression on the same inputs, and the model without amenities.
+- **Three benchmarks:** copying the surroundings, the model without amenities, and a machine-learning model on the same variables (`pipeline/tree_model.py`).
 - **Robustness:** other divisions into training and test areas, a 1.4 km gap between them, equal city weights, leaving out one driver or group at a time, sites with recorded against estimated floors, and sites near the centre against sites at the city's edge (`pipeline/checks/`).
 - **Observed GFA is checked too,** against a laser survey in São Paulo and a published study in Nairobi (v1.2).
 - **Fairness:** observed differences from the surroundings are regressed on predicted ones ([Mincer & Zarnowitz 1969](https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts)). A slope of 1 means that differences are neither exaggerated nor understated.
 
-**Accuracy of v1.5** (average over eighteen cities; by city on the [map](../web/). With fourteen variables, v1.4 was at most 0.6 points more accurate)
+**Accuracy of v1.6** (average over eighteen cities; by city on the [map](../web/))
 
 | Typical error / R² | 9 ha hexagon | 70 ha site | 5 km² area |
 |---|---|---|---|
-| Model | 29% / 0.47 | 17% / 0.70 | 11% / 0.79 |
-| City never seen | 29% / 0.47 | 17% / 0.69 | – |
-| Ordinary regression | – | 18% / 0.68 | – |
-| Without amenities | 31% / 0.41 | 19% / 0.63 | 14% / 0.71 |
+| City map (amenities known) | 30% / 0.45 | 18% / 0.68 | 12% / 0.77 |
+| The same, city never seen | 30% / 0.45 | 18% / 0.68 | 12% / 0.77 |
+| Masterplan (is it a centre?) | 31% / 0.40 | 19% / 0.64 | 14% / 0.72 |
+| Without amenities or centre | 31% / 0.39 | 19% / 0.62 | 14% / 0.70 |
 | Copying the surroundings | 31% / 0.34 | 20% / 0.58 | 15% / 0.66 |
+| *Yardstick: decision trees (v1.5), amenities known* | *29% / 0.47* | *17% / 0.70* | *11% / 0.79* |
 
-**Other algorithms and inputs (tested in v1.3, with fourteen variables).** With the same inputs, regression, random forest, neural network and larger trees all land within one point of the model (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%, but would under-predict places that act as a centre in low-density surroundings, so it stays out ([tests](transformative_masterplans.md)); station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
+The regression captures 97% of what the trees can predict from the same variables. The masterplan row uses one centre effect for all cities; with each city's own premium the result is the same ([write-up](regression_v16.md), section 2).
 
-**At the edge of the city** the typical error of a 70 ha site is 18%, against 17% near the centre (v1.5). Sites beyond the last buildings have not been tested.
+**Other algorithms and inputs (tested in v1.3, with fourteen variables).** With the same inputs, regression, random forest, neural network and larger trees all landed within one point of each other (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%, but would under-predict places that act as a centre in low-density surroundings, so it stays out ([tests](transformative_masterplans.md)); station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
+
+**At the edge of the city** the typical error of a 70 ha site is 18%, as near the centre. Sites beyond the last buildings have not been tested.
 
 **More cities.** Accuracy on an unseen city rises quickly up to four training cities and little after that ([twelve-city write-up](cities_v08.md)). Further cities serve mainly to check the tool in unfamiliar places.
 
@@ -233,7 +241,7 @@ Without a road layout, the site is given a street network typical of the city's 
 2. If the plan's amenities per hectare reach the level of the city's sub-centres, the plan has a centre: the ~70 ha around it get the city's centre premium. Amenities have no other effect.
 3. The result is one predicted GFA, compared with the brief.
 
-The amenity level and the premium of every city are in `pipeline/centre_rule.csv`. The rule is not ready for Riyadh, Dubai and Nairobi, where too few shops are mapped to compare a plan with ([tests](centre_premium.md), section 5). It is an average of places that work as centres today, not a promise: shops also follow buildings, so it sits at the top of the plausible range.
+The amenity level and the premium of every city are in `pipeline/centre_rule.csv`. The rule is not ready for Riyadh, Dubai and Nairobi, where too few shops are mapped to compare a plan with ([tests](centre_premium.md), section 5). The premium is an average of places that work as centres today, not a promise: shops also follow buildings, so it sits at the top of the plausible range.
 
 **Limits on lever effects (v1.2).** The model learns from cities as they stand, so its lever effects are associations. Each effect is therefore kept within what published before-and-after studies support ([evidence and sources](lever_evidence_v12.md); values in `pipeline/lever_limits.csv`):
 

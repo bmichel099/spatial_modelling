@@ -16,10 +16,10 @@ there is no worldwide source. A site is a centre if its activity passes one of t
 Compared with other methods in checks/centre_methods.py.
 
 The likelihood compares like with like, so it uses every condition that may matter for a centre, also those left out of the
-density model (TESTED in model_table.py): public transport, streets, main roads, location and the density of the surroundings. It
+density model (TESTED in model_table.py), and flexible trees: public transport, streets, main roads, location and the density of the surroundings. It
 leaves out amenities and the density of the site itself, because those are what a centre brings.
 
-Outputs: data/out/centres.parquet, data/out/centres_summary.json      Run (after model.py): python3 centres.py
+Outputs: data/out/centres.parquet, data/out/centres_summary.json      Run (before model.py): python3 centres.py
 """
 import json
 import multiprocessing as mp
@@ -32,6 +32,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 import model as m
+import tree_model as tm
 from config import DATA
 
 WORKPLACES = {"professional_service", "financial_service", "corporate_or_business_office", "real_estate_service", "media_service",
@@ -95,13 +96,13 @@ def find_centres():
 
 
 def classifier(train, target):
-    return lgb.LGBMClassifier(**{**m.TREES, "n_estimators": 250}, n_jobs=1).fit(m.inputs(train, 0, INPUTS), target[train])
+    return lgb.LGBMClassifier(**{**tm.TREES, "n_estimators": 250}, n_jobs=1).fit(tm.inputs(train, 0, INPUTS), target[train])
 
 
 def _held_out(job):
     test, target = job
     trees = classifier(~test, target)
-    return trees.predict_proba(m.inputs(test, 8, INPUTS))[:, 1]
+    return trees.predict_proba(tm.inputs(test, 8, INPUTS))[:, 1]
 
 
 def likelihood(centre, group):
