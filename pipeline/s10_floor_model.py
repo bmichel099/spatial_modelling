@@ -6,7 +6,7 @@ building class and satellite heights (s09). Glasshouses, sheds, garages, carport
 count is recorded.
 
 Exception: cities covered by Google's 4 m heights that have hardly any recorded floors of their own (Nairobi). There, Google
-height / 4 m replaces the model. With each Google city hidden in turn, its typical error for a 70 ha site is 14%, against 23% for
+height / 4 m replaces the model. With each Google city hidden in turn, its typical error for a 70 ha site is 14%, against 22% for
 the model, and one counted floor equals 3.6-4.3 m of Google height in all five cities (checks/floor_model.py google).
 
 What it learns from: 40,000 buildings per city, drawn in proportion to outline area (at most 5,000 m2 each).

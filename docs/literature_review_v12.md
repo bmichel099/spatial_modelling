@@ -12,7 +12,7 @@
 | Do new towns work? | Often, but transport and an economic base decide it | Centre likelihood stays a separate view |
 | Is 3 m per floor right? | Not for offices and shops: about 4 m | **Changed** |
 | Which satellite heights to trust? | Google's, where they exist, checked locally | **Changed:** Google's height ÷ 4 m where a city has hardly any recorded floors |
-| Are estimated floors biased? | Estimates shrink towards the average | SHRINK_RESULT |
+| Are estimated floors biased? | Estimates shrink towards the average | Confirmed: estimated floors show about 75–80% of the real differences. Reported as a limit |
 | Would image embeddings help? | Little on average, and less in the Global South | Not added |
 | Does "below prediction" mean room to grow? | Theory says partly | Not used that way: a test in Nairobi is inconclusive |
 
@@ -49,11 +49,13 @@ The closest study to this tool's purpose models [how built volume grows around n
 This is the literature closest to the practice's own aim.
 
 - **They can work.** Five new towns around Paris are credited with [18% more metropolitan population and 11% more output](https://scispace.com/papers/accommodating-the-rise-in-urbanisation-are-new-towns-a-good-36uqf1qu2l) by 2015. The study checks this against 314 new towns worldwide.
-- **Planned centres did better in Beijing.** Most planned subcentres [became real job centres](https://scispace.com/papers/polycentric-development-and-the-role-of-urban-polycentric-52b7lo70ig), and gained more jobs than unplanned ones.
+- **Planned centres did better in Beijing.** Most planned subcentres [became real job centres](https://scispace.com/papers/polycentric-development-and-the-role-of-urban-polycentric-52b7lo70ig), and gained more jobs than unplanned ones. An earlier study found the plan [hardly mattered statistically](https://scispace.com/papers/characteristics-and-formation-mechanisms-of-polycentric-4qunxh312u): in 2008 centres had formed close to the core, where activity and transport already were, and those planned in the outer suburbs lagged behind.
 - **A plan alone is not enough.** In Melbourne, designated activity centres showed [little evidence of faster job concentration](https://scispace.com/papers/activity-centre-policy-effects-on-employment-clustering-a-1xrexz4jd8) after five years. In Queensland, employment centres in masterplanned communities depended on [economic conditions beyond the developer's control](https://scispace.com/papers/evaluating-employment-centres-in-master-planned-communities-boo343qxnuwf). Around Chinese high-speed stations, activity [did not shift towards the station](https://scispace.com/papers/high-speed-rail-and-distribution-of-economic-activities-3gzvnq0yw0).
 - **What helped.** A comparison of 16 new cities points to [anchor institutions, transport, supportive policy and private partners](https://scispace.com/papers/creating-a-successful-new-city-development-within-a-city-2m6vwcs7).
 
 - **Mixing uses does not make shops viable by itself.** In three Canadian cities, shops in new mixed-use suburbs [often struggled](https://scispace.com/papers/where-is-the-cafe-the-challenge-of-making-retail-uses-viable-2xkb6arm8l), because residents drove to malls. Sites with passing trade did better, such as those next to a station. In Shanghai, a metro station within 500 m was [the strongest success factor](https://scispace.com/papers/appraisal-of-mixed-use-developments-through-multiple-q5pzrubcxx) for shops in mixed-use projects.
+- **Types of centre need more than one measure.** A study of German city regions sorts centres with [socioeconomic, built-form, accessibility and land-use data](https://scispace.com/papers/towards-a-typology-of-urban-centers-and-subcenters-evidence-465bk15w18) on a 1 km grid. We have worldwide data for only some of these, which is why our centre likelihood does not try to tell a business district from a mixed-use centre.
+- **Floor area alone does not bring amenities.** For planned floor area, the link with amenities is [clear at a large scale and weaker at walking scale](https://scispace.com/papers/compact-city-and-urban-planning-correlation-between-density-4v9fgtghgd): amenities cluster in other places than the density. Allocating more GFA to a plot is not a way to get shops there.
 - **Lasting centres hold more than shops.** Across 26 outer London centres, [services, offices and small industry](https://scispace.com/papers/the-spatial-signature-of-suburban-active-centres-4mgftqk783) also kept them active, along streets connected at several scales. This supports counting workplaces as well as amenities when we define a centre.
 - **Offices often do without a centre.** In 13 large US markets, [about 37% of office space](https://scispace.com/papers/beyond-edge-city-office-geography-in-the-new-metropolis-3akk1wzi0f) sits scattered outside any centre, more than in downtowns. An office brief at the edge does not prove that a centre will form.
 - **Distance matters.** In a simulation of Shanghai, new subcentres [10–20 km from the existing core](https://scispace.com/papers/modelling-spatial-trade-offs-in-urban-sub-centre-planning-a-mxngvthj3edr) raised land values most. Those further out did more for residents' welfare but returned less money. No scenario with jobs and homes out of balance did well on both.
@@ -62,6 +64,7 @@ This is the literature closest to the practice's own aim.
 **In the practice's own cities:**
 
 - **Dubai builds ahead of demand.** Dubai Marina was laid out from 2003 for more than 100,000 residents and [had 28,361 in 2014](https://scispace.com/papers/the-role-of-mega-projects-in-redefining-housing-development-3qvmhis7d6). The same study estimates 40% oversupply in the upper market, and names isolated compounds and missing schools and services as limits. Observed GFA there shows what was built, not what is occupied.
+- **The Dubai Metro raised commercial values far more than homes:** [about 76% against 13%](https://scispace.com/papers/the-effect-of-the-dubai-metro-on-the-value-of-residential-2g7529rzoy) at 700–900 m from a station. A station may therefore change what a site is suited to more than how much is built there *(our reading)*.
 - **Riyadh already has a land-use model.** The [Riyadh PECAS model](https://scispace.com/papers/housing-travel-and-energy-spatial-temporal-simulation-of-ks1cdzlmtzwr) simulates housing, jobs and travel. It finds that New Murabba's location away from the centre could raise car travel by 6% compared with market-led growth. It answers questions about travel that ours cannot, but needs detailed local data and serves one city.
 - **Kuala Lumpur.** On the city's edge, the effect of station-area policies [depends on how long they have been in place](https://scispace.com/papers/transport-policies-transit-oriented-and-development-4hz85pmo8k).
 
@@ -75,7 +78,11 @@ This is the literature closest to the practice's own aim.
 - In Markham, near Toronto, planning could [only moderately speed up or slow down](https://scispace.com/papers/municipal-visions-market-realities-does-planning-guide-2uwlueq2ld) what the market was already doing.
 - New edge areas in 59 US cities [kept getting denser for about two decades](https://scispace.com/papers/density-of-development-in-newly-urbanized-areas-over-time-20074moye5), faster where the city itself grew faster.
 
-**For the tool:** predictions describe mature places. A new neighbourhood will reach its predicted density late, not at opening.
+- Across more than 1,550 cities, growth has shifted [from spreading out to building up](https://scispace.com/papers/global-urban-structural-growth-shows-a-profound-shift-from-15cp03zrbinv) since the 1990s, most of all in Asia. Another estimate puts built volume in 2018 at [2.4 times that of 1995](https://scispace.com/papers/mapping-global-built-up-height-dynamics-using-temporally-22wj9llymaty), with the Global South growing twice as fast as the North.
+
+**For the tool:**
+- Predictions describe mature places. A new neighbourhood will reach its predicted density late, not at opening.
+- The model learns from everything that stands today, old and new. Where new buildings are taller than old ones, as in much of Asia, it may understate what a new district would be built at *(our reading, not tested)*.
 
 ### The limit the tool does not know: how much the city can absorb
 
@@ -96,7 +103,7 @@ A location can justify a density without the city having the demand to fill it. 
 - **Metres per floor.** A survey of Tokyo finds [3.3 m for flats, 3.6 m for houses, 4.1 m for offices and 4.4 m for shops](https://scispace.com/papers/optimal-floor-height-to-estimate-building-height-from-the-rtayz2aoh51d). Our own data agree (section 6).
 - **Floor counts are hard above five floors.** A Dutch model of floor counts reaches [94.5% accuracy up to five floors](https://scispace.com/papers/inferring-the-number-of-floors-for-residential-buildings-k9o8dmdj), but gains little above that, because few tall buildings are available to learn from. Ours has the same weakness.
 - **Google's heights.** Tested in Nairobi, Kathmandu and Quito, they were [better than another image-based model in two of three cities, but too high](https://scispace.com/papers/narrowing-the-gap-for-city-building-height-predictions-lbqfo6vnvcbj). The authors advise a local check.
-- **Outlines.** Among seven global datasets, Overture, which we use, [matches reference outlines best](https://scispace.com/papers/a-comparative-assessment-of-global-building-and-settlement-ytx2kz96es2m). All of them are [less accurate in Africa and Asia](https://scispace.com/papers/global-building-area-estimation-products-how-accurate-are-ea9dmotdffs2).
+- **Outlines.** Among seven global datasets, Overture, which we use, [matches reference outlines best](https://scispace.com/papers/a-comparative-assessment-of-global-building-and-settlement-ytx2kz96es2m). A newer comparison of four products ranks [two others first on built area](https://scispace.com/papers/global-building-area-estimation-products-how-accurate-are-ea9dmotdffs2), so the evidence is mixed. It also finds all four less accurate in Africa and Asia, and most of them in very dense areas.
 - **Estimates shrink towards the average.** Machine-learning maps make high values too low and low values too high, which [weakens effects measured from them](https://scispace.com/papers/debiasing-machine-learning-predictions-for-causal-inference-4ycloifc6n52).
 - **Embeddings.** Across 31 cities, ready-made satellite embeddings improved on simple image features by [about 0.01, not clearly different from zero](https://scispace.com/papers/how-reliable-are-geospatial-foundation-model-embeddings-for-qf48u4uuj26j), and one of them did worse in the Global South. This settles an idea raised at the start of the project: not worth adding now.
 
@@ -127,12 +134,16 @@ A location can justify a density without the city having the demand to fill it. 
 
 | | Kuala Lumpur | Singapore | Manila | São Paulo | Average |
 |---|---|---|---|---|---|
-| Our floor model, learned elsewhere | 16% | 25% | 17% | 34% | 23% |
-| **Google height ÷ 4 m** | 19% | 13% | 15% | 8% | **14%** |
+| Our floor model, learned elsewhere | 14% | 29% | 15% | 31% | 22% |
+| **Google height ÷ 4 m** | 19% | 13% | 15% | 9% | **14%** |
 
 **Does a gap foretell growth?** For 1,476 hexagons of Nairobi, the [published volumes for 2004 and 2015](https://zenodo.org/records/3948449) allow a test. Among places equally dense in 2004, those the model expected to be denser did grow slightly more, but the effect is too uncertain to rely on (0.12, standard error 0.07). A gap between observed and predicted GFA is a reason to look, not a forecast.
 
-SHRINK_TEXT
+**How much do estimated floors shrink real differences?** Between hexagons, estimated floors vary by about 75% as much as real ones, and between 70 ha sites by 79%. Dubai is the weak case, at 45%. Google's heights ÷ 4 m keep 87–92%. Two consequences:
+- lever effects on density may be understated in cities where most floors are estimated;
+- such cities look easier to predict than they are.
+
+The estimates themselves are fair: where the model expects more floors, there are more, by close to the right amount.
 
 ## 7. Papers we would like to read in full
 

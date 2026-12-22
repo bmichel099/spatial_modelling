@@ -164,7 +164,7 @@ Observed GFA is building outline × floors. In the Dutch cities both are officia
 2. the recorded height ÷ 3 m, or ÷ 4 m for offices, shops, industry, schools and hospitals (v1.2; a Tokyo survey finds [3.3–3.6 m for homes, 4.1 m for offices and 4.4 m for shops](https://scispace.com/papers/optimal-floor-height-to-estimate-building-height-from-the-rtayz2aoh51d));
 3. an estimate by a second model, trained on buildings with known floors in all cities. Its inputs are the shape of the outline, the outlines around it, the building class and satellite heights (GHSL; Google's 4 m heights where available), following [Stipek et al. 2024](https://doi.org/10.1038/s41598-024-66467-2) and [LandScan Mosaic](https://doi.org/10.1038/s41598-025-28125-z). Drivers of the density model are left out, so that its accuracy is not flattered.
 
-Where a city has hardly any recorded floors but is covered by Google's 4 m heights (Nairobi), Google's height ÷ 4 m replaces the estimate. With each Google city hidden in turn, this is closer to recorded floors than the model (typical error of a 70 ha site 14% against 23%), and one counted floor equals 3.6–4.3 m of Google height in all five cities covered (v1.2).
+Where a city has hardly any recorded floors but is covered by Google's 4 m heights (Nairobi), Google's height ÷ 4 m replaces the estimate. With each Google city hidden in turn, this is closer to recorded floors than the model (typical error of a 70 ha site 14% against 22%), and one counted floor equals 3.6–4.3 m of Google height in all five cities covered (v1.2).
 
 Known weaknesses: buildings above 12 floors are still estimated too low, and the use of most buildings is unknown, so many workplaces are still converted at 3 m. Tests: [v1.1 write-up](model_review_v11.md), section 1, and [v1.2 write-up](cities_v12.md).
 
@@ -182,7 +182,8 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 - **Never tested on what it has seen.** Predictions for a hexagon come from a model that was not given the ~36 km² around it, or, in the second test, the whole city. Random splits would overstate accuracy ([Ploton et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894)).
 - **Sites are treated as empty:** the density of the surroundings is taken from outside the site only.
 - **Three benchmarks:** copying the surroundings, an ordinary regression on the same inputs, and the model without amenities.
-- **Robustness:** other divisions into training and test areas, a 1.4 km gap between them, equal city weights, leaving out one driver or group at a time, and sites with recorded against estimated floors (`pipeline/checks/`).
+- **Robustness:** other divisions into training and test areas, a 1.4 km gap between them, equal city weights, leaving out one driver or group at a time, sites with recorded against estimated floors, and sites near the centre against sites at the city's edge (`pipeline/checks/`).
+- **Observed GFA is checked too,** against a laser survey in São Paulo and a published study in Nairobi (v1.2).
 - **Fairness:** observed differences from the surroundings are regressed on predicted ones ([Mincer & Zarnowitz 1969](https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts)). A slope of 1 means that differences are neither exaggerated nor understated.
 
 **Accuracy of v1.1** (average over sixteen cities; [write-up](model_review_v11.md), section 3)
@@ -250,7 +251,7 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.
 6. Global land-use detail is limited (high-level classes only).
 7. Very large metropolises are clipped to 25 km from the centre (Tokyo, New York, São Paulo, Seoul, Manila) because of street-network computing time, so their outer edges are not yet covered.
-8. Observed GFA is itself partly estimated outside the Netherlands (section 7.4), so part of every "error" is an error in the observation.
+8. Observed GFA is itself partly estimated outside the Netherlands (section 7.4), so part of every "error" is an error in the observation. Estimated floors also flatten real differences between places to about 75–80%, so effects may be understated where few floors are recorded.
 9. Footprints are needed for every city: GHSL volume alone gives density levels 1.5–2.6 times the footprint method's in the cities tested ([twelve-city write-up](cities_v08.md)).
 
 ## 12. Pilot and phasing
@@ -260,7 +261,8 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 3. **Dubai and Riyadh:** satellite-only diagnostics; tall-building check.
 4. **London (v0.7.1):** footprint-based density (the planned lidar check was dropped).
 5. **Tokyo, New York, Sydney, Prague (v0.8):** broaden the common relationship to five world regions.
-6. **Stream B:** site boundary, road layout and station inputs; scenarios. On hold until the levers are agreed.
+6. **Manila, Rome, Seoul, Singapore (v1.0) and São Paulo, Nairobi (v1.2):** blind tests on unfamiliar cities, and the first cities in Latin America and Africa.
+7. **Stream B:** site boundary, road layout and station inputs; scenarios. On hold until the levers are agreed.
 
 No city-specific modules (local zoning data, timetables, equilibrium models such as the Cities Spatial Model) are added for now.
 
@@ -272,8 +274,7 @@ Free and open-source only. Public-transport timetables (GTFS) were tested in the
 
 - **Planning era:** not adopted. It helps with Dutch construction years, but the worldwide proxy (GHS-AGE) adds nothing ([pilot iteration 2](pilot_nl_v2.md), section 7).
 - **Default street layout** for sites without a layout: proposed as the city's median street measures in built-up areas.
-- **Hosting** of the project-testing server (phase 5).
-
+- **Hosting** of the project-testing server (Stream B).
 - Single-use threshold for the main land-use class (proposed 75% of floor area).
 - Format and coverage of the practice's internal space syntax data (on hold).
 - Hindcasts on past projects (on hold).

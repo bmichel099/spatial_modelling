@@ -50,9 +50,18 @@ Run with `pipeline/checks/ground_truth.py`.
 ## 4. Two changes to how floors are set
 
 1. **Offices, shops, industry, schools and hospitals: recorded height ÷ 4 m** instead of 3 m. A Tokyo survey finds [4.1 m for offices and 4.4 m for shops](https://scispace.com/papers/optimal-floor-height-to-estimate-building-height-from-the-rtayz2aoh51d), and our own data agree. Observed GFA based on recorded data falls by about 2% in London, New York and Sydney, more in office districts.
-2. **Cities with hardly any recorded floors: Google's height ÷ 4 m** instead of our floor model. Tested on four cities, each hidden in turn, the typical error of a 70 ha site falls from 23% to 14%. Only Nairobi uses it today. Google covers [Africa, South and South-East Asia, Latin America and the Caribbean](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1), so it does not help Riyadh or Dubai.
+2. **Cities with hardly any recorded floors: Google's height ÷ 4 m** instead of our floor model. Tested on four cities, each hidden in turn, the typical error of a 70 ha site falls from 22% to 14%. Only Nairobi uses it today. Google covers [Africa, South and South-East Asia, Latin America and the Caribbean](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1), so it does not help Riyadh or Dubai.
 
-FLOORTEST
+**The floor estimates as a whole**, tested on thirteen city sets by hiding whole areas (`pipeline/checks/floor_model.py`):
+
+| Typical error of floor area | 10 ha hexagon | 70 ha site |
+|---|---|---|
+| Satellite heights alone (GHSL) | 49% | 45% |
+| Estimate, city not in the training | 31% | 28% |
+| **Estimate, as used** | **17%** | **15%** |
+
+- **Towers are still too low:** 58% of the floor area above 12 floors is captured.
+- **Estimated floors flatten real differences:** between hexagons they vary about 75% as much as real floors do (Dubai 45%). Effects measured in cities with few recorded floors are therefore likely understated.
 
 ## 5. Limits on the lever effects
 
