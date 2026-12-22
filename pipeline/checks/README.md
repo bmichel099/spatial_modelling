@@ -19,6 +19,7 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `city_multipliers.py` | How much do multipliers differ between cities, and would city-specific ones predict better? (They differ; the gain is small) |
 | `job_access.py` | Do jobs within reach by car or rail, rush-hour travel times, home prices or rents improve the regression? (No, once the surroundings are known) |
 | `height_map_test.py` | Does an open 10 m height map improve the estimated floors? (Yes, in use since v1.7) |
+| `building_heights_globfp.py` | Would the open height-per-building dataset 3D-GloBFP improve our floors? (No: it hardly tells towers apart) |
 | `causes.py` | Could the model do without the density of the surroundings and the amenities, and use only causes: access, centrality, geography? (Not yet: it gets about half-way) |
 | `zoning.py` | Do floor-area limits close the gap of a causes-only model, and do they cause density or record it? New York only. (They close most of it; they do both) |
 | `floor_height.py` | How to turn a recorded height into floors? Six rules tried in unseen areas, against New York's property records and the Dutch register, and our Tokyo figures against a published study (one figure per city for homes and one for workplaces, in use since v1.8) |

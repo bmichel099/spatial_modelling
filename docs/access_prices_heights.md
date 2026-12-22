@@ -114,7 +114,24 @@ This is where access could matter most: the plan changes the site's access, whil
 
 **Not known yet:** what the map itself learned from. If its authors used the same recorded heights as we test on, part of the gain in the table is borrowed. The gain in Nairobi suggests that it is not all borrowed *(our reading)*. The paper is needed to check this.
 
-Another candidate, [3D-GloBFP](https://essd.copernicus.org/articles/16/5357/2024/), gives a height per building and has an open licence, but its download site cannot be reached from the project's environment.
+**A second candidate was tested and not used.** [3D-GloBFP](https://essd.copernicus.org/articles/16/5357/2024/) (Che et al. 2024, read in full) gives one height per building worldwide, for 2020. *Correction: this page used to say it could not be downloaded. The newest files cannot, but the [July 2024 version](https://zenodo.org/records/12674244) can (CC BY 4.0).* Tested on buildings with counted floors:
+
+| | Dubai | Kuala Lumpur | Singapore |
+|---|---|---|---|
+| Buildings with counted floors that it covers | 12,634 | 39,255 | 25,605 |
+| Typical error, 70 ha site: **our floors in use** | **31%** | **14%** | **9%** |
+| Typical error, 70 ha site: this dataset | 46% | 58% | 29% |
+| Towers above 12 floors, floor area found: ours → this dataset | 75% → 53% | 80% → 66% | 90% → 66% |
+| Rank correlation with counted floors among towers: ours → this dataset | 0.50 → 0.13 | 0.53 → 0.13 | 0.67 → 0.14 |
+| Height it gives to buildings of 1–2 floors / above 30 floors (median) | 22 / 52 m | 14 / 47 m | 26 / 47 m |
+
+- **It pulls everything towards the middle:** houses come out several times too tall and towers far too low.
+- **It adds nothing to our estimate.** Used together with our floors, it changes the error by less than 1 point in all three cities.
+- **Riyadh cannot be judged.** The dataset covers only 19% of its buildings, and only 42 of those have counted floors.
+- **The paper warns of this itself.** For buildings above 50 m its error is 27 m in West and Central Asia (its figure 3), and it says that high buildings tend to be underestimated.
+- **A lesson for our own tests:** its error in the United States is 3.4 m on buildings from its own sources, but 16.4 m on city records it had not used. Accuracy must be measured on data the model has not seen, as we do with hidden areas and hidden cities.
+
+The check is in `pipeline/checks/building_heights_globfp.py`.
 
 ## 5. What this says about the remaining error
 
