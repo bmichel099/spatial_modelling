@@ -188,7 +188,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low ([a fine
 1. **Form:** the logarithm of GFA per hectare = level of the city + one weight per variable. In plain terms: the density of the surroundings, times one multiplier per variable.
 2. **Variables:** those of section 5, each as the difference between the site and its surroundings. Distances count as closeness, which halves every 700 m for stations and every 350 m for main roads; stops, junctions and amenities count in proportion.
 3. **Two versions:** the city map uses the number of amenities, because it is known. A masterplan uses "is it a centre?" instead (section 9).
-4. **City level:** each city's predicted total GFA equals its observed total. Nothing else is city-specific.
+4. **City level:** each city's predicted total GFA equals its observed total. The variables have the same weight in every city, by choice: weights by city would lower the typical error by 0.2 points for a masterplan and 0.4 on the map ([test](dense_places_and_cities.md)). Only the centre premium of a masterplan differs by city (section 9).
 5. **Uncertainty of each weight:** standard errors allow for neighbouring sites being alike (areas of ~36 km²). All weights are in `pipeline/coefficients.csv`.
 6. **Parts:** the contribution of each group of variables is its weight times its value, turned into GFA parts that add up exactly to the prediction.
 
@@ -273,7 +273,7 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 ## 11. Limitations
 
 1. Regulation is a major driver with no global dataset; the city level absorbs its city-wide part, and differences within a city stay in the gaps.
-2. Tall buildings without a recorded floor count are estimated too low (section 7.4) – the most relevant places for centres.
+2. Tall buildings without a recorded floor count are estimated too low (section 7.4) – the most relevant places for centres. In Dubai, Manila and Tokyo this probably pulls predictions for dense places down ([test](dense_places_and_cities.md), section 3).
 3. Model relationships are associations; neighbouring sites also share unobserved causes. Scenario uplifts are checked against before/after evidence, not taken as causal. Amenity density is the least causal of them: shops follow residents as well as attract them.
 4. In master-planned cities (Dubai, Riyadh), density partly reflects past developer and government decisions rather than market fundamentals.
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.

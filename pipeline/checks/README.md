@@ -15,6 +15,8 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `later_growth.py` | Does a gap between observed and predicted density foretell growth? Nairobi, 2004 to 2015 |
 | `algorithms.py` | Would a more modern algorithm predict better from the same inputs? Regression, trees, random forest, neural network and a simplified graph neural network, under strict and lenient tests |
 | `station_network.py`, `station_drivers.py` | How many stations are around, how many lines meet there and how much of the network is within 30 minutes; does any of it improve the prediction? |
+| `dense_places.py` | Are dense places predicted too low, and do drivers count for more there? (Not in general; where towers have no recorded floors, probably yes) |
+| `city_multipliers.py` | How much do multipliers differ between cities, and would city-specific ones predict better? (They differ; the gain is small) |
 | `job_access.py` | Do jobs within reach by car or rail, rush-hour travel times, home prices or rents improve the regression? (No, once the surroundings are known) |
 | `height_map.py` | Does an open 10 m height map improve the estimated floors? (Yes, most where few floors are recorded) |
 | `transformation.py` | Does the model copy its surroundings? Places that act as a centre in low-density surroundings, neighbourhoods built since 2000, and what a site gets with the conditions of a centre |

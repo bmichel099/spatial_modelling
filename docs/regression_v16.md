@@ -53,12 +53,13 @@ All figures: areas the model has not seen, the site treated as empty, average ov
 | Masterplan with the centre rule | 18.3% / 0.64 | 18.1% / 0.65 |
 | Middle centre, predicted against observed | 105% | 103% |
 | Cities where centres are off by 10% or more | 1 of 18 | 2 of 18 |
-| Densest tenth of sites, predicted against observed | 87% | 89% |
+| Densest tenth of sites, predicted against observed (see the note below) | 87% | 89% |
 | Least dense tenth | 133% | 129% |
 | Sites 1.5 times denser than their surroundings, or more | 72% | 72% |
 
 - **The regression captures 97% of what the trees can predict** from the same variables, or 81% of what they gain on simply copying the surroundings. Using machine learning as such a yardstick is a [published method](https://scispace.com/papers/measuring-the-completeness-of-theories-1mdpci6lzv) (A).
-- **Both miss the extremes in the same way.** Very dense sites are predicted too low and very open ones too high. That comes from what the variables cannot see (rules, history, ownership), not from the choice of model.
+- **Both miss the extremes in the same way.** Sites that turned out very dense were predicted too low and very open ones too high. That comes from what the variables cannot see (rules, history, ownership), not from the choice of model.
+- **Note, added later the same day:** the 87% picks sites by their outcome, which makes any model look too low; a perfect one would score 84%. The sites *predicted* to be densest come out at 100% on the map and 102% for a masterplan ([test](dense_places_and_cities.md)).
 - **Differences from the surroundings are slightly exaggerated:** where the map predicts 10% more than the surroundings, about 9% more is observed.
 
 **By city** (typical error of a 70 ha site on the map):
@@ -125,7 +126,7 @@ Our own test agrees with both sides: the trees do predict better here, but by a 
 ## 6. Limits
 
 - **A regression does not prove cause and effect,** and nor did the trees. This is a [known weakness of comparing places as they stand](https://scispace.com/papers/mostly-pointless-spatial-econometrics-35wrnftv4r) (A). The limits from before-and-after studies stay in place ([evidence](lever_evidence_v12.md)).
-- **One effect for all cities is an average.** The train and tram effects point the other way in 5 of 18 and 4 of 14 cities.
+- **One effect for all cities is an average.** The train and tram effects point the other way in 5 of 18 and 4 of 14 cities. How much cities differ, and what their own multipliers would add, is [tested here](dense_places_and_cities.md).
 - **The centre rule is slightly generous:** the middle centre is predicted 5% too high.
 - **The theoretical ideal is a full [economic model of the city](https://scispace.com/papers/the-economics-of-density-evidence-from-the-berlin-wall-3s5allgn9q)** (A). It needs land prices, jobs and commuting data by zone, which we have not found openly for cities worldwide.
 
