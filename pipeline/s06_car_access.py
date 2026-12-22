@@ -111,12 +111,13 @@ def car_times(origins, zones):
     return out / 60
 
 
-grid = pd.read_parquet(OUT / "grid.parquet")
-grid["r9"] = [h3.cell_to_parent(c, 9) for c in grid.h3]
-origins, zones = with_xy(grid.r9.unique(), "r9"), destination_zones()
-minutes = car_times(origins, zones)
-km = np.hypot(origins.x.to_numpy()[:, None] - zones.x.to_numpy(), origins.y.to_numpy()[:, None] - zones.y.to_numpy()) / 1000
-weight = np.exp(-DECAY * minutes) * (km >= NEAR_KM)
-out = pd.DataFrame({"r9": origins.r9, "cma_car": weight @ zones.jobs.to_numpy()})
-grid[["h3", "r9"]].merge(out, on="r9", how="left").drop(columns="r9").to_parquet(OUT / "access_hex.parquet", index=False)
-print(out.describe().round(1).to_string())
+if __name__ == "__main__":
+    grid = pd.read_parquet(OUT / "grid.parquet")
+    grid["r9"] = [h3.cell_to_parent(c, 9) for c in grid.h3]
+    origins, zones = with_xy(grid.r9.unique(), "r9"), destination_zones()
+    minutes = car_times(origins, zones)
+    km = np.hypot(origins.x.to_numpy()[:, None] - zones.x.to_numpy(), origins.y.to_numpy()[:, None] - zones.y.to_numpy()) / 1000
+    weight = np.exp(-DECAY * minutes) * (km >= NEAR_KM)
+    out = pd.DataFrame({"r9": origins.r9, "cma_car": weight @ zones.jobs.to_numpy()})
+    grid[["h3", "r9"]].merge(out, on="r9", how="left").drop(columns="r9").to_parquet(OUT / "access_hex.parquet", index=False)
+    print(out.describe().round(1).to_string())

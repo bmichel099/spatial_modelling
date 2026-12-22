@@ -1,6 +1,6 @@
 # Do stations, access and the centre drive density? A model that starts from causes
 
-**22 December 2026. A test and a proposal on the data of v2.0; the model has not changed.** A [later review](chicken_and_egg.md) of what came first, station or density, supports the method and changes two points: distance to the centre instead of jobs within reach by car, and about +18% instead of +24% for a masterplan's station. All figures: twenty-four cities, the four Dutch ones counted as one in averages of accuracy.
+**22 December 2026. A test and a proposal on the data of v2.0; the model has not changed.** A [later review](chicken_and_egg.md) of what came first, station or density, supports the method and changes two points: distance to the centre instead of jobs within reach by car, and about +18% instead of +24% for a masterplan's station. The [list of variables](right_variables.md) was then tested against all plausible alternatives and changed again. All figures: twenty-four cities, the four Dutch ones counted as one in averages of accuracy.
 
 **How the sources were read.** P = paper read in full. A = abstract only. Points marked *(our reading)* are ours.
 

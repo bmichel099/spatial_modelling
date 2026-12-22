@@ -85,7 +85,7 @@ The seven: Bangkok, Kuala Lumpur, Singapore, Manila, Cairo, Dubai, Istanbul.
 
 **In practice:**
 1. **Keep measuring stations, streets and roads between neighbours.** This is the strongest argument for the proposed model: not accuracy, but the test above.
-2. **Use distance to the centre instead of jobs within reach by car** (a change to the proposal). Jobs follow density, so they have the same chicken-and-egg problem. The place of the centre does not move when a site is built. Accuracy is the same: 18.8% for areas and for cities not seen, against 18.7% and 18.9%. Being 5 km from the centre instead of 10 goes with about +20% GFA.
+2. **Use distance to the centre instead of jobs within reach by car** (a change to the proposal). [Changed since](right_variables.md): minutes to the centre, with jobs next to it. Jobs follow density, so they have the same chicken-and-egg problem. The place of the centre does not move when a site is built. Accuracy is the same: 18.8% for areas and for cities not seen, against 18.7% and 18.9%. Being 5 km from the centre instead of 10 goes with about +20% GFA.
 3. **Read a prediction as the long-run level.** Both papers find that density ten years earlier explains most of it ten years later. Change is slow.
 4. **Credit a new station with about +18%, not +24%** (reaching 40 others). That is the level in systems of 15 to 40 years, a planning horizon. The [present limit](lever_evidence_v12.md) of +10% fits the first ten years or so *(our reading)*.
 5. **Rank the levers by how safe they are** *(our reading)*:
