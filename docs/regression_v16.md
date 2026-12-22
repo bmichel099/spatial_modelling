@@ -1,6 +1,6 @@
 # One regression for the map and for masterplans
 
-**22 December 2026, methodology v1.6, still in use. Eighteen cities, 125,653 built hexagons. The table in section 1 was measured again for v1.7, after the [observed GFA was improved](access_prices_heights.md) (section 4 there): the effects hardly moved, and the typical error of a 70 ha site fell to 17.5% on the map and 18.1% for a masterplan with the centre rule. Sections 2 to 4 give the v1.6 figures.**
+**22 December 2026, methodology v1.6, still in use. Eighteen cities, 125,653 built hexagons. The table in section 1 was measured again for v1.8, after two improvements of observed GFA (a [10 m height map](access_prices_heights.md) and [measured floor heights](floor_height.md)): the effects hardly moved. The typical error of a 70 ha site is now 17.7% on the map and 18.4% for a masterplan with the centre rule. Sections 2 to 4 give the v1.6 figures.**
 
 Until v1.5 the tool combined a regression on the surroundings with a machine-learning model (gradient-boosted decision trees). It is now one ordinary regression: every variable has one effect, the same in every city. The variables, the data and the centre rule have not changed.
 
@@ -24,12 +24,12 @@ Every variable is the difference between the site and its surroundings (0.6–1.
 |---|---|---|---|---|---|
 | Surroundings | 10% denser | × 1.10 | 1.09 – 1.10 | 18 of 18 | × 1.09 |
 | Metro station | At 400 m, none before | × 1.12 | 1.10 – 1.14 | 17 of 17 | × 1.06 |
-| Tram or light-rail stop | At 400 m, none before | × 1.12 | 1.07 – 1.16 | 9 of 14 | × 1.10 |
-| Train station | At 400 m, none before | × 1.09 | 1.07 – 1.11 | 14 of 18 | × 1.02 |
+| Tram or light-rail stop | At 400 m, none before | × 1.11 | 1.07 – 1.15 | 9 of 14 | × 1.10 |
+| Train station | At 400 m, none before | × 1.09 | 1.07 – 1.11 | 14 of 18 | × 1.03 |
 | Stops within 800 m (mostly bus) | 8 instead of 4 | × 1.11 | 1.10 – 1.12 | 18 of 18 | × 1.06 |
 | Junctions | 50% more than around | × 1.04 | 1.03 – 1.05 | 15 of 18 | × 1.01 |
 | Main road | At 100 m instead of 500 m | × 0.96 | 0.95 – 0.97 | 14 of 18 | × 0.92 |
-| Is a centre | Yes instead of no | × 1.25 on average; the city's own premium is used | 1.23 – 1.28 | 18 of 18 | – |
+| Is a centre | Yes instead of no | × 1.26 on average; the city's own premium is used | 1.23 – 1.28 | 18 of 18 | – |
 | Amenities per hectare | Twice as many | – | | | × 1.17 |
 
 **Two versions of the same regression:**

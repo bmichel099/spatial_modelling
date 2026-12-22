@@ -1,6 +1,6 @@
 # Are planning rules the missing cause? A test in New York
 
-**22 December 2026. A test on the data of v1.7; the model has not changed.** Figures are for empty sites of ~70 ha that the model has not seen (704 sites, five boroughs), unless stated otherwise.
+**22 December 2026. A test on the data of v1.7; the model has not changed.** The level of observed GFA found too high in section 5 has been [corrected since, in v1.8](floor_height.md). Figures are for empty sites of ~70 ha that the model has not seen (704 sites, five boroughs), unless stated otherwise.
 
 **How the sources were read.** A = abstract only. D = the data provider's own documentation. Points marked *(our reading)* are ours.
 
@@ -13,7 +13,7 @@
 3. **For new buildings they do bind.** Since 2010, a 10% higher limit goes with 9% more floor area, whatever stood there before.
 4. **A metro station works mostly through the rules.** Near a station, buildings since 2010 are 22% denser. With the same limit, only 4% denser.
 5. **Nothing to add to the tool.** The density of the surroundings already carries most of this information, and no worldwide source of limits exists. But this is a condition to state for a brief: a station brings more GFA where the allowed density rises with it.
-6. **A side finding needs a decision: New York's observed GFA is about a third too high** (section 5). The pattern is right, the level is not.
+6. **A side finding: New York's observed GFA was about a third too high** (section 5). The pattern was right, the level was not. Since v1.8 it is about a quarter too high.
 
 ## 1. How much of the gap do the limits close?
 
@@ -76,36 +76,30 @@ Planners allow more near stations, and buildings follow. This fits other evidenc
 
 ## 4. What research says
 
-- **Limits hold density down where demand is high.** In New York, land value reacts most to the limit [in Manhattan, and less with distance from the centre](https://scispace.com/papers/the-effect-of-far-floor-area-ratio-regulations-on-land-4y17bg6aa6) (A). Chinese cities show the same [between cities](https://scispace.com/papers/measuring-the-stringency-of-land-use-regulation-the-case-of-3lxpwd2fik) (A) and [within Guangzhou](https://scispace.com/papers/assessing-the-stringency-of-land-use-regulation-in-a-high-ffarlpyiqog5) (A).
+- **Limits hold buildings well below what the market would build.** Two studies measure this from land prices: the more a higher limit raises the price of land, the more the limit binds.
+    - *New York:* 2,720 plots bought to be rebuilt between 2006 and 2016. Buildings stand at about [61–70% of the height the free market would give](https://scispace.com/papers/the-effect-of-far-floor-area-ratio-regulations-on-land-4y17bg6aa6) (P). Limits bind most in Manhattan, and less with distance from the centre.
+    - *China:* more than 50,000 land leases in over 200 cities, 2002 to 2011. The average limit for housing is about [62% of the free-market floor area ratio](https://scispace.com/papers/measuring-the-stringency-of-land-use-regulation-the-case-of-3lxpwd2fik), with large differences between cities (P). [Guangzhou](https://scispace.com/papers/assessing-the-stringency-of-land-use-regulation-in-a-high-ffarlpyiqog5) shows the same within one city (A).
+- **Good locations get both higher prices and higher limits, so simple comparisons mislead.** In both studies the effect of the limit halves once plots are compared only with others nearby: from 0.80 to 0.40 in New York, and from 0.75 to 0.36 for housing in China (P). This is why section 2 looks at new buildings and at places alike in other respects.
+- **Limits move when a station arrives.** In Beijing, planners raised the limit for housing more where a new subway station came closer (1999 to 2006). The average went from 1.99 to 2.23, and 36% of plots were raised ([same study](https://scispace.com/papers/measuring-the-stringency-of-land-use-regulation-the-case-of-3lxpwd2fik)) (P). The authors warn that stations may have been placed where growth was expected anyway. It fits what we find in New York: a metro station goes with 22% more floor area in new buildings, but only 4% more at the same limit.
 - **Rules follow land use as well as shaping it.** Early zoning [took its cues from what was there](https://scispace.com/papers/the-long-run-impact-of-zoning-in-us-cities-1pz99cutao), and the two then evolved together (A). Ignoring this [misleads about the effect of zoning](https://scispace.com/papers/an-econometric-analysis-of-land-development-with-endogenous-27kcngw0st) (A, Wisconsin). Section 2 shows the same for New York.
 - **Raising limits does not always bring buildings.** A review finds [mixed results](https://scispace.com/papers/zoning-change-upzonings-downzonings-and-their-impacts-on-kycafsqr) (A). In New York, areas where limits were raised [did see more housing built](https://scispace.com/papers/upzoning-and-gentrification-heterogeneous-impacts-of-on6k06karlwb) (A).
 
-## 5. Side finding: observed GFA in New York is too high
+## 5. Side finding: observed GFA in New York was too high
 
 PLUTO also gives the floor area of every building, which allows an independent check.
 
-- **Level:** the tool's observed GFA is 37% above the city's figure, in dense and less dense places alike.
+- **Level:** the tool's observed GFA (v1.7) is 37% above the city's figure, in dense and less dense places alike.
 - **Pattern:** right. The two agree closely from site to site (correlation 0.97; typical difference 14% once the totals are equal).
 - **Cause:** 89% of New York's floor area comes from recorded *heights*, divided by 3 m per floor. Where both are recorded there, a floor takes 3.7 m, roof included.
 - **Research agrees that one figure does not fit all.** There is [no consensus on the right one](https://scispace.com/papers/comparison-of-precise-and-approximated-building-height-3nb8betv), and above 4 m is best in Tokyo's commercial and industrial areas (A). Floor heights [differ between cities and uses](https://scispace.com/papers/four-seasonal-composite-sentinel-2-images-for-the-large-5917p8ygqm) (A).
 
-**Which cities are affected?** Only those where most floors come from heights:
+**Corrected in v1.8.** Every city now has its own metres per floor, measured from buildings with both a counted number of floors and a measured height ([how it is done, and tests](floor_height.md)). In New York the excess falls from 37% to 23%. A first estimate given here, with a table by city, was too rough: many heights had been typed in as floors × 3 or × 3.5, which distorted it. It put Sydney 12% too high; the corrected figure is 3%.
 
-| City | Share of known floor area from heights | Metres per floor, measured | Observed GFA too high by about |
-|---|---|---|---|
-| New York | 89% | 3.7 | 16% from this cause (37% in all) |
-| São Paulo | 94% | 3.8 (many typed-in heights, so uncertain) | up to 20% |
-| Sydney | 75% | 3.6 | 12% |
-| Riyadh | 25% (1% of outlines) | 4.7 (81 buildings only) | unclear |
-| London | 67% | 3.2 | 4% |
-| Rome | 66% | 3.1 | 2% |
-| All others | 0–11% | – | 2% or less |
+What remains is probably attics, garages, roofs and floor area that the city does not count; PLUTO calls its own figure a [rough estimate](https://data.cityofnewyork.us/resource/64uk-42ks) (D).
 
-**The remedy** is one rule for all cities: divide by the metres per floor measured in the city itself, instead of 3 m. In New York it cuts the excess by more than half (from 33% to 15% in the building-by-building comparison). Different figures for low and tall buildings do no better (17%). What remains is probably garages, roofs and floor area that the city does not count; PLUTO calls its own figure a [rough estimate](https://data.cityofnewyork.us/resource/64uk-42ks) (D).
+**What it changes and what not.** Every prediction is scaled to its own city's total, so observed and predicted GFA dropped together. The effects of the variables and the accuracy hardly moved. A masterplan's GFA in New York is about 10% lower than before.
 
-**What it changes and what not.** Every prediction is scaled to its own city's total, so both observed and predicted GFA would drop together in these cities. The effects of the variables and the accuracy should barely move. But a masterplan's GFA in New York, Sydney or São Paulo is overstated until this is fixed.
-
-**Judged on official floor area, the tool is less accurate in New York:** 22% typical error for a masterplan and 20% for the map, instead of 15% and 14% on our own figures.
+**Judged on official floor area, the tool is less accurate in New York:** 22% typical error for a masterplan and 20% for the map on the data of v1.7, instead of 15% and 14% on our own figures.
 
 ## 6. Limits of this test
 

@@ -1,8 +1,9 @@
 """Dutch cities – observed GFA per hexagon from official data (3D BAG + BAG), plus the water and park shares.
 
-Per building (3D BAG lod12): height = 70th percentile roof height - ground level; storeys = 3D BAG estimate
-(b3_bouwlagen, only given up to 5 storeys), else height / typical floor-to-floor height for the building's use
-(2.9 m residential, 3.6 m office and other non-residential, 6 m industrial or large buildings with no units);
+Per building (3D BAG lod12): height = 70th percentile roof height - ground level; storeys = height / metres per floor, as in every
+other city: the figures measured for homes and for other buildings (floor_heights.csv, step "heights" of s10), and 6 m for industry
+and for large buildings without units. The storey counts of the 3D BAG (b3_bouwlagen) are not used: they are estimates and run 20%
+above the storeys that people counted on the same buildings. Check against the registered usable area: checks/floor_height.py dutch;
 GFA = footprint x storeys. Buildings are split across hexagons in proportion to their footprint area.
 Per building use: BAG units' usable floor area by function, as shares of the building's GFA.
 Per hexagon (footprint-weighted):
@@ -16,6 +17,7 @@ import glob, numpy as np, pandas as pd, geopandas as gpd, h3
 from shapely.geometry import Polygon
 from pyproj import Transformer
 from config import OUT, RAW, CRS_LOCAL
+from s10_floor_model import HEIGHTS, HOMES, WORK
 
 grid = pd.read_parquet(OUT / "grid.parquet")
 to_ll = Transformer.from_crs(CRS_LOCAL, "EPSG:4326", always_xy=True)
@@ -23,7 +25,7 @@ to_ll = Transformer.from_crs(CRS_LOCAL, "EPSG:4326", always_xy=True)
 # --- buildings
 b = pd.concat([pd.read_parquet(f) for f in glob.glob(str(RAW / "bag3d" / "*.parquet"))], ignore_index=True)
 b = b.drop_duplicates("identificatie")
-for c in ["b3_h_70p", "b3_h_maaiveld", "b3_bouwlagen", "b3_opp_grond", "oorspronkelijkbouwjaar", "cx", "cy"]:
+for c in ["b3_h_70p", "b3_h_maaiveld", "b3_opp_grond", "oorspronkelijkbouwjaar", "cx", "cy"]:
     b[c] = pd.to_numeric(b[c], errors="coerce").astype(float)
 b["height"] = b.b3_h_70p - b.b3_h_maaiveld
 b = b[(b.height > 1.5) & (b.b3_opp_grond > 0)]
@@ -48,10 +50,10 @@ pu = pu.astype(float); tot = pu.sum(axis=1)
 pu = pu[tot > 0].div(tot[tot > 0], axis=0)                    # use shares within each building
 b = b.merge(pu, left_on="pand", right_index=True, how="left")
 USES = ["res", "office", "industrial", "hotel", "other"]
-# storeys: 3D BAG estimate where given, else height / floor-to-floor height by use
-fth = np.where(b.res.fillna(0) >= .5, 2.9, np.where(b.industrial.fillna(0) >= .5, 6.0, 3.6))
-fth = np.where(b.res.isna() & (b.b3_opp_grond > 1000), 6.0, fth)
-b["storeys"] = b.b3_bouwlagen.where(b.b3_bouwlagen > 0, np.maximum(1, np.round(b.height / fth)))
+per_floor = pd.read_csv(HEIGHTS).query("set == 'nl'").set_index("use").metres_per_floor
+fth = np.where(b.res.fillna(0) >= .5, per_floor[HOMES], np.where(b.industrial.fillna(0) >= .5, 6.0, per_floor[WORK]))
+fth = np.where(b.res.isna(), np.where(b.b3_opp_grond > 1000, 6.0, per_floor[HOMES]), fth)
+b["storeys"] = np.maximum(1, b.height / fth)
 b["gfa"] = b.b3_opp_grond * b.storeys
 # split each building across the hexagons its footprint overlaps
 import shapely
@@ -93,12 +95,16 @@ g["main_use"] = np.select([sh.sh_res >= .75, sh.sh_office >= .75, sh.sh_industri
 g.loc[g.gfa_known <= 0, "main_use"] = "none"
 
 # --- masks: large water and parks
-polys = polys_all
-for name in ("water", "parks"):
-    m = gpd.read_parquet(RAW / f"overture_{name}.parquet")[["geometry"]].dissolve()
-    inter = gpd.overlay(polys, m, how="intersection", keep_geom_type=True)
-    share = inter.assign(a=inter.area).groupby("h3").a.sum()
-    g[f"{name}_share"] = g.h3.map(share).fillna(0) / g.cell_area_m2
+hexagon = polys_all.geometry.values
+x0, y0, x1, y1 = shapely.total_bounds(hexagon)
+X, Y = np.meshgrid(np.arange(x0, x1, 2000), np.arange(y0, y1, 2000))
+tiles = shapely.box(X.ravel(), Y.ravel(), X.ravel() + 2000, Y.ravel() + 2000)
+row_of = pd.Series(range(len(polys_all)), polys_all.h3)
+for name in ("water", "parks"):                    # cut into 2 km tiles first, as in s11: large waters have very long outlines
+    pieces = shapely.intersection(tiles, gpd.read_parquet(RAW / f"overture_{name}.parquet").geometry.union_all())
+    i, j = shapely.STRtree(pieces).query(hexagon, predicate="intersects")
+    covered = np.bincount(i, shapely.area(shapely.intersection(hexagon[i], pieces[j])), len(hexagon))
+    g[f"{name}_share"] = covered[g.h3.map(row_of)] / g.cell_area_m2
 
 g.to_parquet(OUT / "hex_truth.parquet", index=False)
 print(g.groupby("city")[["fsi", "gsi", "storeys", "height"]].median().round(2))

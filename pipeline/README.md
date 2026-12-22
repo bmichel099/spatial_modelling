@@ -14,9 +14,9 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | 7 | `s07_amenities.py` | Amenities per hexagon | `amenities_r9.parquet` |
 | 8 | `s08_buildings.py` | All building outlines | `buildings_full.parquet` |
 | 9 | `google_heights.py`, `s09_floor_inputs.py`, `height_map.py` | Inputs of the floor-count model: outline, neighbours, satellite heights (GHSL; Google where available; an open 10 m map since v1.7, which needs `bsdtar`: `apt-get install libarchive-tools`) | `floor_features.parquet`, `height_map.parquet` |
-| 10 | `s10_floor_model.py` | Floors of every building: recorded, else estimated (all cities at once) | `storeys.parquet` |
+| 10 | `s10_floor_model.py` | Metres per floor of every city, then floors of every building: counted, else from its height, else estimated (all cities at once) | `floor_heights.csv`, `storeys.parquet` |
 | 11 | `s11_observed_gfa.py` | Observed GFA per hexagon | `hex_truth.parquet` |
-| | `nl_download.py`, `nl_observed_gfa.py` | The same for the Dutch cities, from official data | `hex_truth.parquet` |
+| | `nl_download.py`, `nl_observed_gfa.py` | The same for the Dutch cities, from official outlines, heights and uses (needs `floor_heights.csv`) | `hex_truth.parquet` |
 | 12 | `s12_drivers.py` | One table per city: observed GFA and raw drivers | `model_table.parquet` |
 | 13 | `model_table.py` | All cities together at ~10 ha; **the list of drivers is here** | – |
 | 14 | `centres.py` | Which places are centres, and how likely each is to be one; used for `centre_rule.csv` | `centres.parquet` |

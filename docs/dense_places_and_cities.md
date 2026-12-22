@@ -1,6 +1,6 @@
 # Are dense places predicted too low, and should every city have its own multipliers?
 
-**22 December 2026. Tests on v1.6; none of them changed the model. Repeated on the data of v1.7: the same conclusions, see the note in section 3.** All figures: empty sites of ~70 ha in areas the model has not seen.
+**22 December 2026. Tests on v1.6; none of them changed the model. Repeated on the data of v1.7 and v1.8: the same conclusions, see the note in section 3.** All figures: empty sites of ~70 ha in areas the model has not seen.
 
 **How the sources were read.** A = abstract only. Points marked *(our reading)* are ours.
 

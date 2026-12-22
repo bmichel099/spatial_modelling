@@ -1,89 +1,126 @@
-"""Metres per floor: is 3 m right where the map gives a building's height but not its floors?
+"""Metres per floor: which rule turns a building's height into floors best, where the map gives the height but not the floors?
 
-Where a height is recorded without a floor count, observed GFA divides it by 3 m (4 m for workplaces). Part "cities" measures the real
-figure in every city from the buildings with both, weighted by outline area. Part "new_york" replaces the 3 m by three rules measured
-that way and compares the floor area with the city's own records (PLUTO, see checks/zoning.py):
-  one figure   sum of heights / sum of floors in the city
-  by height    the same within height classes (a roof and a tall ground floor weigh more on a house than on a tower)
+Rules, all measured on buildings with a counted number of floors and a measured height (s10: measured, own_figure):
+  before                3 m, and 4 m for workplaces, in every city
+  one figure            one per city
+  homes, workplaces     one per city for each of the two groups                     <- used by the tool (floor_heights.csv)
+  by height             the same within height classes (a roof and a tall ground floor weigh more on a house than on a tower)
+  by height and size    the same within height and outline-size classes
 
-Run: python3 checks/floor_height.py cities [set ...] ; python3 checks/floor_height.py new_york     (about 20 seconds each)
-Output: data/out/floor_height_<part>.json
+unseen     every rule is measured in one half of a city's ~5 km2 areas and tried in the other half: total floor area and typical error
+           per 9 ha hexagon, against the counted floors. Cities with at least 300 such buildings.
+new_york   floor area of the whole city against its own property records (PLUTO, see checks/zoning.py)
+dutch      floor area against the registered usable floor area of all units (BAG). Usable area is smaller than gross area, so the ratio
+           should be below 1; the better the rule, the less the ratio varies from place to place.
+
+Run: python3 checks/floor_height.py unseen | new_york | dutch    (up to 1 minute each)      Output: data/out/floor_height_<part>.json
 """
+import glob
 import json
 import sys
 from pathlib import Path
 
+import h3
 import numpy as np
 import pandas as pd
+from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import DATA, FLOOR_M, WORK_CLASSES, WORK_FLOOR_M  # noqa: E402
-from s10_floor_model import NAMES, ORDER, raw  # noqa: E402
+from config import DATA, WORK_CLASSES  # noqa: E402
+from s10_floor_model import HEIGHTS, HOMES, NAMES, ONE_FLOOR, ORDER, WORK, measured, raw  # noqa: E402
 
-CLASSES = [0, 5, 7.5, 10, 13, 20, 40, 1000]                # metres
-FEWEST = 30                                                # buildings with both in a height class; else the city's one figure
-
-
-def buildings(s):
-    b = pd.read_parquet(raw(s) / "buildings_full.parquet", columns=["num_floors", "height", "class"])
-    f = pd.read_parquet(raw(s) / "floor_features.parquet", columns=["A", "how", "inside", "ml", "known", "r9"])
-    return b.join(f)[lambda d: d.inside]
+HEIGHT_CLASSES, SIZE_CLASSES, FEWEST = [0, 5, 7.5, 10, 13, 20, 40, 1000], [0, 80, 150, 300, 1000, 1e9], 100
+COLUMNS = ["A", "count", "height", "inside", "ml", "cls", "r9", "r8", "r7"]
 
 
-def both(b):
-    """Buildings with a counted number of floors and a measured height. Heights that are floors x 3.0 were typed in, not measured."""
-    q = b[b.num_floors.between(1, 170) & (b.height > 2) & (b.ml != 1)]
-    r = q.height / q.num_floors
-    return q[r.between(2, 8) & ((r - 3).abs() > .005)]
+def ratio(g):
+    return (g.A * g.height).sum() / (g.A * g["count"]).sum()
 
 
-def figures(q):
-    one = float((q.A * q.height).sum() / (q.A * q.num_floors).sum())
-    g = q.assign(k=pd.cut(q.height, CLASSES)).groupby("k", observed=False).apply(lambda x: (x.A * x.height).sum() / (x.A * x.num_floors).sum() if len(x) >= FEWEST else one)
-    return one, g.fillna(one)
+def groups(f):
+    return pd.DataFrame({"work": f.cls.isin(WORK_CLASSES), "tall": pd.cut(f.height.clip(.1), HEIGHT_CLASSES, labels=False),
+                         "size": pd.cut(f.A, SIZE_CLASSES, labels=False)}, index=f.index)
 
 
-def cities(*sets):
-    out = {}
-    for s in sets or ORDER:
-        b = buildings(s)
-        q = both(b)
-        one, by = figures(q)
-        floor_area = b.A * b.known
-        share = float(floor_area[b.how == "height"].sum() / floor_area.sum())
-        out[NAMES.get(s, s)] = {"buildings": len(q), "metres per floor": round(one, 2), "by height": [round(v, 2) for v in by], "share of known floor area from heights": round(share, 2),
-                                "observed GFA too high by, about": round(share * (1 - FLOOR_M / one), 2)}
-        print(NAMES.get(s, s), out[NAMES.get(s, s)], flush=True)
-    return out
+def rules(q, f):
+    """Floors of the buildings f under every rule, measured on the buildings q. Groups with few buildings use the next wider group."""
+    gq, gf, wider = groups(q), groups(f), pd.Series(ratio(q), f.index)
+    per_floor = {"before": pd.Series(np.where(gf.work, 4., 3.), f.index), "one figure": wider}
+    for name, keys in (("homes, workplaces", ["work"]), ("by height", ["work", "tall"]), ("by height and size", ["work", "tall", "size"])):
+        figure = {k: ratio(g) for k, g in q.groupby([gq[k] for k in keys]) if len(g) >= FEWEST}
+        figure = {k if isinstance(k, tuple) else (k,): v for k, v in figure.items()}
+        wider = pd.Series([figure.get(k, np.nan) for k in zip(*(gf[k] for k in keys))], f.index).fillna(wider)
+        per_floor[name] = wider
+    return {name: np.maximum(1, f.height / v) for name, v in per_floor.items()}
+
+
+def unseen():
+    rows = []
+    for s in ORDER:
+        q = measured(pd.read_parquet(raw(s) / "floor_features.parquet", columns=COLUMNS))
+        if len(q) < 300:
+            continue
+        areas = q.r7.unique()
+        half = q.r7.map(dict(zip(areas, np.random.default_rng(0).permutation(len(areas)) % 2)))
+        parts = [rules(q[half != k], q[half == k]) for k in (0, 1)]
+        for name in parts[0]:
+            t = pd.DataFrame({"r9": q.r9, "n": 1, "true": q.A * q["count"], "rule": q.A * pd.concat([p[name] for p in parts]).reindex(q.index)})
+            g = t.groupby("r9").sum().query("n >= 5")
+            rows.append({"city": NAMES[s], "rule": name, "total": t.rule.sum() / t.true.sum(), "typical error": (g.rule / g.true - 1).abs().median()})
+    t = pd.DataFrame(rows).pivot(index="city", columns="rule", values=["total", "typical error"]).reindex(columns=list(parts[0]), level=1)
+    print(t.round(3).to_string(), "\naverage error\n", t["typical error"].mean().round(3).to_string())
+    return {k: t[k].round(3).to_dict() for k in ("total", "typical error")}
 
 
 def new_york():
-    b, z = buildings("nyc"), pd.read_parquet(DATA / "out_nyc" / "zoning_r9.parquet")
-    stored = pd.read_parquet(raw("nyc") / "storeys.parquet").storeys.astype(float)
-    b["now"] = stored[b.index]
-    one, by = figures(both(b))
-    h = b.how.eq("height")
-    b["one figure"] = np.where(h, np.maximum(1, b.height / one), b.now)
-    b["by height"] = np.where(h, np.maximum(1, b.height / pd.cut(b.height.clip(.1), CLASSES).map(by).astype(float)), b.now)
-    print("metres per floor", round(one, 2), by.round(2).to_dict())
-    keep = z[(z.lot > 3e4) & (z.floor > 0)]
-    b["r8"] = [None] * len(b)
-    out = {}
-    for k in ("now", "one figure", "by height"):
-        t = (b.A * b[k]).groupby(b.r9).sum().reindex(keep.index).fillna(0)
-        import h3
-        site = pd.Series([h3.cell_to_parent(x, 8) for x in keep.index], keep.index)
-        s = pd.DataFrame({"t": t, "o": keep.floor}).groupby(site).sum()
-        s = s[site.value_counts().reindex(s.index) >= 5]
-        top = s[s.o >= s.o.quantile(.9)]
-        out[k] = {"total against official": round(float(t.sum() / keep.floor.sum()), 3), "typical difference per 70 ha, same total": round(float((s.t / s.t.sum() / (s.o / s.o.sum()) - 1).abs().median()), 3),
-                  "densest tenth": round(float(top.t.sum() / top.o.sum()), 3)}
-        print(k, out[k])
-    return out
+    f = pd.read_parquet(raw("nyc") / "floor_features.parquet", columns=COLUMNS)
+    z = pd.read_parquet(DATA / "out_nyc" / "zoning_r9.parquet").query("lot > 3e4 and floor > 0")
+    storeys = pd.read_parquet(raw("nyc") / "storeys.parquet").storeys.astype(float)
+    q, f = measured(f), f[f.inside & f.r9.isin(z.index)]
+    by_height = (f["count"] == 0) & (f.height > 0)
+    site, out = pd.Series([h3.cell_to_parent(x, 8) for x in z.index], z.index), {}
+    for name, v in rules(q, f).items():
+        fl = storeys[f.index].where(~by_height, v).where(~(by_height & (f.cls == ONE_FLOOR)), 1)
+        t = pd.DataFrame({"tool": (f.A * fl).groupby(f.r9).sum().reindex(z.index).fillna(0), "official": z.floor, "n": 1}).groupby(site).sum().query("n >= 5")
+        top = t[t.official >= t.official.quantile(.9)]
+        out[name] = {"total": t.tool.sum() / t.official.sum(), "densest tenth": top.tool.sum() / top.official.sum(),
+                     "typical difference per 70 ha, same total": (t.tool / t.tool.sum() / (t.official / t.official.sum()) - 1).abs().median()}
+    print(pd.DataFrame(out).T.round(3).to_string())
+    return pd.DataFrame(out).round(3).to_dict()
+
+
+def dutch():
+    def read(folder, columns):
+        d = pd.concat([x for x in map(pd.read_parquet, glob.glob(str(DATA / "raw" / folder / "*.parquet"))) if len(x)], ignore_index=True)
+        return d[columns].drop_duplicates("identificatie")
+    b = read("bag3d", ["identificatie", "b3_h_70p", "b3_h_maaiveld", "b3_bouwlagen", "b3_opp_grond", "cx", "cy"]).set_index("identificatie").apply(pd.to_numeric, errors="coerce")
+    b["height"] = b.b3_h_70p - b.b3_h_maaiveld
+    b.index = b.index.str.replace("NL.IMBAG.Pand.", "", regex=False)
+    v = read("vbo", ["identificatie", "status", "oppervlakte", "gebruiksdoel", "pandidentificatie"])
+    v = v[v.status.str.contains("in gebruik|Verbouw", case=False, na=False)].assign(m2=lambda d: pd.to_numeric(d.oppervlakte, errors="coerce"))
+    v = v[v.m2.between(1, 100_000)]
+    purpose, building = v.gebruiksdoel.astype(str), v.pandidentificatie.astype(str).str.split(",").str[0].str.strip()
+    b["usable"] = v.groupby(building).m2.sum()
+    b = b[(b.height > 1.5) & (b.b3_opp_grond > 0) & b.usable.notna()]
+    share = lambda mask: v.m2.where(mask, 0).groupby(building).sum().reindex(b.index) / b.usable > .5
+    home = share(purpose.str.contains("woonfunctie"))
+    industry = share(purpose.str.startswith("industriefunctie")) & ~home
+    m = pd.read_csv(HEIGHTS).query("set == 'nl'").set_index("use").metres_per_floor
+    lon, lat = Transformer.from_crs("EPSG:28992", "EPSG:4326", always_xy=True).transform(b.cx.to_numpy(), b.cy.to_numpy())
+    site, out = np.array([h3.latlng_to_cell(y, x, 8) for y, x in zip(lat, lon)]), {}
+    floors = lambda homes, work, plant: np.maximum(1, b.height / np.select([home, industry], [homes, plant], work))
+    before = b.b3_bouwlagen.where(b.b3_bouwlagen > 0, np.maximum(1, np.round(b.height / np.select([home, industry], [2.9, 6.], 3.6))))
+    for name, fl in (("before", before), ("measured, industry 6 m", floors(m[HOMES], m[WORK], 6.)), ("measured, industry as workplaces", floors(m[HOMES], m[WORK], m[WORK]))):
+        gross = b.b3_opp_grond * fl
+        t = pd.DataFrame({"gross": gross, "usable": b.usable}).groupby(site).sum().query("usable > 70_000")
+        r = np.log(t.usable / t.gross)
+        part = lambda k: b.usable[k].sum() / gross[k].sum()
+        out[name] = {"usable / gross": part(b.index), "homes": part(home), "industry": part(industry), "other": part(~home & ~industry),
+                     "typical difference per 70 ha, same ratio": np.abs(np.exp(r - r.median()) - 1).median(), "spread": r.std()}
+    print(pd.DataFrame(out).T.round(3).to_string())
+    return pd.DataFrame(out).round(3).to_dict()
 
 
 if __name__ == "__main__":
-    part, *more = sys.argv[1:]
-    r = globals()[part](*more)
-    name = "_".join([part, *more])
-    (DATA / "out" / f"floor_height_{name}.json").write_text(json.dumps(r, indent=1))
+    part = sys.argv[1]
+    (DATA / "out" / f"floor_height_{part}.json").write_text(json.dumps(globals()[part](), indent=1))

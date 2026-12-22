@@ -186,9 +186,9 @@ def form():
 def recorded():
     f = []
     for s in SAT_SETS:
-        t = pd.read_parquet(DATA / f"raw_{s}" / "floor_features.parquet", columns=["A", "known", "inside", "r9"])
+        t = pd.read_parquet(DATA / f"raw_{s}" / "floor_features.parquet", columns=["A", "count", "height", "inside", "r9"])
         gfa = t.A * pd.read_parquet(DATA / f"raw_{s}" / "storeys.parquet").storeys.to_numpy()
-        f.append(pd.DataFrame({"r9": t.r9, "gfa": gfa, "rec": gfa * t.known.notna()})[t.inside].groupby("r9").sum())
+        f.append(pd.DataFrame({"r9": t.r9, "gfa": gfa, "rec": gfa * ((t["count"] > 0) | (t.height > 0))})[t.inside].groupby("r9").sum())
     f = pd.concat(f)
     official = ["amsterdam", "rotterdam", "den_haag", "utrecht"]
     share = b.r9.map(f.rec / f.gfa)

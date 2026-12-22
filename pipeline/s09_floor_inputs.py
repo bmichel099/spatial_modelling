@@ -13,7 +13,7 @@ n, cov, ml, big + 50/100/250/500 m  neighbours: number, coverage, mean log area,
 rel100, rel500  own log area minus that of the neighbours
 gh, gh3, gh9, ghx  GHSL mean height: own 100 m pixel, 300 m and 900 m average, highest pixel around
 vh, v3  GHSL built volume per m2 of outline, and built volume (300 m)
-known, how  recorded floors (count, else height / 3 m, or 4 m for workplaces; Dutch cities: official) and their source
+count, height  recorded number of floors and height in metres, 0 where unknown (Dutch cities: official roof height, 3D BAG); s10 turns them into floors
 
 Output: data/raw_<set>/floor_features.parquet, same order as buildings_full.parquet      Run: CITYSET=dxb python3 s09_floor_inputs.py
 """
@@ -31,7 +31,7 @@ from scipy.ndimage import maximum_filter, uniform_filter
 from scipy.signal import fftconvolve
 from scipy.spatial import cKDTree
 
-from config import CITYSET, CRS_LOCAL, FLOOR_M, GHSL_H_2018, GHSL_V_2020, OUT, PROXY_HOSTPORT, RAW, WORK_CLASSES, WORK_FLOOR_M
+from config import CITYSET, CRS_LOCAL, GHSL_H_2018, GHSL_V_2020, OUT, PROXY_HOSTPORT, RAW
 
 CLASS = {"apartments": 1, "dormitory": 1, "residential": 2, "house": 3, "detached": 3, "semidetached_house": 3, "terrace": 3, "bungalow": 3,
          "commercial": 4, "office": 4, "hotel": 4, "retail": 5, "supermarket": 5, "mall": 5, "industrial": 6, "warehouse": 6, "factory": 6,
@@ -39,7 +39,7 @@ CLASS = {"apartments": 1, "dormitory": 1, "residential": 2, "house": 3, "detache
          "farm_auxiliary": 7, "parking": 8, "school": 9, "university": 9, "hospital": 9, "college": 9}
 SUBTYPE = {"residential": 2, "commercial": 4, "industrial": 6, "outbuilding": 7, "agricultural": 7, "education": 9, "medical": 9, "civic": 9,
            "religious": 10, "transportation": 8}
-GRID_M, LARGE_M2, MOST_FLOORS = 25, 500, 170
+GRID_M, LARGE_M2 = 25, 500
 
 
 def outline(shapes):
@@ -95,24 +95,17 @@ def add_satellite(f, x, y):
     f["vh"] = np.minimum(f.v3 / np.maximum(uniform_filter(footprint, 3)[at], 50), 200)
 
 
-def official_floors(shapes):
-    """3D BAG: number of floors, else roof height / 3 m, of the official building under the middle of each outline."""
+def official_heights(shapes):
+    """3D BAG: roof height of the official building under the middle of each outline. Its floor counts are not used: they are estimates."""
     b = pd.concat([pd.read_parquet(p) for p in glob.glob(str(RAW / "bag3d" / "*.parquet"))], ignore_index=True).drop_duplicates("identificatie")
-    for k in ("b3_h_70p", "b3_h_maaiveld", "b3_bouwlagen", "b3_opp_grond"):
+    for k in ("b3_h_70p", "b3_h_maaiveld", "b3_opp_grond"):
         b[k] = pd.to_numeric(b[k], errors="coerce")
-    height = b.b3_h_70p - b.b3_h_maaiveld
-    b["floors"] = b.b3_bouwlagen.where(b.b3_bouwlagen > 0, (height / FLOOR_M).clip(lower=1)).astype(float)
-    b = b[(height > 1.5) & (b.b3_opp_grond > 0)]
+    b["height"] = b.b3_h_70p - b.b3_h_maaiveld
+    b = b[(b.height > 1.5) & (b.b3_opp_grond > 0)]
     i, j = shapely.STRtree(shapely.make_valid(shapely.from_wkb(b.wkb.values))).query(shapely.point_on_surface(shapes.values), predicate="intersects")
-    out = np.full(len(shapes), np.nan)
-    out[i] = b.floors.to_numpy()[j]
-    return out, np.where(np.isfinite(out), "official", "")
-
-
-def recorded_floors(b, cls):
-    count, height = b.num_floors.fillna(0).to_numpy(float), b.height.fillna(0).to_numpy(float)
-    known = np.where(count > 0, count, np.where(height > 0, np.maximum(1, height / np.where(cls.isin(WORK_CLASSES), WORK_FLOOR_M, FLOOR_M)), np.nan))
-    return known, np.select([count > 0, height > 0], ["floors", "height"], "")
+    height = np.zeros(len(shapes))
+    height[i] = b.height.to_numpy(float)[j]
+    return height
 
 
 b = gpd.read_parquet(RAW / "buildings_full.parquet")
@@ -123,8 +116,8 @@ add_neighbours(f, x, y)
 add_satellite(f, x, y)
 f["cls"] = b["class"].map(CLASS).fillna(b.subtype.map(SUBTYPE)).fillna(0).astype(int)
 f["ml"] = (~b.source.eq("OpenStreetMap")).astype(int)
-f["known"], f["how"] = official_floors(b.geometry) if CITYSET == "nl" else recorded_floors(b, f.cls)
-f.loc[f.known > MOST_FLOORS, ["known", "how"]] = [np.nan, ""]
+f["count"] = b.num_floors.fillna(0).astype(float)
+f["height"] = official_heights(b.geometry) if CITYSET == "nl" else b.height.fillna(0).astype(float)
 lon, lat = Transformer.from_crs(CRS_LOCAL, "EPSG:4326", always_xy=True).transform(x, y)
 cell, grid = [h3.latlng_to_cell(a, o, 10) for a, o in zip(lat, lon)], set(pd.read_parquet(OUT / "grid.parquet").h3)
 f["inside"] = [c in grid for c in cell]
@@ -134,4 +127,4 @@ f["x"], f["y"] = x, y
 wide = f.columns[f.dtypes == "float64"].drop(["A", "x", "y"])
 f[wide] = f[wide].astype("float32")
 f.to_parquet(RAW / "floor_features.parquet")
-print(CITYSET, "buildings", len(f), "| with recorded floors", round(float(f.known[f.inside].notna().mean()), 2))
+print(CITYSET, "buildings", len(f), "| with recorded floors", round(float(((f["count"] > 0) | (f.height > 0))[f.inside].mean()), 2))

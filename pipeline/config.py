@@ -60,8 +60,7 @@ SAT_SETS = {
 }
 WORK_CLASSES = [4, 5, 6, 9]          # building classes of s09 with higher floors than homes: offices and commerce, retail, industry, education and health
 GOOGLE_FLOOR_M = 4.0                 # Google's heights run high: 3.6-4.3 m per counted floor, weighted by floor area (checks/floor_model.py google)
-FLOOR_M, WORK_FLOOR_M = 3.0, 4.0     # metres per floor: homes and unknown use; offices, shops, industry, schools and hospitals.
-# Tokyo survey: homes 3.3-3.6 m, offices 4.1 m, shops 4.4 m (https://scispace.com/papers/optimal-floor-height-to-estimate-building-height-from-the-rtayz2aoh51d)
+FLOOR_M = 3.0                        # height given to one-floor buildings (sheds). Recorded heights are divided by a figure measured in each city: floor_heights.csv, s10
 # Data corrections: segregated metro stations that s03 would count as street trams, because the map lacks a tunnel tag
 # (Manila MRT-3 under EDSA) or the track runs fenced off beside a road (London DLR).
 KEEP_METRO = {"mnl": ["Ayala", "Buendia", "Boni"], "ldn": ["Beckton Park"]}.get(CITYSET, [])

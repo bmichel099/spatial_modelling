@@ -1,9 +1,17 @@
 """Step 10 – floors of every building: recorded where the map has them, estimated elsewhere.
 
-Order of use: recorded floor count; recorded height / 3 m (4 m for offices, shops, industry and schools); this model. LightGBM
+Order of use: recorded floor count; recorded height / metres per floor of that city; this model. LightGBM
 predicts the mean number of floors (Poisson loss, so that floor area adds up) from the outline, the outlines around it, the
 building class (s09) and satellite heights: GHSL (100 m), Google (4 m, five cities) and Chen et al. (10 m, height_map.py).
 Glasshouses, sheds, garages, carports, canopies and barns have one floor unless a count is recorded.
+
+Metres per floor (step "heights", floor_heights.csv), for homes and for workplaces, in every city:
+1. Take the buildings with both a counted number of floors and a measured height. Heights that were typed in are left out: whole or
+   half metres, and heights that are the same multiple of the floors in more than 3% of buildings (3.00 m per floor in Sao Paulo).
+2. The city's own figure is the sum of outline x height divided by the sum of outline x floors (a ratio estimate), so that total
+   floor area comes out right, roofs and tall ground floors included. Its uncertainty comes from the spread between ~5 km2 areas.
+3. Own figures are combined as in a random-effects meta-analysis (DerSimonian and Laird): a city keeps its own figure as far as it is
+   precise, and moves towards the average of all cities as far as it is not. A city without such buildings gets the average.
 
 Exception: cities covered by Google's 4 m heights that have hardly any recorded floors of their own (Nairobi). There, Google
 height / 4 m replaces the model. With each Google city hidden in turn, its typical error for a 70 ha site is 14%, against 22% for
@@ -21,16 +29,17 @@ buildings is 18% too low in Dubai and 28% too high in Sydney (checks/height_map_
 
 Tests: checks/floor_model.py, checks/height_map_test.py. Output: data/floor_models/ (models and factors),
 data/raw_<set>/storeys.parquet (storeys, src), same order as buildings_full.parquet
-Run: python3 s10_floor_model.py learn (3 minutes), then python3 s10_floor_model.py predict sel (for every city, up to 2 minutes)
+Run: python3 s10_floor_model.py heights (1 minute), learn (3 minutes), then predict sel (for every city, up to 2 minutes)
 """
 import json
 import sys
+from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from config import DATA, FLOOR_M, GOOGLE_FLOOR_M, SAT_SETS
+from config import DATA, FLOOR_M, GOOGLE_FLOOR_M, SAT_SETS, WORK_CLASSES
 from height_map import MEASURES as HEIGHT_MAP
 
 NAMES = {"nl": "Dutch cities"} | {k: next(iter(v["cities"].values()))["name"] for k, v in SAT_SETS.items()}
@@ -43,6 +52,7 @@ SETTINGS = dict(objective="poisson", learning_rate=.08, num_leaves=63, min_data_
                 bagging_freq=1, lambda_l2=5, max_bin=127, num_threads=4, verbose=-1)
 FOLDS, MODELS = 5, DATA / "floor_models"
 PER_CITY, FEWEST, LARGEST_M2, MOST_FLOORS, ONE_FLOOR = 40_000, 1_000, 5_000, 80, 7        # ONE_FLOOR: class of sheds etc.
+HEIGHTS, HIGHEST, HOMES, WORK = Path(__file__).with_name("floor_heights.csv"), 170, "homes and unknown", "workplaces"
 
 
 def raw(s):
@@ -54,9 +64,62 @@ def covered(s):
     return (raw(s) / "google_h.parquet").exists()
 
 
+def measured(f):
+    """Buildings with a counted number of floors and a height that was measured rather than typed in or estimated (Microsoft)."""
+    q = f[f.inside & f["count"].between(1, HIGHEST) & (f.height > 2) & (f.ml != 1) & (f.cls != ONE_FLOOR)]
+    per_floor, half = (q.height / q["count"]).round(2), q.height * 2
+    typed = (half - half.round()).abs() < .004
+    return q[per_floor.between(2, 8) & ~typed & (per_floor.map(per_floor.value_counts(normalize=True)) <= .03)]
+
+
+def own_figure(g):
+    """Metres per floor and its standard error, clustered on ~5 km2 areas."""
+    n = g.r7.nunique()
+    if len(g) < 30 or n < 5:
+        return np.nan, np.nan
+    per_floor = (g.A * g.height).sum() / (g.A * g["count"]).sum()
+    off = (g.A * (g.height - per_floor * g["count"])).groupby(g.r7).sum()
+    return per_floor, np.sqrt((off**2).sum() * n / (n - 1)) / (g.A * g["count"]).sum()
+
+
+def combine(own, se):
+    """Random-effects average, and every own figure moved towards it according to its precision."""
+    has = own.notna()
+    w = 1 / se[has]**2
+    q = (w * (own[has] - (w * own[has]).sum() / w.sum())**2).sum()
+    between = max(0, (q - has.sum() + 1) / (w.sum() - (w**2).sum() / w.sum()))
+    w = 1 / (se[has]**2 + between)
+    average, trust = (w * own[has]).sum() / w.sum(), (between / (between + se**2)).fillna(0)
+    return trust * own.fillna(0) + (1 - trust) * average
+
+
+def heights():
+    rows = []
+    for s in ORDER:
+        q = measured(pd.read_parquet(raw(s) / "floor_features.parquet"))
+        for use, g in ((HOMES, q[~q.cls.isin(WORK_CLASSES)]), (WORK, q[q.cls.isin(WORK_CLASSES)])):
+            rows.append([s, NAMES[s], use, len(g), *own_figure(g)])
+    t = pd.DataFrame(rows, columns=["set", "city", "use", "buildings", "own", "se"])
+    t["metres_per_floor"] = t.groupby("use", group_keys=False)[["own", "se"]].apply(lambda g: combine(g.own, g.se))
+    t.round(3).to_csv(HEIGHTS, index=False)
+    print(t.round(2).to_string())
+
+
+def recorded(f, s):
+    """Recorded floors and their source: the count, else height / metres per floor of the city; sheds have one floor."""
+    t = pd.read_csv(HEIGHTS).query("set == @s").set_index("use").metres_per_floor
+    per_floor = np.where(f.cls == ONE_FLOOR, np.inf, np.where(f.cls.isin(WORK_CLASSES), t[WORK], t[HOMES]))
+    known = np.select([f["count"] > 0, f.height > 0], [f["count"], np.maximum(1, f.height / per_floor)], np.nan)
+    known[known > HIGHEST] = np.nan
+    how = np.select([np.isnan(known), f["count"] > 0], ["", "floors"], "height")
+    return known.astype("float32"), how
+
+
 def load(s):
-    """Measurements of every building of a city set, with the 10 m height map, and the Google height where Google covers the city."""
+    """Measurements of every building of a city set, its recorded floors, the 10 m height map, and the Google height where Google
+    covers the city."""
     f = pd.read_parquet(raw(s) / "floor_features.parquet").join(pd.read_parquet(raw(s) / "height_map.parquet"))
+    f["known"], f["how"] = recorded(f, s)
     f["google_h"] = pd.read_parquet(raw(s) / "google_h.parquet").google_h if covered(s) else np.float32(np.nan)
     return f
 
@@ -141,7 +204,7 @@ def predict(s):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "learn":
-        learn()
+    if sys.argv[1] in ("heights", "learn"):
+        globals()[sys.argv[1]]()
     for city in sys.argv[2:] if sys.argv[1] == "predict" else ():          # the Dutch cities use official data
         predict(city)

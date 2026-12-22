@@ -17,7 +17,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import DATA
-from s10_floor_model import FLOOR_M, INPUTS, NAMES, ONE_FLOOR, ORDER, OUTLINE, covered, draw, google_floors, fit, floors, load, raw, area_fold, usable, well_covered
+from s10_floor_model import FLOOR_M, INPUTS, NAMES, ONE_FLOOR, ORDER, OUTLINE, covered, draw, google_floors, fit, floors, load, raw, area_fold, recorded, usable, well_covered
 
 FILE = DATA / "out" / "floor_model_test.csv"
 MOST_TESTED, FEWEST = 150_000, 4_000
@@ -109,7 +109,8 @@ def dutch(test, train):
                    ("official floors (best possible)", f.known.fillna(1))):
         p = pd.Series(np.maximum(1, np.nan_to_num(np.asarray(p, float), nan=1)), index=f.index)
         if not how.startswith("official"):
-            p = osm.fillna((height / FLOOR_M).clip(lower=1).where(height > 0, p))
+            open_map = recorded(f.assign(count=osm.fillna(0), height=height), "nl")[0]
+            p = np.where(np.isnan(open_map), p, open_map)
         for unit, res in (("r9", 9), ("r8", 8)):
             q = official.groupby([h3.cell_to_parent(x, res) for x in official.h3])[["gfa", "foot", "cell_area_m2"]].sum()
             q["p"] = (f.A * p).groupby(f[unit]).sum()
