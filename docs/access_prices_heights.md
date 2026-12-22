@@ -131,7 +131,24 @@ This is where access could matter most: the plan changes the site's access, whil
 - **The paper warns of this itself.** For buildings above 50 m its error is 27 m in West and Central Asia (its figure 3), and it says that high buildings tend to be underestimated.
 - **A lesson for our own tests:** its error in the United States is 3.4 m on buildings from its own sources, but 16.4 m on city records it had not used. Accuracy must be measured on data the model has not seen, as we do with hidden areas and hidden cities.
 
-The check is in `pipeline/checks/building_heights_globfp.py`.
+**The GlobalBuildingAtlas was tested on towers too, and is not used.** It gives a height for nearly every building in the world, seen by commercial satellites at 3 m detail ([Zhu et al. 2025](https://scispace.com/papers/globalbuildingatlas-an-open-global-and-complete-dataset-of-z7gb6zrcvx0t), abstract). It was already a benchmark for the Netherlands and London ([accuracy review 2](accuracy_review_v2.md), section 3). Its [worldwide copy](https://source.coop/tge-labs/globalbuildingatlas-lod1) allows the same test in the cities with towers:
+
+| Ours → GlobalBuildingAtlas | Dubai | Kuala Lumpur | Singapore | Seoul |
+|---|---|---|---|---|
+| Buildings with counted floors that it covers | 13,562 | 41,354 | 29,992 | 68,993 |
+| Typical error, 70 ha site | 32% → 40% | 15% → 24% | 9% → 40% | 12% → 55% |
+| Towers above 12 floors, floor area found | 69% → 37% | 71% → 47% | 86% → 39% | 90% → 48% |
+| Other buildings, floor area against counted | 161% → 120% | 115% → 104% | 106% → 76% | 126% → 68% |
+| Rank correlation with counted floors among towers | 0.49 → 0.32 | 0.45 → 0.32 | 0.63 → 0.39 | 0.47 → 0.36 |
+
+- **Closer than ours on buildings up to 12 floors in Dubai and Kuala Lumpur, weak on towers everywhere.** It finds less than half of their floor area. A [study in India](https://scispace.com/papers/evaluating-the-suitability-of-the-globalbuildingatlas-for-5a7xng67bki8) (abstract) also finds its heights too low, more so for taller buildings.
+- **It adds little next to our floors,** even when a flexible model decides where to trust it. The 70 ha error then falls by 0.2 to 0.9 points in Kuala Lumpur, Singapore and Seoul, and rises by 0.5 in Dubai. The share of tower floor area found rises by 2 points at most.
+- **Riyadh:** it covers 99% of the buildings, but only 254 of those have counted floors, too few to judge.
+- **Its licence rules out commercial use** (CC BY-NC 4.0), so it stays a benchmark either way.
+
+**A lead for Dubai, without any new data.** In the same tests, correcting our own estimates for the size of the outline, learned from Dubai's counted buildings, cuts the 70 ha error there from 32% to 25% in areas not used for it. In Kuala Lumpur, Singapore and Seoul the gain is under 1 point. It has not been adopted.
+
+Figures for our own floors differ slightly between the two tables, because each dataset covers a different set of buildings. Both checks are in `pipeline/checks/height_products.py`.
 
 ## 5. What this says about the remaining error
 
