@@ -147,12 +147,11 @@ The estimates themselves are fair: where the model expects more floors, there ar
 
 ## 7. Papers we would like to read in full
 
-Read since this review, from PDFs supplied: Karmarkar et al. 2024 (India), Grimaldi et al. 2024 (São Paulo), Garcia-López et al. 2016 (Paris) and the 2020 draft of Baum-Snow and Han. What they add is in [transformative masterplans](transformative_masterplans.md), section 4.
+Read since this review, from PDFs supplied:
 
-| Paper | Why it matters here |
-|---|---|
-| [Are New Towns a Good Solution?](https://scispace.com/papers/accommodating-the-rise-in-urbanisation-are-new-towns-a-good-36uqf1qu2l) (Loumeau 2024) | An economic model built to test large masterplans, checked on 314 new towns worldwide. Which conditions made planned centres work |
-| [Rethinking Detroit](https://scispace.com/papers/rethinking-detroit-39szamxlvvpd) (Owens, Rossi-Hansberg and Sarte) | How large a coordinated development must be before a place moves to a higher level |
-| [Modelling spatial trade-offs in urban sub-centre planning](https://scispace.com/papers/modelling-spatial-trade-offs-in-urban-sub-centre-planning-a-mxngvthj3edr) (Yang 2026) | How location, transport and the balance of jobs and homes set the value of a new sub-centre |
-| [Transit infrastructure in Bogotá](https://www.aeaweb.org/doi/10.1257/aer.20190874) (Tsivanidis 2026) | How much building follows transit, with and without permission for more density |
-| [The Microgeography of Housing Supply](https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/728110) (Baum-Snow and Han 2024, published version) | The draft we have gives an average response six times the published one. The published values by distance to the centre and land available are the ones to use |
+- Karmarkar et al. 2024 (India), Grimaldi et al. 2024 (São Paulo), Garcia-López et al. 2016 (Paris) and the 2020 draft of Baum-Snow and Han: see [transformative masterplans](transformative_masterplans.md), section 4.
+- Owens, Rossi-Hansberg and Sarte 2017 (Detroit), Yang 2026 (Shanghai) and the 2023 draft of Tsivanidis (Bogotá): see [one ceiling, and what counts as a centre](ceiling_and_centres.md), section 4.
+
+Not available to us in full, so used from their abstracts only: [Loumeau 2024](https://scispace.com/papers/accommodating-the-rise-in-urbanisation-are-new-towns-a-good-36uqf1qu2l) on new towns, and the [published version of Baum-Snow and Han](https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/728110).
+
+

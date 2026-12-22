@@ -1,6 +1,6 @@
 # Can the tool predict a place that breaks away from its surroundings?
 
-**22 December 2026 – tests and proposal, for agreement.** The question: masterplans create new centres through infrastructure and amenities. If the model leans on the density around the site, will it predict less than the masterplan could achieve?
+**22 December 2026 – tests and proposal. The proposal of two predictions has since been replaced by a simpler one: [one ceiling per site](ceiling_and_centres.md). The tests stand.** The question: masterplans create new centres through infrastructure and amenities. If the model leans on the density around the site, will it predict less than the masterplan could achieve?
 
 **How the sources were read.** Four papers were read from the PDFs supplied (marked P). The others were read as abstracts (A). Points marked *(our reading)* are ours.
 
