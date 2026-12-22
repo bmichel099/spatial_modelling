@@ -4,7 +4,12 @@
 
 ## In short
 
-INSHORT
+- **São Paulo and Nairobi are in,** the first cities in Latin America and Africa. Predicted blind, a 70 ha site is typically 13% off in São Paulo and 19% in Nairobi, better than copying the surroundings (14% and 23%).
+- **Average accuracy is unchanged at 17%.** The new cities show that the model travels. They do not make it more accurate elsewhere.
+- **It is as accurate at the edge of a city as near its centre** (17%), as long as there is something built around the site.
+- **Observed GFA holds up against independent measurements:** 7% typical error against a laser survey in São Paulo, 20% against a published study in Nairobi.
+- **Lever effects now have limits.** A metro station, better streets and twice the amenities together add 18% GFA, instead of 27%.
+- **A gap between observed and predicted GFA does not reliably foretell growth.**
 
 ## 1. Why these two cities
 
@@ -65,7 +70,20 @@ Each city was first predicted by a model that had learned nothing from it. The l
 
 ### At the edge of the city
 
-EDGE
+The practice always plans at the edge, so this version tests it separately. Each city's 70 ha sites are split into three equal groups by distance to the centre.
+
+| 70 ha site, average of the cities | Near the centre | In between | At the edge |
+|---|---|---|---|
+| **Typical error** | 17% | 16% | **17%** |
+| Typical error in a city never seen | 17% | 17% | 18% |
+| Copying the surroundings | 21% | 20% | 20% |
+| Predicted total against observed | 100% | 100% | 99% |
+| R² | 0.70 | 0.56 | 0.46 |
+
+- **The model is as accurate at the edge as near the centre,** and does not lean high or low there.
+- **It tells edge sites apart less well** (lower R²). Densities differ less there, so there is less to explain.
+- **At the edge it does not beat copying the surroundings in four cities:** The Hague (18% against 14%), Kuala Lumpur (22% against 21%), Rotterdam and Riyadh (no difference).
+- **"Edge" means the outer third of what is built today.** A site beyond the last buildings has almost no built surroundings to start from. That case is still untested, and any figure for such a site should be read with more care.
 
 ## 3. Is observed GFA right?
 

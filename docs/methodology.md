@@ -192,9 +192,11 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 |---|---|---|---|
 | Model | 28% / 0.49 | 17% / 0.70 | 12% / 0.79 |
 | City never seen | 29% / 0.48 | 17% / 0.69 | – |
-| Ordinary regression | – | 18% / 0.67 | – |
+| Ordinary regression | – | 18% / 0.68 | – |
 | Without amenities | 30% / 0.43 | 19% / 0.64 | 14% / 0.72 |
 | Copying the surroundings | 31% / 0.34 | 20% / 0.58 | 15% / 0.66 |
+
+**At the edge of the city,** where the practice plans, the typical error of a 70 ha site is 17%, the same as near the centre ([write-up](cities_v12.md), section 2). Sites beyond the last buildings have not been tested.
 
 **More cities.** Accuracy on an unseen city rises quickly up to four training cities and little after that ([twelve-city write-up](cities_v08.md)). Further cities serve mainly to check the tool in unfamiliar places.
 
