@@ -10,6 +10,7 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 - [Methodology v2.0](docs/methodology.md) – what the tool does and why
 - [Six lightly regulated cities, and the Dutch cities like the others](docs/cities_v20.md) – v2.0: why these cities, how well they were predicted blind, whether the variables count for more where rules bind less, and what the Dutch switch changed
 - [One regression](docs/regression_v16.md) – the equation in use, what each variable goes with, what was gained and lost, and what research says about regression or machine learning
+- [Do stations, access and the centre drive density?](docs/causes_first.md) – why the tool gave train stations so little effect, and a proposed model that starts from causes
 - [Could the model do without the surroundings and the amenities?](docs/causes_only.md) – tests of a model built on causes only: access, centrality, geography
 - [Are planning rules the missing cause?](docs/zoning_new_york.md) – floor-area limits tested in New York, and a check of its observed GFA
 - [Dense places, and multipliers by city](docs/dense_places_and_cities.md) – tests: dense places are not predicted too low in general, but towers are under-recorded in some cities; what city-specific multipliers would add

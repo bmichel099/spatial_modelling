@@ -24,6 +24,7 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `building_parts_test.py` | Do the parts of a building give the right floor area? New York, against official floor area (Yes: typical error 35% to 14%) |
 | `height_products.py` | Would a worldwide dataset with a height per building improve our floors? 3D-GloBFP and GlobalBuildingAtlas, on counted floors (No: both are far too low on towers) |
 | `causes.py` | Could the model do without the density of the surroundings and the amenities, and use only causes: access, centrality, geography? (Not yet: it gets about half-way) |
+| `causes_first.py` | Where does the effect of a station go, and can causes lead the model? (Amenities hide two thirds of it; stations weighted by how much of the network they reach work best; a model that starts from causes is as accurate as the tool) |
 | `zoning.py` | Do floor-area limits close the gap of a causes-only model, and do they cause density or record it? New York only. (They close most of it; they do both) |
 | `floor_height.py` | How to turn a recorded height into floors? Six rules tried in unseen areas, against New York's property records and the Dutch register, and our Tokyo figures against a published study (one figure per city for homes and one for workplaces, in use since v1.8) |
 | `transformation.py` | Does the model copy its surroundings? Places that act as a centre in low-density surroundings, neighbourhoods built since 2000, and what a site gets with the conditions of a centre |

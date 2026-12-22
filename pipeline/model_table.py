@@ -48,8 +48,12 @@ def load_set(folder):
     t["water_m2"], t["parks_m2"] = t.water_share * t.cell_area_m2, t.parks_share * t.cell_area_m2
     t["xa"], t["ya"] = t.x * t.cell_area_m2, t.y * t.cell_area_m2
     sums = ["gfa", "foot", "cell_area_m2", "water_m2", "parks_m2", "xa", "ya"]
-    return t.groupby("r9").agg(city=("city", lambda s: s.mode()[0]), n=("h3", "size"),
-                               **{k: (k, "sum") for k in sums}, **{k: (k, "mean") for k in RAW_DRIVERS}).reset_index()
+    by = t.groupby("r9")
+    out = by.agg(city=("city", "first"), n=("h3", "size"), **{k: (k, "sum") for k in sums}, **{k: (k, "mean") for k in RAW_DRIVERS})
+    if t.city.nunique() > 1:                    # a hexagon on the border of two cities belongs to the one with most of it
+        shared = by.city.nunique() > 1
+        out.loc[shared, "city"] = t[t.r9.map(shared)].groupby("r9").city.agg(lambda s: s.mode()[0])
+    return out.reset_index()
 
 
 def build():

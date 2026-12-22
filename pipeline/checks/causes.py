@@ -39,7 +39,8 @@ def prepare():
     from rasterio.windows import from_bounds
     from scipy.ndimage import uniform_filter
     from config import GHSL, OUT, PROXY_HOSTPORT
-    net = pd.read_parquet(OUT / "network_hex.parquet", columns=["h3", *STREETS.values()])
+    net = pd.read_parquet(OUT / "network_hex.parquet")
+    net = net[["h3"]].join(net.reindex(columns=list(STREETS.values())))       # street centrality was not computed for the cities added in v2.0
     out = net.assign(r9=[h3.cell_to_parent(x, 9) for x in net.h3]).drop(columns="h3").groupby("r9").mean()
     la, lo = np.array([h3.cell_to_latlng(x) for x in out.index]).T
     elev, slope = np.full(len(out), np.nan), np.full(len(out), np.nan)
@@ -152,7 +153,8 @@ class Causes:
         s = s[s.n >= 5]
         e, o, by = np.log(s.pred / s.obs), np.log(s.obs / s.area), lambda v: v.groupby(s.city)
         r2 = 1 - by(e ** 2).sum() / by((o - by(o).transform("mean")) ** 2).sum()
-        return {"typical error": float(by((s.pred / s.obs - 1).abs()).median().mean()), "r2": float(r2.mean()), "by city": r2.round(3).to_dict()}
+        return {"typical error": float(by((s.pred / s.obs - 1).abs()).median().mean()), "r2": float(r2.mean()), "by city": r2.round(3).to_dict(),
+                "error by city": by((s.pred / s.obs - 1).abs()).median().round(4).to_dict()}
 
 
 def lists(c):
