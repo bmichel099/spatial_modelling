@@ -3,6 +3,8 @@
 1. Interchanges count for every type they serve: a station tagged train and subway (e.g. Amsterdam Amstel) is both a
    train station and a metro station.
 2. Street-running light rail counts as tram.
+3. Only open stations count. Planned, unfinished and closed stations are in OpenStreetMap too, but without a working
+   track: a train or metro stop with no passenger track within 150 m is left out, or becomes tram when tram track is there.
 
 Methodology: metro = subway, light metro, monorail (segregated); tram = tram, street-running light rail, BRT.
 OpenStreetMap's "light rail" tag covers both: Kuala Lumpur's elevated LRT and London's DLR (segregated light metro)
@@ -48,10 +50,24 @@ st = gpd.GeoDataFrame(st, geometry="geometry", crs=CRS_LOCAL)
 print("stop points by type (interchanges counted for each type):", st.groupby("mode").size().to_dict(), flush=True)
 
 d = ds.dataset(f"{OVERTURE_BUCKET}/theme=transportation/type=segment/", filesystem=fs, format="parquet")
-f = bf & (pc.field("subtype") == "rail") & pc.field("class").isin(["light_rail", "tram", "subway", "monorail"])
+f = bf & (pc.field("subtype") == "rail") & pc.field("class").isin(["light_rail", "tram", "subway", "monorail", "standard_gauge", "narrow_gauge", "funicular"])
 t = d.to_table(columns=["class", "rail_flags", "geometry"], filter=f).to_pandas()
 rail = gpd.GeoDataFrame(t[["class", "rail_flags"]], geometry=[wkb.loads(x) for x in t.geometry], crs="EPSG:4326").to_crs(CRS_LOCAL)
 rail = rail[rail.geom_type == "LineString"].reset_index(drop=True)
+
+# only open stations: working passenger track within 150 m (tracks being built or taken up have no class in Overture)
+def beside(classes, metres=150):
+    lines = rail.geometry[rail["class"].isin(classes)].to_numpy()
+    out = np.zeros(len(st), bool)
+    if len(lines):
+        out[shapely.STRtree(lines).query(st.geometry.to_numpy(), predicate="dwithin", distance=metres)[0]] = True
+    return out
+no_track = st["mode"].isin(["rail", "metro"]) & ~beside(["subway", "light_rail", "monorail", "standard_gauge", "narrow_gauge"])
+is_tram = no_track & beside(["tram", "funicular"])
+print(f"train and metro points without working track: {no_track.sum()}, of which tram: {is_tram.sum()} |",
+      sorted(st.name[no_track & ~is_tram].dropna().unique())[:40])
+st.loc[is_tram, "mode"] = "tram"
+st = st[~no_track | is_tram].reset_index(drop=True)
 
 def separated(flags):          # list of (from, to) fractions on a bridge or in a tunnel
     out = []

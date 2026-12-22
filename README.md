@@ -7,8 +7,9 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 ## Documents
 
 **Start here**
-- [Methodology v1.2](docs/methodology.md) – what the tool does and why
-- [São Paulo, Nairobi and limits on the levers](docs/cities_v12.md) – the latest version: accuracy, checks against independent data, known weaknesses
+- [Methodology v1.3](docs/methodology.md) – what the tool does and why
+- [Algorithms and stations](docs/algorithms_and_stations_v13.md) – the latest version: why a more modern algorithm adds little, whether interchanges matter, stations not yet open removed
+- [São Paulo, Nairobi and limits on the levers](docs/cities_v12.md) – accuracy by city, checks against independent data, known weaknesses
 - [How much can a lever change density?](docs/lever_evidence_v12.md) – published evidence on stations, streets, main roads and amenities
 
 **Background**

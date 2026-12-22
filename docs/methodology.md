@@ -1,6 +1,6 @@
 # Expected density tool – methodology
 
-**Version 1.2 – draft for agreement (22 December 2026)**
+**Version 1.3 – draft for agreement (22 December 2026)**
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -10,6 +10,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
+| 1.3 | Stations that are planned, unfinished or closed no longer count (section 5); station density and rail-network centrality tested as drivers; regression, trees, random forest and neural networks compared on the same inputs (section 8) ([write-up](algorithms_and_stations_v13.md)) |
 | 1.2 | São Paulo and Nairobi added (eighteen cities) after a blind test and checks against independent measurements; lever effects limited to what published studies support (section 9, [evidence](lever_evidence_v12.md)); 4 m per floor for workplaces and for Google heights (section 7.4); third literature round ([review](literature_review_v12.md)) ([write-up](cities_v12.md)) |
 | 1.1 | Missing floor counts estimated building by building (section 7.4); centre potential added as a separate signal (section 6); model and code reviewed, drivers cut from 18 to 14 at no loss, tests tidied (sections 5 and 8) ([write-up](model_review_v11.md)) |
 | 1.0 | Manila, Rome, Seoul and Singapore added (sixteen cities) after a blind test; Google 4 m heights, scaled to known floor counts, replace GHSL heights where available (Kuala Lumpur, Singapore, Manila) ([write-up](cities_v10.md)) |
@@ -97,6 +98,8 @@ Only drivers that can be computed for any city from worldwide open data are used
 4. Bus.
 
 How stops are classified from Overture / OpenStreetMap (v0.8): a station that serves several modes counts for each of them (an interchange such as Amsterdam Amstel is both a train and a metro station). Light rail that runs mostly on streets (at grade, within 12 m of a road centreline, with no metro track within 150 m) counts as tram, for example Sydney's light rail or Tokyo's Toden Arakawa line; segregated light rail counts as metro.
+
+Only open stations count (v1.3). OpenStreetMap also holds planned, unfinished and closed stations, but no working track beside them. A train or metro stop without passenger track within 150 m is therefore left out, or counted as tram if tram track is there ([write-up](algorithms_and_stations_v13.md), section 3).
 
 Effects differ by type in the literature:
 - commuter-rail stations show larger property-value effects than light rail or metro ([Debrezion, Pels & Rietveld 2007](https://link.springer.com/article/10.1007/s11146-007-9032-z));
@@ -186,7 +189,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 - **Observed GFA is checked too,** against a laser survey in São Paulo and a published study in Nairobi (v1.2).
 - **Fairness:** observed differences from the surroundings are regressed on predicted ones ([Mincer & Zarnowitz 1969](https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts)). A slope of 1 means that differences are neither exaggerated nor understated.
 
-**Accuracy of v1.2** (average over eighteen cities; [write-up](cities_v12.md), section 2)
+**Accuracy of v1.3** (average over eighteen cities; by city in the [v1.2 write-up](cities_v12.md), section 2; removing stations that are not open changed no figure here by more than half a point)
 
 | Typical error / R² | 9 ha hexagon | 70 ha site | 5 km² area |
 |---|---|---|---|

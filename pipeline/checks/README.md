@@ -12,5 +12,7 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for the last one).
 | `ground_truth.py` | Is observed GFA right where independent measurements exist? São Paulo against a laser survey, Nairobi against a published study |
 | `new_cities.py` | How well are cities predicted before the model has learned anything from them? |
 | `later_growth.py` | Does a gap between observed and predicted density foretell growth? Nairobi, 2004 to 2015 |
+| `algorithms.py` | Would a more modern algorithm predict better from the same inputs? Regression, trees, random forest, neural network and a simplified graph neural network, under strict and lenient tests |
+| `station_network.py`, `station_drivers.py` | How many stations are around, how many lines meet there and how much of the network is within 30 minutes; does any of it improve the prediction? |
 
 Accuracy for a city the model has never seen is part of `model.py` ("new city"). `floor_model.py` needs only steps 8–10, and `ground_truth.py` steps 8–11 plus the data named in the script.

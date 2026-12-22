@@ -8,6 +8,7 @@ Measures (computed on network nodes, then averaged to each hexagon within 150 m 
 Only nodes within 1 km of the urban area are computed ("live"); the rest of the buffer is used for routes only.
 This gives the same values as computing every node, in less time.
 Large cities: STAGE=metric and STAGE=angular can run as two processes, then STAGE=hex joins them (default: all three).
+STAGE=stops recomputes only the distances to stops, e.g. after a correction to the stations.
 Output: data/out_<set>/network_hex.parquet      Run: CITYSET=rom python3 s04_network.py
 """
 import os, gc, time, numpy as np, pandas as pd, geopandas as gpd, h3
@@ -53,11 +54,12 @@ print(stops.groupby("mode").size().to_dict(), flush=True)
 D_SHORT, D_ANG, D_ACC = [800], [800, 4800], [800, 3200]
 live_area = prepared.prep(live_area)
 for i, area in enumerate(buf.geometry):
-    if STAGE in ("all", "metric") and not part("metric", i).exists():
+    if STAGE in ("all", "metric", "stops") and not part("metric", i).exists():
         t0 = time.time(); G = build_graph(area)
         nodes, edges, ns = io.network_structure_from_nx(G, crs=CRS_LOCAL); del G, edges; gc.collect()
         print(f"area {i}: {len(nodes)} nodes, {int(nodes.live.sum())} live", flush=True)
-        nodes = networks.node_centrality_shortest(ns, nodes, distances=D_SHORT)
+        if STAGE != "stops":
+            nodes = networks.node_centrality_shortest(ns, nodes, distances=D_SHORT)
         s = stops[stops.within(area)].copy()
         keys = [m for m in ("rail", "metro", "tram", "bus") if (s["mode"] == m).any()]       # e.g. no trams in Kuala Lumpur
         nodes = layers.compute_accessibilities(s, "mode", keys, nodes, ns, distances=D_ACC)
@@ -72,10 +74,9 @@ for i, area in enumerate(buf.geometry):
         nd = networks.node_centrality_simplest(nsd, nd, distances=D_ANG)
         keep(nd).to_parquet(part("angular", i)); del nd, nsd; gc.collect()
         print(f"area {i}: angular done {time.time()-t0:.0f}s", flush=True)
-if STAGE not in ("all", "hex"):
+if STAGE not in ("all", "hex", "stops"):
     raise SystemExit
 res = [pd.read_parquet(part("metric", i)) for i in range(len(buf))]
-res_d = [pd.read_parquet(part("angular", i)) for i in range(len(buf))]
 
 def to_hex(nodes, r=150):
     nodes = pd.DataFrame(nodes); nodes = nodes[nodes.live.astype(bool)]
@@ -88,7 +89,20 @@ def to_hex(nodes, r=150):
     return pd.DataFrame(out, columns=num.columns), [len(n) for n in near]
 
 # nodes -> hexagons: mean of nodes within 150 m of the hexagon centre, else the nearest node
-a, n_near = to_hex(pd.concat(res)); b, _ = to_hex(pd.concat(res_d))
+a, n_near = to_hex(pd.concat(res))
+if STAGE == "stops":
+    old = pd.read_parquet(OUT / "network_hex.parquet")
+    assert (old.h3.to_numpy() == grid.h3.to_numpy()).all()
+    is_stop = lambda c: c.startswith(("cc_rail_", "cc_metro_", "cc_tram_", "cc_bus_"))
+    new = old.drop(columns=[c for c in old if is_stop(c)]).join(a[[c for c in a if is_stop(c)]])
+    new.to_parquet(OUT / "network_hex.parquet", index=False)
+    for i in range(len(buf)):
+        part("metric", i).unlink()
+    both = [c for c in old if is_stop(c) and c in new]
+    print("stop columns:", sum(map(is_stop, old)), "->", sum(map(is_stop, new)), "| hexagons changed:", int((old[both].sub(new[both]).abs() > 1).any(axis=1).sum()), "of", len(new))
+    raise SystemExit
+res_d = [pd.read_parquet(part("angular", i)) for i in range(len(buf))]
+b, _ = to_hex(pd.concat(res_d))
 hexn = pd.concat([a, b[[c for c in b.columns if c not in a.columns]]], axis=1)
 hexn.insert(0, "h3", grid.h3.values); hexn["n_nodes_150m"] = n_near
 hexn.to_parquet(OUT / "network_hex.parquet", index=False)
