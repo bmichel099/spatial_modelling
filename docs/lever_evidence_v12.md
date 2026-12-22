@@ -77,3 +77,24 @@ Suburbs of Spanish cities whose highway access improved [grew 4.6% faster](https
 **Limit: 0 to +5%** for doubling amenities. The input stays useful for another reason: it tells the model what kind of place is planned. A brief with many amenities describes a centre, and centres are denser.
 
 ## The limits and the model
+
+Test sites are 34,907 hexagons in the outer half of each city with no train or metro within 2 km (`pipeline/checks/levers.py`). The effects are typical (median) changes in predicted GFA.
+
+| Lever | What the model says | **Within the limits** | If amenities are left to follow |
+|---|---|---|---|
+| Metro station at 400 m | +4% | **+4%** | +14% |
+| Train station at 400 m | 0% | **0%** | +9% |
+| Tram stop at 400 m | +1% | **+1%** | +4% |
+| Better street layout | +9% | **+9%** | +20% |
+| More main roads | –7% | **–5%** | –2% |
+| Amenities doubled | +11% | **+5%** | – |
+| Metro, streets and amenities together | +27% | **+18%** | – |
+
+"Better" and "more" mean moving from the poorest quarter of a city's sites to the best quarter.
+
+- **The amenity effect is cut most.** The model sees many shops where density is high, but shops mostly follow residents.
+- **The last column is what the limits guard against.** Leaving amenities out makes a metro station look worth +14%, because places with stations also have shops. That is more than studies support.
+- **Station and shops together** come to about +9% within the limits.
+- **A new centre:** a metro station raises the chance that a place is a centre by 9 points on average, and by 7 within the limit; a train station by 7 and 6; a better street layout by 3.
+
+The limits are for the site tool, once it is built. They do not change the maps, which describe what stands today.

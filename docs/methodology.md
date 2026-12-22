@@ -186,15 +186,15 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 - **Observed GFA is checked too,** against a laser survey in São Paulo and a published study in Nairobi (v1.2).
 - **Fairness:** observed differences from the surroundings are regressed on predicted ones ([Mincer & Zarnowitz 1969](https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts)). A slope of 1 means that differences are neither exaggerated nor understated.
 
-**Accuracy of v1.1** (average over sixteen cities; [write-up](model_review_v11.md), section 3)
+**Accuracy of v1.2** (average over eighteen cities; [write-up](cities_v12.md), section 2)
 
 | Typical error / R² | 9 ha hexagon | 70 ha site | 5 km² area |
 |---|---|---|---|
-| Model | 29% / 0.48 | 17% / 0.69 | 12% / 0.78 |
-| City never seen | 29% / 0.47 | 17% / 0.68 | – |
+| Model | 28% / 0.49 | 17% / 0.70 | 12% / 0.79 |
+| City never seen | 29% / 0.48 | 17% / 0.69 | – |
 | Ordinary regression | – | 18% / 0.67 | – |
-| Without amenities | 30% / 0.42 | 19% / 0.63 | 14% / 0.71 |
-| Copying the surroundings | 32% / 0.32 | 20% / 0.57 | 15% / 0.64 |
+| Without amenities | 30% / 0.43 | 19% / 0.64 | 14% / 0.72 |
+| Copying the surroundings | 31% / 0.34 | 20% / 0.58 | 15% / 0.66 |
 
 **More cities.** Accuracy on an unseen city rises quickly up to four training cities and little after that ([twelve-city write-up](cities_v08.md)). Further cities serve mainly to check the tool in unfamiliar places.
 

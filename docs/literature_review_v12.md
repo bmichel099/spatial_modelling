@@ -137,7 +137,7 @@ A location can justify a density without the city having the demand to fill it. 
 | Our floor model, learned elsewhere | 14% | 29% | 15% | 31% | 22% |
 | **Google height ÷ 4 m** | 19% | 13% | 15% | 9% | **14%** |
 
-**Does a gap foretell growth?** For 1,476 hexagons of Nairobi, the [published volumes for 2004 and 2015](https://zenodo.org/records/3948449) allow a test. Among places equally dense in 2004, those the model expected to be denser did grow slightly more, but the effect is too uncertain to rely on (0.12, standard error 0.07). A gap between observed and predicted GFA is a reason to look, not a forecast.
+**Does a gap foretell growth?** For 1,476 hexagons of Nairobi, the [published volumes for 2004 and 2015](https://zenodo.org/records/3948449) allow a test. Among places equally dense in 2004, those the model expected to be denser did grow slightly more, but the effect is too uncertain to rely on (0.13, standard error 0.07). A gap between observed and predicted GFA is a reason to look, not a forecast.
 
 **How much do estimated floors shrink real differences?** Between hexagons, estimated floors vary by about 75% as much as real ones, and between 70 ha sites by 79%. Dubai is the weak case, at 45%. Google's heights ÷ 4 m keep 87–92%. Two consequences:
 - lever effects on density may be understated in cities where most floors are estimated;
