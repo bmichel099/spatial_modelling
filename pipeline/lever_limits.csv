@@ -3,4 +3,4 @@ station,0,0.10,"Homes near stations gain about 4-8% in price; times a floor-spac
 street layout,0,0.10,"Regular plots raised land values 20-30%; times a height response to land price of 0.3-0.45 = +6% to +14%"
 main roads,-0.05,0.05,"Better highway access: suburban population +3% to +7% over 20 years; losses in central areas"
 amenities,0,0.05,"New shops raised nearby prices 0.5-4%; times a response of 0.5-1.75 = 0 to +7%. Shops mostly follow residents"
-station on centre likelihood,0,0.10,"Around Paris, 1968-2010, a station raised a suburb's chance of belonging to a job centre by 5-10%"
+station on centre likelihood,0,0.10,"Around Paris, 1968-2010, a station raised a suburb's chance of belonging to a job centre by 4-5 points, a regional express station by 10-14"

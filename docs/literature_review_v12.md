@@ -147,10 +147,12 @@ The estimates themselves are fair: where the model expects more floors, there ar
 
 ## 7. Papers we would like to read in full
 
+Read since this review, from PDFs supplied: Karmarkar et al. 2024 (India), Grimaldi et al. 2024 (São Paulo), Garcia-López et al. 2016 (Paris) and the 2020 draft of Baum-Snow and Han. What they add is in [transformative masterplans](transformative_masterplans.md), section 4.
+
 | Paper | Why it matters here |
 |---|---|
-| [Modelling volumetric growth around new transit stations](https://www.nature.com/articles/s42949-024-00171-y) (Karmarkar, Jana and Velaga 2024, free) | The closest study to this tool. How fast built volume grows after a station opens, and how far from it |
-| [Infrastructure Imprint: Metro Proximity and Property Development](https://publications.iadb.org/publications/english/document/Infrastructure-Imprint-Metro-Proximity-and-Property.pdf) (Grimaldi, Mitnik and Zimmermann 2024, free) | São Paulo's Line 5, a city now in the tool: floor area added, by distance and over time |
-| [Next train to the polycentric city](https://hdl.handle.net/2445/112566) (Garcia-López, Hémet and Viladecans-Marsal 2017, free) | The only estimate of how much a station raises the chance of a new centre. We need to confirm whether "5–10%" means percentage points |
-| [The Microgeography of Housing Supply](https://conference.nber.org/conf_papers/f138769.pdf) (Baum-Snow and Han, free draft) | How strongly building responds to prices at the city edge. All the limits depend on it |
-| [Are New Towns a Good Solution?](https://ideas.repec.org/a/oup/econjl/v134y2024i662p2530-2557..html) (Loumeau 2024, behind a paywall) | Which conditions made planned centres work |
+| [Are New Towns a Good Solution?](https://scispace.com/papers/accommodating-the-rise-in-urbanisation-are-new-towns-a-good-36uqf1qu2l) (Loumeau 2024) | An economic model built to test large masterplans, checked on 314 new towns worldwide. Which conditions made planned centres work |
+| [Rethinking Detroit](https://scispace.com/papers/rethinking-detroit-39szamxlvvpd) (Owens, Rossi-Hansberg and Sarte) | How large a coordinated development must be before a place moves to a higher level |
+| [Modelling spatial trade-offs in urban sub-centre planning](https://scispace.com/papers/modelling-spatial-trade-offs-in-urban-sub-centre-planning-a-mxngvthj3edr) (Yang 2026) | How location, transport and the balance of jobs and homes set the value of a new sub-centre |
+| [Transit infrastructure in Bogotá](https://www.aeaweb.org/doi/10.1257/aer.20190874) (Tsivanidis 2026) | How much building follows transit, with and without permission for more density |
+| [The Microgeography of Housing Supply](https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/728110) (Baum-Snow and Han 2024, published version) | The draft we have gives an average response six times the published one. The published values by distance to the centre and land available are the ones to use |

@@ -199,7 +199,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low, and the
 | Without amenities | 30% / 0.43 | 19% / 0.64 | 14% / 0.72 |
 | Copying the surroundings | 31% / 0.34 | 20% / 0.58 | 15% / 0.66 |
 
-**Other algorithms and inputs (v1.3).** With the same inputs, regression, random forest, neural network and larger trees all land within one point of the model (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%; station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
+**Other algorithms and inputs (v1.3).** With the same inputs, regression, random forest, neural network and larger trees all land within one point of the model (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%, but would under-predict places that act as a centre in low-density surroundings, so it stays out ([tests](transformative_masterplans.md)); station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).
 
 **At the edge of the city** the typical error of a 70 ha site is 17%, the same as near the centre ([write-up](cities_v12.md), section 2). Sites beyond the last buildings have not been tested.
 
@@ -231,6 +231,8 @@ Without a road layout, the site is given a street network typical of the city's 
 | Main roads, from few to many | −5% | +5% |
 | Amenities per hectare, doubled | 0 | +5% |
 | A station's effect on the chance of a centre | 0 | +10 points |
+
+These limits suit one change at a time. **Proposed, not yet agreed:** a second prediction for the site *working as a centre*, next to *as the place works today*, each compared with the brief ([tests and proposal](transformative_masterplans.md)).
 
 **Outputs:**
 - predicted GFA in the current context (baseline) and under the proposal, with the part added by each lever;

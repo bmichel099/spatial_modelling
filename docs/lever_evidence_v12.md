@@ -8,6 +8,8 @@ The model learns from cities as they are. Dense places have more stations, finer
 
 Economists have made the general point: models of neighbouring places [describe patterns well but rarely identify causes](https://scispace.com/papers/mostly-pointless-spatial-econometrics-35wrnftv4r) (A). So each lever is now held within what independent studies support.
 
+**These limits suit one change at a time.** A masterplan that turns a place into a centre changes several things together, and needs its own prediction ([tests and proposal](transformative_masterplans.md)).
+
 ## Two kinds of evidence
 
 1. **Direct studies** compare places before and after a change with similar places that did not change.
@@ -34,7 +36,7 @@ Economists have made the general point: models of neighbouring places [describe 
 
 | Place | Finding |
 |---|---|
-| São Paulo, Line 5 | Built area rose by [half of the average built area of places without the metro](https://scispace.com/papers/infrastructures-imprint-metro-proximity-and-property-kn905bpr3wdr), starting before opening and growing with time (A) |
+| São Paulo, Line 5 | Built area rose by about 16,900 m² per hexagon where the metro came within 2 km: [half of what areas without the metro had](https://publications.iadb.org/publications/english/document/Infrastructure-Imprint-Metro-Proximity-and-Property.pdf), or **about +21%** of what those areas had before *(our calculation from its tables)*. It started before opening and grew with time (read in full) |
 | Portland suburbs | Housing grew [faster than the region near stations opened by 2004](https://scispace.com/papers/if-you-build-rail-transit-in-suburbs-will-development-come-31d7lep6k6), but little near later ones, with supportive policy everywhere (A) |
 | Madrid suburbs | New housing areas near new commuter stations [grew faster than comparable areas](https://scispace.com/papers/new-urban-developments-and-commuter-rail-madrid-case-study-1grk2xbssy) (A) |
 | Mexico City, Line B | [Density rose around the stations](https://scispace.com/papers/mexico-city-s-suburban-land-use-and-transit-connection-1di8yxaxi2) in the suburbs (A) |
@@ -44,15 +46,15 @@ Economists have made the general point: models of neighbouring places [describe 
 
 **The pattern:** growth shows up mostly in suburbs and on open land, and rarely in areas that are already built up *(our reading)*.
 
-**Limit: 0 to +10%** for any station type. It sits towards the top of the converted range, which suits sites on open land, where building responds most. On sites that are already built up, the lower half is more likely *(our reading)*. Two cases are above it: São Paulo, whose baseline is unclear from the abstract, and Dubai, where 13% on homes converts to about +7% to +23%, and the commercial effect to far more. **For a commercial centre in Dubai the limit is probably too cautious.** We keep one limit for all cities, because one study of prices is not enough to set a separate one.
+**Limit: 0 to +10%** for any station type. It sits towards the top of the converted range, which suits sites on open land, where building responds most. On sites that are already built up, the lower half is more likely *(our reading)*. Two cases are above it: São Paulo, at about +21%, and Dubai, where 13% on homes converts to about +7% to +23%, and the commercial effect to far more. **For a commercial centre in Dubai the limit is probably too cautious.** We keep one limit for all cities, because one study of prices is not enough to set a separate one.
 
 **What makes the effect larger.** Permission to build: in a model of Bengaluru, the gains from the metro are [several times larger](https://scispace.com/papers/faster-taller-better-transit-improvements-and-land-use-46z251szsw) if density limits are relaxed (A). In Auckland, allowing more density [roughly doubled building permits](https://scispace.com/papers/can-zoning-reform-increase-housing-construction-evidence-6m6qklc9a140) within five years (A). In São Paulo, denser zoning around stations raised housing supply, [mostly in affluent, well-connected areas](https://scispace.com/papers/upzoning-and-property-development-housebuilders-response-to-0y4rrtnze9ew) where plots could be assembled (A). Permission works where there is demand.
 
 ## Stations and new centres
 
-This is the strongest evidence for the practice's own aim. Around Paris between 1968 and 2010, a station raised a suburban municipality's chance of belonging to a job centre [by 5–10%](https://scispace.com/papers/next-train-to-the-polycentric-city-the-effect-of-railroads-32x0umzgkt) (A). A later study of the same region finds [the strongest association for regional express stations](https://scispace.com/papers/transportation-and-urban-spatial-structure-evidence-from-48tow5301s), especially far from the centre (A).
+This is the strongest evidence for the practice's own aim. Around Paris between 1968 and 2010, a station raised a suburban municipality's chance of belonging to a job centre [by 4–5 percentage points, and by 10–14 for a regional express station](https://hdl.handle.net/2445/112566) (2016 working paper, read in full). A later study of the same region finds [the strongest association for regional express stations](https://scispace.com/papers/transportation-and-urban-spatial-structure-evidence-from-48tow5301s), especially far from the centre (A).
 
-**Limit: 0 to +10 percentage points** on the likelihood of a centre. The abstract says "%"; we read it as percentage points.
+**Limit: 0 to +10 percentage points** on the likelihood of a centre. Regional express stations can go beyond it.
 
 ## Street layout
 

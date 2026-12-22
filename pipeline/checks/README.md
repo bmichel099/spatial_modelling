@@ -14,5 +14,6 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for the last one).
 | `later_growth.py` | Does a gap between observed and predicted density foretell growth? Nairobi, 2004 to 2015 |
 | `algorithms.py` | Would a more modern algorithm predict better from the same inputs? Regression, trees, random forest, neural network and a simplified graph neural network, under strict and lenient tests |
 | `station_network.py`, `station_drivers.py` | How many stations are around, how many lines meet there and how much of the network is within 30 minutes; does any of it improve the prediction? |
+| `transformation.py` | Does the model copy its surroundings? Places that act as a centre in low-density surroundings, neighbourhoods built since 2000, and what a site gets with the conditions of a centre |
 
 Accuracy for a city the model has never seen is part of `model.py` ("new city"). `floor_model.py` needs only steps 8–10, and `ground_truth.py` steps 8–11 plus the data named in the script.
