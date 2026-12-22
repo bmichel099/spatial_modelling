@@ -91,7 +91,7 @@ PLUTO also gives the floor area of every building, which allows an independent c
 - **Level:** the tool's observed GFA (v1.7) is 37% above the city's figure, in dense and less dense places alike.
 - **Pattern:** right. The two agree closely from site to site (correlation 0.97; typical difference 14% once the totals are equal).
 - **Cause:** 89% of New York's floor area comes from recorded *heights*, divided by 3 m per floor. Where both are recorded there, a floor takes 3.7 m, roof included.
-- **Research agrees that one figure does not fit all.** There is [no consensus on the right one](https://scispace.com/papers/comparison-of-precise-and-approximated-building-height-3nb8betv), and above 4 m is best in Tokyo's commercial and industrial areas (A). Floor heights [differ between cities and uses](https://scispace.com/papers/four-seasonal-composite-sentinel-2-images-for-the-large-5917p8ygqm) (A).
+- **Research agrees that one figure does not fit all.** There is [no consensus on the right one](https://scispace.com/papers/comparison-of-precise-and-approximated-building-height-3nb8betv), and above 4 m is best in Tokyo's commercial and industrial areas (P). Floor heights [differ between cities and uses](https://scispace.com/papers/four-seasonal-composite-sentinel-2-images-for-the-large-5917p8ygqm) (A).
 
 **Corrected in v1.8.** Every city now has its own metres per floor, measured from buildings with both a counted number of floors and a measured height ([how it is done, and tests](floor_height.md)). In New York the excess falls from 37% to 23%. A first estimate given here, with a table by city, was too rough: many heights had been typed in as floors × 3 or × 3.5, which distorted it. It put Sydney 12% too high; the corrected figure is 3%.
 

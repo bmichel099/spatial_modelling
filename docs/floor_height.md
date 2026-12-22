@@ -18,7 +18,7 @@ Observed GFA is building outline × floors. In New York, 82% of floor area belon
 
 Research does not support one figure for all cities:
 
-- There is [no consensus on the right figure](https://scispace.com/papers/comparison-of-precise-and-approximated-building-height-3nb8betv), and above 4 m is best in Tokyo's commercial and industrial areas (A).
+- There is [no consensus on the right figure](https://scispace.com/papers/comparison-of-precise-and-approximated-building-height-3nb8betv); 3 m and 4 m are both in common use. On 1.64 million buildings in Tokyo, 3.56 m fits best overall: 3.0–3.4 m in districts of taller housing, 3.5–3.9 m in districts of houses, and more than 4 m in commercial and industrial districts (P).
 - In a survey of Tokyo, homes take 3.3–3.6 m, offices 4.1 m and [shops 4.4 m](https://scispace.com/papers/optimal-floor-height-to-estimate-building-height-from-the-rtayz2aoh51d) (A).
 - Floor heights [differ between functions, cities and periods](https://scispace.com/papers/four-seasonal-composite-sentinel-2-images-for-the-large-5917p8ygqm) (A).
 
@@ -78,9 +78,24 @@ Large buildings therefore count for more, as they do in GFA. This is a *ratio es
 | **Homes and workplaces per city (in use)** | **10.1%** |
 | Also by height of the building | 9.8% |
 | Also by height and size | 9.2% |
+| A fixed part for roof and ground floor, plus metres per floor | 11.9% |
 
 - **Seven of nine cities improve.** São Paulo (10% to 17%) and Seoul (7% to 9%) get worse for a typical place, although their total comes closer to the counted one.
 - **Finer rules gain less than one point,** so the simple one is used.
+- **A separate roof does not help.** [Usui 2022](https://scispace.com/papers/comparison-of-precise-and-approximated-building-height-3nb8betv) also splits height into a fixed part (roof, tall ground floor) and a part per floor (P). It works better in the Dutch cities (11% instead of 13%) and slightly better in New York, but worse in the other seven cities. It was not adopted.
+
+**Tokyo against the published study.** The formula of [Usui 2022](https://scispace.com/papers/comparison-of-precise-and-approximated-building-height-3nb8betv), applied to our 410,051 Tokyo buildings, gives the same 3.56 m per floor as the paper (P). The pattern is the same too:
+
+| Our Tokyo buildings | Paper's formula | Our formula |
+|---|---|---|
+| Homes, 1–3 floors | 3.58 m | 3.79 m |
+| Homes, 4–14 floors | 3.29 m | 3.45 m |
+| Workplaces | 4.27 m | 4.75 m |
+| All | 3.56 m | 3.84 m |
+
+- **Why our figure is higher:** the paper looks for the figure that predicts *heights* best. We need the one that gives the right *floor area*, so large buildings count for more. With 3.56 m, the floor area of these buildings would come out 8% too high.
+- **Not fully independent:** the heights on the open map may come from the same national survey as the paper's *(our reading)*. Its floor counts come from the city government.
+- **The study is about one city,** and says itself that others need checking.
 
 **São Paulo against a laser survey.** In 49 buildings with counted floors, the city's [public laser survey](https://registry.opendata.aws/pmsp-lidar/) measures 4.0 m per floor, homes and workplaces together. One of our floors used to take 3.4 m of that laser height and now takes 3.8 m. That supports the correction, but the sample is small.
 

@@ -6,14 +6,19 @@ Rules, all measured on buildings with a counted number of floors and a measured 
   homes, workplaces     one per city for each of the two groups                     <- used by the tool (floor_heights.csv)
   by height             the same within height classes (a roof and a tall ground floor weigh more on a house than on a tower)
   by height and size    the same within height and outline-size classes
+  fixed part            height = fixed part (roof, tall ground floor) + metres per floor x floors, for each of the two groups; the form of
+                        Usui 2022 (https://scispace.com/papers/comparison-of-precise-and-approximated-building-height-3nb8betv, equations 8-12),
+                        weighted by outline
 
 unseen     every rule is measured in one half of a city's ~5 km2 areas and tried in the other half: total floor area and typical error
            per 9 ha hexagon, against the counted floors. Cities with at least 300 such buildings.
+tokyo      our Tokyo buildings under the formula of Usui 2022 (equation 5: the metres per floor that predict heights best), which found 3.56 m
+           on 1.64 million buildings
 new_york   floor area of the whole city against its own property records (PLUTO, see checks/zoning.py)
 dutch      floor area against the registered usable floor area of all units (BAG). Usable area is smaller than gross area, so the ratio
            should be below 1; the better the rule, the less the ratio varies from place to place.
 
-Run: python3 checks/floor_height.py unseen | new_york | dutch    (up to 1 minute each)      Output: data/out/floor_height_<part>.json
+Run: python3 checks/floor_height.py unseen | tokyo | new_york | dutch    (up to 1 minute each)      Output: data/out/floor_height_<part>.json
 """
 import glob
 import json
@@ -42,6 +47,14 @@ def groups(f):
                          "size": pd.cut(f.A, SIZE_CLASSES, labels=False)}, index=f.index)
 
 
+def fixed_part(g):
+    """Metres per floor and fixed part in metres: least squares of height on floors, weighted by outline."""
+    w, n = g.A / g.A.sum(), g["count"].astype(float)
+    n0, h0 = (w * n).sum(), (w * g.height).sum()
+    per_floor = (w * (n - n0) * (g.height - h0)).sum() / (w * (n - n0)**2).sum()
+    return per_floor, h0 - per_floor * n0
+
+
 def rules(q, f):
     """Floors of the buildings f under every rule, measured on the buildings q. Groups with few buildings use the next wider group."""
     gq, gf, wider = groups(q), groups(f), pd.Series(ratio(q), f.index)
@@ -51,7 +64,10 @@ def rules(q, f):
         figure = {k if isinstance(k, tuple) else (k,): v for k, v in figure.items()}
         wider = pd.Series([figure.get(k, np.nan) for k in zip(*(gf[k] for k in keys))], f.index).fillna(wider)
         per_floor[name] = wider
-    return {name: np.maximum(1, f.height / v) for name, v in per_floor.items()}
+    out = {name: np.maximum(1, f.height / v) for name, v in per_floor.items()}
+    line = {w: fixed_part(q[gq.work == w] if (gq.work == w).sum() >= FEWEST else q) for w in (False, True)}
+    out["fixed part"] = np.maximum(1, (f.height - gf.work.map(lambda w: line[w][1])) / gf.work.map(lambda w: line[w][0]))
+    return out
 
 
 def unseen():
@@ -70,6 +86,16 @@ def unseen():
     t = pd.DataFrame(rows).pivot(index="city", columns="rule", values=["total", "typical error"]).reindex(columns=list(parts[0]), level=1)
     print(t.round(3).to_string(), "\naverage error\n", t["typical error"].mean().round(3).to_string())
     return {k: t[k].round(3).to_dict() for k in ("total", "typical error")}
+
+
+def tokyo():
+    q = measured(pd.read_parquet(raw("tyo") / "floor_features.parquet", columns=COLUMNS))
+    work, n, out = q.cls.isin(WORK_CLASSES), q["count"], {}
+    for name, k in (("all", n > 0), ("homes, 1-3 floors", ~work & (n <= 3)), ("homes, 4-14 floors", ~work & n.between(4, 14)), ("workplaces", work)):
+        g = q[k]
+        out[name] = {"buildings": len(g), "best for heights (Usui)": (g.height * g["count"]).sum() / (g["count"].astype(float)**2).sum(), "best for floor area (ours)": ratio(g)}
+    print(pd.DataFrame(out).T.round(2).to_string())
+    return pd.DataFrame(out).round(3).to_dict()
 
 
 def new_york():
