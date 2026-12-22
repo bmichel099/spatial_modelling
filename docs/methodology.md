@@ -274,14 +274,14 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 
 ## 11. Limitations
 
-1. Regulation is a major driver with no global dataset; the city level absorbs its city-wide part, and differences within a city stay in the gaps.
+1. Regulation is a major driver with no global dataset; the city level absorbs its city-wide part, and differences within a city stay in the gaps. In New York, floor-area limits explain about 30% of what the tool misses, but they also largely record density that was already there ([test](zoning_new_york.md)).
 2. Tall buildings without a recorded floor count are estimated too low (section 7.4) – the most relevant places for centres. In Dubai, Manila and Tokyo this probably pulls predictions for dense places down ([test](dense_places_and_cities.md), section 3).
 3. Model relationships are associations; neighbouring sites also share unobserved causes. Scenario uplifts are checked against before/after evidence, not taken as causal. Amenity density is the least causal of them: shops follow residents as well as attract them.
 4. In master-planned cities (Dubai, Riyadh), density partly reflects past developer and government decisions rather than market fundamentals.
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.
 6. Global land-use detail is limited (high-level classes only).
 7. Very large metropolises are clipped to 25 km from the centre (Tokyo, New York, São Paulo, Seoul, Manila) because of street-network computing time, so their outer edges are not yet covered.
-8. Observed GFA is itself partly estimated outside the Netherlands (section 7.4), so part of every "error" is an error in the observation. Estimated floors also flatten real differences between places to about 75–80%, so effects may be understated where few floors are recorded.
+8. Observed GFA is itself partly estimated outside the Netherlands (section 7.4), so part of every "error" is an error in the observation. Estimated floors also flatten real differences between places to about 75–80%, so effects may be understated where few floors are recorded. Where only heights are recorded, 3 m per floor is too low a figure in New York, Sydney and probably São Paulo: observed and predicted GFA are both too high there, by about a third in New York against official records ([check](zoning_new_york.md), section 5). Not yet corrected.
 9. Footprints are needed for every city: GHSL volume alone gives density levels 1.5–2.6 times the footprint method's in the cities tested ([twelve-city write-up](cities_v08.md)).
 
 ## 12. Pilot and phasing

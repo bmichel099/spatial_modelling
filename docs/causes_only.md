@@ -14,7 +14,7 @@
     - **The density around the site** is there before the masterplan. The plan does not cause it. It stands in for causes nobody measures worldwide: planning rules, land prices, history.
 3. **Without it, the levers would be exaggerated.** A new metro station would be credited with 31–75% more GFA, against 12% now. Before-and-after studies support about 10% at most ([evidence](lever_evidence_v12.md)).
 4. **It would not serve transformative masterplans better.** In low-density surroundings, places with a station and a centre come out 12% too low without the centre rule, or 21% too high with it. The tool is 5% too low.
-5. **Recommendation: keep both as they are.** To replace the surroundings, the missing causes are needed, above all planning rules.
+5. **Recommendation: keep both as they are.** To replace the surroundings, the missing causes are needed, above all planning rules. A [test in New York](zoning_new_york.md) confirms it: limits close most of the gap there, but they largely record density that was already there.
 
 ## 1. How far do causes alone get?
 
