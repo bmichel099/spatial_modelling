@@ -18,19 +18,19 @@
 - **Sheds, glasshouses, garages and barns count as one floor** unless a count is recorded.
 - **Recorded data always win:** a floor count first, then a recorded height ÷ 3 m, then the estimate.
 
-**The test.** Whole areas of buildings with known floors were hidden and predicted (average of eleven city sets; `pipeline/checks/floor_model.py`).
+**The test.** Whole areas of buildings with known floors were hidden and predicted (average of twelve city sets, the Dutch cities counting as one; `pipeline/checks/floor_model.py`).
 
 | | Satellite heights alone (v1.0) | Estimate, city not in the training | **Estimate, as used** |
 |---|---|---|---|
-| Typical error of floor area, ~10 ha hexagon | 43% | 29% | **17%** |
+| Typical error of floor area, ~10 ha hexagon | 44% | 29% | **17%** |
 | Typical error of floor area, 70 ha site | 40% | 26% | **15%** |
-| Correlation of floors between hexagons | 0.43 | 0.68 | **0.81** |
-| Share of floor area above 12 floors that is captured | 32% | 47% | **56%** |
+| Correlation of floors between hexagons | 0.46 | 0.70 | **0.81** |
+| Share of floor area above 12 floors that is captured | 33% | 47% | **57%** |
 
-- **It is better in every city tested,** most in Tokyo (64% to 11% per hexagon), Sydney (70% to 17%) and Kuala Lumpur (56% to 14%), least in Dubai (64% to 44%).
+- **It is better in every city tested,** most in Tokyo (64% to 11% per hexagon), Sydney (70% to 17%) and Kuala Lumpur (56% to 13%), least in Dubai (64% to 45%).
 - **Towers are still too low.** Just over half of the floor area above 12 floors is captured.
-- **Riyadh** has 347 buildings with known floors, so it relies on what other cities teach. Its error falls from 69% to 46% per hexagon: better, still weak.
-- **Manila** could not be tested: too few usable buildings.
+- **Riyadh** has 347 buildings with known floors, so it relies on what other cities teach. In a separate check on those buildings, its error falls from 69% to 46% per hexagon: better, still weak.
+- **Manila's** test rests on fewer than 5,000 buildings (47% to 15%).
 - **The Dutch cities are the exception.** Checked against official floor area, satellite heights rank sites slightly better there (correlation 0.89 against 0.87). They use official data anyway.
 
 **What changed in observed GFA** (million m², whole study area)
