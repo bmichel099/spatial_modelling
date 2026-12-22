@@ -273,13 +273,16 @@ def proposal(how):
     """The proposed equation: rail stations by reach, tram, stops, junctions, main road, position in the city, is it a centre; then the surroundings."""
     add_reach()
     f, out = m.area_folds() if how == "areas" else m.city, {}
+    for v in c.x:
+        c.x[v]["distance to centre, log"] = np.log(b.d_centre_km.to_numpy() + 1)
     local = ["rail, by reach", "tram stop", "stops within 800 m", *STREETS]
     for name, (loc, broad, extra) in {"by reach + jobs by car + centre": (local, ["jobs by car"], ["centre"]), "by reach + distance to centre + centre": (local, ["distance to centre"], ["centre"]),
+                                      "by reach + log distance to centre + centre": (local, ["distance to centre, log"], ["centre"]),
                                       "by reach + jobs by car": (local, ["jobs by car"], []), "by reach + jobs by car + amenities": (local, ["jobs by car"], AMEN)}.items():
         p, q = two_scale(loc, broad, extra, f)
         w = two_scale_weights(loc, broad, extra, np.ones(len(b), bool))
         size = {f"station reaching {k} others": ("rail, by reach", m.near(400) * np.log1p(k)) for k in (2, 10, 40, 150)} | {"tram stop": ("tram stop", NEW), "8 stops, not 4": ("stops within 800 m", np.log(9 / 5)), "50% more junctions": ("junction density", np.log(1.5)),
-                "main road at 100 m": ("main road", m.near(100, m.ROAD_REACH) - m.near(500, m.ROAD_REACH)), "10% more jobs by car": ("jobs by car", np.log(1.1)), "halfway to the centre": ("distance to centre", -.5), "centre": ("centre", 1), "twice the amenities": ("amenities", np.log(2))}
+                "main road at 100 m": ("main road", m.near(100, m.ROAD_REACH) - m.near(500, m.ROAD_REACH)), "10% more jobs by car": ("jobs by car", np.log(1.1)), "halfway to the centre": ("distance to centre", -.5), "5 km from the centre, not 10": ("distance to centre, log", np.log(6 / 11)), "centre": ("centre", 1), "twice the amenities": ("amenities", np.log(2))}
         out[name] = over(c.score(p)) | {"weight of the rest": q, "effects": {k: float(100 * np.expm1(w[v] * z)) for k, (v, z) in size.items() if v in w}, "same direction": {k: same_direction([*loc, *extra, *(f"{z}, around" for z in loc), S], k) for k in loc} if how == "areas" else {}}
         print(f"{how}: {name:42s} {out[name]['typical error']:.3f} R2 {out[name]['r2']:.3f} | rest {q:.2f} |", {k: round(v, 1) for k, v in out[name]["effects"].items()}, out[name]["same direction"], flush=True)
     return out

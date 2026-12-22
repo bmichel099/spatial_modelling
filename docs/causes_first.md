@@ -1,6 +1,6 @@
 # Do stations, access and the centre drive density? A model that starts from causes
 
-**22 December 2026. A test and a proposal on the data of v2.0; the model has not changed.** All figures: twenty-four cities, the four Dutch ones counted as one in averages of accuracy.
+**22 December 2026. A test and a proposal on the data of v2.0; the model has not changed.** A [later review](chicken_and_egg.md) of what came first, station or density, supports the method and changes two points: distance to the centre instead of jobs within reach by car, and about +18% instead of +24% for a masterplan's station. All figures: twenty-four cities, the four Dutch ones counted as one in averages of accuracy.
 
 **How the sources were read.** P = paper read in full. A = abstract only. Points marked *(our reading)* are ours.
 
@@ -128,7 +128,7 @@ plus the density of the surroundings, only for what these causes leave open.
 
 1. **Amenities per hectare leave the equation.** They stay as the test of whether a plan has a centre, as agreed. **Cost:** the map's typical error goes from 17.8% to about 18.7%.
 2. **Rail by network reach replaces train and metro.** Trams and bus stops stay separate.
-3. **Jobs within reach comes back,** as the measure of position in the city. It adds no accuracy; it shows how much of a place's density comes from its position.
+3. **Jobs within reach comes back,** as the measure of position in the city (now replaced by distance to the centre, see the note at the top). It adds no accuracy; it shows how much of a place's density comes from its position.
 4. **A plan's station is credited in full** when it is new to the area.
 5. **For a masterplan, the equation then answers the practice's question:** is the density of the area low because access is poor, which the plan can change, or for other reasons, which it cannot change alone?
 
@@ -138,10 +138,10 @@ These are still comparisons between places at one moment. Stations also go where
 
 | Study | Finding |
 |---|---|
-| [London, 1871–2001](https://scispace.com/papers/density-and-dispersion-the-co-development-of-land-use-and-14a40678i3) (A) | Both ways: new stations led to more people in the suburbs, and more people led to more rail. In central London, rail brought offices and shops, and residents left |
+| [London, 1871–2001](https://scispace.com/papers/density-and-dispersion-the-co-development-of-land-use-and-14a40678i3) (P) | Both ways, about equally strong, in the suburbs: new stations led to more people, and more people to more stations. No significant effect in the centre |
 | [Berlin, 1875–1935](https://scispace.com/papers/die-zentralitat-war-schon-da-die-bedeutung-des-offentlichen-1u303zguyu) (A) | The area of the later western centre had excellent rail access before the centre emerged |
 | [Paris region](https://hdl.handle.net/2445/112566) (P) | A station raised a suburb's chance of joining a job centre by 4–5 points, a regional express station by 10–14 |
-| [New York](https://scispace.com/papers/developing-densely-estimating-the-effect-of-subway-growth-on-1tyysgetv9) (A) | The subway mostly followed development; stations were a weak predictor of later density |
+| [New York, 1910–1950](https://scispace.com/papers/developing-densely-estimating-the-effect-of-subway-growth-on-1tyysgetv9) (P) | The subway mostly followed commercial development; new stations were also followed by more shops and offices, not by more homes |
 | [138 subway systems](https://scispace.com/papers/subways-and-urban-growth-evidence-from-earth-30h1yp0ga5) (A) | Almost no effect on the growth of the city as a whole; activity spreads out from the centre |
 | [Bogotá](https://www.aeaweb.org/doi/10.1257/aer.20190874) (P, 2023 draft) | Better access raised home and commercial property prices, but not the amount of building, because zoning did not change |
 | [Houston](https://scispace.com/papers/the-effect-of-light-rail-transit-on-land-use-development-in-4ezt1vo4zo) (A) | Without zoning: more commercial building along the first light rail line after 4 to 10 years; little on the newer lines, and little dense housing |
