@@ -95,10 +95,12 @@ Typical error of an empty 70 ha site, average over the sixteen cities (`pipeline
 | Every city counts equally in training | 17.2% | 0.69 |
 | City never seen | 17.3% | 0.68 |
 | Ordinary regression on the same inputs | 17.8% | 0.67 |
+| Only surroundings and amenities | 17.9% | 0.67 |
 | Without amenities | 19.0% | 0.63 |
 | Copying the surroundings | 20.4% | 0.57 |
 
 - **An ordinary regression comes close.** Machine learning adds less than one percentage point. The strength lies in the inputs, not in the algorithm.
+- **Surroundings and amenities carry most of the accuracy.** Public transport, streets, main roads and location together bring the error from 17.9% to 17.1% once amenities are known, and from 20.4% to 19.0% when they are not. So the model says a lot about what fits a context, and less about what new infrastructure would change.
 - **The gain over v1.0 is small and not fully like for like.** Observed GFA changed as well, and estimated floors vary less between places than real ones, which makes some cities easier to predict. Kuala Lumpur improved most (27% to 22%), Manila from 18% to 14%; Seoul got worse (22% to 25%), as its real variation is now better visible.
 - **It does not come from the estimated floors.** Sites where most floors are recorded are predicted slightly better (15.4%) than sites where most are estimated (18.4%).
 
@@ -154,4 +156,4 @@ A station on its own adds little; a station with the shops and services that usu
 1. Towers in cities with few recorded floors: Riyadh, Manila, Kuala Lumpur, Dubai, Tokyo.
 2. Regulation, heritage and building era are not in the model.
 3. Amenity counts are thin in Riyadh and Dubai. In Riyadh the model does better without them (15.4% against 16.3%).
-4. The effect of new infrastructure is not proven by a model of existing cities.
+4. The effect of new infrastructure is not proven by a model of existing cities, and transport, streets and roads add little accuracy on their own (section 3). Before the site tool is built, lever effects should be limited to what published before-and-after studies support.

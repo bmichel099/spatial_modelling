@@ -118,7 +118,8 @@ def drivers():
 
 def shorter():
     """Would an even shorter list do? Two divisions into areas, and cities the model has never seen."""
-    drop = {"all drivers": [], "without water and parks": ["d_water_km", "d_park_km"], "without main roads within 800 m": ["main_road_800"]}
+    drop = {"all drivers": [], "without water and parks": ["d_water_km", "d_park_km"], "without main roads within 800 m": ["main_road_800"],
+            "only surroundings and amenities": list(m.SITE_DRIVERS)}
     tests = {"areas 0": m.area_folds(0), "areas 1": m.area_folds(1), "new city": city}
     return out_of_fold({f"{d}, {t}": {"names": without(*names), "folds": f} for d, names in drop.items() for t, f in tests.items()})
 

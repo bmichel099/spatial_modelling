@@ -1,6 +1,6 @@
 """Step 5 – main-road drivers per H3 res-10 cell.
 
-Main roads = Overture road classes trunk, primary and secondary (motorways have their own driver).
+Main roads = Overture road classes trunk, primary and secondary (motorways serve through traffic and are left out).
 - main_road_800: length of main road within 800 m of the cell centre, km per km²;
 - d_main_road_m: distance to the nearest main road, capped at 5 km.
 Roads are sampled every ~25 m and counted with a KD-tree. For a masterplan the same measures can be recomputed
