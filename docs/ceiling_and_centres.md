@@ -2,7 +2,7 @@
 
 **22 December 2026, second version. The centre definition is in use (methodology v1.4). The ceiling is a proposal: it is not in the tool.**
 
-The first version of this note proposed one fixed factor (predicted GFA × 1.35) as the ceiling, and a repair of the old centre rule. The fixed factor was rightly questioned as weak and unlikely to hold everywhere. This version replaces both with published methods and tests them.
+The first version of this note proposed one fixed factor (predicted GFA × 1.35) as the ceiling, and a repair of the old centre rule. The fixed factor was rightly questioned as weak and unlikely to hold everywhere. This version replaces both with published methods and tests them. How much more GFA goes with being a centre is in a [separate note](centre_premium.md).
 
 **How the sources were read.** P = read in the relevant parts from a PDF supplied. A = abstract only. Points marked *(our reading)* are ours.
 
@@ -39,7 +39,7 @@ The first test cannot see the core, because the smooth pattern peaks there. The 
 
 - **Official floor area** is office, shop, meeting, hotel, health and education floor area in the Dutch building register, for Amsterdam, Rotterdam, The Hague and Utrecht. It is independent of Overture.
 - **"Among the busiest"**: if a method marks 20 sites in a city, how many are among the 20 with most official floor area per hectare?
-- **Prime Locations looks for few, dominant centres** (3.5 per city in [their study of 125 cities](https://scispace.com/papers/prime-locations-dvn0eaar923j), A). That is too few for a tool about new local centres. We used its threshold in our own code, not the authors' package.
+- **Prime Locations looks for few, dominant centres** (2.3 per city in [their study of 125 cities](https://scispace.com/papers/prime-locations-dvn0eaar923j), P, December 2024 version). That is too few for a tool about new local centres. We used its threshold in our own code, not the authors' package.
 - **The settings are not decisive.** With the nearest 30% or 70% of sites instead of 50%, the sub-centre test marks 6.0–6.4% of sites and finds 57–64% of official centres. A looser core test (5% instead of 1%) marks 11% of sites and finds 79%.
 
 **What it changes on the map.** Only the Centre potential view. Raffles Place, Tokyo Station and Seoul City Hall now count as centres. A centre is ranked above another place in 85 of 100 pairs (79 before). Most of that gain comes from the city cores, which are easy to predict. **Outside the cores it is 76 of 100**, so potential for a *new* sub-centre is no more certain than before.
@@ -68,7 +68,7 @@ Every definition marks the same number of sites with the same simple rule. We co
 
 - **Activity finds almost four times as many centres as street centrality.** Adding street centrality to activity makes it worse (38%). The rail measures were helped by the test, because we located each centre by its main station.
 - **Centrality is a cause, not the definition.** Central streets attract sub-centres ([Ozuduru, Webster & Chiaradia 2021](https://scispace.com/papers/associating-street-network-centrality-with-spontaneous-and-2cwzoae7qd), A). If centrality defined a centre, "would a better network create a centre?" would answer itself. The same goes for density.
-- **Research uses the same kind of data:** sub-centres have been mapped from points of interest in [284 Chinese cities](https://scispace.com/papers/identifying-subcenters-with-a-nonparametric-method-and-4ss5lkxu77) (A).
+- **Research uses the same kind of data:** sub-centres have been mapped from points of interest in [284 Chinese cities](https://scispace.com/papers/identifying-subcenters-with-a-nonparametric-method-and-4ss5lkxu77) (P).
 
 ## 3. What was wrong with 1.35
 

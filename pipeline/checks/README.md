@@ -1,6 +1,6 @@
 # Checks on the current model
 
-Run from `pipeline/`, after `model.py` (and `centres.py` for the last one).
+Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 
 | Script | Question |
 |---|---|
@@ -19,5 +19,6 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for the last one).
 | `ceiling_methods.py` | What should replace the fixed factor: city factor, quantile regression, trees, conformal calibration, stochastic frontier? |
 | `centre_definition.py` | What to measure for a centre: activity, street centrality, stations or density? Compared on 47 official centres |
 | `centre_methods.py` | How to mark centres from activity: four published methods, on official centres, official Dutch floor area and with missing data |
+| `centre_premium.py` | How much more GFA comes with being a centre, by city; what a masterplan should get for it; does the size of a centre matter? |
 
 Accuracy for a city the model has never seen is part of `model.py` ("new city"). `floor_model.py` needs only steps 8–10, and `ground_truth.py` steps 8–11 plus the data named in the script.

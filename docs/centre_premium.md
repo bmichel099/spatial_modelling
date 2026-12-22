@@ -1,0 +1,155 @@
+# How much more GFA comes with being a centre?
+
+**22 December 2026. Tests on the current model (18 cities, ~70 ha sites). Section 5 is a proposal: it is not in the tool.**
+
+The aim is not to find places that could become centres. It is to know how much more GFA goes with being one, so that a masterplan with the conditions of a centre is credited for it.
+
+**How the sources were read.** P = read in the relevant parts from a PDF supplied. A = abstract only. Points marked *(our reading)* are ours.
+
+## Short answer
+
+1. **Centres hold about 30% more GFA than comparable places in the same city** (95% range 27% to 33%). Comparable means the same location, surroundings, public transport, streets and main roads.
+2. **It differs by city:** from +8% in Riyadh to +50% in Sydney. Kuala Lumpur is +30% and Dubai +36%.
+3. **It is an association and the top of the plausible range.** Shops also follow buildings. Measured in a way that penalises dense places, the premium is +7%.
+4. **Entering a large number of amenities would overstate it.** The model can give an ordinary site +60%, twice what real centres show.
+5. **Proposal:** once a plan's amenities per hectare reach the level of the city's sub-centres, it gets the city's premium, and no more than that.
+
+## 1. The premium
+
+**Method.** Double machine learning ([Chernozhukov et al. 2018](https://scispace.com/papers/double-debiased-machine-learning-for-treatment-and-2gs92qs6t2), A). It is built for this kind of question: the effect of one thing (being a centre) when many others differ too. Density and the chance of being a centre are both predicted first from the site's conditions, on areas the model has not seen. The premium is what remains. Ranges come from redrawing whole areas of ~36 km², because neighbouring sites resemble each other.
+
+| Centres compared with other places in the same city | More GFA | 95% range | Centres |
+|---|---|---|---|
+| Against the density around them only | +36% | +33% to +40% | 1,434 |
+| **Against comparable places** | **+30%** | **+27% to +33%** | 1,434 |
+| Sub-centres | +28% | +25% to +31% | 751 |
+| City cores | +36% | +29% to +43% | 683 |
+| In low-density surroundings | +36% | +32% to +40% | 426 |
+| Train or metro within 800 m | +32% | +29% to +36% | 1,026 |
+| No train or metro within 800 m | +25% | +20% to +31% | 408 |
+| Neighbourhoods mostly built after 2000 | +29% | +14% to +50% | 36 |
+| Where a centre would not be expected | +33% | +26% to +41% | 207 |
+
+- **The premium is similar everywhere.** Location mostly decides *whether* a centre is likely. Once there is one, the extra density is about the same.
+- **Single centres vary widely:** from 18% below to 87% above what their location suggests (middle 80%). The premium is an average.
+
+**By city.** Few centres make a city's own figure uncertain, so each is pulled towards the average as far as its data are uncertain (random effects, the standard way to combine studies; [Riley et al. 2011](https://scispace.com/papers/interpretation-of-random-effects-meta-analyses-3wqyseoko4), A). About 79% of the differences between cities are more than chance.
+
+| City | Premium used | Its own data (95% range) | Centres |
+|---|---|---|---|
+| Riyadh | +8% | +6% (0 to +12) | 102 |
+| Amsterdam | +19% | +12% (−4 to +30) | 29 |
+| Rotterdam | +19% | +14% (0 to +29) | 26 |
+| The Hague | +21% | +17% (+3 to +32) | 29 |
+| São Paulo | +24% | +23% (+14 to +33) | 124 |
+| Singapore | +24% | +23% (+13 to +34) | 28 |
+| Seoul | +25% | +24% (+15 to +35) | 175 |
+| Tokyo | +28% | +28% (+23 to +34) | 184 |
+| Utrecht | +28% | +28% (+12 to +48) | 8 |
+| Kuala Lumpur | +30% | +31% (+18 to +44) | 94 |
+| Nairobi | +30% | +31% (+20 to +43) | 39 |
+| Manila | +33% | +34% (+21 to +48) | 95 |
+| London | +34% | +35% (+27 to +43) | 157 |
+| New York | +34% | +36% (+22 to +52) | 67 |
+| Dubai | +36% | +44% (+20 to +73) | 94 |
+| Prague | +36% | +46% (+21 to +76) | 31 |
+| Rome | +38% | +41% (+27 to +57) | 53 |
+| Sydney | +50% | +58% (+43 to +74) | 99 |
+
+In a city that is not in the tool, it would most likely lie between +8% and +53%.
+
+## 2. How much of it is caused by the centre?
+
+- **More buildings also hold more shops.** Part of the premium runs that way.
+- **Two bounds.** Marking the same number of sites by activity per hectare gives +31%. Marking them by activity per m² of floor area, which penalises dense places, gives +7% (+4% to +9%). The truth lies between.
+- **Published before-and-after studies support less:** at most [+5% for each doubling of amenities](lever_evidence_v12.md). In Kuala Lumpur, going from an ordinary place (0.7 per ha) to a sub-centre (2.1) or a typical centre (4.6) would be +8% to +14% *(our reading)*.
+- **So the premium describes a place that works as a centre,** with the jobs, investment and permissions that come with it. It is not what adding shops alone would bring.
+
+## 3. Why a better definition does not make predicted GFA more accurate
+
+- **The definition is not an input.** It decides which places are called centres. The model predicts from the amenities per hectare, and these rank sites almost exactly as the centre definition does (correlation 0.99).
+- **So the model already knows.** With amenities, it predicts 98% of the GFA of centres. Without them, 86%.
+- **Centres are few:** 9% of sites and 17% of GFA. Even if every centre were predicted perfectly, the typical error would fall only from 16.9% to 14.8%.
+- **Being a centre moves the average, not each case.** One centre can be far above or below it (section 1), and nothing in the data says which.
+
+It matters for a masterplan instead, because there the amenities do not exist yet.
+
+## 4. Why ~70 ha, and does it have to be?
+
+No. It is a choice: one hexagon of the coarser H3 grid, seven of the map's hexagons, like a circle of about 470 m radius. The tests work at any size:
+
+| Size | Places marked | Official centres found | Dutch official floor area, against the average | Premium |
+|---|---|---|---|---|
+| 9 ha | 6% | 54% | 4.8 × | +42% |
+| **70 ha** | **7%** | **69%** | **4.3 ×** | **+26%** |
+| 190 ha | 9% | 69% | 3.5 × | +14% |
+| 360 ha | 11% | 81% | 3.2 × | +7% |
+
+(The premium at 70 ha differs slightly from section 1 because all sizes are measured here with the same simpler method.)
+
+- **Smaller is sharper but misses more centres.** Larger dilutes the centre with the housing around it.
+- **Published studies use other sizes:** a circle of 750 m radius, 177 ha, in [Prime Locations](https://scispace.com/papers/prime-locations-dvn0eaar923j) (P), whose centres average 260 ha; [subdistricts in China](https://scispace.com/papers/identifying-subcenters-with-a-nonparametric-method-and-4ss5lkxu77) (P); [1 km² squares in Germany](https://scispace.com/papers/towards-a-typology-of-urban-centers-and-subcenters-evidence-465bk15w18) (A).
+- **For a masterplan:** the premium belongs to the ~70 ha around the centre, not to the whole site.
+
+## 5. Proposal for a masterplan
+
+**One rule and no new input.** The amenities per hectare already entered decide.
+
+1. The tool predicts the GFA of the site as an ordinary place, from its stations, streets, main roads and location.
+2. If the plan's amenities per hectare reach the level of the city's sub-centres, the city's premium is added to the ~70 ha around the centre.
+3. The result is one predicted GFA, compared with the brief.
+
+*Invented example, Kuala Lumpur:* 500,000 m² as an ordinary place. The plan has 2.5 amenities per hectare, above the 2.1 of the city's sub-centres: 500,000 × 1.30 = 650,000 m². With 1 per hectare it stays at 500,000.
+
+**Why not let the model read the amenities directly?** Because an unusual entry gives an unusual answer:
+
+| An ordinary site is given… | Predicted GFA |
+|---|---|
+| the amenities of a typical centre of its city | +60% (+30% to +102%) |
+| as many more than its surroundings as real centres have | +23% (+7% to +50%) |
+| **the premium rule** | **+8% to +50%, by city** |
+
+A typical centre is often in the core: 8 amenities per hectare in Amsterdam, against 2 in its other centres and 1 elsewhere.
+
+**Tested on areas not used to set the premium:**
+
+| | Middle centre, predicted against observed | Cities where centres are off by 10% or more | Typical error, all sites |
+|---|---|---|---|
+| Not knowing that it is a centre | 86% | 14 of 18 | 18.1% |
+| **Premium rule** | **103%** | **1 of 18** | **17.8%** |
+| Amenities entered, as on the city map | 100% | 2 of 18 | 16.4% |
+
+(City levels are set slightly differently here than in the published accuracy, 16.9%.) The city map should keep reading amenities, because there they are known.
+
+**Amenities per hectare in each city** (mapped shops, restaurants, services and so on; no offices or hotels):
+
+| City | Ordinary place | Sub-centre | Typical centre | | City | Ordinary place | Sub-centre | Typical centre |
+|---|---|---|---|---|---|---|---|---|
+| Amsterdam | 1.0 | 2.0 | 8.0 | | Prague | 0.8 | 1.8 | 4.9 |
+| Dubai | 0.2 | 1.1 | 2.4 | | Riyadh | 0.2 | 0.5 | 1.0 |
+| The Hague | 0.7 | 2.0 | 3.6 | | Rome | 1.2 | 2.2 | 8.9 |
+| Kuala Lumpur | 0.7 | 2.1 | 4.6 | | Rotterdam | 0.7 | 1.8 | 4.1 |
+| London | 1.1 | 3.5 | 4.8 | | São Paulo | 1.3 | 3.9 | 7.8 |
+| Manila | 0.9 | 2.6 | 5.1 | | Seoul | 0.8 | 2.6 | 5.6 |
+| Nairobi | 0.1 | 0.6 | 0.6 | | Singapore | 0.9 | 2.8 | 7.6 |
+| New York | 1.1 | 4.7 | 7.2 | | Sydney | 0.4 | 2.2 | 2.6 |
+| | | | | | Tokyo | 1.1 | 4.7 | 8.4 |
+| | | | | | Utrecht | 1.0 | 1.8 | 3.7 |
+
+## 6. What the two papers add
+
+| Paper | What it does | What it means here |
+|---|---|---|
+| [Ahlfeldt, Albers & Behrens, Prime Locations](https://scispace.com/papers/prime-locations-dvn0eaar923j) (P, December 2024 version) | Finds clusters busier than 99.5% of circles drawn at random in the city: 286 in 125 cities, 2.3 per city, on 0.26% of the land. It says that tests such as McMillen's find places that dominate their *area*, not the *city* | Confirms the need for two tests: one for local centres, one for the core. Their centres are far rarer than the ones a neighbourhood plan aims for |
+| [Long, Song & Chen 2021](https://scispace.com/papers/identifying-subcenters-with-a-nonparametric-method-and-4ss5lkxu77) (P) | Maps centres in 284 Chinese cities from points of interest. A sub-centre must stand out from its surroundings *and* be among the busiest of the city | The same kind of data as ours. We accept either condition, not both, because a new local centre need not be among the busiest of its city |
+
+Neither paper measures how much more floor space a centre has. We found no published figure for it to compare with.
+
+## 7. Limits
+
+- **Mapped places are not all places.** Coverage is thin in Riyadh, Nairobi and Dubai, so their amenity levels are too low to compare with a plan where every shop is counted. This has to be solved before the rule is used there.
+- **Few new neighbourhoods are centres** (36), so their premium is uncertain.
+- **Centres are defined on today's activity.** Part of it follows from the density (section 2).
+- **The Dutch check** uses the building register of four cities, and the official centres are 47 in four other cities.
+
+Code: `pipeline/checks/centre_premium.py`. Results are written to `data/out/centre_premium_*.json`.

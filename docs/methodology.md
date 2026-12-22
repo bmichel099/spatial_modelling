@@ -123,7 +123,7 @@ The practice aims to create new centres, so the tool shows how likely a centre i
 
    Centres are defined by activity and not by density or network centrality, so that the definition does not contain the answer. Tests: [write-up](ceiling_and_centres.md), sections 1 and 2.
 2. **Centre potential.** The likelihood that a location holds a centre, from public transport, streets, main roads, position in the city and the density of the surroundings. The amenities and density of the site itself are left out, because those are what a centre brings. Shown in three classes: mostly housing, some potential, strong potential.
-3. **One predicted GFA.** A two-step model (first the likelihood, then a separate density for centres and other places) was tested and predicts GFA no better than the single model, because amenity density already tells the model whether a site is a centre ([write-up](model_review_v11.md), section 2). In a masterplan, entering the planned amenities plays the same role.
+3. **One predicted GFA.** A two-step model (first the likelihood, then a separate density for centres and other places) was tested and predicts GFA no better than the single model, because amenity density already tells the model whether a site is a centre ([write-up](model_review_v11.md), section 2). Centres hold about 30% more GFA than comparable places in the same city ([write-up](centre_premium.md)).
 4. **Limits.** The likelihood is an association: stations are often built where centres already are. It does not tell an office district from a mixed-use centre.
 
 Height and land use are linked: height responds more to land value for commercial than for residential buildings ([Ahlfeldt & McMillen, VoxEU summary](https://cepr.org/voxeu/columns/skyscrapers-and-land-values-evidence-chicago-costs-building-tall-cities)). Office-led and mixed briefs are therefore expected to depend more on accessibility levers.
@@ -237,7 +237,9 @@ Without a road layout, the site is given a street network typical of the city's 
 | Amenities per hectare, doubled | 0 | +5% |
 | A station's effect on the chance of a centre | 0 | +10 points |
 
-These limits suit one change at a time. **Proposed, not yet agreed:** one ceiling per site, compared with the brief: the density that one in ten comparable places passes, from a quantile regression calibrated on the city itself ([tests and recommendation](ceiling_and_centres.md), sections 3 to 5). It would replace these limits for a site, and the earlier idea of two predictions.
+**Proposed, not yet agreed:** a masterplan whose amenities per hectare reach the level of the city's sub-centres gets the city's centre premium (+8% to +50%) on the ~70 ha around the centre, and amenities have no other effect ([tests and rule](centre_premium.md), section 5).
+
+The limits in the table suit one change at a time. **Proposed, not yet agreed:** one ceiling per site, compared with the brief: the density that one in ten comparable places passes, from a quantile regression calibrated on the city itself ([tests and recommendation](ceiling_and_centres.md), sections 3 to 5). It would replace these limits for a site, and the earlier idea of two predictions.
 
 **Outputs:**
 - predicted GFA in the current context (baseline) and under the proposal, with the part added by each lever;
