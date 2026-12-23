@@ -10,6 +10,8 @@ after     the effect of a station in Riyadh and Dhaka against the other 19 city 
 earlier   does the effect remain when the land built over in 1975 and in 2000 is held constant?
 open      the effect on land that was still open in 1975, against land that was built over by then
 verdict   the reading of section 4 of docs/height_timing.md, from the results of "after" and "earlier"
+extra     looked at after the result, so it decides nothing: does one city decide the answer, what does the comparison give on land that was still
+          open in 1975, and how many cities with a new metro would the test need?
 
 Same parts as order_of_events.py, with the equation of height_final.py: the final list of drivers, each in place, in the surroundings and in
 the wider area. Measured on average floors, on coverage of usable land and on floor area. Every city counts once in an average of cities.
@@ -26,6 +28,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
+from scipy.stats import nct
 from scipy.stats import t as student
 
 from height_final import CHECK, COVER, FINAL, FLOORS, LOCAL, NAMES, OUT, RATIO, TOTAL, b, city, hm, sets
@@ -127,14 +130,14 @@ def show(t):
 
 def pairs(own, se=None):
     """How many pairs of cities have an effect as low as Riyadh and Dhaka have? With "se", the gap to all other cities is divided by its error."""
-    names = own.dropna().index
-
-    def low(pair):
-        pair, other = list(pair), [k for k in names if k not in pair]
-        difference = own[pair].mean() - own[other].mean()
-        return difference if se is None else difference / np.sqrt((se[pair] ** 2).sum() / len(pair) ** 2 + (se[other] ** 2).sum() / len(other) ** 2)
-    every = [low(p) for p in itertools.combinations(names, len(NEW))]
-    return sum(v <= low(NEW) + 1e-12 for v in every), len(every)
+    own, n = own.dropna(), len(NEW)
+    i, v, k = np.array(list(itertools.combinations(range(len(own)), n))), own.to_numpy(), len(own) - n
+    low = v[i].sum(1) / n - (v.sum() - v[i].sum(1)) / k
+    if se is not None:
+        q = se[own.index].to_numpy() ** 2
+        low /= np.sqrt(q[i].sum(1) / n ** 2 + (q.sum() - q[i].sum(1)) / k ** 2)
+    two = np.isin(own.index.to_numpy()[i], NEW).all(axis=1)
+    return int((low <= low[two] + 1e-12).sum()), len(low)
 
 
 def gap(own):
@@ -263,6 +266,44 @@ def open_land():
     out.to_csv(OUT / "height_timing_open.csv", index=False)
 
 
+def extra():
+    """Written after the result was seen. Needs the output of "after"."""
+    s, was = Sample(), T["built over in 1975"].to_numpy()
+    single = lambda s, drivers=FINAL: pd.DataFrame({k: s.station(s.set == k, drivers, RAIL) for k in NAMES}, OUTCOMES).T
+    own, a = single(s), pd.read_csv(OUT / "height_timing_after.csv").set_index(["version", "outcome", "place"])
+    print("THE WORD IN EACH VERSION, WITHOUT ONE OF THE OTHER CITIES (only where a word changes)")
+    for o in OUTCOMES:
+        for k in [None, *REST]:
+            words = {}
+            for version, name in [(v, v) for v in VERSIONS] + [("main", "every effect divided by its error")]:
+                t = a.loc[(version, o)].loc[NAMES]
+                r = reading(o, t.effect.where(t.index != k), t.se.where(t.index != k) if name != version else None)
+                words[name] = f"{r['reading']} ({r['pairs as low']} of {r['of']})"
+            now = [w.split(" (")[0] for w in words.values()]
+            if k is None:
+                base = now
+            if k is None or now != base:
+                print(f"{o}, {'all' if k is None else 'without ' + k}: {words}")
+    print("\nRANK OF EACH OF THE TWO among the other 19 and itself, lowest = 1\n" + pd.DataFrame({k: {o: int((own[o].drop([j for j in NEW if j != k]) <= own.loc[k, o]).sum()) for o in OUTCOMES} for k in NEW}).to_string())
+    where = [k for k in NAMES if k != "nbo"]
+    print("\nwithout nbo, part of the effect left with earlier land held constant:", dict(zip(OUTCOMES, (s.station(np.isin(s.set, where), FINAL + PAST["+ land of 1975 and 2000"], RAIL) / s.station(np.isin(s.set, where), FINAL, RAIL)).round(2))))
+    for name, where in {"1984-2009": LATER, "1984-2009 without Dubai": [k for k in LATER if k != "dxb"]}.items():
+        print(f"\n{name}:", dict(zip(OUTCOMES, show(percent(s.effect(where, FINAL))))))
+    out = []
+    for land, i in {"open in 1975": was < .1, "built over in 1975": was > .3}.items():
+        for version, drivers in {"main": FINAL, "land built over earlier held constant": FINAL + PAST["+ land of 1975 and 2000"]}.items():
+            each = single(Sample(i), drivers)
+            out += [{"land": land, "version": version, **reading(o, each[o])} for o in OUTCOMES]
+    out = pd.DataFrame(out)
+    print("\nTHE COMPARISON ON EACH KIND OF LAND\n" + out.round(1).to_string(index=False))
+    out.to_csv(OUT / "height_timing_extra.csv", index=False)
+    print("\nHOW MANY CITIES WITH A NEW METRO? Chance in % to find a gap (one-sided, 5%) if stations there go with nothing and elsewhere with what is seen above")
+    rest = own.loc[REST]
+    for o in OUTCOMES:                                                                                # t-test of two groups of cities, spread as among the other 19
+        chance = lambda n, k=len(REST): 100 * nct.sf(student.ppf(.95, n + k - 2), n + k - 2, rest[o].mean() / (rest[o].std() * np.sqrt(1 / n + 1 / k)))
+        print(f"{o}: " + ", ".join(f"{n} cities {chance(n):.0f}%" for n in (2, 4, 6, 8, 10)))
+
+
 def verdict():
     """The table of section 4. The same answer is needed in every version; otherwise it is "not clear"."""
     read, remains = pd.read_csv(OUT / "height_timing_reading.csv"), pd.read_csv(OUT / "height_timing_remains.csv")
@@ -275,4 +316,4 @@ def verdict():
 
 if __name__ == "__main__":
     for part in sys.argv[1:] or ["power", "placement"]:
-        {"power": power, "placement": placement, "after": after, "earlier": earlier, "open": open_land, "verdict": verdict}[part]()
+        {"power": power, "placement": placement, "after": after, "earlier": earlier, "open": open_land, "verdict": verdict, "extra": extra}[part]()
