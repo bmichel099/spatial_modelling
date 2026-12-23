@@ -8,6 +8,7 @@ slope     the rule: slope on average floors, then tall floors (two more conditio
 lost      the same for land lost within 2 km
 cities    slope: the weight and the own effect of every city, and the effect without it
 airports  the eight cities: how many recorded buildings within 4 km of a runway are taller than the limit allows?
+papers    how much land is built at all, by slope, and how much of the differences lies within cities: to set beside two papers
 flagged_floors, flagged_coverage     the final list of drivers with and without the places within 4 km of a runway
 
 Run from pipeline/, after terrain_airports.py for every city:  python3 checks/height_terrain.py <part>       (about a minute each)
@@ -261,8 +262,37 @@ def cities():
     pd.concat(out).to_csv(OUT / "terrain_cities.csv")
 
 
+def papers():
+    """Two figures to set beside Saiz (2010) and Krause & Seidel (2024): how much land is built at all, by slope; and how much of the
+    differences in floors and coverage lies within cities. Descriptions, no test."""
+    import h3
+    import height_final as hf
+    from base import b
+    d = []
+    for s in SETS:
+        m = pd.read_parquet(DATA / f"out_{s}" / "hex_truth.parquet", columns=["h3", "foot", "cell_area_m2", "water_share", "parks_share"])
+        m["land"] = m.cell_area_m2 * (1 - m.water_share - m.parks_share).clip(lower=0)
+        m = m.groupby([h3.cell_to_parent(x, 9) for x in m.h3])[["foot", "cell_area_m2", "land"]].sum()
+        d.append(m[m.land > .5 * m.cell_area_m2].assign(set=s))                                        # at least half of it is neither water nor park
+    d = pd.concat(d).join(terrain().slope)
+    d["built"], d["slope %"] = d.foot > .05 * d.cell_area_m2, pd.cut(d.slope, [-1, 2, 5, 10, 15, 1e9], labels=["up to 2", "2-5", "5-10", "10-15", "above 15"])      # 5%: what the model counts as built
+    g = d.groupby("slope %", observed=False)
+    each = d.pivot_table(index=d.set.map(NAMES), columns="slope %", values="built", aggfunc=["mean", "size"], observed=False)
+    enough = each["size", "above 15"] >= 30
+    print("LAND THAT IS BUILT AT ALL, by slope\n" + pd.DataFrame({"places": g.size(), "built, %": 100 * g.built.mean(), "coverage where built, %": d[d.built].groupby("slope %", observed=False).apply(lambda v: 100 * (v.foot / v.land).mean()),
+                                                                 f"built, %, average of the {enough.sum()} cities with 30 such places": 100 * each["mean"][enough].mean()}).round(1).to_string())
+    print((100 * each["mean"][enough]).round(0).assign(**{"places above 15": each["size", "above 15"][enough]}).to_string())
+    steep = d.slope > 15
+    print(f"land steeper than 15%: {100 * d.land[steep].sum() / d.land.sum():.1f}% of the land, {100 * d.foot[steep].sum() / d.foot.sum():.2f}% of the ground covered by buildings")
+    parts, group = {"average floors": b.gfa / b.foot, "coverage of usable land": b.foot / b.usable_m2, "floor area per ha": b.gfa / b.cell_area_m2}, np.asarray(hf.sets)
+    L = pd.DataFrame({k: np.log(v.to_numpy()) for k, v in parts.items()})
+    W = L - L.groupby(group).transform("mean")
+    print("\nDIFFERENCES BETWEEN PLACES, in logs\n" + pd.DataFrame({"within cities, %": 100 * W.var() / L.var(), "share of the differences in floor area within cities, %": 100 * W.cov()["floor area per ha"] / W.var()["floor area per ha"]}).round(0).to_string() +
+          f"\naverage floors and coverage move together within cities: r = {W.corr().iloc[0, 1]:.2f}")
+
+
 if __name__ == "__main__":
-    steps = {"measure": measure, "survey": survey, "slope": lambda: drivers([SLOPE]), "lost": lambda: drivers([LOST]), "cities": cities, "airports": airports,
+    steps = {"measure": measure, "survey": survey, "slope": lambda: drivers([SLOPE]), "lost": lambda: drivers([LOST]), "cities": cities, "airports": airports, "papers": papers,
              "flagged_floors": lambda: flagged("floors"), "flagged_coverage": lambda: flagged("coverage of usable land")}
     for part in sys.argv[1:]:
         steps[part]()

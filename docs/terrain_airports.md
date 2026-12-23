@@ -2,13 +2,15 @@
 
 **Task 4 of the height model, 23 December 2026.** Measured on branch `claude/height-drivers`. It changes neither the live model, v2.1.1, nor the map.
 
+*Section 9 was added later the same day, after two papers could be read in full. No verdict changed.*
+
 *Sections 1 to 3 were written and committed before any effect was measured, and before anything was tested on tall floors (commits `7b73164` and `d5348b3`).*
 
 **How the sources were read.** F = full text or data. A = abstract only. S = only an excerpt in a search result.
 
 ## Short answer
 
-1. **Slope does not change how tall buildings are. It changes how much ground they cover.** A slope of 10% instead of 2% goes with 9% less coverage (range −15% to −2%). On average floors the effect is zero, give or take 4%.
+1. **Slope does not change how tall buildings are. It changes how much ground they cover.** A slope of 10% instead of 2% goes with 9% less coverage (range −15% to −2%). On average floors the effect is zero, give or take 4%. Slope matters more for whether land is built at all: in ten hilly cities, 84% of flat places are built, but 28% of those steeper than 15% (section 9).
 2. **Land lost to water or steep slopes within 2 km fails on all three outcomes** and is left out.
 3. **Airports get a warning, not a cap.** In the eight cities with recorded floors, 25% of the buildings above 30 m near a large runway stand more than 5 m above the common limit. The rule allowed 5%.
 4. **Leaving out the places near runways moves no effect that counts by more than 12%.**
@@ -18,13 +20,13 @@
 
 | Input | How it is measured | How it enters the equation | Expected direction, and why |
 |---|---|---|---|
-| **Slope** | [Copernicus GLO-30](https://copernicus-dem-30m.s3.amazonaws.com/readme.html) (F). The lowest tenth of each block of 270 m counts as the ground, because the source includes buildings and trees. Slope between blocks, averaged over the hexagon | ln(1 + slope in %), in place, in the surroundings and in the wider area, like the other inputs that differ between neighbours. Shown for 10% instead of 2% | Fewer floors and less coverage: steep land [curtails development](https://scispace.com/papers/the-geographic-determinants-of-housing-supply-2ibn0eqwoo) (A) |
+| **Slope** | [Copernicus GLO-30](https://copernicus-dem-30m.s3.amazonaws.com/readme.html) (F). The lowest tenth of each block of 270 m counts as the ground, because the source includes buildings and trees. Slope between blocks, averaged over the hexagon | ln(1 + slope in %), in place, in the surroundings and in the wider area, like the other inputs that differ between neighbours. Shown for 10% instead of 2% | Fewer floors and less coverage: steep land [curtails development](https://scispace.com/papers/the-geographic-determinants-of-housing-supply-2ibn0eqwoo) (F) |
 | **Land lost** | Share of the land within 2 km that is water (above 10 ha, Overture) or steeper than 15%, on the same blocks. No parks: that was the older definition in `checks/causes.py` | As a share, once, like minutes to the main centre, because it already is an average of the surroundings. Shown for 20 points more | Taller: scarce land is worth more |
 | **Airport limit** | Runways from Overture (theme base, type infrastructure, subtype airport, class runway) | **Not a driver.** A cap or a warning, by section 3 | – |
 
 The terrain data are [free of charge and may be adapted](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N40_00_W074_00_DEM/INFO/eula_F.pdf) (F); the licence does not exclude commercial use.
 
-**A doubt about land lost, noted before the test.** The study closest to our question looks at density within Norwegian cities. It finds that scarce land goes with taller buildings, but [through the supply of each type of land in the whole city, "rather than through local geography"](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp) (A). If that holds elsewhere, land lost within 2 km will show no effect even though scarcity matters.
+**A doubt about land lost, noted before the test.** The study closest to our question looks at density within Norwegian cities. It finds that scarce land goes with taller buildings, but [through the supply of each type of land in the whole city, "rather than through local geography"](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp) (A). If that holds elsewhere, land lost within 2 km will show no effect even though scarcity matters. *(Added later: the published version of this study no longer contains this finding, see section 9.)*
 
 ## 2. The rule for each input
 
@@ -188,18 +190,54 @@ By the rule, only the tram stop depends on them, because its verdict changes; it
 
 - **The lowest tenth of a block does not keep buildings out** where they are tall. It does below about 12 floors.
 - **The 4 km belong to runways of 1,200 m or more** (S). For shorter ones the standard uses 2 to 2.5 km.
-- **Scarce land may matter for a whole city, not for a place.** Our result fits the [Norwegian study](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp) (A), but does not prove it: 21 city sets are too few to compare whole cities.
+- **The 15% rule comes from whole metropolitan areas,** within 50 km of the centre, and explains house prices and supply, not height ([Saiz 2010](https://scispace.com/papers/the-geographic-determinants-of-housing-supply-2ibn0eqwoo)) (F). It gives no reason to expect an effect of land lost within 2 km.
 - **The older definition of land lost** is in `checks/causes.py`; `checks/right_variables.py` only uses it.
 
-## 9. What is still uncertain
+## 9. What two papers add, read in full
+
+Read after the results. The figures on our cities are descriptions, not tests.
+
+### Saiz 2010, on land and housing supply
+
+[The paper](https://scispace.com/papers/the-geographic-determinants-of-housing-supply-2ibn0eqwoo) (F) measures how much land within 50 km of 269 American cities is lost to water, wetlands and slopes above 15%.
+
+- **Steep land is mostly not built at all.** Around Los Angeles, areas that are mostly steep hold 48% of the land and under 4% of the people. Ours show the same:
+
+| Slope | Places | Built | Built, average of ten hilly cities | Seoul | Coverage where built |
+|---|---|---|---|---|---|
+| Up to 2% | 147,779 | 83% | 84% | 72% | 24% |
+| 2–5% | 46,284 | 83% | 84% | 64% | 24% |
+| 5–10% | 16,757 | 69% | 70% | 42% | 22% |
+| 10–15% | 3,816 | 43% | 52% | 19% | 17% |
+| Above 15% | 2,428 | **14%** | **28%** | **4%** | 13% |
+
+*Places are hexagons of about 10 ha with at least half their area free of water and parks. "Built" means more than 5% covered by buildings, as in the model.*
+
+- **So our −9% is only part of the story.** The equation learns from built places. It says how much less ground is covered *if* a slope is built on, not how likely that is. A masterplan on steep land needs both.
+- **Scarce land makes whole cities expensive.** It also makes their housing supply respond less to demand, above all in large cities. The paper says nothing about height. Our equation removes the average of each city, so it cannot see such an effect. The tool does not lose it: every city keeps its own level.
+- **Our land lost is an undercount.** Saiz used cells of 90 m; ours are 270 m, because smaller ones let more buildings leak in. In the area around New York, the bare-earth survey finds 2.1% of the land steeper than 15% at 90 m and 0.5% at 270 m. We also leave out wetlands.
+- **Rules follow geography.** Growing cities with little land, and cities with high prices, regulate more. So limits on building are partly a result, as we found in [New York](zoning_new_york.md).
+
+### Krause & Seidel 2024, on density within Norwegian cities
+
+- **The finding on scarce land is not in it.** It stands in the abstract of the [2020 working paper](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp) (A). The [published article](https://doi.org/10.1016/j.jue.2024.103708) (F), as far as we can tell the later version of the same paper (its title "has changed over time"), is about who lives in which kind of density. Its text has no analysis of slopes, water or scarce land; we have not seen its online appendix. We could not open the working paper either, so this finding should not carry weight.
+- **It splits density as we do:** people per floor area × average floors × coverage. It also finds that floors and coverage behave differently, which supports explaining them apart.
+- **Two differences.** In Norway, height falls steadily with distance to the centre and coverage does not; in our cities both fall. And there, 96% of the differences in height (by the Theil index) lie within cities. Here it is 60% for floors and 86% for coverage (variance of logs), because our cities range from Nairobi to Singapore. So **much of a city's height is its own level, which the drivers do not explain.**
+- **It claims no causes:** its results "should not be interpreted as causal effects".
+
+### What follows
+
+1. The verdicts stay: slope on coverage only, land lost left out.
+2. **Proposal, not yet decided:** the site tool should ask for land steeper than 15% to be taken out of a site's usable land, like water and parks. This is a rule for the user of the tool; the equation stays as it is. Fewer than 2% of the built places in any city are that steep, so the data would hardly change.
+
+## 10. What is still uncertain
 
 - Slope is not an experiment. Steep places may differ in other ways, such as their age or who lives there.
-- The source of the 15% rule was applied to [whole metropolitan areas](https://scispace.com/papers/the-geographic-determinants-of-housing-supply-2ibn0eqwoo) (A), not to 2 km.
 - Runways come from OpenStreetMap; closed or military ones may be missing or wrongly mapped.
 - In Singapore most heights near runways are counted floors times metres per floor.
 
 ## How to repeat it
 
-From `pipeline/`: `CITYSET=rom python3 terrain_airports.py` for every city set (1–3 minutes each), then `python3 checks/height_terrain.py measure|survey|slope|lost|cities|airports|flagged_floors|flagged_coverage`.
+From `pipeline/`: `CITYSET=rom python3 terrain_airports.py` for every city set (1–3 minutes each), then `python3 checks/height_terrain.py measure|survey|slope|lost|cities|airports|flagged_floors|flagged_coverage|papers`.
 
 Contains data produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Runways and water: Overture Maps Foundation, © OpenStreetMap contributors, ODbL.

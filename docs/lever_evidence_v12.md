@@ -19,7 +19,7 @@ Economists have made the general point: models of neighbouring places [describe 
 1. **Direct studies** compare places before and after a change with similar places that did not change.
 2. **Price studies converted to floor area.** Many more studies measure prices. A price effect becomes a floor-area effect when multiplied by how strongly building responds to price:
    - about **0.5** on average across urban neighbourhoods in the United States, and higher further from the centre ([Baum-Snow and Han](https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/728110)) (A);
-   - about **1.75** for the average metropolitan area ([Saiz 2010](https://ideas.repec.org/a/oup/qjecon/v125y2010i3p1253-1296..html)) (A).
+   - about **1.75** for the average metropolitan area, weighted by population, and from 0.6 (Miami) to 5.5 (Wichita): lower where land is scarce or rules are strict ([Saiz 2010](https://ideas.repec.org/a/oup/qjecon/v125y2010i3p1253-1296..html)).
 
    Both are for the United States. Edge sites should lie between the two *(our reading)*.
 
