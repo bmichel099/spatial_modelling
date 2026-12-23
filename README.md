@@ -7,10 +7,11 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 ## Documents
 
 **Start here**
-- [Methodology v2.1](docs/methodology.md) – what the tool does and why
+- [Methodology v2.1.1](docs/methodology.md) – what the tool does and why
 - [Do stations, access and the centre drive density?](docs/causes_first.md) – v2.1: why the tool gave train stations so little effect, and the equation that starts from causes
 - [Do we have the right variables?](docs/right_variables.md) – v2.1: jobs, secondary centres, population and network position tested against each other in 24 cities, and the eight variables in use
 - [Interactions and fixed effects](docs/interactions_fixed_effects.md) – v2.1: which fixed effects are in the equation, why no more are needed, and why interactions are left out
+- [Would the regression stand up to an academic review?](docs/econometric_tests.md) – precision, the two-way link with the surroundings, unmeasured causes, other samples and settings
 - [Which came first, the station or the density?](docs/chicken_and_egg.md) – two papers, a test in our own cities, and what it means for explaining density and for masterplans
 - [Six lightly regulated cities, and the Dutch cities like the others](docs/cities_v20.md) – v2.0: why these cities, how well they were predicted blind, whether the variables count for more where rules bind less, and what the Dutch switch changed
 - [Could the model do without the surroundings and the amenities?](docs/causes_only.md) – tests of a model built on causes only: access, centrality, geography

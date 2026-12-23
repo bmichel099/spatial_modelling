@@ -9,8 +9,8 @@ trees     the same variables in a flexible model (LightGBM), which finds curves 
           in cities not seen), and with all
 kinds     accuracy near the centre and at the edge, in centres, in dense and sparse places; observed against predicted difference from the
           surroundings
-centres   the rule for a masterplan: a site is predicted as an ordinary place, and a centre gets the premium of its own city
-          (centre_rule.csv) instead of the average weight; and whether a premium per city measured inside the equation does better
+centres   what should a centre get? One premium for all cities, as on the map and for a masterplan, against a premium per city
+          measured outside (centre_premium_by_city.csv, the rule until v2.1) or inside the equation
 
 Run: python3 checks/validation.py folds | gap | weights | drivers | trees_causes | trees_all | trees_new_cities | kinds | centres     -> data/out/validation_<part>.json
 About a minute each, the trees three.
@@ -160,10 +160,10 @@ def centres():
     of_area = pd.Series(fold).groupby([city, b.r6]).first()[list(zip(sums.city, sums.r6))].to_numpy()
     for k in np.unique(fold):
         inside[fold == k] = pd.Series(city)[fold == k].map(premiums(sums, of_area != k, 60)).to_numpy()
-    own = np.log1p(pd.read_csv(Path(m.__file__).with_name("centre_rule.csv"), index_col=0).extra_gfa)
+    own = np.log1p(pd.read_csv(Path(__file__).with_name("centre_premium_by_city.csv"), index_col=0).extra_gfa)
     p = m.held_out(x, sums, VIEW)
     is_centre = m.OWN.centre.to_numpy()
-    ways = {"every centre gets the average weight (the map)": p.sum(axis=1), "the premium of its own city (a masterplan)": p.drop(columns="centre").sum(axis=1) + is_centre * pd.Series(city).map(own).to_numpy(),
+    ways = {"one premium for all cities (in use)": p.sum(axis=1), "a premium per city, measured outside the equation": p.drop(columns="centre").sum(axis=1) + is_centre * pd.Series(city).map(own).to_numpy(),
             "a premium per city, measured inside the equation": p.drop(columns="centre").sum(axis=1) + is_centre * inside,
             "not knowing that it is a centre": m.held_out(x, sums, VIEW, leave=["centre"]).sum(axis=1)}
     out = {}

@@ -122,7 +122,7 @@ Separating the two is standard for data in groups ([within-between models](https
 | Junction density | 50% more | +6% | 18 of 24 |
 | Main road | at 100 m instead of 500 m | −4% | 19 of 24 |
 | Jobs within reach by car | 10% more | +7% | 20 of 24 |
-| The site is a centre | yes | +25% (each city's own premium for a plan) | 24 of 24 |
+| The site is a centre | yes | +25% (then each city's own premium for a plan; one for all since v2.1.1) | 24 of 24 |
 
 plus the density of the surroundings, only for what these causes leave open.
 

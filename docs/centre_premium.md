@@ -1,15 +1,15 @@
 # How much more GFA comes with being a centre?
 
-**22 December 2026, second version: measured on eighteen cities, ~70 ha sites. The premiums and the test in section 5 are those of v1.8 ([corrected floor heights](floor_height.md)); they moved by three points at most. The rule in section 5 is agreed and part of the methodology. It will be used once the site-testing tool is built; the city map does not need it.**
+**22 December 2026, second version: measured on eighteen cities, ~70 ha sites. The premiums and the test in section 5 are those of v1.8 ([corrected floor heights](floor_height.md)); they moved by three points at most. The rule in section 5 is agreed and part of the methodology, since v2.1.1 with one premium for all cities. It will be used once the site-testing tool is built; the city map does not need it.**
 
-**v2.0 update: measured again on twenty-four cities** ([why](cities_v20.md)). The average stays at +30% (95% range 27% to 32%), from +5% in Riyadh to +53% in Sydney. In the six new cities it is +21% to +33%: Santiago +21%, Dhaka +25%, Bangkok +27%, Istanbul +27%, Cairo +28%, Houston +33%. The rule still gives centres the right GFA: the middle centre is predicted at 104% of what is built, and centres are 10% or more off in 4 of 24 cities. Current figures for every city are in `pipeline/centre_rule.csv`; the tables below are those of v1.8.
+**v2.0 update: measured again on twenty-four cities** ([why](cities_v20.md)). The average stays at +30% (95% range 27% to 32%), from +5% in Riyadh to +53% in Sydney. In the six new cities it is +21% to +33%: Santiago +21%, Dhaka +25%, Bangkok +27%, Istanbul +27%, Cairo +28%, Houston +33%. The rule still gives centres the right GFA: the middle centre is predicted at 104% of what is built, and centres are 10% or more off in 4 of 24 cities. Current figures for every city are in `pipeline/checks/centre_premium_by_city.csv`; the tables below are those of v1.8.
 
-**v2.1 update: the premium per city is probably no longer needed (to decide).** The premiums in `centre_rule.csv` were measured outside the equation, by comparing centres with similar places. The equation of v2.1 measures being a centre itself, at +24% (95% range 23% to 27%, the same direction in 24 of 24 cities). Four ways to treat a place we know is a centre, for empty ~70 ha sites in areas not seen:
+**v2.1.1 update: one premium for all cities, +24%, replaces the premium per city (agreed).** The premiums per city were measured outside the equation, by comparing centres with similar places. The equation of v2.1 measures being a centre itself, at +24% (95% range 23% to 27%, the same direction in 24 of 24 cities). Four ways to treat a place we know is a centre, for empty ~70 ha sites in areas not seen:
 
 | | Typical error, all sites | Middle centre, predicted / built | GFA of all centres, predicted / built | Cities where centres are 10% or more off |
 |---|---|---|---|---|
-| **One premium for all cities, +24% (the city map)** | 18.8% | 106% | 97% | **6 of 24** |
-| A premium per city, `centre_rule.csv`, +5% to +53% (the rule for a masterplan) | 18.6% | 109% | 100% | 12 of 24 |
+| **One premium for all cities, +24% (in use)** | 18.8% | 106% | 97% | **6 of 24** |
+| A premium per city, measured outside the equation, +5% to +53% (the rule until v2.1) | 18.6% | 109% | 100% | 12 of 24 |
 | A premium per city, measured inside the equation, +8% to +33% | 18.7% | 106% | 98% | 6 of 24 |
 | Not knowing that it is a centre | 19.2% | 92% | 86% | 5 of 24 |
 
@@ -29,7 +29,7 @@ The aim is not to find places that could become centres. It is to know how much 
 2. **It differs by city:** from +5% in Riyadh to +54% in Sydney. Kuala Lumpur is +29% and Dubai +35%.
 3. **It is an association and the top of the plausible range.** Shops also follow buildings. Measured in a way that penalises dense places, the premium is +7%.
 4. **Entering a large number of amenities would overstate it.** The model can give an ordinary site +61%, twice what real centres show.
-5. **The rule:** once a plan's amenities per hectare reach the level of the city's sub-centres, it gets the city's premium, and no more than that.
+5. **The rule:** once a plan's amenities per hectare reach the level of the city's sub-centres, it gets the centre premium, and no more than that.
 
 ## 1. The premium
 
@@ -113,10 +113,10 @@ No. It is a choice: one hexagon of the coarser H3 grid, seven of the map's hexag
 **One rule and no new input.** The amenities per hectare already entered decide.
 
 1. The tool predicts the GFA of the site as an ordinary place, from its surroundings, stations, stops, junctions and main roads.
-2. If the plan's amenities per hectare reach the level of the city's sub-centres, the city's premium is added to the ~70 ha around the centre.
+2. If the plan's amenities per hectare reach the level of the city's sub-centres, the centre premium is added to the ~70 ha around the centre: +24% in every city (until v2.1, the city's own).
 3. The result is one predicted GFA, compared with the brief.
 
-*Invented example, Kuala Lumpur:* 500,000 m² as an ordinary place. The plan has 2.5 amenities per hectare, above the 2.1 of the city's sub-centres: 500,000 × 1.30 = 650,000 m². With 1 per hectare it stays at 500,000.
+*Invented example, Kuala Lumpur:* 500,000 m² as an ordinary place. The plan has 2.5 amenities per hectare, above the 2.1 of the city's sub-centres: 500,000 × 1.24 = 620,000 m². With 1 per hectare it stays at 500,000.
 
 **Why not let the model read the amenities directly?** Because an unusual entry gives an unusual answer:
 
@@ -124,7 +124,7 @@ No. It is a choice: one hexagon of the coarser H3 grid, seven of the map's hexag
 |---|---|
 | the amenities of a typical centre of its city | +55% (+29% to +102%) |
 | as many more than its surroundings as real centres have | +26% (+8% to +51%) |
-| **the premium rule** | **+5% to +54%, by city** |
+| **the premium rule** | **+24%** (until v2.1: +5% to +54%, by city) |
 
 A typical centre is often in the core: 8 amenities per hectare in Amsterdam, against 2 in its other centres and 1 elsewhere.
 
@@ -171,4 +171,4 @@ Neither paper measures how much more floor space a centre has. We found no publi
 - **Centres are defined on today's activity.** Part of it follows from the density (section 2).
 - **The Dutch check** uses the building register of four cities, and the official centres are 47 in four other cities.
 
-The rule's values per city are in `pipeline/centre_rule.csv`. Code: `pipeline/checks/centre_premium.py`. Results are written to `data/out/centre_premium_*.json`.
+The amenity level per city is in `pipeline/centre_rule.csv`, the premium in `pipeline/coefficients.csv` ("centre"). Code: `pipeline/checks/centre_premium.py`. Results are written to `data/out/centre_premium_*.json`.

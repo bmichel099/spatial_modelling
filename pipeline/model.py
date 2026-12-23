@@ -17,7 +17,8 @@ Each step is ordinary least squares on log density with the average of the city 
 is set equal to its observed total, so differences show where a city is denser or less dense than its conditions suggest.
 
 A masterplan uses the same equation with its own values, two of them with a rule: a new station is credited with at most what the published
-evidence supports (lever_limits.csv), and a plan with the amenities of a centre gets the premium of its own city (centre_rule.csv).
+evidence supports (lever_limits.csv), and a plan counts as a centre if it has as many amenities per hectare as the sub-centres of its city
+(centre_rule.csv). What a centre is worth is the same in all cities, like every other effect.
 
 Outputs: coefficients.csv, data/out/model_cells.parquet, data/out/model_summary.json
 Run (after centres.py): python3 model.py   (about 1 minute). The equation of v1.6 to v2.0 is in model_v20.py, the tree model before it in

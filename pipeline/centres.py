@@ -1,7 +1,7 @@
 """Centres: which places are one today, and how likely each place is to be one given its conditions.
 
-Neither is shown on the map. They serve to measure how much more GFA goes with being a centre (checks/centre_premium.py), which
-a masterplan with the amenities of a centre is credited with (centre_rule.csv, docs/centre_premium.md).
+Neither is shown on the map. The centres serve to measure how much more GFA goes with being one (model.py), which a masterplan with the
+amenities of a centre is credited with (centre_rule.csv, docs/centre_premium.md). The likelihood serves the checks only.
 
 What counts as a centre is set by activity, not by density. Activity of a ~70 ha site = amenities + workplaces (offices,
 professional, financial and public services, hotels) per hexagon, from Overture places; they stand in for jobs, for which

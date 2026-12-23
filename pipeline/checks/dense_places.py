@@ -30,7 +30,7 @@ FOLDS, CENTRE = m.area_folds(), x[0].centre.to_numpy() > 0
 
 def with_rule(p, w):
     """The masterplan version as used: the average weight of a centre replaced by the premium of the city."""
-    gain = np.log1p(pd.read_csv(Path(m.__file__).with_name("centre_rule.csv"), index_col=0).extra_gfa)
+    gain = np.log1p(pd.read_csv(Path(__file__).with_name("centre_premium_by_city.csv"), index_col=0).extra_gfa)
     return p + CENTRE * (pd.Series(city).map(gain).to_numpy() - np.array([w[k]["centre"] for k in FOLDS]))
 
 

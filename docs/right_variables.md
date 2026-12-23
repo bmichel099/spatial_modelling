@@ -147,7 +147,7 @@ The data pick our list, plus jobs, secondary centres and history. **After seven 
 | Tram stop | kept, least certain | +28% |
 | Stops within 800 m | kept | 8 instead of 4: *+9%* |
 | Street junctions | kept | 50% more: +6% |
-| Being a centre | kept | *+24%* on average; a plan gets its own city's premium |
+| Being a centre | kept | *+24%*, for a plan too since v2.1.1 |
 | Main road at 100 m | **dropped** | was −4% |
 
 | ~70 ha sites | Causes alone: error / R² | With the surroundings: error / R² |

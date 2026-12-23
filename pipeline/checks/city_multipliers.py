@@ -125,7 +125,7 @@ def plan():
     own, t = cities_alone(names, np.ones(len(b), bool))
     levers = ["metro station", "junction density", "stops within 800 m", "centre"]
     size = pd.Series({n: m.CHANGE[n][1] for n in levers})
-    gain = np.log1p(pd.read_csv(Path(m.__file__).with_name("centre_rule.csv"), index_col=0).extra_gfa)
+    gain = np.log1p(pd.read_csv(Path(__file__).with_name("centre_premium_by_city.csv"), index_col=0).extra_gfa)
     common, mix = m.fit(x[0], names), mixed(own, t, names)
     times = lambda w: float(np.exp((w[levers] * size).sum()))
     r = pd.DataFrame({k: {"one for all": times(common), "as in use: centre by city": times(pd.concat([common.drop("centre"), pd.Series({"centre": gain[k]})])),

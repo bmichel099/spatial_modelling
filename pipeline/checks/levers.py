@@ -3,8 +3,7 @@
 The effects are those of the regression (coefficients.csv, written by model.py): patterns between existing places, not proven
 effects. "credited" is what a masterplan gets: a station and the street layout are kept within what the evidence supports
 (lever_limits.csv, docs/chicken_and_egg.md, docs/lever_evidence_v12.md); tram stops, stops within 800 m and "is a centre" have no such range
-and stay as they are, so they are the upper end. A centre gets the premium of its own city (centre_rule.csv); the figure here is the
-average. A package multiplies its parts.
+and stay as they are, so they are the upper end. A package multiplies its parts.
 Run: python3 checks/levers.py     -> data/out/levers.json
 """
 import json

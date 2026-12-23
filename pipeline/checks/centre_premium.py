@@ -15,9 +15,11 @@ part "accuracy"  what perfect knowledge of the GFA of centres could add to accur
 part "plan"      what a masterplan would get: ordinary sites given the amenities per hectare of their city's centres, nothing else
                  changed; and how many amenities per hectare make a centre in each city
 part "sizes"     the same centre tests on ~9, 70, 190 and 360 ha around the same points
-part "rule"      after "premium" and "plan": writes centre_rule.csv, what a masterplan with a centre is credited with in each city
+part "rule"      after "premium" and "plan": writes centre_rule.csv, the amenities per hectare that make a plan a centre in each city, and
+                 centre_premium_by_city.csv, the premium of each city. Since v2.1.1 a plan gets the one premium of the equation
+                 (model.py) instead, so the second file only serves the checks that compare the two
 Run (after centres.py and ceiling.py fit): python3 checks/centre_premium.py premium | bounds | accuracy | plan | sizes | rule
-Output: data/out/centre_premium_<part>.json, centre_rule.csv
+Output: data/out/centre_premium_<part>.json, centre_rule.csv, checks/centre_premium_by_city.csv
 """
 import json
 import sys
@@ -231,7 +233,8 @@ def part_rule():
     read = lambda p: json.loads((OUT / f"centre_premium_{p}.json").read_text())
     size, ha = read("premium")["by city"], read("plan")["amenities per hectare"]
     r = pd.DataFrame({k: {"amenities_per_ha": v["sub-centre outside the core"], "extra_gfa": round(size[k]["pooled"] / 100, 3), "ready": v["typical other place"] >= FEWEST} for k, v in ha.items()}).T.rename_axis("city")
-    r.to_csv(Path(__file__).resolve().parents[1] / "centre_rule.csv")
+    r.drop(columns="extra_gfa").to_csv(Path(__file__).resolve().parents[1] / "centre_rule.csv")
+    r[["extra_gfa"]].to_csv(Path(__file__).with_name("centre_premium_by_city.csv"))
     print(r.to_string())
     return r.to_dict("index")
 

@@ -6,6 +6,7 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 |---|---|
 | `validation.py` | Do accuracy and the choice of variables hold up? Other area divisions, a gap between training and test areas, equal city weights, one variable or group left out at a time, a flexible model as yardstick (also in new cities), centre against edge, dense against sparse places, one premium for centres or one per city |
 | `interactions.py` | Does the equation need more fixed effects, or interactions between variables? (No: the fixed effects that matter are in, and interactions add nothing to the prediction) |
+| `econometrics.py` | What a reviewer would ask for: descriptive statistics, all coefficients with errors clustered three ways, what is left in space, the density of the surroundings as an endogenous variable, unmeasured causes, other samples, units and settings ([write-up](../../docs/econometric_tests.md)) |
 | `validation_v20.py` | The same questions as `validation.py` for the equation of v1.6 to v2.0 |
 | `variables.py` | Which variables matter, by how much, and do they overlap? Drops them one at a time and compares short lists (with the trees, when the list was cut); shows the regression step by step, and tries every dropped variable again in it |
 | `levers.py` | What does a station, a tram stop, more junctions or a centre go with, before and after the limits from evidence (`lever_limits.csv`)? |
@@ -36,8 +37,8 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `ceiling_methods.py` | What should replace the fixed factor: city factor, quantile regression, trees, conformal calibration, stochastic frontier? |
 | `centre_definition.py` | What to measure for a centre: activity, street centrality, stations or density? Compared on 47 official centres |
 | `centre_methods.py` | How to mark centres from activity: four published methods, on official centres, official Dutch floor area and with missing data |
-| `centre_premium.py` | How much more GFA comes with being a centre, by city; what a masterplan should get for it (writes `centre_rule.csv`); does the size of a centre matter? |
+| `centre_premium.py` | How much more GFA comes with being a centre, by city; the amenity level that makes a plan a centre (writes `centre_rule.csv`); does the size of a centre matter? |
 
-`validation.py`, `interactions.py`, `levers.py` and `new_cities.py` test the model in use. The others were made with an earlier one and still use it: `model_v20.py` (v1.6 to v2.0), or `tree_model.py` (until v1.5) for algorithms, stations, transformation and ceilings.
+`validation.py`, `interactions.py`, `econometrics.py`, `levers.py` and `new_cities.py` test the model in use. The others were made with an earlier one and still use it: `model_v20.py` (v1.6 to v2.0), or `tree_model.py` (until v1.5) for algorithms, stations, transformation and ceilings.
 
 Accuracy for a city the model has never seen is part of `model.py` ("new city"). `floor_model.py` needs only steps 8–10, and `ground_truth.py` steps 8–11 plus the data named in the script.

@@ -35,7 +35,7 @@ Run everything for a city, then refit the model on all cities:
 
 Every city goes through the same steps; no city has data or rules of its own. A new city needs one entry in `config.py` (coordinate system, centre, region box). The Google heights exist for Africa, South and South-East Asia and Latin America only; elsewhere that step is skipped.
 
-- `coefficients.csv` – the effect of every variable, with its 95% range. `centre_rule.csv` – amenity level and premium of a centre, by city. `lever_limits.csv` – limits from published studies.
+- `coefficients.csv` – the effect of every variable, with its 95% range. `centre_rule.csv` – the amenities per hectare that make a plan a centre, by city. `lever_limits.csv` – limits from published studies.
 - `model_v20.py` – the regression used from v1.6 to v2.0. `tree_model.py` – the machine-learning model used until v1.5. Both are kept because earlier checks were made with them.
 - `checks/` – tests of the current model ([list](checks/README.md)).
 - `archive/` – earlier versions and one-off tests that the documents in `docs/` refer to. They were written for older tables and names; to run them, check out commit `52cd6ce` (v1.0).
