@@ -33,7 +33,8 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 - [What drives height, and what drives ground coverage?](docs/height_drivers.md) – average floors and coverage explained separately, without the density of the surroundings
 - [Did the station come before the height?](docs/height_timing.md) – a timing test of the station effect: not settled
 - [Tall buildings](docs/tall_buildings.md) – a second measure of height, the floors that the tallest tenth of the floor area reaches: right where floors are recorded, too low where they are estimated
-- [Terrain, scarce land and airport limits](docs/terrain_airports.md) – slope goes with less ground coverage but not with height; land lost to water or slopes shows nothing; near runways a warning, not a cap
+- [Terrain, scarce land and airport limits](docs/terrain_airports.md) – slope goes with less ground coverage but not with height (borderline: Istanbul and São Paulo, the two hilliest cities, point the other way); land lost to water or slopes shows nothing; near runways a warning, not a cap
+- [The height model](docs/height_model.md) – average floors, tall floors and ground coverage from seven drivers: which effects hold, the range for a site, and a test on made-up data that shows what happens if stations were placed where buildings are already tall
 - [Corrections to the text of v2.1.1](docs/note_corrections.md) – what the text claimed beyond the tests, and what it says now
 
 **Background**

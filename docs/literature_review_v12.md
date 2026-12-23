@@ -155,14 +155,13 @@ Read since this review, from PDFs supplied:
 - Brueckner, Fu, Gu and Zhang 2017 (China) and Moon 2019 (New York): see [floor-area limits in New York](zoning_new_york.md), section 4.
 - Usui 2022 (Tokyo): see [floor heights](floor_height.md), sections 1 and 3.
 - Commandeur 2012 (TU Delft thesis, abstract only; found for v1.9), on splitting outlines into parts of different height: see [towers and stepped buildings](building_parts.md), section 1.
-- Saiz 2010, and Krause and Seidel 2024: see [terrain, scarce land and airports](terrain_airports.md#9-what-two-papers-add-read-in-full), section 9.
+- Saiz 2010, and Krause and Seidel (the working paper in its 2021 version, and the article of 2024): see [terrain, scarce land and airports](terrain_airports.md#9-what-two-papers-add-read-in-full), section 9.
 - Che et al. 2024 with its supplement (3D-GloBFP, building heights worldwide): see [better building heights](access_prices_heights.md), section 4.
 
 Still wanted, most useful first:
 
 1. [Chen et al. 2025](https://doi.org/10.1016/j.habitatint.2025.103617), the paper behind the 10 m height map: it should say which buildings the map learned from.
 2. [Belmiro et al. 2023](https://scispace.com/papers/understanding-the-land-use-intensity-of-residential-35xwk13qnf) (Recife): the closest model to ours, with planning rules among its variables.
-3. [Krause and Seidel 2020](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp), the working paper: land scarcity and density inside cities. The published version of 2024 has been read and no longer contains this part.
 
 Not available to us in full, so used from their abstracts only: [Loumeau 2024](https://scispace.com/papers/accommodating-the-rise-in-urbanisation-are-new-towns-a-good-36uqf1qu2l) on new towns, and the [published version of Baum-Snow and Han](https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/728110).
 

@@ -10,7 +10,7 @@
 
 ## Short answer
 
-1. **Slope does not change how tall buildings are. It changes how much ground they cover.** A slope of 10% instead of 2% goes with 9% less coverage (range −15% to −2%). On average floors the effect is zero, give or take 4%. Slope matters more for whether land is built at all: in ten hilly cities, 84% of flat places are built, but 28% of those steeper than 15% (section 9).
+1. **Slope does not change how tall buildings are. It changes how much ground they cover.** A slope of 10% instead of 2% goes with 9% less coverage (range −15% to −2%). This is borderline: Istanbul and São Paulo, the two hilliest cities, point the other way. On average floors the effect is zero, give or take 4%. Slope matters more for whether land is built at all: in ten hilly cities, 84% of flat places are built, but 28% of those steeper than 15% (section 9).
 2. **Land lost to water or steep slopes within 2 km fails on all three outcomes** and is left out.
 3. **Airports get a warning, not a cap.** In the eight cities with recorded floors, 25% of the buildings above 30 m near a large runway stand more than 5 m above the common limit. The rule allowed 5%.
 4. **Leaving out the places near runways moves no effect that counts by more than 12%.**
@@ -26,7 +26,7 @@
 
 The terrain data are [free of charge and may be adapted](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N40_00_W074_00_DEM/INFO/eula_F.pdf) (F); the licence does not exclude commercial use.
 
-**A doubt about land lost, noted before the test.** The study closest to our question looks at density within Norwegian cities. It finds that scarce land goes with taller buildings, but [through the supply of each type of land in the whole city, "rather than through local geography"](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp) (A). If that holds elsewhere, land lost within 2 km will show no effect even though scarcity matters. *(Added later: the published version of this study no longer contains this finding, see section 9.)*
+**A doubt about land lost, noted before the test.** The study closest to our question looks at density within Norwegian cities. It finds that scarce land goes with taller buildings, but [through the supply of each type of land in the whole city, "rather than through local geography"](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp) (A). If that holds elsewhere, land lost within 2 km will show no effect even though scarcity matters. *(Added later: we have now read the working paper in full. It holds this finding; the published version of 2024 does not. See section 9.)*
 
 ## 2. The rule for each input
 
@@ -100,7 +100,7 @@ The ranges are 95% ranges with cities as the unit. "Cities" counts those that ag
 | **Slope of 10% instead of 2%** | | | | |
 | Average floors | −0.1% (−4 to +4) | 9 of 21 | −3% (−9 to +4) | **fails** |
 | Tall floors | −0.4% (−7 to +6) | 11 of 21 | **−4% (−16 to +9)** | **fails** |
-| Coverage of usable land | **−9% (−15 to −2)** | 16 of 21 | −13% (−18 to −8) | **passes all four** |
+| Coverage of usable land | **−9% (−15 to −2)** | 16 of 21 | −13% (−18 to −8) | **passes all four**; now called **borderline**, because 16 is exactly the minimum. Istanbul and São Paulo, the two hilliest cities, point the other way |
 | **20 points more land lost within 2 km** | | | | |
 | Average floors | +4% (−5 to +14) | 10 of 21 | +6% (−15 to +32) | **fails** |
 | Tall floors | +4% (−7 to +17) | 10 of 21 | **+8% (−20 to +46)** | **fails** |
@@ -126,6 +126,8 @@ The ranges are 95% ranges with cities as the unit. "Cities" counts those that ag
 | Water, coverage | −8%, 16 of 21 cities: passes | −7%, 15 of 21: fails | −8%, 15 of 21: fails |
 
 The city that switches sides has an effect close to zero. The tram stop does the opposite on coverage: with slope, 13 instead of 11 cities agree and it passes. Such verdicts are borderline and should be called that.
+
+*Since task 5 there is one label for this, "borderline": all other conditions hold, and the number of agreeing cities is exactly the minimum or one below it. It applies to tram stops on floors and on coverage, to water on coverage and to slope on coverage ([the height model](height_model.md#1-what-is-fixed-before-the-fit)).*
 
 ## 6. Airports: a cap or a warning?
 
@@ -181,9 +183,9 @@ By the rule, only the tram stop depends on them, because its verdict changes; it
 
 ## 7. What follows for the height model
 
-1. **Slope joins the one list of drivers,** and is read as an effect on coverage only. It describes a site; a masterplan cannot change it.
+1. **Slope joins the one list of drivers,** and is read on coverage only, as borderline: Istanbul and São Paulo, the two hilliest cities, point the other way. It describes a site; a masterplan cannot change it, and gets no credit for it.
 2. **Land lost is left out.**
-3. **Near runways the tool shows a warning** and caps nothing. The places stay in the data.
+3. **Near runways the tool shows a warning** and caps nothing. The places stay in the data. The height left above the ground is given only where it is at least 30 m; elsewhere the warning only says that the airport's limits must be checked (decided for task 5).
 4. **With slope in the list, tram stops (floors) and water (coverage) no longer meet the rule.** They stay in the equation. A masterplan loses nothing: a tram already gets no credit, and water is not something a plan adds. Task 5 reports both as borderline.
 
 ## 8. Where this differs from the brief
@@ -218,16 +220,25 @@ Read after the results. The figures on our cities are descriptions, not tests.
 - **Our land lost is an undercount.** Saiz used cells of 90 m; ours are 270 m, because smaller ones let more buildings leak in. In the area around New York, the bare-earth survey finds 2.1% of the land steeper than 15% at 90 m and 0.5% at 270 m. We also leave out wetlands.
 - **Rules follow geography.** Growing cities with little land, and cities with high prices, regulate more. So limits on building are partly a result, as we found in [New York](zoning_new_york.md).
 
-### Krause & Seidel 2024, on density within Norwegian cities
+### Krause & Seidel, on density within Norwegian cities
 
-- **The finding on scarce land is not in it.** It stands in the abstract of the [2020 working paper](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp) (A). The [published article](https://doi.org/10.1016/j.jue.2024.103708) (F), as far as we can tell the later version of the same paper (its title "has changed over time"), is about who lives in which kind of density. Its text has no analysis of slopes, water or scarce land; we have not seen its online appendix. We could not open the working paper either, so this finding should not carry weight.
+*Corrected on 23 December 2026. We first wrote that the finding on scarce land "should not carry weight", because we could only open the published article. The working paper is now read in full.*
+
+- **The finding on scarce land is in the [working paper](https://www.ifo.de/DocDL/cesifo1_wp8660.pdf)** (version of February 2021, F), not in the [published article](https://doi.org/10.1016/j.jue.2024.103708) of 2024 (F). As far as we can tell the two are versions of one paper; the later one is about who lives in which kind of density. We do not know why the part was dropped.
+- **Scarce land in a whole ring goes with taller buildings.** The study looks at 3,478 neighbourhoods in 13 Norwegian urban areas. Twice as much unsuitable land in a ring at the same distance from the centre goes with "a 8.7% increase in average building height", about 0.2 floors. Coverage rises too, but less surely (90% level).
+- **Unsuitable land nearby goes with lower density,** through less coverage and fewer people per floor area. Its effect on height is not clear.
+- **This fits our result.** Our "land lost" is the nearby kind, within 2 km, and it shows nothing on height. The kind that goes with height, the whole ring, is not in our equation and has not been tested.
+- **On slope it partly differs.** There, *uneven* ground goes with less coverage and also with fewer floors, while the average slope is not clear on either. We only measure the average slope, and find less coverage and no fewer floors.
+
+The published article adds:
+
 - **It splits density as we do:** people per floor area × average floors × coverage. It also finds that floors and coverage behave differently, which supports explaining them apart.
 - **Two differences.** In Norway, height falls steadily with distance to the centre and coverage does not; in our cities both fall. And there, 96% of the differences in height (by the Theil index) lie within cities. Here it is 60% for floors and 86% for coverage (variance of logs), because our cities range from Nairobi to Singapore. So **much of a city's height is its own level, which the drivers do not explain.**
 - **It claims no causes:** its results "should not be interpreted as causal effects".
 
 ### What follows
 
-1. The verdicts stay: slope on coverage only, land lost left out.
+1. The verdicts stay: slope on coverage only (borderline; Istanbul and São Paulo, the two hilliest cities, point the other way), land lost left out.
 2. **Proposal, not yet decided:** the site tool should ask for land steeper than 15% to be taken out of a site's usable land, like water and parks. This is a rule for the user of the tool; the equation stays as it is. Fewer than 2% of the built places in any city are that steep, so the data would hardly change.
 
 ## 10. What is still uncertain

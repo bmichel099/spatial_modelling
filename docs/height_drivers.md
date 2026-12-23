@@ -24,7 +24,7 @@ A driver that fails on floors but passes on **coverage** belongs in the coverage
 **Where the rule leaves room, this is how it is applied:**
 
 - **Coverage** has to pass the same four conditions, measured on coverage. The script prints its last table for floors only, so the same table is made for coverage with the script's own functions (`checks/height_drivers_more.py`).
-- **The range decides, not the P-value.** The range leaves out one city at a time (CV3, t with G − 1 degrees of freedom). If the wild bootstrap P-value is above 0.05 although the range excludes zero, the driver passes and is marked *borderline*.
+- **The range decides, not the P-value.** The range leaves out one city at a time (CV3, t with G − 1 degrees of freedom). If the wild bootstrap P-value is above 0.05 although the range excludes zero, the driver passes and is marked *borderline*. (Since task 5 the word means something else: exactly the minimum number of agreeing cities, or one below it. See [the height model](height_model.md#1-what-is-fixed-before-the-fit).)
 - **Cities** are the 21 city sets. The four Dutch cities count as one, so three quarters means at least 16 of 21.
 - **One city drives a result** if leaving it out reverses the direction or brings zero into the 95% range.
 - **Expected directions.** Closer to the main centre, more jobs within reach, a station, a tram stop, water and a park: taller. More street junctions: more coverage; no expectation for height. A driver that passes the rule against its expected direction is reported as such, because the review also asks for a reason in urban economics.
