@@ -4,6 +4,8 @@
 
 **Result, added after the test.** A rail station and a tram stop go with taller buildings. Street junctions, water and parks only change ground coverage, and for parks that is just the land the park takes. Minutes to the main centre and access to jobs fail the rule: they overlap, so neither has a clear effect of its own next to the other. In cities the equation has not seen, the drivers explain about a fifth of the differences in height.
 
+**After the decisions that followed** (section 11), with one measure of position: minutes to the main centre passes for height and for coverage, and the park drops out. Whether the station effect is more than placement is tested in [height_timing.md](height_timing.md).
+
 *Sections 1 and 2 were written and committed before the test was run ([commit 1477d4f](https://github.com/bmichel099/spatial_modelling/commit/1477d4f)) and have not been changed. The results follow from section 3.*
 
 ## 1. The rule for keeping a driver
@@ -435,14 +437,159 @@ R² in each city when the equation has not seen it, ~10 ha:
 - **Floors are mostly estimated in 12 of the 21 city sets,** partly from ground coverage. The two drivers kept for height are at least as strong where floors are recorded.
 - **Coverage results are for built-up places:** only hexagons with more than 5% coverage are in the sample.
 
-**How the sources were read.** Ahlfeldt and McMillen on Chicago: the relevant sections of the full text. The two studies on Seoul: abstracts. MacKinnon, Nielsen and Webb on ranges with few groups: excerpts. The other papers behind the method of the review (Rüttenauer; Storm and Heckelei; Ahlfeldt and Barr; Ahlfeldt and others 2015; Santos Silva and Tenreyro) could not be opened from here. Nothing above rests on them, and how the review reads them has not been checked.
+**How the sources were read.** Ahlfeldt and McMillen on Chicago: the relevant sections of the full text. The two studies on Seoul: abstracts. MacKinnon, Nielsen and Webb on ranges with few groups: excerpts. The other papers behind the method of the review (Rüttenauer; Storm and Heckelei; Ahlfeldt and Barr; Ahlfeldt and others 2015; Santos Silva and Tenreyro) could not be opened from here. Nothing above rests on them, and how the review reads them has not been checked. Three of them have been read since: section 12.
 
 ## 10. Questions before the next step
+
+*Answered on 23 December 2026. The decisions are at the top of section 11.*
 
 1. **Which measure of position stays in the equation?** The rule keeps none, but a model without position would leave out something that clearly matters. *Suggested: minutes to the main centre.* It passes on height and on coverage and uses no building data. Against it: four cities go the other way, Riyadh and Seoul among them, and its effect is probably too high (section 9). *The alternative, access to jobs,* has the expected direction on height in 20 of 21 cities and sees other centres. Against it: it is estimated from building volumes, so partly from what the model explains, and it fails on coverage by one city. Either choice is made after seeing the results, so it should be fixed now and confirmed on cities that are added later.
 2. **One list of drivers for height and coverage, or two?** *Suggested: one,* so that floors × coverage still gives floor area. Only what passed the rule is then read as an effect.
 3. **A range instead of the single figure?** The corrections proposed for the note bring in a range, and the later masterplan tool also names similar places. Both would reverse an earlier decision for the tool. *Suggested: a range,* because the drivers leave most of the differences unexplained. Named places can wait.
 4. **Later:** measure coverage on land that is not water or park; leave Sydney out of the cities with recorded floors; give a city with very few trams less than a full vote.
+
+## 11. The final list, judged again
+
+**23 December 2026, after the questions of section 10 were answered.** The decisions:
+
+- **Position in the city** is minutes to the main centre. Access to jobs takes its place in a second run, as a check on every result.
+- **One list of drivers** for every part, so that the effects still add up. Only the drivers that pass the rule are read as effects.
+- **Three parts:** floor area = average floors × coverage of the usable land × share of usable land. Usable land leaves out water and parks of more than 5 ha.
+- **Eight cities** count as mostly recorded, without Sydney.
+- **The answer for a plan** is one central figure, always shown with its range.
+
+These choices were made after seeing the results above. They have to be confirmed on cities that are added later.
+
+| Driver | Average floors | Cities | Passes | Coverage of usable land | Cities | Passes | Share of usable land | Floor area |
+|---|---|---|---|---|---|---|---|---|
+| Minutes to the main centre | +9.7% (+4.4 to +15.2) | 17 of 21 | **yes** | +8.1% (+2.6 to +13.8) | 19 of 21 | **yes** | 0.0% | +18.5% |
+| Rail station | +19.8% (+14.7 to +25.1) | 20 of 21 | **yes** | +7.9% (+3.3 to +12.8) | 15 of 21 | no | +1.2% | +30.8% |
+| Tram stop | +23.4% (+13.1 to +34.6) | 13 of 17 | **yes** | +17.1% (+10.5 to +24.0) | 11 of 17 | no | +1.3% | +46.3% |
+| Street junctions | −0.9% (−2.2 to +0.4) | 14 of 21 | no | +8.2% (+5.8 to +10.6) | 20 of 21 | **yes** | +0.4% | +7.7% |
+| Water | +3.7% (−0.5 to +8.0) | 10 of 21 | no | −7.6% (−13.2 to −1.6) | 16 of 21 | **yes** | −11.3% | −15.0% |
+| Park | +0.5% (−2.1 to +3.1) | 15 of 21 | no | −0.3% (−3.0 to +2.4) | 9 of 21 | no | −12.5% | −12.4% |
+
+*Effect with its 95% range, leaving out one city at a time. The changes in each driver are those of section 3. R² in cities not seen: floors 0.20, coverage of usable land 0.14, share of usable land 0.23, floor area 0.23.*
+
+**What changes:**
+
+1. **Minutes to the main centre now passes, for floors and for coverage.** It failed before because access to jobs was in the same equation.
+2. **The park drops out.** It has no effect on the coverage of usable land. All it did before was take up land, and that is now in the third part.
+3. **The tram stop passes only with minutes in the equation.** With access to jobs in its place, 12 of 17 cities agree, one fewer than needed.
+
+**Read as effects from here on:**
+
+- on average floors: minutes to the main centre, rail station, tram stop;
+- on coverage of usable land: minutes to the main centre, street junctions, water. Water only just passes, with 16 of 21 cities.
+
+**The rail station does not pass for coverage:** 15 of 21 cities agree, and 16 are needed. By this rule, the part of a new station's credit that falls on coverage (0 to +5.5%) has no support of its own.
+
+The effects on the share of usable land are mostly arithmetic: next to water or a park, part of the hexagon is water or park.
+
+### The rule, condition by condition
+
+| Driver | Measured on | 1. Range excludes zero | 2. Three quarters of cities agree | 3. Same with recorded floors | 4. Same under every other choice | Result | P | Before |
+|---|---|---|---|---|---|---|---|---|
+| Minutes to the main centre | floors | yes | yes (17 of 21) | yes | yes | **passes** | 0.002 | failed → **changes** |
+|  | coverage | yes | yes (19 of 21) | yes | yes | **passes** | 0.003 | failed → **changes** |
+| Rail station | floors | yes | yes (20 of 21) | yes | yes | **passes** | <0.001 | passed |
+|  | coverage | yes | **no** (15 of 21) | yes | yes | fails | 0.023 | failed |
+| Tram stop | floors | yes | yes (13 of 17) | yes | yes | **passes** | 0.009 | passed |
+|  | coverage | yes | **no** (11 of 17) | yes | yes | fails | 0.006 | failed |
+| Street junctions | floors | **no** | **no** (14 of 21) | yes | yes | fails | 0.16 | failed |
+|  | coverage | yes | yes (20 of 21) | yes | yes | **passes** | <0.001 | passed |
+| Water | floors | **no** | **no** (10 of 21) | yes | yes | fails | 0.077 | failed |
+|  | coverage | yes | yes (16 of 21) | yes | yes | **passes** | 0.020 | passed |
+| Park | floors | **no** | **no** (15 of 21) | yes | yes | fails | 0.75 | failed |
+|  | coverage | **no** | **no** (9 of 21) | **no** | **no** | fails | 0.82 | passed → **changes** |
+
+### Access to jobs instead of minutes, as a check
+
+| Driver | Average floors | Cities | Passes | Coverage of usable land | Cities | Passes | Share of usable land | Floor area |
+|---|---|---|---|---|---|---|---|---|
+| Access to jobs | +17.5% (+8.5 to +27.2) | 20 of 21 | **yes** | +24.2% (+12.5 to +37.1) | 14 of 21 | no | +0.2% | +46.2% |
+| Rail station | +19.4% (+14.3 to +24.6) | 20 of 21 | **yes** | +7.5% (+2.7 to +12.5) | 15 of 21 | no | +1.2% | +29.8% |
+| Tram stop | +22.1% (+11.6 to +33.5) | 12 of 17 | no | +16.0% (+9.5 to +23.0) | 11 of 17 | no | +1.3% | +43.5% |
+| Street junctions | −1.0% (−2.3 to +0.3) | 14 of 21 | no | +8.0% (+5.6 to +10.5) | 20 of 21 | **yes** | +0.4% | +7.4% |
+| Water | +3.2% (−0.9 to +7.5) | 10 of 21 | no | −7.8% (−13.2 to −2.1) | 16 of 21 | **yes** | −11.3% | −15.6% |
+| Park | +0.3% (−2.1 to +2.8) | 17 of 21 | no | −0.4% (−3.1 to +2.4) | 8 of 21 | no | −12.5% | −12.6% |
+
+The station keeps its effect (+19.4% on floors) and access to jobs passes for floors, not for coverage. Apart from position itself, only the verdict on the tram stop depends on this choice.
+
+### Other choices (effect in %)
+
+Average floors:
+
+| Driver | Main equation | Without the wider area | Every city counts the same | Mostly recorded floors (8 cities) | Poisson | Access to jobs instead |
+|---|---|---|---|---|---|---|
+| Minutes to the main centre | +9.7 | +10.3 | +9.8 | +5.5 | +12.9 | +17.5 |
+| Rail station | +19.8 | +19.3 | +19.7 | +18.8 | +23.5 | +19.4 |
+| Tram stop | +23.4 | +22.8 | +24.3 | +35.6 | +31.6 | +22.1 |
+| Street junctions | −0.9 | −0.9 | −0.3 | −1.5 | −2.0 | −1.0 |
+| Water | +3.7 | +2.1 | +1.6 | +3.8 | +4.0 | +3.2 |
+| Park | +0.5 | 0.0 | +1.6 | +1.3 | +1.5 | +0.3 |
+
+Coverage of usable land:
+
+| Driver | Main equation | Without the wider area | Every city counts the same | Mostly recorded floors (8 cities) | Poisson | Access to jobs instead |
+|---|---|---|---|---|---|---|
+| Minutes to the main centre | +8.1 | +8.6 | +9.4 | +4.9 | +7.6 | +24.2 |
+| Rail station | +7.9 | +7.4 | +8.2 | +13.1 | +5.4 | +7.5 |
+| Tram stop | +17.1 | +20.7 | +16.8 | +17.8 | +15.5 | +16.0 |
+| Street junctions | +8.2 | +8.2 | +8.4 | +6.4 | +6.6 | +8.0 |
+| Water | −7.6 | −7.6 | −6.6 | −8.9 | −8.1 | −7.8 |
+| Park | −0.3 | −0.4 | +0.7 | +2.1 | −2.1 | −0.4 |
+
+### How much each city weighs, and the effect without it
+
+| Driver | Floors: lowest and highest without one city | Coverage: lowest and highest without one city | Effective cities | Largest weight |
+|---|---|---|---|---|
+| Minutes to the main centre | +8.8% (Tokyo) to +11.5% (Seoul) | +6.8% (Dutch cities (4)) to +9.2% (Riyadh) | 17.9 | New York, 8% |
+| Rail station | +18.8% (Sydney) to +21.3% (London) | +6.8% (Seoul) to +9.0% (São Paulo) | 9.9 | Tokyo, 19% |
+| Tram stop | +20.7% (Houston) to +25.2% (Istanbul) | +14.5% (Dutch cities (4)) to +18.2% (Tokyo) | 5.6 | Dutch cities (4), 35% |
+| Street junctions | −1.3% (Cairo) to −0.7% (New York) | +7.8% (São Paulo) to +9.1% (Dutch cities (4)) | 17.7 | Cairo, 8% |
+| Water | +2.8% (Cairo) to +4.6% (Istanbul) | −9.3% (Dhaka) to −6.1% (São Paulo) | 14.9 | Bangkok, 11% |
+| Park | +0.2% (Houston) to +1.6% (Sydney) | −0.8% (Riyadh) to +0.6% (Tokyo) | 12.6 | London, 15% |
+
+| City | Minutes to the main centre | Rail station | Tram stop | Street junctions | Water | Park |
+|---|---|---|---|---|---|---|
+| Bangkok | 5.2 | 4.8 | 0.8 | 7.9 | 10.8 | 2.7 |
+| Cairo | 5.3 | 2.6 | 0.6 | 8.4 | 3.6 | 1.1 |
+| Dhaka | 5.5 | 0.4 | 1.0 | 4.4 | 7.1 | 0.5 |
+| Dubai | 4.5 | 1.0 | 3.1 | 4.7 | 3.0 | 2.1 |
+| Dutch cities (4) | 4.9 | 3.8 | 34.6 | 8.2 | 8.1 | 7.3 |
+| Houston | 5.7 | 0.1 | 6.8 | 3.7 | 5.0 | 5.8 |
+| Istanbul | 2.1 | 3.9 | 14.7 | 4.0 | 2.7 | 3.6 |
+| Kuala Lumpur | 6.3 | 4.2 | 0.0 | 6.4 | 6.0 | 4.2 |
+| London | 4.0 | 17.2 | 5.3 | 5.7 | 5.4 | 15.0 |
+| Manila | 5.8 | 1.3 | 0.0 | 4.0 | 6.7 | 0.7 |
+| Nairobi | 5.2 | 0.4 | 0.6 | 2.8 | 0.3 | 0.6 |
+| New York | 8.0 | 8.4 | 2.1 | 4.0 | 8.9 | 10.7 |
+| Prague | 0.4 | 2.0 | 14.0 | 1.3 | 1.1 | 1.5 |
+| Riyadh | 5.4 | 2.1 | 0.0 | 4.2 | 0.2 | 2.5 |
+| Rome | 1.5 | 2.4 | 5.6 | 2.0 | 1.1 | 2.8 |
+| Santiago | 4.0 | 3.5 | 1.0 | 4.2 | 1.3 | 3.1 |
+| Seoul | 7.3 | 11.7 | 0.0 | 8.3 | 6.8 | 6.9 |
+| Singapore | 1.1 | 3.1 | 0.0 | 2.1 | 3.1 | 3.0 |
+| Sydney | 6.7 | 4.1 | 4.5 | 3.6 | 4.6 | 10.9 |
+| São Paulo | 6.8 | 4.2 | 0.6 | 5.4 | 4.6 | 5.6 |
+| Tokyo | 4.2 | 18.8 | 4.6 | 4.6 | 9.6 | 9.5 |
+
+*Weights in %.* No single city drives a driver that passes. Leaving out Cairo gives street junctions a clear but small negative effect on floors (−1.3%), and leaving out Istanbul gives water a clear positive one (+4.6%). Neither passes the other conditions. The effect of the station in each city alone is left out here, because it is the subject of the [timing test](height_timing.md).
+
+*Checked:* the three parts add up to floor area for every driver (largest gap in logs 4 × 10⁻¹⁵), and a separate calculation by plain least squares, refitted for every city left out, gives the same figures.
+
+## 12. What three of the papers behind the review say
+
+They could not be opened at first and were read afterwards.
+
+| The review says | The paper says | So |
+|---|---|---|
+| Height falls by about 0.25% for each 1% of distance from the centre ([Ahlfeldt and Barr 2022](https://doi.org/10.1016/j.jue.2021.103419)) | About 0.25 in 1900 and in 2015. Across 125 cities it is 0.27: 0.33 for commercial and 0.26 for residential buildings. It is 0.35 in North America, but **0.12 in Asia and in Europe**. It is measured on the tallest building in each 1 km ring | Right. But it is about the tallest buildings, not average floors, and it differs a lot between parts of the world |
+| The same form of equation is accurate for a place's own effect in most simulations ([Rüttenauer 2022](https://doi.org/10.1177/0049124119882467)) | It is accurate even if the links between neighbours are not described correctly. With a hidden cause that goes with the driver, it is biased, and so are the more complex forms, by nearly as much. *"Simply estimating a model using cross-sectional observational data hardly tells anything about the causal mechanisms"* | Right about the form. It is no protection against stations being placed where density already is, which is why the timing test matters |
+| Two neighbourhood scales reduce bias from hidden factors ([Storm and Heckelei 2018](https://doi.org/10.1080/17421772.2018.1468571)) | They do if the hidden cause spreads over a larger area than the real interaction, and if the inner ring is not drawn too narrow. The gain vanishes if the hidden cause and the driver move together too closely. Neither can be seen in the data | Right, with conditions |
+
+*How they were read:* Storm and Heckelei in full. Rüttenauer: the abstract, the simulation results and the conclusion. Ahlfeldt and Barr: the introduction, sections 5.2 and 5.3 and table 2. Still not opened: Ahlfeldt and others 2015, Santos Silva and Tenreyro 2006. MacKinnon, Nielsen and Webb: excerpts only.
 
 ## Reproduce
 
@@ -451,4 +598,5 @@ From `pipeline/`, with the tables of all cities in `data/` and after `model.py` 
 ```bash
 python3 checks/height_drivers.py
 python3 checks/height_drivers_more.py rule cities unseen after
+python3 checks/height_final.py rule cities
 ```
