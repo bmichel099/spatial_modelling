@@ -2,7 +2,7 @@
 
 **Task 3 of the height model, 23 December 2026.** Measured on branch `claude/height-drivers`. The live model, v2.1.1, and the map do not use it.
 
-**How the sources were read.** A = abstract only. D = the provider's own data. S = only an excerpt in a search result.
+**How the sources were read.** F = full text. A = abstract only. D = the provider's own data. S = only an excerpt in a search result.
 
 ## Short answer
 
@@ -136,13 +136,18 @@ Places with towers are shown too, but are no test: they are picked by their true
 
 It does help where there are towers (0.70 → 0.88 at 10 ha). But it probably also puts towers in places that have none, and most places have none. On made-up cities the code recovers the right answer, so a coding error is unlikely. Real errors may simply differ too much from city to city, but we did not test that.
 
-**The sources.** Poverty maps derive such measures [from the full distribution instead of the predictions](https://scispace.com/papers/micro-level-estimation-of-poverty-and-inequality-56fhawm1z0) (A), [by simulation](https://scispace.com/papers/small-area-estimation-of-poverty-indicators-1t3bzpp8eg) (A), because predictions have [too small a spread](https://scispace.com/papers/percentile-adjusted-estimation-of-poverty-indicators-for-gu7mts3qji) (A). Decision trees, which our floor model uses, are known to [estimate small values too high and large values too low](https://scispace.com/papers/evaluation-of-six-methods-for-correcting-bias-in-estimates-4m01t90qbd) (A). Borrowing the error of a similar case is called [local residual draws](https://scispace.com/papers/tuning-multiple-imputation-by-predictive-mean-matching-and-ek55s1a483) (A).
+**The sources.** Poverty maps derive such measures [from the full distribution instead of the predictions](https://scispace.com/papers/micro-level-estimation-of-poverty-and-inequality-56fhawm1z0) (F), [by simulation](https://scispace.com/papers/small-area-estimation-of-poverty-indicators-1t3bzpp8eg) (A), because predictions have [too small a spread](https://scispace.com/papers/percentile-adjusted-estimation-of-poverty-indicators-for-gu7mts3qji) (A). Decision trees, which our floor model uses, are known to [estimate small values too high and large values too low](https://scispace.com/papers/evaluation-of-six-methods-for-correcting-bias-in-estimates-4m01t90qbd) (A). Borrowing the error of a similar case is called [local residual draws](https://scispace.com/papers/tuning-multiple-imputation-by-predictive-mean-matching-and-ek55s1a483) (A).
+
+**What the full paper adds** (read after the test). The [method behind poverty maps](https://scispace.com/papers/micro-level-estimation-of-poverty-and-inequality-56fhawm1z0) (F) draws two errors, one shared by all households of a place and one per household, from a survey that represents the whole population. Our test drew both kinds of error, but not from such a survey: buildings with recorded floors are not a random sample, and the errors came from other cities. The paper also warns about size. The error of an estimate falls to about 5% only at 15,000 households; for 100 it is about 15%, and it would be "ill advised" to go smaller. Our places hold about 190 buildings (10 ha) to 1,000 (70 ha), which is the small end. This explains why the typical error rose. It does not explain why the level came out too high, which points to the errors not being transferable between cities.
 
 ## 6. What it means for the next tasks
 
+Decided on 23 December 2026, after this result:
+
 1. **Average floors stay the main outcome.** They hold up with estimated floors.
-2. **An effect on tall floors counts only if it also holds in the eight cities.** The four-part rule already asks for the same direction there ([height drivers](height_drivers.md)). For tall floors, compare the size too.
-3. **Task 6 matters more than expected.** It compares effects on recorded and on estimated floors. It should cover tall floors as well.
+2. **An effect on tall floors counts only if it also holds in the eight cities,** in the same direction and with at least half the size it has in all cities. The effect in the eight cities is the main figure. The rule is written out in [terrain and airports](terrain_airports.md#2-the-rule-for-each-input).
+3. **No correction for uneven recording alone.** Uneven recording makes a station look 2–6% better than it is, but estimated floors also shrink every difference between places. The two pull in opposite directions and roughly cancel out, so correcting only one would add an error.
+4. **Task 6 corrects both together,** for tall floors as well as average floors, by comparing effects on recorded and on estimated floors in the eight cities.
 
 ## 7. What is still wrong
 

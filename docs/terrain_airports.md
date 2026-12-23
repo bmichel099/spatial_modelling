@@ -1,10 +1,18 @@
 # Terrain, scarce land and airport limits
 
-**Task 4 of the height model.** It changes neither the live model, v2.1.1, nor the map.
+**Task 4 of the height model, 23 December 2026.** Measured on branch `claude/height-drivers`. It changes neither the live model, v2.1.1, nor the map.
 
-*Sections 1 to 3 were written and committed before any effect was measured, and before anything was tested on tall floors.*
+*Sections 1 to 3 were written and committed before any effect was measured, and before anything was tested on tall floors (commits `7b73164` and `d5348b3`).*
 
 **How the sources were read.** F = full text or data. A = abstract only. S = only an excerpt in a search result.
+
+## Short answer
+
+1. **Slope does not change how tall buildings are. It changes how much ground they cover.** A slope of 10% instead of 2% goes with 9% less coverage (range −15% to −2%). On average floors the effect is zero, give or take 4%.
+2. **Land lost to water or steep slopes within 2 km fails on all three outcomes** and is left out.
+3. **Airports get a warning, not a cap.** In the eight cities with recorded floors, 25% of the buildings above 30 m near a large runway stand more than 5 m above the common limit. The rule allowed 5%.
+4. **Leaving out the places near runways moves no effect that counts by more than 12%.**
+5. **Two earlier verdicts hang on a single city:** tram stops on floors, and water on coverage. Their effects do not change, but each falls just below three quarters of the cities once an input is added.
 
 ## 1. What is tested
 
@@ -59,3 +67,139 @@ The effects of the other drivers on tall floors come out of the same equations. 
 A cap that is wrong more often than one time in twenty would forbid heights that are already being built. If either fails, the tool shows a warning near runways and applies no cap.
 
 **With and without.** The equation is fitted again without the places within 4 km of a runway of at least 1,200 m. An effect depends on them if its verdict changes or if it moves by more than a quarter.
+
+## 4. Are the measurements right?
+
+All inputs exist for all 173,269 built hexagons in the 24 cities, without gaps (the four Dutch cities count as one below).
+
+**Tall buildings leak into the ground level.** The slopes were compared with the [bare-earth survey of the United States](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n41w074/USGS_1_n41w074.tif) (F), treated the same way:
+
+| Median slope, % | Survey | Copernicus, lowest tenth (the input) | GEDTM30 | Copernicus, opened |
+|---|---|---|---|---|
+| New York, up to 3 floors | 1.3 | 1.3 | 1.3 | 0.6 |
+| New York, 12–30 floors | 1.2 | 1.6 | 1.7 | 0.6 |
+| New York, above 30 floors | **1.0** | **2.8** | **3.2** | 0.7 |
+| Houston, up to 3 floors | 0.1 | 0.3 | 0.2 | 0.1 |
+| Houston, above 30 floors | **0.2** | **0.8** | **0.6** | 0.5 |
+| Agreement with the survey (r), New York / Houston | – | 0.94 / 0.76 | 0.95 / 0.78 | 0.70 / 0.70 |
+
+- Below 12 floors the input is close to the survey. Among towers no spot of ground is left within 270 m for the satellite to see, so the lowest tenth is still partly building.
+- A model sold as bare earth leaks just as much. The third slope leaks least, but loses real hills.
+- Slope is measured over 540 m. It says how hilly a place is, not how steep a single plot is.
+
+**The cities differ a lot.** Istanbul is the hilliest: 47% of its places are steeper than 5%. In the Dutch cities, Dubai, Houston, Bangkok and Dhaka none is. In no city are more than 2% of the built places steeper than 15%. So "land lost" is mostly water; steep land matters only around Seoul, Santiago and Istanbul.
+
+## 5. Do slope and land lost matter?
+
+The ranges are 95% ranges with cities as the unit. "Cities" counts those that agree on the direction.
+
+| | All cities | Cities | Eight cities with recorded floors | Verdict |
+|---|---|---|---|---|
+| **Slope of 10% instead of 2%** | | | | |
+| Average floors | −0.1% (−4 to +4) | 9 of 21 | −3% (−9 to +4) | **fails** |
+| Tall floors | −0.4% (−7 to +6) | 11 of 21 | **−4% (−16 to +9)** | **fails** |
+| Coverage of usable land | **−9% (−15 to −2)** | 16 of 21 | −13% (−18 to −8) | **passes all four** |
+| **20 points more land lost within 2 km** | | | | |
+| Average floors | +4% (−5 to +14) | 10 of 21 | +6% (−15 to +32) | **fails** |
+| Tall floors | +4% (−7 to +17) | 10 of 21 | **+8% (−20 to +46)** | **fails** |
+| Coverage of usable land | −0.1% (−6 to +6) | 12 of 21 | +2% (−3 to +8) | **fails** |
+
+**Slope and coverage: how sure?**
+
+- Every other choice gives −6% to −13%.
+- The two other slopes give the same: −9% (−15 to −4) for the second model and −8% (−12 to −5) for the opened one. So the leak is not behind it.
+- No single city drives it. Without any one of them the effect is −7% to −11%, and the range stays below zero. Seoul weighs most (13%).
+- Five cities point the other way. Dhaka and Bangkok are so flat that they say little (under 3% of the weight together). But Istanbul and São Paulo are the two hilliest cities (+5% and +4%; Cairo +5%), so building on slopes without less coverage is possible.
+- In cities the equation has not seen, drivers now explain 15.3% of the differences in coverage instead of 14.1%.
+
+**Slope and floors.** This is a real "little or nothing": the range excludes effects beyond about 4% in either direction.
+
+**Land lost.** This is "we cannot tell": the range would allow up to +14% on floors. Water already is a driver, and the two overlap (r = 0.53). Without water in the list, land lost still fails.
+
+**The other drivers.** Their effects move by about one point at most. But two verdicts change, because the rule asks for three quarters of the cities and both stood exactly there:
+
+| | Before | With slope | With land lost |
+|---|---|---|---|
+| Tram stop, average floors | +23%, 13 of 17 cities: passes | +23%, 12 of 17: fails | +24%, 12 of 17: fails |
+| Water, coverage | −8%, 16 of 21 cities: passes | −7%, 15 of 21: fails | −8%, 15 of 21: fails |
+
+The city that switches sides has an effect close to zero. The tram stop does the opposite on coverage: with slope, 13 instead of 11 cities agree and it passes. Such verdicts are borderline and should be called that.
+
+## 6. Airports: a cap or a warning?
+
+**A warning.** Both conditions fail. Counts of buildings above 30 m, within 4 km of a runway of at least 1,200 m:
+
+| | Buildings above 30 m | More than 5 m above the limit | Share |
+|---|---|---|---|
+| Seoul | 3,708 | 1,915 | 52% |
+| New York | 240 | 116 | 48% |
+| London | 183 | 69 | 38% |
+| Dutch cities | 42 | 6 | 14% |
+| Singapore | 8,196 | 1,108 | 14% |
+| Prague | 334 | 16 | 5% |
+| Houston | 2 | 0 | 0% |
+| Rome | 0 | – | – |
+| **All eight** | **12,705** | **3,230** | **25%, 5% allowed** |
+
+Two of the seven cities with such buildings stay within 5%; six were needed.
+
+**No reading of the data changes this:**
+
+| | Share above the limit | Cities within 5% |
+|---|---|---|
+| Runways of any length | 36% | 1 of 8 |
+| Only where the ground leaves room for 30 m or more | 18% | 2 of 7 |
+| Only buildings with a measured height | 52% | 2 of 7 |
+| Only buildings with counted floors | 14% | 1 of 6 |
+| More than 10 m above the limit | 18% | 3 of 7 |
+| Within 2.5 km only | 14% | 3 of 7 |
+
+**Why so many?**
+
+- **Hills.** The limit is a flat surface. Near Seoul Air Base the ground itself rises above it, and buildings stand on it all the same. Within 4 km of large runways, the ground leaves less than 30 m in 13% of our hexagons.
+- **The limit is where a study starts, not a ban.** Under the [new international rules](https://www.caa.co.uk/commercial-industry/airports/safety/new-icao-obstacle-limitation-surfaces/) (S), a building above the outer surfaces is assessed rather than refused.
+- **Real limits are drawn per airport,** and often are not circles.
+
+**Airports still hold heights down.** Of the recorded buildings above 30 m, 36% are above 50 m within 4 km of a runway, and 46% beyond. In New York it is 16% against 44%. That is a comparison, not an effect. So the warning is worth having:
+
+> *This site is within 4 km of a runway. A common limit there is 45 m above the airport, about … m above the ground here. Many buildings nearby exceed it, so check the airport's own limits.*
+
+**With and without these places.** 10.6% of the built hexagons lie within 4 km of a large runway. Without them:
+
+| | All places | Without them | Verdict |
+|---|---|---|---|
+| Minutes to the main centre, floors | +10% | +9% | same |
+| Rail station, floors | +20% | +20% | same |
+| Tram stop, floors | +23% | +22% | 12 instead of 13 of 17 cities: borderline again |
+| Minutes to the main centre, coverage | +8% | +7% | same |
+| Street junctions, coverage | +8% | +8% | same |
+| Water, coverage | −8% | −8% | same |
+
+By the rule, only the tram stop depends on them, because its verdict changes; its effect hardly does. With runways of any length the largest move is also the tram stop's, by 12%. Parks move by more than a quarter, but their effect is below 1% and passes nowhere.
+
+## 7. What follows for the height model
+
+1. **Slope joins the one list of drivers,** and is read as an effect on coverage only. It describes a site; a masterplan cannot change it.
+2. **Land lost is left out.**
+3. **Near runways the tool shows a warning** and caps nothing. The places stay in the data.
+4. **With slope in the list, tram stops (floors) and water (coverage) no longer meet the rule.** They stay in the equation. A masterplan loses nothing: a tram already gets no credit, and water is not something a plan adds. Task 5 reports both as borderline.
+
+## 8. Where this differs from the brief
+
+- **The lowest tenth of a block does not keep buildings out** where they are tall. It does below about 12 floors.
+- **The 4 km belong to runways of 1,200 m or more** (S). For shorter ones the standard uses 2 to 2.5 km.
+- **Scarce land may matter for a whole city, not for a place.** Our result fits the [Norwegian study](https://scispace.com/papers/land-scarcity-and-urban-density-within-cities-457x0z41uxlp) (A), but does not prove it: 21 city sets are too few to compare whole cities.
+- **The older definition of land lost** is in `checks/causes.py`; `checks/right_variables.py` only uses it.
+
+## 9. What is still uncertain
+
+- Slope is not an experiment. Steep places may differ in other ways, such as their age or who lives there.
+- The source of the 15% rule was applied to [whole metropolitan areas](https://scispace.com/papers/the-geographic-determinants-of-housing-supply-2ibn0eqwoo) (A), not to 2 km.
+- Runways come from OpenStreetMap; closed or military ones may be missing or wrongly mapped.
+- In Singapore most heights near runways are counted floors times metres per floor.
+
+## How to repeat it
+
+From `pipeline/`: `CITYSET=rom python3 terrain_airports.py` for every city set (1–3 minutes each), then `python3 checks/height_terrain.py measure|survey|slope|lost|cities|airports|flagged_floors|flagged_coverage`.
+
+Contains data produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Runways and water: Overture Maps Foundation, © OpenStreetMap contributors, ODbL.

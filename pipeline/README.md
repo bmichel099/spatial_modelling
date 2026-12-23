@@ -19,6 +19,7 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | 12 | `s12_drivers.py` | One table per city: observed GFA and raw drivers | `model_table.parquet` |
 | 13 | `model_table.py` | All cities together at ~10 ha; **the list of drivers is here** | – |
 | 14 | `centres.py` | Which places are centres, and the distance of every hexagon to the nearest secondary centre | `centres.parquet`, `secondary_centres.parquet` |
+| | `terrain_airports.py` | Slope, land lost to water or steep slopes within 2 km, and runways ([terrain and airports](../docs/terrain_airports.md), not used by the live model). Per city, after step 12 | `terrain_r9.parquet`, `runways.parquet` |
 | | `base.py` | Shared by the model and the checks: all hexagons in one table, averages of the surroundings, test areas, accuracy | – |
 | 15 | `model.py` | **The model**: causes first, then the surroundings; its predictions, effects and accuracy | `coefficients.csv`, `model_cells.parquet`, `model_summary.json` |
 | 16 | `web_export.py` | Data behind the map | `web/data/` |
