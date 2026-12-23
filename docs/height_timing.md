@@ -156,6 +156,8 @@ In the third world, the two cities looked "clearly smaller" in most versions alt
 
 **What a plan gets for a new station:** the range stays, 0 to +12% on average floors and 0 to +5.5% on coverage, which makes 0 to +18% on floor area, for want of anything better. Zero is a real possibility, not a formality.
 
+*Decided afterwards, on 23 December 2026:* the credit on coverage is dropped, for the three reasons given below. A new station gets **0 to +12%, on average floors only**, with +6% in the central figure, always next to the result without the station ([details](note_corrections.md#the-credit-for-a-new-station-row-3)).
+
 **What the note will say:** "The test does not settle whether the extra floor area near stations is an effect or placement." The same goes for floors and for ground covered.
 
 **The credit on coverage is the weaker one.** The rule of section 4 does not add these up, but three results speak against it:

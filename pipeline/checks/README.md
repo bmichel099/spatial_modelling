@@ -9,7 +9,7 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `econometrics.py` | What a reviewer would ask for: descriptive statistics, all coefficients with errors clustered three ways, what is left in space, the density of the surroundings as an endogenous variable, unmeasured causes, other samples, units and settings, dense places ([write-up](../../docs/econometric_tests.md)) |
 | `validation_v20.py` | The same questions as `validation.py` for the equation of v1.6 to v2.0 |
 | `variables.py` | Which variables matter, by how much, and do they overlap? Drops them one at a time and compares short lists (with the trees, when the list was cut); shows the regression step by step, and tries every dropped variable again in it |
-| `levers.py` | What does a station, a tram stop, more junctions or a centre go with, before and after the limits from evidence (`lever_limits.csv`)? |
+| `levers.py` | What does a station, a tram stop, more junctions or a centre go with, and what is a masterplan credited with, with and without a new station (`lever_limits.csv`)? |
 | `centres_two_steps.py` | Would a separate model for centres predict GFA better? (No) |
 | `recorded_floors.py` | Is accuracy as good where floors are recorded as where they are estimated? (Yes) |
 | `floor_model.py` | How far off are estimated floors, in a known and in a new city, and against Google heights? Do they flatten real differences? Would a correction for building size help in every city? (No) |

@@ -2,7 +2,7 @@
 
 **Version 2.1.1 – draft for agreement (23 December 2026)**
 
-*Text corrected on 23 December 2026, so that it says no more than the tests support. The model and the map are unchanged ([what changed, and why](note_corrections.md)).*
+*Text corrected on 23 December 2026, so that it says no more than the tests support. A new station in a masterplan is credited with less: 0 to +12%, all of it height (section 9). The model and the values on the map are unchanged ([what changed, and why](note_corrections.md)).*
 
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
@@ -12,7 +12,7 @@ This document records the methodology agreed so far for a tool that estimates th
 | 0.2 | Within-city "expected", space syntax, embeddings, pilot cities, free tooling |
 | 0.3 | Reframed around site-level GFA scenarios and the brief |
 | 0.4 | Two streams, new-centre focus, high-level land use, Dubai / Riyadh / Kuala Lumpur, data-poor strategy |
-| 2.1.1 | A masterplan that has a centre gets one premium for all cities, +24%, measured in the equation, instead of one per city (section 9, agreed) ([test](centre_premium.md)); the city map does not change. Further tests of the regression for academic review ([write-up](econometric_tests.md)) |
+| 2.1.1 | A masterplan that has a centre gets one premium for all cities, +24%, measured in the equation, instead of one per city (section 9, agreed) ([test](centre_premium.md)); a new station gets 0 to +12%, all of it height, instead of up to +18% floor area (section 9, agreed); the city map does not change. Further tests of the regression for academic review ([write-up](econometric_tests.md)) |
 | 2.1 | **The model starts from causes** (agreed): position in the city, public transport, streets and being a centre predict first; the surroundings count only for what their own causes do not explain. New variables: minutes to the main centre, jobs within 15 minutes by car, distance to a secondary centre, stations by how many others they reach. Amenities and main roads leave the equation; one equation serves the map and masterplans ([why](causes_first.md), [variables](right_variables.md), [interactions and fixed effects](interactions_fixed_effects.md)) |
 | 2.0 | Six major cities where planning rules shape less of what is built (Houston, Santiago, Istanbul, Cairo, Bangkok, Dhaka) added after a blind test; the four Dutch cities follow the same method as every other city, official data serve as a check only, and they count as one city in every average (sections 7.4 and 8, agreed) ([write-up](cities_v20.md)); same model and variables |
 | 1.9 | Buildings that the map draws in parts, such as a tower on a podium, get the average floors of their parts instead of the highest floor over the whole outline (section 7.4) ([write-up](building_parts.md)); observed GFA of all cities outside the Netherlands recomputed and the regression measured again: same variables, same effects |
@@ -273,8 +273,9 @@ Without a road layout, the site is given a street network typical of the city's 
 
 1. The tool predicts the site's GFA as an ordinary place, from its position in the city, the proposed stations, stops and junctions, and what the surroundings show beyond their own causes. Being a centre is left out of this step. A station that is new to the area is not averaged with the surroundings, which do not have one; the table below limits what it adds.
 2. If the plan's amenities per hectare reach the level of the city's sub-centres, the plan has a centre: the ~70 ha around it get the centre premium, +24% in every city. Amenities have no other effect. This is a scenario, not a finding: whether the plan becomes a centre is a judgement, and the premium could be entirely reverse causality (section 6).
-3. The difference from the surroundings is reduced by about a fifth, because the model overstates such differences (section 8). A predicted +55% becomes about +41%.
+3. The difference from the surroundings is reduced by about a fifth, because the model overstates such differences (section 8). A predicted +39% becomes about +30%.
 4. The result is one central figure with its range, compared with the brief. For eight in ten sites of 70 ha, what is built lies between about a third below and about 40% above it (section 8).
+5. If the plan has a new station, the central figure counts it at +6%, and the result without the station always stands next to it (agreed on 23 December 2026).
 
 The amenity level of every city is in `pipeline/centre_rule.csv`. The rule is not ready for Riyadh, Dubai, Nairobi, Cairo and Dhaka, where too few shops are mapped to compare a plan with (fewer than 0.3 amenities per hectare in an ordinary place) ([tests](centre_premium.md), section 5). The premium is an average of places that work as centres today, not a promise: shops also follow buildings, so +24% is the top of the plausible range, and the bottom is zero. One premium for all cities fits real centres better than the premium per city used until v2.1, and needs nothing measured in a new city ([test](centre_premium.md)).
 
@@ -282,9 +283,26 @@ The amenity level of every city is in `pipeline/centre_rule.csv`. The rule is no
 
 | Lever | The equation says | A masterplan is credited with | Why |
 |---|---|---|---|
-| Train or metro station at 400 m that reaches 40 others | +23% | **0 to +18%** | Top: the level of metros opened since the mid-1980s in seven of our cities, 15 to 40 years after opening ([review](chicken_and_egg.md)). Bottom: the [timing test](height_timing.md) does not settle whether the extra floor area near stations is an effect or placement, so it can be nothing. Until v2.0: +10%, from price studies ([evidence](lever_evidence_v12.md)) |
+| Train or metro station at 400 m that reaches 40 others | +23% | **0 to +12%**, all of it height. Central figure: +6% | Top: the height in the level of metros opened since the mid-1980s in seven of our cities (+18% floor area, about two thirds of it height) ([review](chicken_and_egg.md)). Bottom: the [timing test](height_timing.md) does not settle whether the extra floor area near stations is an effect or placement, so it can be nothing. Ground coverage gets nothing. Reasons below |
 | Street layout, 50% more junctions | +6% | at most +10% | Published studies ([evidence](lever_evidence_v12.md)) |
 | Tram stop, 8 stops instead of 4, being a centre | +28%, +9%, +24% | at most the same | No comparable studies: read them as the upper end, because trams, buses and shops also follow density. For the centre, that could be all of it. In the height model that is being prepared, a plan gets no credit for a tram stop (agreed on 23 December 2026) |
+
+**Why a new station gets less than before** (agreed on 23 December 2026; until then 0 to +18% of floor area):
+
+- **Nothing for ground coverage.** On coverage, the station fails the rule for keeping a driver: 15 of 21 city sets agree, and 16 are needed. Almost half of the effect goes away once the land built over by 1975 and 2000 is held constant (+7.9% becomes +4.3%).
+- **0 to +12% for average floors.** This is the part of the old limit that was height. It is a working limit, not an estimate. If stations had been placed alike everywhere, the timing test's own estimate would be +14%, with a range from −10% to +44%.
+- **The same on floor area.** Floor area is floors times coverage, so with nothing on coverage a station adds 0 to +12% there too.
+- **+6% in the central figure.** The middle of the range is a judgement, not a finding. That is why the result without the station always stands next to it.
+
+**Worked example.** A plan adds a station at 400 m that reaches 40 others, 50% more junctions, and the amenities of a centre. The estimates of the equation would multiply to +61%. The plan is credited with +30%, or +24% without the station:
+
+| | Without the station | **Central figure** | Top of the station's range |
+|---|---|---|---|
+| Multiplied | 1.06 × 1.24 = +31% | 1.06 × 1.06 × 1.24 = +39% | 1.12 × 1.06 × 1.24 = +47% |
+| **Reduced by about a fifth** | **+24%** | **+30%** | **+36%** |
+| Eight in ten sites of 70 ha | −15% to +70% | −15% to +75% | −10% to +85% |
+
+*Compared with the same site without these changes; ranges to the nearest 5%. The reduction applies to the station as well, so it adds about 5% here. With neither the station nor the centre, about +5% is left (`pipeline/checks/levers.py`).*
 
 The prediction is a long-run level: if stations add density, they do so over decades.
 
@@ -292,6 +310,7 @@ The limits in the table suit one change at a time. **Proposed, not yet agreed:**
 
 **Outputs:**
 - predicted GFA in the current context (baseline) and under the proposal, as a central figure with its range, with the part added by each lever;
+- if the plan has a new station, the same figure without it, next to the first;
 - the brief's GFA, and the difference from the prediction;
 - whether the plan has the amenities of a centre, and what that adds;
 - distribution of density within the site;
@@ -340,7 +359,6 @@ Free and open-source only. Public-transport timetables (GTFS) were tested in the
 
 - **Planning era:** not adopted. It helps with Dutch construction years, but the worldwide proxy (GHS-AGE) adds nothing ([pilot iteration 2](pilot_nl_v2.md), section 7).
 - **Default street layout** for sites without a layout: proposed as the city's median street measures in built-up areas.
-- **Central figure for a new station:** which value between 0 and +18% it uses, to be decided before the project-testing tool is built.
 - **Hosting** of the project-testing server (Stream B).
 - Single-use threshold for the main land-use class (proposed 75% of floor area).
 - Format and coverage of the practice's internal space syntax data (on hold).

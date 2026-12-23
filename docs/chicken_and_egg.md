@@ -1,6 +1,6 @@
 # Which came first, the station or the density? What it means for the model
 
-**22 December 2026. A review of two papers and a test on the data of v2.0. The causes-first equation and the +18% for a masterplan's station were adopted in v2.1.**
+**22 December 2026. A review of two papers and a test on the data of v2.0. The causes-first equation and the +18% for a masterplan's station were adopted in v2.1. Since 23 December 2026 a station gets less: [0 to +12%, all of it height](note_corrections.md#the-credit-for-a-new-station-row-3).**
 
 **Corrected on 23 December 2026.** This page said that comparing neighbours *passes* the test of section 2. That was too strong. A [stricter timing test](height_timing.md) does not settle whether the extra floor area near stations is an effect or placement. The figures below stand; the sentences that read more into them have been changed.
 
@@ -89,7 +89,7 @@ The seven: Bangkok, Kuala Lumpur, Singapore, Manila, Cairo, Dubai, Istanbul.
 1. **Keep measuring stations, streets and roads between neighbours.** The test above is the argument for it, not accuracy: comparing across the city clearly measures placement.
 2. **Use distance to the centre instead of jobs within reach by car** (a change to the proposal). [Changed since](right_variables.md): minutes to the centre, with jobs next to it. Jobs follow density, so they have the same chicken-and-egg problem. The place of the centre does not move when a site is built. Accuracy is the same: 18.8% for areas and for cities not seen, against 18.7% and 18.9%. Being 5 km from the centre instead of 10 goes with about +20% GFA.
 3. **Read a prediction as the long-run level.** Both papers find that density ten years earlier explains most of it ten years later. Change is slow.
-4. **Credit a new station with +18% at most, not +24%** (reaching 40 others). That is the level in systems of 15 to 40 years, a planning horizon. Since the stricter test it is the top of a range that starts at zero. The [present limit](lever_evidence_v12.md) of +10% fits the first ten years or so *(our reading)*.
+4. **Credit a new station with +18% at most, not +24%** (reaching 40 others). That is the level in systems of 15 to 40 years, a planning horizon. Since the stricter test the credit is a range that starts at zero, and its top is the part of the +18% that is height: +12%. The [present limit](lever_evidence_v12.md) of +10% fits the first ten years or so *(our reading)*.
 5. **Rank the levers by how safe they are** *(our reading)*:
 
 | Safest | Tested, not settled | Follows density itself |

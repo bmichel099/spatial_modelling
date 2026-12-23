@@ -482,7 +482,7 @@ These choices were made after seeing the results above. They have to be confirme
 - on average floors: minutes to the main centre, rail station, tram stop;
 - on coverage of usable land: minutes to the main centre, street junctions, water. Water only just passes, with 16 of 21 cities.
 
-**The rail station does not pass for coverage:** 15 of 21 cities agree, and 16 are needed. By this rule, the part of a new station's credit that falls on coverage (0 to +5.5%) has no support of its own.
+**The rail station does not pass for coverage:** 15 of 21 cities agree, and 16 are needed. By this rule, the part of a new station's credit that falls on coverage (0 to +5.5%) has no support of its own. *It was dropped on 23 December 2026: a new station gets 0 to +12%, on average floors only ([why](note_corrections.md#the-credit-for-a-new-station-row-3)).*
 
 The effects on the share of usable land are mostly arithmetic: next to water or a park, part of the hexagon is water or park.
 

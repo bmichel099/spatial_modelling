@@ -2,6 +2,8 @@
 
 *December 2026. Marked (A): only the abstract or a summary could be read, so the figure still has to be checked in the full paper.*
 
+**v2.1.1 update, 23 December 2026.** A new station gets 0 to +12%, all of it height, with +6% in the central figure ([why](note_corrections.md#the-credit-for-a-new-station-row-3)).
+
 **v2.1 update.** The limit for a station rose from +10% to +18%, the level of metros opened since the mid-1980s in seven of our cities ([review](chicken_and_egg.md)). Main roads left the equation, so their limit is gone. The limit for streets is unchanged.
 
 ## Why limits are needed

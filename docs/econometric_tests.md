@@ -87,7 +87,7 @@ Stations and stops fall just short. Planning rules are the obvious candidate: th
 - **No single city drives any effect.** Leaving out one city at a time, the station effect stays between +21% and +24%, and the centre between +24% and +26%.
 - **Streets.** Choosing places by their own coverage means choosing by part of the result, which pulls effects towards zero. But only junctions vanish. More junctions go with land being built on at all, not with taller buildings *(our reading)*.
 - **Centres.** With a nearer ring, part of the "surroundings" belongs to the centre itself; with a wider one, the comparison is with more ordinary places. +24% is a middle value, not a constant of nature.
-- **Fading.** Accuracy is the same for all three speeds, so the data can't tell them apart. The credit a plan gets for a station is limited anyway (+18%).
+- **Fading.** Accuracy is the same for all three speeds, so the data can't tell them apart. The credit a plan gets for a station is limited anyway (0 to +12%).
 
 ## 5. Shape of the errors
 

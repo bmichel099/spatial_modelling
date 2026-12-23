@@ -143,7 +143,7 @@ The data pick our list, plus jobs, secondary centres and history. **After seven 
 | Minutes to the main centre by car | replaces km | 20 instead of 30: +11% |
 | Jobs within 15 minutes by car | **new** | twice as many: *+12%* |
 | Distance to the nearest secondary centre | **new** | 2 km instead of 4: *+6%* |
-| Rail station by the stations it reaches | kept | reaching 40 others: +23% (+18% credited to a plan) |
+| Rail station by the stations it reaches | kept | reaching 40 others: +23% (credited to a plan: +18%, since 23 December 2026 0 to +12%) |
 | Tram stop | kept, least certain | +28% |
 | Stops within 800 m | kept | 8 instead of 4: *+9%* |
 | Street junctions | kept | 50% more: +6% |

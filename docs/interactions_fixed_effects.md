@@ -128,7 +128,7 @@ This one is close to what a masterplan does, so we tested it further. More GFA f
 
 - It is not just that bigger centres have stations: with the number of shops and workplaces held constant, the difference remains (+31% against +12%).
 - Published work points the same way: around stations in [Seoul](https://scispace.com/papers/ceoldoyeog-jeobgeunseongi-geoncugmul-gaebalmildoe-micineun-5aqia08758) (A) and [Shanghai](https://scispace.com/papers/exploring-synergistic-effect-in-metro-station-areas-a-case-qpx5hvk2st) (A), access and what is built work together.
-- **We keep it out of the equation.** It improves nothing in the prediction, and crediting it would lift a plan's station above the +18% that [stations opened since the mid-1980s](chicken_and_egg.md) support. For design it backs a familiar principle: put the station and the centre in the same place.
+- **We keep it out of the equation.** It improves nothing in the prediction, and crediting it would lift a plan's station above what the evidence supports ([0 to +12%](note_corrections.md#the-credit-for-a-new-station-row-3)). For design it backs a familiar principle: put the station and the centre in the same place.
 
 ## What this does not settle
 
