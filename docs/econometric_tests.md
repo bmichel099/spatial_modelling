@@ -89,4 +89,21 @@ Stations and stops fall just short. Planning rules are the obvious candidate: th
 - **The spread of the errors is nearly even:** 0.53 in the least dense tenth of predictions, 0.49 in the densest.
 - **From logs back to m²,** each city is scaled to its observed total. The factor is 1.13 on average, the same as the [standard correction](https://scispace.com/papers/smearing-estimate-a-nonparametric-retransformation-method-44woc2i3zm) gives (A, 1.14).
 
-**To repeat,** from `pipeline/`: `python3 checks/econometrics.py describe | steps | residuals | lag | stability | sample | settings`.
+## 6. Are the densest places predicted too low?
+
+**Not in general.** The figure given for v2.1, 82% of what is built in the densest tenth of sites, came from picking sites *after* seeing what was built. Such sites include those that are dense for reasons no model sees, so any model looks too low on them (the [forecaster's dilemma](https://doi.org/10.1214/16-STS588), A). The [same test on v1.6](dense_places_and_cities.md) gave the same answer.
+
+| ~70 ha sites, areas not seen | GFA, predicted / built |
+|---|---|
+| The tenth that turned out densest | 81% |
+| The same for a perfect model with the same scatter (simulated) | 80% |
+| **The tenth that the model expects to be densest** | **100%** |
+| The 1% that the model expects to be densest | 97% |
+| The tenth with the densest surroundings | 99% |
+| Centres | 97% |
+| Centres in the densest quarter of surroundings | 95% |
+| Centres in the least dense half | 102% |
+
+A masterplan can only be judged the second way: its conditions are known beforehand, its outcome is not. Centres in already dense areas come out 5% low, which is worth keeping in mind.
+
+**To repeat,** from `pipeline/`: `python3 checks/econometrics.py describe | steps | residuals | lag | stability | sample | dense | settings`.

@@ -6,7 +6,7 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 |---|---|
 | `validation.py` | Do accuracy and the choice of variables hold up? Other area divisions, a gap between training and test areas, equal city weights, one variable or group left out at a time, a flexible model as yardstick (also in new cities), centre against edge, dense against sparse places, one premium for centres or one per city |
 | `interactions.py` | Does the equation need more fixed effects, or interactions between variables? (No: the fixed effects that matter are in, and interactions add nothing to the prediction) |
-| `econometrics.py` | What a reviewer would ask for: descriptive statistics, all coefficients with errors clustered three ways, what is left in space, the density of the surroundings as an endogenous variable, unmeasured causes, other samples, units and settings ([write-up](../../docs/econometric_tests.md)) |
+| `econometrics.py` | What a reviewer would ask for: descriptive statistics, all coefficients with errors clustered three ways, what is left in space, the density of the surroundings as an endogenous variable, unmeasured causes, other samples, units and settings, dense places ([write-up](../../docs/econometric_tests.md)) |
 | `validation_v20.py` | The same questions as `validation.py` for the equation of v1.6 to v2.0 |
 | `variables.py` | Which variables matter, by how much, and do they overlap? Drops them one at a time and compares short lists (with the trees, when the list was cut); shows the regression step by step, and tries every dropped variable again in it |
 | `levers.py` | What does a station, a tram stop, more junctions or a centre go with, before and after the limits from evidence (`lever_limits.csv`)? |

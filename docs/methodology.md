@@ -238,7 +238,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low (the 10 
 | *v2.0, masterplan* | *30.3% / 0.43* | *18.9% / 0.66* | *13.2% / 0.75* |
 
 - **For a masterplan nothing changes. The city map loses one point,** because it no longer counts shops and services. That is the price of an equation made of causes.
-- **Very dense places are still predicted too low:** the densest tenth of sites at 82% of what is built. The least dense tenth comes out at 142%.
+- **Dense places are not predicted too low in general.** The tenth of sites that the model expects to be densest comes out at 100% of what is built. The tenth that *turned out* densest comes out at 81%, as it would in a perfect model with the same scatter (80%) ([test](econometric_tests.md)).
 - **The equation captures nearly all there is to learn from these variables:** decision trees on the same variables reach 18.8% / 0.67, and 18.4% / 0.67 when added on top of it.
 
 **Other algorithms and inputs (tested in v1.3, with fourteen variables).** With the same inputs, regression, random forest, neural network and larger trees all landed within one point of each other (16.8–17.7% for a 70 ha site). Adding the density next door (~350 m) would lower the error to 15%, but would under-predict places that act as a centre in low-density surroundings, so it stays out ([tests](transformative_masterplans.md)); station density, lines meeting at a station and network centrality would not lower it ([write-up](algorithms_and_stations_v13.md)).

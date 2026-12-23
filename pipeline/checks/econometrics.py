@@ -9,9 +9,11 @@ lag         the density of the surroundings is itself an outcome: estimates with
 stability   how strong would something unmeasured have to be to explain an effect away? (Oster 2019)
 sample      other thresholds for "built" (by the coverage of the place, which is part of the outcome, and by that of its surroundings), one
             city left out at a time, only places where floors are recorded, ~70 ha units
+dense       are very dense places predicted too low? Sites picked by what was built (which makes any model look too low) and by what is
+            predicted, next to a perfect model with the same scatter
 settings    how fast closeness to a station fades (halved, doubled), and the ring that counts as surroundings
 
-Run: python3 checks/econometrics.py describe | steps | residuals | lag | stability | sample | settings     -> data/out/econometrics_<part>.json
+Run: python3 checks/econometrics.py describe | steps | residuals | lag | stability | sample | dense | settings     -> data/out/econometrics_<part>.json
 About a minute each.
 """
 import json
@@ -245,6 +247,30 @@ def sample():
     z["density"] = np.log(s.gfa / s.area)
     z = z[s.n >= 5]
     add("units of ~70 ha", effect(m.solve(Units(z.reset_index(drop=True), z.index.get_level_values(0), [h3.cell_to_parent(k, 6) for k in z.index.get_level_values(1)]).within())), len(z))
+    return out
+
+
+def dense():
+    """Picking sites by their outcome makes any model look too low at the top; picking them by the prediction does not."""
+    import base
+    s = base.sites(m.held_out({8: m.table(8)}, m.Sums(x), 8).sum(axis=1), "70 ha")
+    s["o"], s["p"] = np.log(s.obs / s.area), np.log(s.pred / s.area)
+    rank = lambda v: v.groupby(s.city).rank(pct=True, method="first")
+    centre = s.site.map(pd.read_parquet(OUT / "centres.parquet").set_index("r8").centre).astype(bool)
+
+    def ratio(t):
+        return {"sites": len(t), "GFA, predicted / observed": over_cities(t.groupby("city").pred.sum() / t.groupby("city").obs.sum()), "middle site": over_cities((t.pred / t.obs).groupby(t.city).median())}
+
+    o, q, c, out, rng, e, sims = rank(s.o), rank(s.p), rank(s.ctx), {}, np.random.default_rng(0), s.o - s.p, []
+    for name, i in {"built densest, tenth": o > .9, "predicted densest, tenth": q > .9, "predicted densest, 5%": q > .95, "predicted densest, 1%": q > .99, "densest surroundings, tenth": c > .9, "centres": centre,
+                    "centres in the densest quarter of surroundings": centre & (c > .75), "centres in the least dense half of surroundings": centre & (c <= .5)}.items():
+        out[name] = ratio(s[i])
+    for _ in range(20):                                    # what would be built if the prediction were right on average, with the scatter of the city
+        t = s.assign(obs=np.exp(s.p + e.groupby(s.city).transform(lambda v: rng.choice(v - v.mean(), len(v)))) * s.area)
+        t["obs"] *= t.groupby("city").pred.transform("sum") / t.groupby("city").obs.transform("sum")
+        sims.append(list(ratio(t[rank(np.log(t.obs / t.area)) > .9].copy()).values()))
+    out["a perfect model with the same scatter: built densest, tenth"] = dict(zip(ratio(s), np.mean(sims, axis=0)))
+    print(pd.DataFrame(out).T.round(2).to_string())
     return out
 
 
