@@ -15,21 +15,23 @@ In the note, every row is one suggestion, to be accepted or rejected.
 
 | | The text said | It now says | Where |
 |---|---|---|---|
-| 1 | Comparing neighbours finds no station effect where the metro opened after the buildings, so it passes the test | It finds −15% there (−25 to −3), on floors that are almost all estimated. A stricter test does not settle whether the extra floor area near stations is an effect or placement | Note: abstract, 8, 8.2, 8.3, 10, 11. Methodology: 4.2, 9, 11 |
-| 2 | A masterplan's station gets +18% at most | 0 to +18% | Note 9, 11. Methodology 9 |
-| 3 | Ranges come from areas of 36 km², which is wide enough | Whole cities give the main ranges. The narrower ones only hold for these 24 cities | Note: abstract, 5.4, 5.5, 6.1, 7.1, 11. Methodology 5, 8 |
-| 4 | The typical error is 18.8% and R² is 0.66 | The same, and most of that comes from the surroundings. The causes alone reach an R² of 0.37 in areas and 0.36 in cities not seen | Note: abstract, 6.2. Methodology 8 |
-| 5 | The answer for a masterplan is one predicted GFA | One central figure with its range. The difference from the surroundings is first reduced by about a fifth: +55% becomes about +41% | Note 9. Methodology 2, 3, 8, 9 |
-| 6 | Being a centre: an upper limit | It could be entirely reverse causality, so a masterplan's centre is a scenario | Note 8.3, 10. Methodology 6, 9 |
-| 7 | Minutes to the main centre: a cause in the long run | An association. It is measured across the city, which is the way of measuring that fails for stations | Note 8.3. Methodology 8 |
-| 8 | Street junctions: partly a cause | An association. Their timing has not been tested | Note 8, 8.3 |
-| 9 | The instruments are conditions more than 1.4 km away, which cannot be tested | 51% of their weight lies within 1.4 km. They can be tested, and they disagree. The effects of stations, stops and streets do not depend on them | Note: abstract, 7.2, 11 |
-| 10 | The floor model uses no variable of the density equation, so its errors are not built to fit | Building volume from the same satellite source (GHSL) feeds both the floor estimates and the measure of jobs | Note 4.4. Methodology 7.4 |
-| 11 | Observed GFA is compared with New York's records | The same, and the model's own error there: 22% against official floor area, 15% against our observed GFA | Note 4.4. Methodology 8 |
-| 12 | 23,201 sites, of which 1,974 are centres | 23,191 and 1,972 | Note 4.5 |
-| 13 | Sydney is a city with mostly recorded floors | Only 37% of its floor area is really recorded. Another 34% rests on heights that were estimated from imagery | Note 7.3, A.2 |
+| 1 | Comparing neighbours finds no station effect where the metro opened after the buildings, so it passes the test | It finds −15% there (−25 to −3), on floors that are almost all estimated. A stricter test does not settle whether the extra floor area near stations is an effect or placement | Note: abstract, 1, 8, 8.2 to 8.4, 9, 10. Methodology 4.2, 9, 11 |
+| 2 | The effect grows with the age of the system, and is larger on land that was still open in 1975 | In the stricter test, neither difference is clear | Note 8.2 |
+| 3 | A masterplan's station gets +18% at most | 0 to +18% | Note 9, 11. Methodology 9 |
+| 4 | Ranges come from areas of 36 km², which is wide enough | Whole cities give the main ranges. The narrower ones only hold for these 24 cities | Note: abstract, 5.4, 5.5, 6.1, 7.1, 11. Methodology 5, 8 |
+| 5 | R² is 0.66 for a 70 ha site | The same, next to what stands behind it: copying the surroundings alone reaches 0.61, the causes alone 0.37 in areas and 0.36 in cities not seen | Note: abstract, 6.2. Methodology 8 |
+| 6 | The answer for a masterplan is one predicted GFA | One central figure with its range. The difference from the surroundings is first reduced by about a fifth: +55% becomes about +41% | Note 6.2, 9. Methodology 2, 3, 8, 9 |
+| 7 | Being a centre: an upper limit | It could be entirely reverse causality, so a masterplan's centre is a scenario | Note 8.3, 9, 10. Methodology 6, 9 |
+| 8 | Minutes to the main centre: a cause in the long run | An association. It is measured across the city, which is the way of measuring that fails for stations | Note 8.3. Methodology 8 |
+| 9 | Street junctions: partly a cause | An association. Their timing has not been tested | Note 8.3 |
+| 10 | The instruments are conditions more than 1.4 km away, which cannot be tested | 51% of their weight lies within 1.4 km. They can be tested, and they disagree. The effects of stations, stops, streets and centres hardly depend on them | Note: abstract, 7.2, 11 |
+| 11 | The floor model uses no variable of the density equation, so its errors are not built to fit | Building volume from the same satellite source (GHSL) feeds both the floor estimates and the measure of jobs | Note 4.4. Methodology 7.4 |
+| 12 | Observed GFA is compared with New York's records | The same, and the model's own error there: 22% against official floor area, 15% against our observed GFA | Note 4.4. Methodology 8 |
+| 13 | 23,201 sites, of which 1,974 are centres | 23,191 and 1,972 | Note 4.5 |
+| 14 | Sydney is a city with mostly recorded floors | Only 37% of its floor area is really recorded. Another 34% rests on heights that were estimated from imagery | Note 7.3, A.2 |
 
-Rows 1, 7 and 8 follow one rule: nothing is called a cause unless a test of timing supports it. Row 8 is not in the review that asked for these corrections.
+- **Rows 1, 8 and 9 follow one rule:** nothing is called a cause unless a test of timing supports it.
+- **Rows 2 and 9 go beyond the review** that asked for these corrections. They follow from the same rule and the same test.
 
 The same claims were corrected on the pages on [the order of events](chicken_and_egg.md), [econometric tests](econometric_tests.md) and [fixed effects](interactions_fixed_effects.md).
 
@@ -37,7 +39,7 @@ The same claims were corrected on the pages on [the order of events](chicken_and
 
 ## The figures behind them
 
-### The range for one site (row 5)
+### The range for one site (row 6)
 
 Observed ÷ predicted GFA, sites of ~70 ha treated as empty, average over 21 city sets:
 
@@ -60,7 +62,7 @@ Observed ÷ predicted GFA, sites of ~70 ha treated as empty, average over 21 cit
 
 The −15% in row 1 is for a metro station at 400 m instead of 5 km, in the equation proposed on 22 December.
 
-### The instruments (row 9)
+### The instruments (row 10)
 
 The density of the surroundings is itself an outcome. The standard remedy explains it by the conditions around the surroundings. "Around the surroundings" reaches back: on a full grid, 51% of the weight lies within 1.4 km of the place, 2% on the place itself.
 
@@ -78,7 +80,7 @@ They do not agree (Hansen's J with 7 degrees of freedom: 33.8 by areas of 36 km�
 
 **This changes nothing for the effects.** Whatever weight between 0.4 and 1.1 is used, a station goes with +21 to +22%, and a centre with +21 to +25%.
 
-### New York (row 11)
+### New York (row 12)
 
 704 sites of ~70 ha in the five boroughs, areas not seen, both sides scaled to the same total:
 
@@ -90,7 +92,7 @@ They do not agree (Hansen's J with 7 degrees of freedom: 33.8 by areas of 36 km�
 
 The first two are the same as [measured with version 1.7](zoning_new_york.md).
 
-### The number of sites (row 12)
+### The number of sites (row 13)
 
 Ten sites on the border between The Hague and Rotterdam have at least five built hexagons in total, but fewer than five in each city. The accuracy tables count by city and leave them out (23,191). The definition of centres looks at both sides together, so its count included them (23,201). Two of the ten are centres.
 

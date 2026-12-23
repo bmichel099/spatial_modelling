@@ -241,7 +241,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low (the 10 
 | *v2.0, city map (with amenities)* | *29.3% / 0.48* | *17.8% / 0.69* | *12.3% / 0.79* |
 | *v2.0, masterplan* | *30.3% / 0.43* | *18.9% / 0.66* | *13.2% / 0.75* |
 
-- **Most of this accuracy comes from the surroundings.** Copying them reaches an R² of 0.61 by itself. The causes alone reach 0.37 in areas and 0.36 in cities the model has not seen.
+- **Much of this accuracy comes from the surroundings.** Copying them reaches an R² of 0.61 by itself, for a 70 ha site. The causes alone reach 0.37 in areas and 0.36 in cities the model has not seen.
 - **The range for a single site is wide.** For eight in ten sites of 70 ha, what is built lies between 33% below and 39% above the prediction; for half of them, between 20% below and 15% above. It is the same in cities not seen ([figures](note_corrections.md)).
 - **The true error is larger, because observed GFA is partly estimated.** In New York the model is 22% off the official floor area of a 70 ha site, and 15% off our own observed GFA ([figures](note_corrections.md)).
 - **For a masterplan nothing changes from v2.0. The city map loses one point,** because it no longer counts shops and services. That is the price of an equation made of causes.
@@ -286,7 +286,7 @@ The amenity level of every city is in `pipeline/centre_rule.csv`. The rule is no
 | Street layout, 50% more junctions | +6% | at most +10% | Published studies ([evidence](lever_evidence_v12.md)) |
 | Tram stop, 8 stops instead of 4, being a centre | +28%, +9%, +24% | at most the same | No comparable studies: read them as the upper end, because trams, buses and shops also follow density. For the centre, that could be all of it. In the height model that is being prepared, a plan gets no credit for a tram stop (agreed on 23 December 2026) |
 
-The prediction is a long-run level: density around stations builds up over decades.
+The prediction is a long-run level: if stations add density, they do so over decades.
 
 The limits in the table suit one change at a time. **Proposed, not yet agreed:** one ceiling per site, compared with the brief: the density that one in ten comparable places passes, from a quantile regression calibrated on the city itself ([tests and recommendation](ceiling_and_centres.md), sections 3 to 5). It would replace these limits for a site, and the earlier idea of two predictions.
 
