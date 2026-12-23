@@ -32,6 +32,7 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 **In preparation: a model of building height** (not in the map)
 - [What drives height, and what drives ground coverage?](docs/height_drivers.md) – average floors and coverage explained separately, without the density of the surroundings
 - [Did the station come before the height?](docs/height_timing.md) – a timing test of the station effect: not settled
+- [Tall buildings](docs/tall_buildings.md) – a second measure of height, the floors that the tallest tenth of the floor area reaches: right where floors are recorded, too low where they are estimated
 - [Corrections to the text of v2.1.1](docs/note_corrections.md) – what the text claimed beyond the tests, and what it says now
 
 **Background**

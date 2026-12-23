@@ -2,12 +2,15 @@
 
 example    made-up hexagons with a known answer
 cities     average floors and tall floors in every city, how many places rest on known floors, and what the parts of buildings change
+where_known  whether recorded floors are more common near the main centre and stations (after "cities" and model.py)
 new_york   against the city's own records: floors and floor area of every plot (PLUTO, data/raw_nyc/pluto, checks/zoning.py)
 sao_paulo  against laser heights: 60 areas of about 0.3 km2 (checks/ground_truth.py)
 dutch      against laser heights of every building in the four Dutch cities (checks/dutch_official.py); needs CITYSET=nl
 estimated  what if no floors were recorded? Buildings with recorded floors, against the estimates of the floor model that did not see
            their area (s10), in every city with enough of them
 spread     a remedy, tested and not applied: give the estimates back the spread that they miss (after "estimated", which writes its input)
+spread_real  the same, against the surveys of the Dutch cities and Sao Paulo; needs CITYSET=nl
+picture    maps of average and tall floors in Dubai, Riyadh and Kuala Lumpur -> docs/images/tall_buildings.png
 
 Run: python3 checks/tall_buildings.py example    (each part under two minutes)     -> data/out/tall_buildings_<part>.csv
 """
@@ -88,22 +91,44 @@ def places(s):
 
 
 def city(s):
-    out = []
+    out, every = [], []
     for res, size, h in places(s):
+        every.append(h.reset_index()[["hexagon", "res", "floors", "floors_top10", "known"]].assign(set=s))
         tall = h.floors_top10 >= h.floors_top10.quantile(.95)
         out.append({"city": s10.NAMES[s], "size": size, "places": len(h), "average floors": h.floors.median(), "tall floors": h.floors_top10.median(),
                     "tallest 5% of places": h.floors_top10.quantile(.95), "highest": h.floors_top10.max(), "rest on known floors": (h.known >= .5).mean(),
                     "same among the tallest 5%": (h.known[tall] >= .5).mean(), "ln tall / average, spread": np.log(h.floors_top10 / h.floors).std(),
                     "changed by parts": ((h.middle / h.no_parts - 1).abs() > .1).mean(), "same tallest 5%": ((h.middle / h.no_parts - 1).abs() > .1)[tall].mean(),
                     "split at the edges instead of whole": (h.floors_top10 / h.middle - 1).abs().median()})
-    return out
+    return out, pd.concat(every)
 
 
 def cities():
     with ProcessPoolExecutor(2) as pool:
-        t = pd.DataFrame([r for rows in pool.map(city, SETS) for r in rows])
+        got = list(pool.map(city, SETS))
+    pd.concat([every for _, every in got]).to_parquet(DATA / "out" / "tall_buildings_places.parquet", index=False)
+    t = pd.DataFrame([r for rows, _ in got for r in rows])
     t.to_csv(DATA / "out" / "tall_buildings_cities.csv", index=False)
     print(t.set_index(["size", "city"]).sort_index(level=0, sort_remaining=False).round(2).to_string())
+
+
+def where_known():
+    """Are recorded floors more common near the main centre and near rail stations? Towers are then measured better there than elsewhere.
+    Share of the 10 ha hexagons whose tallest tenth rests on known floors, for the quarter of each city that is nearest and farthest."""
+    import model as m
+    from base import SET_OF, b
+    from base import city as name
+    known = pd.read_parquet(DATA / "out" / "tall_buildings_places.parquet").query("res == 9").set_index("hexagon").known
+    t = pd.DataFrame({"set": [SET_OF[k] for k in name], "known": known.reindex(b.r9).to_numpy()})
+    for k in ("minutes to main centre", "rail station"):
+        t[k] = m.OWN[k].groupby(name).rank(pct=True).to_numpy()
+    t = t.dropna().assign(known=lambda d: d.known >= .5)
+    out = pd.DataFrame({label: t[q].groupby("set").known.mean() for label, q in {
+        "near the main centre": t["minutes to main centre"] <= .25, "far from it": t["minutes to main centre"] > .75,
+        "near stations": t["rail station"] > .75, "far from them": t["rail station"] <= .25}.items()})
+    out["eight cities"] = out.index.isin(EIGHT)
+    out.to_csv(DATA / "out" / "tall_buildings_where_known.csv")
+    print(out.sort_values("eight cities").round(2).to_string() + "\n" + out.groupby("eight cities").mean().round(2).to_string())
 
 
 def new_york():
@@ -293,6 +318,51 @@ def spread_real():
     t = pd.DataFrame(out)
     t.to_csv(DATA / "out" / "tall_buildings_spread_real.csv", index=False)
     print(t.round(2).to_string(index=False))
+
+
+def picture():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import PolyCollection
+    from matplotlib.patches import Patch
+    from PIL import Image
+    side, ink, grey = 32_000, "#191919", "#666666"                                                  # metres shown; text colours
+    steps, colours = [2.5, 4.5, 9.5, 19.5, 39.5], np.array(["#cce3fd", "#84b9f3", "#519ced", "#257de0", "#1b64be", "#0e3d7e"])
+    names = ["1–2", "3–4", "5–9", "10–19", "20–39", "40 or more"]
+    maps = {"dxb": (25.158, 55.262, {"Downtown": (25.197, 55.274, 6, 4.5), "Marina": (25.080, 55.140, 0, 5.5)}),      # middle; labels: place, km to the text
+            "ruh": (24.715, 46.690, {"KAFD": (24.763, 46.640, -6.5, 4.5), "Olaya": (24.700, 46.680, -6.5, 4.5)}),
+            "kl": (3.120, 101.680, {"KLCC": (3.157, 101.712, -6.5, 4.5), "TRX": (3.142, 101.719, 6, -5.5)})}
+    plt.rcParams["font.family"] = ["Liberation Sans", "DejaVu Sans"]
+    fig, axes = plt.subplots(2, 3, figsize=(12, 9.6), facecolor="white")
+    fig.subplots_adjust(left=.035, right=.995, top=.855, bottom=.105, wspace=.03, hspace=.04)
+    for (s, (lat, lon, labels)), column in zip(maps.items(), axes.T):
+        h = pd.read_parquet(DATA / f"out_{s}" / "hex_floors.parquet").query("res == 9 and foot > 2500")
+        metres = lambda y, x: ((np.asarray(x) - lon) * 111_320 * np.cos(np.radians(lat)), (np.asarray(y) - lat) * 110_574)
+        outline = [np.column_stack(metres(*np.array(h3.cell_to_boundary(c)).T)) for c in h.hexagon]
+        for ax, value, label in zip(column, ("floors", "floors_top10"), ("Average floors", "Tall floors")):
+            fill = colours[np.digitize(h[value], steps)]
+            ax.add_collection(PolyCollection(outline, facecolors=fill, edgecolors=fill, linewidths=.3))
+            ax.set(xlim=(-side / 2, side / 2), ylim=(-side / 2, side / 2), aspect="equal", xticks=[], yticks=[])
+            ax.spines[:].set_color("#e7e7e7")
+            if s == "dxb":
+                ax.set_ylabel(label, fontsize=14, color=ink, fontweight="bold")
+            if value == "floors":
+                ax.set_title(s10.NAMES[s], fontsize=14, color=ink)
+            for name, (y, x, right, up) in labels.items():
+                x, y = metres(y, x)
+                ax.annotate(name, (x, y), (x + right * 1000, y + up * 1000), fontsize=11, color=ink, ha="center",
+                            bbox=dict(boxstyle="round,pad=.2", fc="white", ec="none", alpha=.85), arrowprops=dict(arrowstyle="-", color=ink, lw=.8, shrinkB=3))
+    axes[1, 2].plot([side / 2 - 6_500, side / 2 - 1_500], [-side / 2 + 1_500] * 2, color=ink, lw=2)
+    axes[1, 2].text(side / 2 - 4_000, -side / 2 + 2_000, "5 km", ha="center", fontsize=10, color=ink)
+    fig.text(.035, .955, "Tall floors show the centres that an average hides", fontsize=19, color=ink, fontweight="bold")
+    fig.text(.035, .915, "Per hexagon of about 10 ha. Average floors: floor area ÷ ground covered by buildings. Tall floors: the floors that the tallest tenth of the floor area reaches.", fontsize=11.5, color=grey)
+    fig.legend([Patch(color=c) for c in colours], names, title="Floors", ncols=6, loc="lower left", bbox_to_anchor=(.03, .035), frameon=False, fontsize=11, title_fontsize=11, alignment="left", handlelength=1.4)
+    fig.text(.035, .018, "Floors that are not recorded on the open map are estimated. In Riyadh that is almost all of the floor area, so towers that nobody recorded come out too low there.", fontsize=10.5, color=grey)
+    path = Path(__file__).resolve().parents[2] / "docs" / "images"
+    path.mkdir(exist_ok=True)
+    fig.savefig(path / "tall_buildings.png", dpi=170)
+    Image.open(path / "tall_buildings.png").convert("RGB").quantize(64).save(path / "tall_buildings.png", optimize=True)     # a quarter of the size
 
 
 if __name__ == "__main__":
