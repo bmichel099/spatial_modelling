@@ -23,7 +23,7 @@ Nearby places are alike, so 173,269 hexagons are not 173,269 independent facts. 
 | Tram stop at 400 m | +28.0% | 19 to 38 | 19 to 37 | 15 to 37 |
 | 8 stops instead of 4 | +9.1% | 8 to 10 | 8 to 10 | 7 to 12 |
 | 50% more junctions | +5.6% | 5 to 6 | 5 to 7 | 3 to 8 |
-| Being a centre | +24.4% | 23 to 26 | 22 to 27 | 21 to 28 |
+| Being a centre | +24.4% | 23 to 27 | 22 to 27 | 21 to 28 |
 | 20 minutes to the main centre instead of 30 | +11.4% | 9 to 14 | 8 to 16 | 6 to 18 |
 | Twice the jobs within 15 minutes | +11.6% | 10 to 13 | 9 to 13 | 8 to 15 |
 | 2 km from a secondary centre instead of 4 | +5.9% | 5 to 8 | 4 to 8 | 3 to 10 |
