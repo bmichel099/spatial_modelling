@@ -33,9 +33,15 @@ Each input is added on its own to the final list of drivers: minutes to the main
 - both inputs in the equation at once;
 - land lost with water taken out of the drivers, because the two overlap;
 - slope from a second worldwide terrain model, from which buildings and trees were removed ([GEDTM30](https://zenodo.org/records/25388087), 240 m, CC BY 4.0) (F). If tall buildings leak into the first one, the effect of slope will be larger there;
+- slope after cutting off every rise of the ground narrower than five blocks (*added after the terrain was checked and before any effect was measured, see below*);
 - whether an input improves the prediction in cities the equation has not seen, and what it does to the effects of the other drivers.
 
-If one of the first three reverses the direction, the input is reported as passing by the rule but not safe to read as an effect.
+If one of the first four reverses the direction, the input is reported as passing by the rule but not safe to read as an effect.
+
+**Addition of 23 December, before any effect was measured.** The terrain was first checked against the bare-earth survey of the United States in New York and Houston. Tall buildings leak into the ground level even with the lowest tenth of each block, and into the second model just as much (section 4). So there is a third slope: the same blocks, after a [morphological opening](https://scispace.com/papers/a-progressive-morphological-filter-for-removing-nonground-7e7ke2dekk) (A), the standard way to take buildings out of laser surveys. It leaks least but also loses small hills, so it stays a check and not the input. The leak works in one direction: it makes tall places look steeper. So:
+
+- if slope goes with *fewer* floors, the leak has hidden part of the effect, and the direction is safe;
+- if slope goes with *more* floors, the effect may only be the leak. It then counts only if the third slope also gives a 95% range above zero.
 
 The effects of the other drivers on tall floors come out of the same equations. They belong to task 5 and are not printed.
 
