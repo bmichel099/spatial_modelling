@@ -108,11 +108,16 @@ def heights():
     print(t.round(2).to_string())
 
 
+def metres_per_floor(cls, s):
+    """Metres per floor of every building in this city, by its class; endless for sheds, which have one floor."""
+    t = pd.read_csv(HEIGHTS).query("set == @s").set_index("use").metres_per_floor
+    return np.where(cls == ONE_FLOOR, np.inf, np.where(cls.isin(WORK_CLASSES), t[WORK], t[HOMES]))
+
+
 def recorded(f, s):
     """Recorded floors and their source: the parts of the building, else the count, else height / metres per floor of the city; sheds
     have one floor."""
-    t = pd.read_csv(HEIGHTS).query("set == @s").set_index("use").metres_per_floor
-    per_floor = np.where(f.cls == ONE_FLOOR, np.inf, np.where(f.cls.isin(WORK_CLASSES), t[WORK], t[HOMES]))
+    per_floor = metres_per_floor(f.cls, s)
     in_parts = f.parts_share >= PARTS_COVER
     known = np.select([in_parts, f["count"] > 0, f.height > 0],
                       [np.maximum(1, f.parts_floors + f.parts_height / per_floor), f["count"], np.maximum(1, f.height / per_floor)], np.nan)

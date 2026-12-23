@@ -10,8 +10,13 @@ parts_floors  mean number of floors over the covered area, from the parts with f
 parts_height  mean height over the covered area, from the parts with a height only: s10 divides it by the metres per floor of the city
 The number of floors of the building is then parts_floors + parts_height / metres per floor, if parts_share is at least 80%.
 
+That is an average. The floors of a tower on a podium are kept as well, one row per part that is the highest somewhere
+(building_levels.parquet): row of the building, share of the covered outline, and floors or, without floors, height. s11 needs them to
+measure tall buildings.
+
 Tests: checks/building_parts_test.py (official floor area in New York), docs/building_parts.md.
-Output: data/raw_<set>/building_parts.parquet, same order as buildings_full.parquet      Run: CITYSET=dxb python3 building_parts.py (up to 1 minute)
+Output: data/raw_<set>/building_parts.parquet, same order as buildings_full.parquet, and building_levels.parquet
+Run: CITYSET=dxb python3 building_parts.py (up to 1 minute)
 """
 import geopandas as gpd
 import numpy as np
@@ -52,14 +57,13 @@ def overlay(how, a, b):
 
 
 def flatten(outline, parts):
-    """Highest part at every point of the outline: covered area, area x floors, area x height of the parts without floors."""
-    outline, seen, covered, floors, height = surface(outline), None, 0.0, 0.0, 0.0
+    """Highest part at every point of the outline, from high to low: area, floors, height of the parts without floors."""
+    outline, seen, levels = surface(outline), None, []
     for shape, n, h in zip(parts.geometry.values, parts.num_floors, parts.height):
         shape = overlay(shapely.intersection, surface(shape), outline)
-        area = (shape if seen is None else overlay(shapely.difference, shape, seen)).area
-        covered, floors, height = covered + area, floors + area * n, height + area * h
+        levels.append(((shape if seen is None else overlay(shapely.difference, shape, seen)).area, n, h))
         seen = shape if seen is None else overlay(shapely.union, seen, shape)
-    return covered, floors, height
+    return np.array(levels)
 
 
 if __name__ == "__main__":
@@ -72,11 +76,14 @@ if __name__ == "__main__":
     p["height"] = p.height.astype(float).where(p.height.between(2, HIGHEST_M) & (p.num_floors == 0), 0)
     p["order"] = np.where(p.num_floors > 0, p.num_floors, p.height / FLOOR_M)
     p = p[p.order > 0].sort_values("order", ascending=False)
-    out = np.zeros((len(b), 3))
+    out, levels = np.zeros((len(b), 3)), []
     for i, g in p.groupby("row"):
-        covered, floors, height = flatten(b.geometry.values[i], g)
+        area, floors, height = flatten(b.geometry.values[i], g).T
+        covered = area.sum()
         if covered > 0:
-            out[i] = covered / b.geometry.values[i].area, floors / covered, height / covered
+            out[i] = covered / b.geometry.values[i].area, (area * floors).sum() / covered, (area * height).sum() / covered
+            levels.append(pd.DataFrame({"row": i, "share": area / covered, "floors": floors, "height": height})[area > 0])
+    pd.concat(levels, ignore_index=True).to_parquet(RAW / "building_levels.parquet")
     out = pd.DataFrame(out, columns=["parts_share", "parts_floors", "parts_height"]).astype("float32")
     out.to_parquet(RAW / "building_parts.parquet")
     print(f"{CITYSET}: {len(p)} parts with floors or height in {p.row.nunique()} buildings, {(out.parts_share >= .8).sum()} of them covered for 80% or more", flush=True)
