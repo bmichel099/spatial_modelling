@@ -39,7 +39,7 @@ More GFA for the same change, by the level that is held constant:
 | **City and surroundings (in use)** | **+23%** | **+28%** | **+9%** | **+6%** | **+24%** | **−10%** (−21 to 4) |
 | The same, plus areas of ~36 km² | +23% | +29% | +9% | +6% | +28% | −10% |
 
-- **The last column is a test of honesty.** Those metros opened after most buildings around them, so they can't have caused the density. A city level alone fails: it finds +30%. Every version with a finer level passes, ours included.
+- **The last column is a test of honesty.** Those metros opened after most buildings around them, so they can't have caused the density. A city level alone fails: it finds +30%. No version with a finer level finds a clear gain, ours included. That alone does not show that the effect elsewhere is real ([timing test](height_timing.md)).
 - **Adding fixed effects on top of ours changes nothing** for stations, stops and streets.
 - **Tram stops are the least certain:** +7% to +36% depending on the level.
 

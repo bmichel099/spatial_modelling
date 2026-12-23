@@ -2,13 +2,15 @@
 
 **22 December 2026. A review of two papers and a test on the data of v2.0. The causes-first equation and the +18% for a masterplan's station were adopted in v2.1.**
 
+**Corrected on 23 December 2026.** This page said that comparing neighbours *passes* the test of section 2. That was too strong. A [stricter timing test](height_timing.md) does not settle whether the extra floor area near stations is an effect or placement. The figures below stand; the sentences that read more into them have been changed.
+
 **How the sources were read.** P = paper read in full. A = abstract only. Points marked *(our reading)* are ours.
 
 ## Short answer
 
 1. **For explaining levels of density, the order hardly matters.** Places near stations are denser, whoever came first. The city map stays valid.
 2. **For a masterplan, the order matters a lot.** If stations go to places that are dense already, part of "+x% near a station" would not come with a new station.
-3. **It decides how to measure.** Comparing places across a whole city fails a simple test: it finds a large station effect even where the metro opened after the buildings were there. Comparing neighbours, as in the [proposed model](causes_first.md), passes it.
+3. **It decides how to measure.** Comparing places across a whole city fails a simple test: it finds a large station effect even where the metro opened after the buildings were there. Comparing neighbours, as in the [proposed model](causes_first.md), does not make that mistake: it finds −15% there. Whether the effect it finds in other cities is real is [not settled](height_timing.md).
 4. **It decides how to read the result.** The effect builds up over decades, and it needs a city that grows, land and rules that allow it. A prediction for a masterplan is what the place can carry in the long run, not what follows within ten years.
 5. **It decides which variables to trust as levers.** Distance to the centre and the street layout are safest. Bus stops, jobs and amenities follow density themselves.
 
@@ -62,7 +64,7 @@ Extra GFA for a site with a metro station at 400 m instead of 5 km, by age of th
 The seven: Bangkok, Kuala Lumpur, Singapore, Manila, Cairo, Dubai, Istanbul.
 
 - **Across the city, the test fails.** Places near the brand-new stations are as much denser as places near century-old ones. That is placement.
-- **Between neighbours, it passes.** New stations show no gain at all, and the gain rises with the age of the system. That is what one expects if stations cause density slowly.
+- **Between neighbours, new stations show no gain at all,** and the gain rises with the age of the system. That is what one would expect if stations cause density slowly. It is also what one would see if the two new metros were put on emptier land than the others, and the data point that way ([timing test](height_timing.md), section 5). In the stricter test the gain no longer rises with age: +29% in systems of 1984–2009, +34% in older ones, with ranges that overlap.
 - **The differences between the groups are significant,** also without the centre or the surroundings in the equation.
 - **By network reach** (a station that reaches 40 others) the pattern is the same: −9%, +18%, +27%.
 - **Within the seven cities, age explains nothing.** Singapore (+51%) and Dubai (+47%) are highest, Manila and Cairo lowest (+2%). Singapore and Dubai planned land and metro together *(our reading)*.
@@ -71,7 +73,7 @@ The seven: Bangkok, Kuala Lumpur, Singapore, Manila, Cairo, Dubai, Istanbul.
 
 **Does earlier development explain the effect between neighbours?** Hardly. Holding constant how built-up a site and its surroundings were in 1975 and 2000, a station that reaches 40 others still goes with +21% instead of +24%.
 
-**On land that was still open in 1975, the effect is larger:** +30% against +19% on land already built up; in the seven cities +25% against +11%. That is the case closest to a masterplan.
+**On land that was still open in 1975, the effect is larger:** +30% against +19% on land already built up; in the seven cities +25% against +11%. That is the case closest to a masterplan. In the stricter test the difference is no longer clear (−5 to +45%).
 
 ## 3. What it means for the model
 
@@ -84,13 +86,13 @@ The seven: Bangkok, Kuala Lumpur, Singapore, Manila, Cairo, Dubai, Istanbul.
 | What to use | Every variable that explains density | Only what a plan changes, measured between neighbours |
 
 **In practice:**
-1. **Keep measuring stations, streets and roads between neighbours.** This is the strongest argument for the proposed model: not accuracy, but the test above.
+1. **Keep measuring stations, streets and roads between neighbours.** The test above is the argument for it, not accuracy: comparing across the city clearly measures placement.
 2. **Use distance to the centre instead of jobs within reach by car** (a change to the proposal). [Changed since](right_variables.md): minutes to the centre, with jobs next to it. Jobs follow density, so they have the same chicken-and-egg problem. The place of the centre does not move when a site is built. Accuracy is the same: 18.8% for areas and for cities not seen, against 18.7% and 18.9%. Being 5 km from the centre instead of 10 goes with about +20% GFA.
 3. **Read a prediction as the long-run level.** Both papers find that density ten years earlier explains most of it ten years later. Change is slow.
-4. **Credit a new station with about +18%, not +24%** (reaching 40 others). That is the level in systems of 15 to 40 years, a planning horizon. The [present limit](lever_evidence_v12.md) of +10% fits the first ten years or so *(our reading)*.
+4. **Credit a new station with +18% at most, not +24%** (reaching 40 others). That is the level in systems of 15 to 40 years, a planning horizon. Since the stricter test it is the top of a range that starts at zero. The [present limit](lever_evidence_v12.md) of +10% fits the first ten years or so *(our reading)*.
 5. **Rank the levers by how safe they are** *(our reading)*:
 
-| Safe | Tested, passes | Follows density itself |
+| Safest | Tested, not settled | Follows density itself |
 |---|---|---|
 | Distance to the centre, street layout, main roads: there before the buildings | Rail stations, between neighbours | Bus stops, jobs, amenities and the centre premium: the figures are upper limits |
 
@@ -101,7 +103,7 @@ The seven: Bangkok, Kuala Lumpur, Singapore, Manila, Cairo, Dubai, Istanbul.
 
 ## 4. Limits
 
-- **Only two cities serve as the test,** both fast-growing. A third would make it firmer.
+- **Only two cities serve as the test,** both fast-growing, and most of their floors are estimated. With two cities, a real effect would be seen only [about half of the time](height_timing.md).
 - **Announced lines can raise density before they open.** That would make the new stations look better, not worse, so it does not weaken the test.
 - **The three groups differ in more than the age of the metro.** The rise from +18% to +31% is not proof of what time does.
 - **Built-up land in 1975 and 2000** comes from satellite images: ground covered, not floors.

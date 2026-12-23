@@ -2,6 +2,8 @@
 
 **Version 2.1.1 – draft for agreement (23 December 2026)**
 
+*Text corrected on 23 December 2026, so that it says no more than the tests support. The model and the map are unchanged ([what changed, and why](note_corrections.md)).*
+
 This document records the methodology agreed so far for a tool that estimates the building density (GFA) a location can sustain, compares it with what exists, and tests masterplan briefs against it. It will be revised as the pilot produces evidence.
 
 | Version | Change |
@@ -48,7 +50,7 @@ It has two streams:
 2. **Only use drivers that can be known before development.** No variables that are themselves outcomes of density (population density, night lights, existing building form, land prices). Since v2.1 this includes amenities: shops follow residents, and counting them hides much of the effect of the stations they come with ([tests](causes_first.md)). Two things remain on the border: being a centre, which is recognised by its shops and workplaces, and jobs within reach, which leave out everything closer than 2.5 km.
 3. **One readable regression.** Every variable has one effect that can be read, questioned and compared with published studies. A more flexible model runs in the background as a yardstick; the choice is looked at again if it predicts clearly better in cities it has not seen (v1.6).
 4. **The same method in every city.** No city has data, rules or variables of its own, so that a new city can be added anywhere in the world. Official building data serve as a check only (v2.0): the Netherlands, New York and São Paulo have them.
-5. **State uncertainty.** The output is a single predicted GFA, always shown with the typical error for a site of that size.
+5. **State uncertainty.** The output is one central figure, always shown with its range (agreed on 23 December 2026). The range is measured on sites of the same size (section 8). The city map still shows the typical error.
 
 ## 3. Spatial unit and outputs
 
@@ -59,7 +61,7 @@ It has two streams:
 - **Output per hexagon:** observed GFA, predicted GFA and the difference, in m² per hectare of land including streets and open space (10,000 m² per hectare = floor area ratio 1). Building data are collected at finer resolution and summed to resolution 9.
 - **Main land use per hexagon** (kept in the data for project testing, not shown on the map since v0.9): residential / office / mixed-use, from the share of floor area in each use (threshold to be agreed, for example 75% for a single use). Industrial and logistics is a fourth class used in training only, so that low-rise sheds on city edges do not distort the office signal. Hotels count as mixed-use for now.
 - **Study area per city:** the [GHSL urban centre](https://human-settlement.emergency.copernicus.eu/ghs_smod2023.php) (degree-of-urbanisation class 30, 2020) that contains the city centre. The largest metropolises are clipped to 25 km from the centre to keep the street-network computation feasible, so their outer edges are not covered: Tokyo, New York, Houston, São Paulo, Seoul, Manila, Bangkok, Dhaka, Cairo and Istanbul.
-- **Site level:** total GFA (sum of hexagon FSI × hexagon area within the site), with the typical error measured for sites of that size as if they were empty (surroundings taken from outside the site only).
+- **Site level:** total GFA (sum of hexagon FSI × hexagon area within the site), with the range measured for sites of that size as if they were empty (surroundings taken from outside the site only).
 
 ## 4. Defining "expected"
 
@@ -76,7 +78,7 @@ This mirrors standard practice in urban economics, where density and rent gradie
 > Predicted GFA = average place in the city × what the causes justify × what the surroundings show beyond their own causes
 
 - **Average place:** the level of the city.
-- **Causes:** position in the city, public transport, street layout, being a centre. Each has one effect.
+- **Causes:** position in the city, public transport, street layout, being a centre. Each has one effect. "Causes" is the name for what could come before density. No test of timing has shown yet that any of them does (section 11).
 - **Surroundings** (0.6–1.4 km away): if they are denser or less dense than their own causes explain, so is the site, by about the same percentage. This stands in for what has no worldwide source: planning rules, land value, history. A low-density area with poor access is no longer held against a plan that brings access.
 - **Parts:** each step becomes a part in m² per hectare. The parts add up exactly, so the map can show how each prediction builds up.
 - **Difference = observed − predicted GFA.** It replaces the typical / achievable range and the under-provision flag used until v0.8.
@@ -95,16 +97,18 @@ Until v2.0 the prediction started from the density of the surroundings, and the 
 
 Only data that exist for any city are used: Overture Maps (streets, stops, shops, offices) and GHSL (buildings). Public-transport timetables are not: they added at most 0.04 R² in the Dutch pilot and are not available everywhere.
 
-| Group | Variables (8) | More GFA for | 95% range | Same direction in | Influenced by |
+| Group | Variables (8) | More GFA for | 95% range, whole cities | Same direction in | Influenced by |
 |---|---|---|---|---|---|
-| Position in the city | Minutes by car to the main centre | 20 minutes instead of 30: +11% | 9 to 14 | 20 of 24 cities | Fixed (roads can change it) |
-| | Jobs within 15 minutes by car (GHSL non-residential volume, not counting what is closer than 2.5 km) | Twice as many: +12% | 10 to 13 | 19 of 24 | Fixed (roads can change it) |
-| | Distance to the nearest secondary centre | 2 km instead of 4: +6% | 4 to 8 | 22 of 24 | Fixed |
-| Public transport | Nearest train or metro station, counted by how many stations it reaches within 30 minutes | At 400 m, reaching 40 others: +23% | 20 to 26 | 20 of 24 | Public investment |
-| | Tram or light-rail stop | At 400 m: +28% | 19 to 37 | 15 of 20 | Public investment |
-| | Stops within 800 m, mostly bus | 8 instead of 4: +9% | 8 to 10 | 24 of 24 | Public investment |
-| Street layout | Junctions within 800 m | 50% more: +6% | 5 to 6 | 18 of 24 | **Masterplan** |
-| Being a centre | Clearly more shops, services, offices and hotels than around, or than chance would give (section 6) | Yes: +24% | 23 to 27 | 24 of 24 | **Masterplan** |
+| Position in the city | Minutes by car to the main centre | 20 minutes instead of 30: +11% | 6 to 18 | 20 of 24 cities | Fixed (roads can change it) |
+| | Jobs within 15 minutes by car (GHSL non-residential volume, not counting what is closer than 2.5 km) | Twice as many: +12% | 8 to 15 | 19 of 24 | Fixed (roads can change it) |
+| | Distance to the nearest secondary centre | 2 km instead of 4: +6% | 3 to 10 | 22 of 24 | Fixed |
+| Public transport | Nearest train or metro station, counted by how many stations it reaches within 30 minutes | At 400 m, reaching 40 others: +23% | 17 to 28 | 20 of 24 | Public investment |
+| | Tram or light-rail stop | At 400 m: +28% | 15 to 37 | 15 of 20 | Public investment |
+| | Stops within 800 m, mostly bus | 8 instead of 4: +9% | 7 to 12 | 24 of 24 | Public investment |
+| Street layout | Junctions within 800 m | 50% more: +6% | 3 to 8 | 18 of 24 | **Masterplan** |
+| Being a centre | Clearly more shops, services, offices and hotels than around, or than chance would give (section 6) | Yes: +24% | 21 to 28 | 24 of 24 | **Masterplan** |
+
+The ranges say how far an effect could differ with another set of cities (section 8). They cover chance, not hidden causes.
 
 The surroundings are not in this table because they are not a cause (section 4.2). If they are 10% denser than their causes explain, the prediction is 9.7% higher.
 
@@ -150,7 +154,7 @@ The practice aims to create new centres. The question is not where a centre coul
    Centres are defined by activity and not by density or network centrality, so that the definition does not contain the answer. Tests: [write-up](ceiling_and_centres.md), sections 1 and 2.
 2. **How much more GFA goes with it.** Centres are compared with places in the same city that have similar conditions, but are not centres: about 30% more GFA on average, from 5% in Riyadh to 53% in Sydney ([write-up](centre_premium.md)).
 3. **In the tool** a centre gets the same premium in every city, +24%, on the city map and in a masterplan. It is measured in the same equation as the other causes, so it leaves out what they explain. A two-step model (first the likelihood, then a separate density for centres and other places) predicts GFA no better ([write-up](model_review_v11.md), section 2). The Centre potential view (v1.1 to v1.4) was removed in v1.5.
-4. **Limits.** The premium is an association: shops also follow buildings. It does not tell an office district from a mixed-use centre.
+4. **Limits.** The premium is an association, and it could be entirely reverse causality: shops and offices follow buildings, so a dense place may simply end up looking like a centre. Its timing has not been tested. It does not tell an office district from a mixed-use centre.
 
 Height and land use are linked: height responds more to land value for commercial than for residential buildings ([Ahlfeldt & McMillen, VoxEU summary](https://cepr.org/voxeu/columns/skyscrapers-and-land-values-evidence-chicago-costs-building-tall-cities)). Office-led and mixed briefs are therefore expected to depend more on accessibility levers.
 
@@ -198,7 +202,7 @@ Observed GFA is building outline × floors, worked out in the same way in every 
 1. the parts of the building, where the map draws it in parts that cover at least 80% of the outline: the average floors over the outline, so that a tower does not count for the whole podium (v1.9, [how and why](building_parts.md));
 2. the recorded floor count;
 3. the recorded height ÷ the metres per floor of the city, one figure for homes and unknown uses (2.9 to 4.0 m) and one for offices, shops, industry, schools and hospitals (2.9 to 5.1 m). They are measured on the city's own buildings with both a counted number of floors and a measured height; cities with few such buildings move towards the average of all cities (v1.8, [how and why](floor_height.md));
-4. an estimate by a second model, trained on buildings with known floors in all cities. Its inputs are the shape of the outline, the outlines around it, the building class and satellite heights (GHSL at 100 m; [Chen et al.](https://zenodo.org/records/13285155) at 10 m since v1.7; Google's 4 m heights where available), following [Stipek et al. 2024](https://doi.org/10.1038/s41598-024-66467-2) and [LandScan Mosaic](https://doi.org/10.1038/s41598-025-28125-z). Drivers of the density model are left out, so that its accuracy is not flattered. Since v1.7 one factor per city brings the total of the estimates in line with the city's own recorded floors. Riyadh has too few recorded floors for a factor, so it has none.
+4. an estimate by a second model, trained on buildings with known floors in all cities. Its inputs are the shape of the outline, the outlines around it, the building class and satellite heights (GHSL at 100 m; [Chen et al.](https://zenodo.org/records/13285155) at 10 m since v1.7; Google's 4 m heights where available), following [Stipek et al. 2024](https://doi.org/10.1038/s41598-024-66467-2) and [LandScan Mosaic](https://doi.org/10.1038/s41598-025-28125-z). The variables of the density model are left out, but the two are not fully separate: building volume from the same satellite source (GHSL) feeds both the estimated floors and the measure of jobs. Jobs closer than 2.5 km are not counted, so the volume of a place is never on both sides. Since v1.7 one factor per city brings the total of the estimates in line with the city's own recorded floors. Riyadh has too few recorded floors for a factor, so it has none.
 
 Where a city has hardly any recorded floors but is covered by Google's 4 m heights (Nairobi, Cairo), Google's height ÷ 4 m replaces the estimate. With each of the nine Google cities hidden in turn, this is closer to recorded floors than the model (typical error of a 70 ha site 21% against 24%; v2.0). One counted floor is 2.4 m of Google height in Dhaka and 4.4 m in Manila, so the total of such a city can be off by about a quarter. Cairo's is probably about a fifth too low.
 
@@ -209,13 +213,13 @@ Known weaknesses: buildings above 12 floors are still estimated too low (the 10 
 **The model** (`pipeline/model.py`): one linear equation in logarithms, estimated by ordinary least squares, in use since v2.1.
 
 1. **Form:** the logarithm of GFA per hectare = level of the city + one weight per cause + what the surroundings show beyond their own causes. In plain terms: one multiplier per cause.
-2. **Each cause is measured where it varies.** Neighbours share their position in the city, but not their station. So public transport, streets and centres are measured *between neighbours*, with the density of the surroundings and the same conditions there held constant. The three position variables are measured *across the city*, on what the first step leaves. Then follows the weight of the surroundings. Measuring the station across the city instead would credit it with the place it was put in ([tests](chicken_and_egg.md)).
+2. **Each cause is measured where it varies.** Neighbours share their position in the city, but not their station. So public transport, streets and centres are measured *between neighbours*, with the density of the surroundings and the same conditions there held constant. The three position variables are measured *across the city*, on what the first step leaves. Then follows the weight of the surroundings. Measuring the station across the city instead would credit it with the place it was put in ([tests](chicken_and_egg.md)). The position variables can only be measured that way, so their figures are associations.
 3. **Fixed effects:** every city has its own level; between neighbours, the surroundings do the work of one level per neighbourhood. More levels change nothing ([tests](interactions_fixed_effects.md)).
 4. **No interactions.** Each effect is a percentage, so effects multiply already. Extra interactions improve the prediction by next to nothing, and by almost nothing in cities the model has not seen ([tests](interactions_fixed_effects.md)).
 5. **One equation** for the city map and for masterplans (two until v2.0). A plan's station and centre follow two rules (section 9).
 6. **The same weights in every city,** by choice: weights by city would add little ([test](dense_places_and_cities.md)). Since v2.1.1 this includes the centre premium of a masterplan.
 7. **Units:** closeness to a station or tram stop halves every 700 m (every 530 m in a straight line for stations, as a walk is 1.3 times as long); minutes, jobs, stops, junctions and stations reached count in proportion.
-8. **Uncertainty:** the 95% ranges come from redrawing whole areas of ~36 km² 500 times and repeating all three steps, because neighbouring sites are alike and each step builds on the one before. All weights are in `pipeline/coefficients.csv`.
+8. **Uncertainty:** the 95% ranges come from redrawing whole cities 500 times (21 sets, the four Dutch cities as one) and repeating all three steps, because the model is meant for cities it has not seen. Redrawing areas of ~36 km² gives narrower ranges, which only say how well the effects are known for these 24 cities. Standard errors by whole cities are two to four times as large, except for the tram stop, where they are about the same ([both ranges](econometric_tests.md), section 1). `pipeline/coefficients.csv` holds the weights, with the narrower ranges.
 
 **Validation**
 
@@ -224,7 +228,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low (the 10 
 - **Benchmarks:** copying the surroundings, the causes alone, a plain regression and a machine-learning model on the same variables (`checks/validation.py`).
 - **Robustness:** other divisions into training and test areas, a 1.4 km gap between them, equal city weights, leaving out one driver or group at a time, sites with recorded against estimated floors, and sites near the centre against sites at the city's edge (`pipeline/checks/`).
 - **Observed GFA is checked too,** against a laser survey in São Paulo and a published study in Nairobi (v1.2).
-- **Fairness:** observed differences from the surroundings are regressed on predicted ones ([Mincer & Zarnowitz 1969](https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts)). A slope of 1 means that differences are neither exaggerated nor understated. For a 70 ha site it is 0.79 (0.85 for a masterplan in v2.0): where the model predicts 10% more than the surroundings, about 8% more is observed.
+- **Fairness:** observed differences from the surroundings are regressed on predicted ones ([Mincer & Zarnowitz 1969](https://www.nber.org/books-and-chapters/economic-forecasts-and-expectations-analysis-forecasting-behavior-and-performance/evaluation-economic-forecasts)). A slope of 1 means that differences are neither exaggerated nor understated. For a 70 ha site it is 0.79 (0.85 for a masterplan in v2.0): where the model predicts 10% more than the surroundings, about 8% more is observed. A masterplan's difference from its surroundings is therefore reduced by about a fifth (section 9).
 
 **Accuracy of v2.1** (average over twenty-four cities, the four Dutch cities counted as one; by city on the [map](../web/))
 
@@ -237,7 +241,10 @@ Known weaknesses: buildings above 12 floors are still estimated too low (the 10 
 | *v2.0, city map (with amenities)* | *29.3% / 0.48* | *17.8% / 0.69* | *12.3% / 0.79* |
 | *v2.0, masterplan* | *30.3% / 0.43* | *18.9% / 0.66* | *13.2% / 0.75* |
 
-- **For a masterplan nothing changes. The city map loses one point,** because it no longer counts shops and services. That is the price of an equation made of causes.
+- **Most of this accuracy comes from the surroundings.** Copying them reaches an R² of 0.61 by itself. The causes alone reach 0.37 in areas and 0.36 in cities the model has not seen.
+- **The range for a single site is wide.** For eight in ten sites of 70 ha, what is built lies between 33% below and 39% above the prediction; for half of them, between 20% below and 15% above. It is the same in cities not seen ([figures](note_corrections.md)).
+- **The true error is larger, because observed GFA is partly estimated.** In New York the model is 22% off the official floor area of a 70 ha site, and 15% off our own observed GFA ([figures](note_corrections.md)).
+- **For a masterplan nothing changes from v2.0. The city map loses one point,** because it no longer counts shops and services. That is the price of an equation made of causes.
 - **Dense places are not predicted too low in general.** The tenth of sites that the model expects to be densest comes out at 100% of what is built. The tenth that *turned out* densest comes out at 81%, as it would in a perfect model with the same scatter (80%) ([test](econometric_tests.md)).
 - **The equation captures nearly all there is to learn from these variables:** decision trees on the same variables reach 18.8% / 0.67, and 18.4% / 0.67 when added on top of it.
 
@@ -262,34 +269,35 @@ Without a road layout, the site is given a street network typical of the city's 
 
 **Process:** replace the streets inside the site with the proposed layout, join it to the existing network, add proposed stations, recompute the variables for the site, and predict. A new station needs its line, so that the stations it reaches can be counted.
 
-**One prediction for a masterplan (agreed, v1.5).**
+**One central figure for a masterplan, with its range (agreed, v1.5 and 23 December 2026).**
 
-1. The tool predicts the site's GFA as an ordinary place, from its position in the city, the proposed stations, stops and junctions, and what the surroundings show beyond their own causes. Being a centre is left out of this step. A station that is new to the area counts in full, even though the surroundings do not have one.
-2. If the plan's amenities per hectare reach the level of the city's sub-centres, the plan has a centre: the ~70 ha around it get the centre premium, +24% in every city. Amenities have no other effect.
-3. The result is one predicted GFA, compared with the brief.
+1. The tool predicts the site's GFA as an ordinary place, from its position in the city, the proposed stations, stops and junctions, and what the surroundings show beyond their own causes. Being a centre is left out of this step. A station that is new to the area is not averaged with the surroundings, which do not have one; the table below limits what it adds.
+2. If the plan's amenities per hectare reach the level of the city's sub-centres, the plan has a centre: the ~70 ha around it get the centre premium, +24% in every city. Amenities have no other effect. This is a scenario, not a finding: whether the plan becomes a centre is a judgement, and the premium could be entirely reverse causality (section 6).
+3. The difference from the surroundings is reduced by about a fifth, because the model overstates such differences (section 8). A predicted +55% becomes about +41%.
+4. The result is one central figure with its range, compared with the brief. For eight in ten sites of 70 ha, what is built lies between about a third below and about 40% above it (section 8).
 
-The amenity level of every city is in `pipeline/centre_rule.csv`. The rule is not ready for Riyadh, Dubai, Nairobi, Cairo and Dhaka, where too few shops are mapped to compare a plan with (fewer than 0.3 amenities per hectare in an ordinary place) ([tests](centre_premium.md), section 5). The premium is an average of places that work as centres today, not a promise: shops also follow buildings, so it sits at the top of the plausible range. One premium for all cities fits real centres better than the premium per city used until v2.1, and needs nothing measured in a new city ([test](centre_premium.md)).
+The amenity level of every city is in `pipeline/centre_rule.csv`. The rule is not ready for Riyadh, Dubai, Nairobi, Cairo and Dhaka, where too few shops are mapped to compare a plan with (fewer than 0.3 amenities per hectare in an ordinary place) ([tests](centre_premium.md), section 5). The premium is an average of places that work as centres today, not a promise: shops also follow buildings, so +24% is the top of the plausible range, and the bottom is zero. One premium for all cities fits real centres better than the premium per city used until v2.1, and needs nothing measured in a new city ([test](centre_premium.md)).
 
-**Limits on lever effects.** The model learns from cities as they stand, so its effects are associations. Two of them are kept within what the evidence supports (`pipeline/lever_limits.csv`):
+**Limits on lever effects.** The model learns from cities as they stand, so its effects are associations. Two of them are limited by what the evidence supports (`pipeline/lever_limits.csv`):
 
 | Lever | The equation says | A masterplan is credited with | Why |
 |---|---|---|---|
-| Train or metro station at 400 m that reaches 40 others | +23% | **at most +18%** | The level of metros opened since the mid-1980s in seven of our cities, 15 to 40 years after opening ([review](chicken_and_egg.md)). Until v2.0: +10%, from price studies ([evidence](lever_evidence_v12.md)) |
+| Train or metro station at 400 m that reaches 40 others | +23% | **0 to +18%** | Top: the level of metros opened since the mid-1980s in seven of our cities, 15 to 40 years after opening ([review](chicken_and_egg.md)). Bottom: the [timing test](height_timing.md) does not settle whether the extra floor area near stations is an effect or placement, so it can be nothing. Until v2.0: +10%, from price studies ([evidence](lever_evidence_v12.md)) |
 | Street layout, 50% more junctions | +6% | at most +10% | Published studies ([evidence](lever_evidence_v12.md)) |
-| Tram stop, 8 stops instead of 4, being a centre | +28%, +9%, +24% | the same | No comparable studies: read them as the upper end, because trams, buses and shops also follow density |
+| Tram stop, 8 stops instead of 4, being a centre | +28%, +9%, +24% | at most the same | No comparable studies: read them as the upper end, because trams, buses and shops also follow density. For the centre, that could be all of it. In the height model that is being prepared, a plan gets no credit for a tram stop (agreed on 23 December 2026) |
 
 The prediction is a long-run level: density around stations builds up over decades.
 
 The limits in the table suit one change at a time. **Proposed, not yet agreed:** one ceiling per site, compared with the brief: the density that one in ten comparable places passes, from a quantile regression calibrated on the city itself ([tests and recommendation](ceiling_and_centres.md), sections 3 to 5). It would replace these limits for a site, and the earlier idea of two predictions.
 
 **Outputs:**
-- predicted GFA in the current context (baseline) and under the proposal, with the part added by each lever;
+- predicted GFA in the current context (baseline) and under the proposal, as a central figure with its range, with the part added by each lever;
 - the brief's GFA, and the difference from the prediction;
 - whether the plan has the amenities of a centre, and what that adds;
 - distribution of density within the site;
 - a flag where the site lies outside what the model has learned.
 
-**Evidence on transit effects.** In Kuala Lumpur, GFA around stations opened in 2015–2017 grew no faster by 2023 than in similar places without one (+0.1%, 95% range −5% to +5%); on land with little built the gain was +13%, with a range that includes zero ([v0.9 write-up](amenities_and_split_v09.md), section 5). Station uplift is therefore shown as possible, not as confirmed. Scenario uplifts are checked against before/after evidence because station locations are not random: areas chosen for new Los Angeles stations already had unusually high employment density, with little change within five years of opening ([Cityscape](https://www.huduser.gov/Portal/periodicals/cityscpe/vol20num1/ch8.pdf)); São Paulo's Line 5 increased built floor area near stations, mostly through more buildings, with effects growing over time ([IDB](https://publications.iadb.org/publications/english/document/Infrastructure-Imprint-Metro-Proximity-and-Property.pdf)); across 632 cities, subways barely change overall population growth but spread development out ([Gonzalez-Navarro & Turner 2018](https://www.nber.org/papers/w24996)); highways decentralised US cities ([Baum-Snow 2007](https://ideas.repec.org/a/oup/qjecon/v122y2007i2p775-805..html)). Transit therefore mostly redistributes development within a city, and uplift builds over 10 years or more.
+**Evidence on transit effects.** The timing test compares Riyadh and Dhaka, where the metro opened after the buildings, with the other 19 city sets. Next to their stations (at 400 m, reaching 40 others) there is 12% less floor area than in places next door; in the other cities there is 34% more. Once earlier building is held constant, the gap could be chance. **The test does not settle whether the extra floor area near stations is an effect or placement** ([timing test](height_timing.md)). In Kuala Lumpur, GFA around stations opened in 2015–2017 grew no faster by 2023 than in similar places without one (+0.1%, 95% range −5% to +5%); on land with little built the gain was +13%, with a range that includes zero ([v0.9 write-up](amenities_and_split_v09.md), section 5). Station uplift is therefore shown as possible, not as confirmed. Scenario uplifts are checked against before/after evidence because station locations are not random: areas chosen for new Los Angeles stations already had unusually high employment density, with little change within five years of opening ([Cityscape](https://www.huduser.gov/Portal/periodicals/cityscpe/vol20num1/ch8.pdf)); São Paulo's Line 5 increased built floor area near stations, mostly through more buildings, with effects growing over time ([IDB](https://publications.iadb.org/publications/english/document/Infrastructure-Imprint-Metro-Proximity-and-Property.pdf)); across 632 cities, subways barely change overall population growth but spread development out ([Gonzalez-Navarro & Turner 2018](https://www.nber.org/papers/w24996)); highways decentralised US cities ([Baum-Snow 2007](https://ideas.repec.org/a/oup/qjecon/v122y2007i2p775-805..html)). Transit therefore mostly redistributes development within a city, and uplift builds over 10 years or more.
 
 **Absorption check:** the brief expressed as years of the city's recent growth in built volume (GHS-BUILT-V). A location can justify a density that the city has no demand to fill, and the model cannot see this ([review](literature_review_v12.md), section 4).
 
@@ -303,7 +311,7 @@ The tool compares observed and predicted GFA only. It does not show comparable p
 
 1. Regulation is a major driver with no global dataset; the city level absorbs its city-wide part, and differences within a city stay in the gaps. In New York, floor-area limits explain about 30% of what the tool misses, but they also largely record density that was already there ([test](zoning_new_york.md)).
 2. Tall buildings without a recorded floor count are estimated too low (section 7.4) – the most relevant places for centres. In Dubai, Manila and Tokyo this probably pulls predictions for dense places down ([test](dense_places_and_cities.md), section 3).
-3. Model relationships are associations; neighbouring sites also share unobserved causes. Scenario uplifts are checked against before/after evidence, not taken as causal. Being a centre is the least causal of them: shops and offices follow residents as well as attract them. The effect of jobs within reach is a citywide pattern, not something one plan can claim to add ([test](interactions_fixed_effects.md)).
+3. Model relationships are associations; neighbouring sites also share unobserved causes. Scenario uplifts are checked against before/after evidence, not taken as causal. Only stations have been put to a test of timing, and it does not settle the question ([timing test](height_timing.md)). Being a centre is the least causal of them: shops and offices follow residents as well as attract them. The effect of jobs within reach is a citywide pattern, not something one plan can claim to add ([test](interactions_fixed_effects.md)).
 4. In master-planned cities (Dubai, Riyadh), density partly reflects past developer and government decisions rather than market fundamentals.
 5. The tool estimates what a location sustains, not market absorption, phasing or viability.
 6. Global land-use detail is limited (high-level classes only).
@@ -332,6 +340,7 @@ Free and open-source only. Public-transport timetables (GTFS) were tested in the
 
 - **Planning era:** not adopted. It helps with Dutch construction years, but the worldwide proxy (GHS-AGE) adds nothing ([pilot iteration 2](pilot_nl_v2.md), section 7).
 - **Default street layout** for sites without a layout: proposed as the city's median street measures in built-up areas.
+- **Central figure for a new station:** which value between 0 and +18% it uses, to be decided before the project-testing tool is built.
 - **Hosting** of the project-testing server (Stream B).
 - Single-use threshold for the main land-use class (proposed 75% of floor area).
 - Format and coverage of the practice's internal space syntax data (on hold).

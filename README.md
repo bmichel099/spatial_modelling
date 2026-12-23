@@ -29,6 +29,11 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 - [São Paulo, Nairobi and limits on the levers](docs/cities_v12.md) – accuracy by city, checks against independent data, known weaknesses
 - [How much can a lever change density?](docs/lever_evidence_v12.md) – published evidence on stations, streets, main roads and amenities
 
+**In preparation: a model of building height** (not in the map)
+- [What drives height, and what drives ground coverage?](docs/height_drivers.md) – average floors and coverage explained separately, without the density of the surroundings
+- [Did the station come before the height?](docs/height_timing.md) – a timing test of the station effect: not settled
+- [Corrections to the text of v2.1.1](docs/note_corrections.md) – what the text claimed beyond the tests, and what it says now
+
 **Background**
 - Literature: [latest review](docs/literature_review_v12.md), [theory review](docs/theory_review_v1.md) and [first review](docs/review_literature_v1.md)
 - [Methods review](docs/methods_review_v2.md): LandScan, WorldPop, spatial econometrics, skewed densities

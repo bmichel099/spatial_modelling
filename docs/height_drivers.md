@@ -4,7 +4,7 @@
 
 **Result, added after the test.** A rail station and a tram stop go with taller buildings. Street junctions, water and parks only change ground coverage, and for parks that is just the land the park takes. Minutes to the main centre and access to jobs fail the rule: they overlap, so neither has a clear effect of its own next to the other. In cities the equation has not seen, the drivers explain about a fifth of the differences in height.
 
-**After the decisions that followed** (section 11), with one measure of position: minutes to the main centre passes for height and for coverage, and the park drops out. Whether the station effect is more than placement is tested in [height_timing.md](height_timing.md).
+**After the decisions that followed** (section 11), with one measure of position: minutes to the main centre passes for height and for coverage, and the park drops out. Whether the station effect is more than placement was then tested, and the test does not settle it ([height_timing.md](height_timing.md)).
 
 *Sections 1 and 2 were written and committed before the test was run ([commit 1477d4f](https://github.com/bmichel099/spatial_modelling/commit/1477d4f)) and have not been changed. The results follow from section 3.*
 
@@ -429,7 +429,7 @@ R² in each city when the equation has not seen it, ~10 ha:
 
 ## 9. What this does not show
 
-- **These are associations, not causes.** Around [new stations in Kuala Lumpur](amenities_and_split_v09.md), floor area grew no faster than elsewhere (+0.1%, −5 to +5%). Timing has not been tested with this equation.
+- **These are associations, not causes.** Around [new stations in Kuala Lumpur](amenities_and_split_v09.md), floor area grew no faster than elsewhere (+0.1%, −5 to +5%). Timing had not been tested with this equation when this was written; [the test](height_timing.md) that followed does not settle it.
 - **Ranges are probably a little narrow.** In the review's own simulation of this equation, the 95% range contained the true station effect in 83% of cases, and the average estimate was slightly low.
 - **The effect of minutes to the main centre is probably too high.** In the same simulation it came back as +31% for a true +18%, because hidden causes cluster near the centre.
 - **Fourteen effects are tested at once,** so one range in twenty could exclude zero by chance. The other three conditions guard against that. With a strict correction for fourteen tests (P below 0.0036), every driver that is kept would still pass except the tram stop on floors (P = 0.013).

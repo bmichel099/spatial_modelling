@@ -7,7 +7,7 @@
 ## Short answer
 
 1. **The effects survive every standard test of precision.** They stay clearly different from zero even when whole cities are treated as the unit of chance.
-2. **Being next to dense places does not drive the other effects.** Treating the density of the surroundings as a result rather than a given lowers its own weight (0.96 to 0.79) and leaves stations, stops, streets and centres where they were.
+2. **Being next to dense places does not drive the other effects.** Treating the density of the surroundings as a result rather than a given lowers its own weight (0.96 to 0.79) and leaves stations, stops, streets and centres where they were. The 0.79 itself fails a test and should not be relied on (section 2).
 3. **Three weak points a reviewer will raise:**
     - **Something unmeasured could still explain the station and stop effects.** It would need to matter 0.8 to 0.9 times as much as everything we do measure. The usual benchmark is 1.
     - **The centre premium depends on what counts as surroundings:** +16% with a nearer ring, +24% as in use, +32% to +38% with a wider one.
@@ -28,7 +28,9 @@ Nearby places are alike, so 173,269 hexagons are not 173,269 independent facts. 
 | Twice the jobs within 15 minutes | +11.6% | 10 to 13 | 9 to 13 | 8 to 15 |
 | 2 km from a secondary centre instead of 4 | +5.9% | 5 to 8 | 4 to 8 | 3 to 10 |
 
-**Is ~36 km² large enough?** Yes. What the full model leaves unexplained is alike among direct neighbours (Moran's I 0.29) and no longer alike from the second ring on, about 700 m away (0.03 or less). Density itself is still alike 3.5 km away (0.27).
+**Which range to use?** The last column. The model is meant for cities it has not seen, and these ranges say how far an effect could differ with another set of cities. With 21 city sets they are approximate themselves. *(Until 23 December 2026 the narrower ranges were given as the main result.)*
+
+**Is ~36 km² large enough for these 24 cities?** Yes. What the full model leaves unexplained is alike among direct neighbours (Moran's I 0.29) and no longer alike from the second ring on, about 700 m away (0.03 or less). Density itself is still alike 3.5 km away (0.27).
 
 ## 2. The density of the surroundings is itself a result
 
@@ -43,6 +45,8 @@ It is on both sides of the equation: a place depends on its neighbours, and they
 | Without any surroundings | +59% | +14% | +17% | +3% | +50% | – |
 
 - The correction rests on instruments that are strong enough (F = 28; a common minimum is 10), though they explain only 3% of what is left.
+- **They are less far away than the method assumes, and they disagree** *(added on 23 December 2026)*. 51% of their weight lies within 1.4 km, 2% on the place itself. With eight instruments for one weight, it can be tested whether they agree. They do not (Hansen's J 33.8, P < 0.001, by areas of ~36 km²; 14.3, P = 0.046, by whole cities). The 0.79 is therefore not reliable.
+- **The other effects do not depend on it.** For any weight between 0.4 and 1.1, a station goes with +21 to +22%, a tram stop with +28 to +31%, stops with +9%, junctions with +5.5% and a centre with +21 to +25%.
 - So 0.96 describes how alike neighbours are. It is right for predicting, and too high as an effect of one on the other.
 - Without the density of the surroundings, a centre looks worth +52%: centres sit in dense parts of the city.
 
@@ -65,7 +69,8 @@ Stations and stops fall just short. Planning rules are the obvious candidate: th
 | | Hexagons | Station | Tram stop | Stops | Junctions | Centre | Main centre | Jobs | Secondary centre |
 |---|---|---|---|---|---|---|---|---|---|
 | **As in use** | 173,269 | +23% | +28% | +9% | +6% | +24% | +11% | +12% | +6% |
-| Half or more of GFA from recorded floors | 64,640 | +23% | +36% | +11% | +4% | +27% | +16% | +9% | +4% |
+| Half or more of GFA from recorded floors or heights | 64,640 | +23% | +36% | +11% | +4% | +27% | +16% | +9% | +4% |
+| The same without Sydney | 57,671 | +21% | +32% | +11% | +3% | +25% | +18% | +9% | +4% |
 | Less than half | 108,629 | +19% | +20% | +8% | +7% | +22% | +8% | +13% | +6% |
 | Nearest half to the main centre | 86,629 | +23% | +26% | +9% | +6% | +26% | +17% | +11% | +7% |
 | Furthest half | 86,640 | +23% | +36% | +9% | +5% | +23% | +2% | +11% | +6% |
@@ -78,6 +83,7 @@ Stations and stops fall just short. Planning rules are the obvious candidate: th
 | Closeness fades twice as fast | 173,269 | +14% | +19% | +9% | +6% | +25% | +14% | +12% | +7% |
 | Closeness fades half as fast | 173,269 | +36% | +34% | +9% | +6% | +24% | +8% | +11% | +5% |
 
+- **Sydney does not belong with the recorded cities** *(added on 23 December 2026)*. Only 37% of its floor area is really recorded; another 34% rests on heights that were estimated from imagery. Without it, the effects are nearly the same.
 - **No single city drives any effect.** Leaving out one city at a time, the station effect stays between +21% and +24%, and the centre between +24% and +26%.
 - **Streets.** Choosing places by their own coverage means choosing by part of the result, which pulls effects towards zero. But only junctions vanish. More junctions go with land being built on at all, not with taller buildings *(our reading)*.
 - **Centres.** With a nearer ring, part of the "surroundings" belongs to the centre itself; with a wider one, the comparison is with more ordinary places. +24% is a middle value, not a constant of nature.
@@ -106,4 +112,4 @@ Stations and stops fall just short. Planning rules are the obvious candidate: th
 
 A masterplan can only be judged the second way: its conditions are known beforehand, its outcome is not. Centres in already dense areas come out 5% low, which is worth keeping in mind.
 
-**To repeat,** from `pipeline/`: `python3 checks/econometrics.py describe | steps | residuals | lag | stability | sample | dense | settings`.
+**To repeat,** from `pipeline/`: `python3 checks/econometrics.py describe | steps | residuals | lag | stability | sample | dense | settings`, and `python3 checks/note_corrections.py instruments | recorded` for the points added on 23 December.
