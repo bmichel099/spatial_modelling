@@ -1,266 +1,217 @@
-"""The density model: one ordinary regression. Every variable has one effect, the same in all cities.
+"""The density model: causes first, one equation, every variable with one effect that is the same in all cities.
 
-    log(GFA per ha) = level of the city + weight x log(density of the surroundings) + weight x variable + weight x variable ...
+    log(GFA per ha) = level of the city + causes + what the surroundings show beyond their own causes
 
-The surroundings are the built hexagons 0.6-1.4 km away. Every other variable is how the site differs from them (terms()), so a
-site like its surroundings gets their density, times what is usual in its city. Two versions of the same regression:
-  MAP          with amenities per hectare: the city map, where they can be counted
-  MASTERPLAN   with "is a centre" instead: a plan brings its own amenities, and entering their number would credit it with GFA
-               that shops follow rather than bring. For a plan, the weight of a centre is replaced by the premium measured in its
-               own city (centre_rule.csv, docs/centre_premium.md)
-Fitted by least squares on log density with the city average removed (city fixed effects). Each city's predicted total is set equal
-to its observed total, so differences show where a city is denser or less dense than its conditions suggest.
+Causes (CAUSES)     position in the city: minutes by car to the main centre, jobs within 15 minutes by car, distance to a secondary centre
+                    public transport: rail station (by how many stations it reaches), tram stop, stops within 800 m
+                    street layout: junctions within 800 m;   being a centre
+Surroundings        the built hexagons 0.6-1.4 km away. If they are denser than their own causes explain (rules, land value, history), so is the
+                    site, by the share Q of that difference. Their density itself is not a cause, and amenities are not in the equation: both
+                    follow density (docs/causes_first.md, docs/right_variables.md)
+Why two steps. Neighbours share their position in the city but not their station, so each kind of cause is measured where it varies:
+  1  LOCAL causes and "centre": between neighbours, i.e. next to the same causes around the site and the density of the surroundings, which
+     hold everything constant that neighbours share (it works like one fixed effect per neighbourhood; docs/interactions_fixed_effects.md)
+  2  BROAD causes: across the city, on what step 1 leaves
+  3  Q: what a place misses on what its surroundings miss
+Each step is ordinary least squares on log density with the average of the city removed (city fixed effects). Each city's predicted total
+is set equal to its observed total, so differences show where a city is denser or less dense than its conditions suggest.
 
-Validation. Every prediction is out of fold: the model never saw the ~36 km2 area (H3 res 6) of the hexagon, or the whole
-city in the "new city" test. A masterplan site is empty, so accuracy for ~70 ha (res 8) and ~5 km2 (res 7) sites takes the
-surroundings from outside the whole site ("view" 8 and 7; view 0 is the single hexagon on the map).
-
-A more flexible model (decision trees, tree_model.py) was in use until v1.5 and stays as the yardstick: checks/validation.py trees.
+A masterplan uses the same equation with its own values, two of them with a rule: a new station is credited with at most what the published
+evidence supports (lever_limits.csv), and a plan with the amenities of a centre gets the premium of its own city (centre_rule.csv).
 
 Outputs: coefficients.csv, data/out/model_cells.parquet, data/out/model_summary.json
-Run (after centres.py): python3 model.py   (about 1 minute)
+Run (after centres.py): python3 model.py   (about 1 minute). The equation of v1.6 to v2.0 is in model_v20.py, the tree model before it in
+tree_model.py.
 """
 import json
-import warnings
 from pathlib import Path
 
-import h3
 import numpy as np
 import pandas as pd
+from scipy.spatial import cKDTree
 
-from config import OUT
-from model_table import FOLDERS, RINGS, SET_OF, SITE_DRIVERS, TESTED, built as b, cells
+from base import FOLDERS, OUT, SET_OF, SITES, accuracy, area, area_folds, around, b, cells, city, city_mean, near, to_gfa, y
 
-warnings.filterwarnings("ignore")
-SURROUNDINGS = "density of surroundings"
-SITE = {"train station": "d_rail_m", "metro station": "d_metro_m", "tram stop": "d_tram_m", "stops within 800 m": "stops_800",
-        "junction density": "node_density_800", "main road": "d_main_road_m"}
-AMENITIES = ["amenities", "amenities around"]
-MAP, MASTERPLAN = [SURROUNDINGS, *SITE, *AMENITIES], [SURROUNDINGS, *SITE, "centre"]
-GROUPS = {g: [k for k, v in SITE.items() if SITE_DRIVERS[v][1] == g] for g in ("Public transport", "Street layout", "Main roads")} | {"Amenities": AMENITIES}
-SITES = {"9 ha": (0, "r9", 1), "70 ha": (8, "r8", 5), "5 km2": (7, "r7", 25)}    # view, unit, fewest built hexagons
-FOLDS, SEED = 5, 0
-
-city, area, y = b.city.to_numpy(), b.cell_area_m2.to_numpy(), b.log_fsi
-
-
-def city_mean(v, rows=slice(None)):
-    """Average of v per city over the given rows, returned for every hexagon."""
-    return v[rows].groupby(city[rows]).mean().reindex(city).to_numpy()
-
-
-def over_cities(v):
-    """Average of a figure per city, every city counted once; the four Dutch cities are one region and count as one city together."""
-    v = pd.Series(v)
-    return float(v.groupby(v.index.map(SET_OF)).mean().mean())
+GROUPS = {"Position in the city": ["minutes to main centre", "jobs within 15 min", "secondary centre"],
+          "Public transport": ["rail station", "tram stop", "stops within 800 m"],
+          "Street layout": ["street junctions"],
+          "Being a centre": ["centre"]}
+BROAD, LOCAL = GROUPS["Position in the city"], [*GROUPS["Public transport"], *GROUPS["Street layout"]]
+CAUSES, Q = [*LOCAL, "centre", *BROAD], "what the surroundings show beyond their causes"
+DENSITY, AROUND = "density", [f"{k}, around" for k in (*CAUSES, "density")]
+WALK = 1.3                                          # a walk is 1.3 times the straight line
 
 
 # ---------------------------------------------------------------- variables
 
-def add_amenities():
-    """Amenities per hectare: own hexagon, and own plus first ring (~70 ha), relative to the city average."""
-    count = pd.concat([pd.read_parquet(f / "amenities_r9.parquet") for f in FOLDERS.values()]).drop_duplicates("r9").set_index("r9")["all"].to_dict()
-    ha = np.array([h3.cell_area(x, "m^2") / 1e4 for x in b.r9])
-    b["am_own"] = [count.get(x, 0) for x in b.r9] / ha
-    b["am_ha"] = [sum(count.get(z, 0) for z in h3.grid_disk(x, 1)) for x in b.r9] / (7 * ha)
-    b["amen"] = relative_amenities(b.am_ha)
+def rail_by_reach():
+    """The best open train or metro station around: closeness x log(1 + stations it reaches within 30 minutes by rail). A lone long-distance
+    station counts for little, one in a dense network for a lot (station_network.py)."""
+    out = np.zeros(len(b))
+    for k, folder in FOLDERS.items():
+        st = pd.read_parquet(folder / "stations_network.parquet")
+        st = st[st.open]
+        i = np.flatnonzero(b.city.map(SET_OF) == k)
+        d, j = cKDTree(st[["x", "y"]]).query(b.loc[i, ["x", "y"]], k=min(8, len(st)))
+        out[i] = (near(WALK * d) * np.log1p(st.reach.to_numpy()[j])).max(axis=1)
+    return out
 
 
-def relative_amenities(per_ha):
-    return np.log(per_ha / b.groupby("city").am_own.transform("mean") + .05)      # map coverage differs by country
+def own_values():
+    """The causes of every hexagon. Minutes, jobs, stops and junctions in logs, so that an effect belongs to a change in percent."""
+    centre = pd.read_parquet(OUT / "centres.parquet").set_index("r8").centre
+    secondary = pd.read_parquet(OUT / "secondary_centres.parquet").set_index("r9").secondary_km
+    x = pd.DataFrame({"rail station": rail_by_reach(), "tram stop": near(b.d_tram_m), "stops within 800 m": np.log1p(b.stops_800), "street junctions": np.log1p(b.node_density_800),
+                      "centre": b.r8.map(centre).fillna(False).astype(float), "minutes to main centre": np.log(b.t_main),
+                      "jobs within 15 min": np.log(b.jobs_15 / city_mean(b.jobs_15) + .05), "secondary centre": np.log1p(b.r9.map(secondary))}, index=b.index)[CAUSES]
+    return x.fillna(x.groupby(city).transform("mean")).fillna(0)                    # no road to the centre, no secondary centre: the average
 
 
-def add_surroundings(view, neighbours):
-    """neighbours: for every hexagon, the row numbers of its surroundings. Adds their density and the differences."""
-    names = [*SITE_DRIVERS, *TESTED]
-    values, dens = b[names + ["am_own"]].to_numpy(float), y.to_numpy()
-    empty = np.full(values.shape[1], np.nan)
-    key = {id(n): n for n in neighbours}
-    mean = {k: (np.nanmean(values[n], axis=0) if len(n) else empty, dens[n].mean() if len(n) else np.nan) for k, n in key.items()}
-    m = np.array([mean[id(n)][0] for n in neighbours])
-    new = {f"dif{view}_{k}": b[k] - m[:, j] for j, k in enumerate(names)}
-    new[f"dif{view}_amen"] = b.amen - relative_amenities(pd.Series(m[:, -1], index=b.index))
-    new[f"ctx{view}"] = pd.Series([mean[id(n)][1] for n in neighbours], index=b.index).fillna(pd.Series(city_mean(y), index=b.index))
-    return pd.concat([b, pd.DataFrame(new)], axis=1)
+OWN = own_values().assign(**{DENSITY: y})
+LEVEL = OWN.groupby(city).transform("mean")
 
 
-row = {x: i for i, x in enumerate(b.r9)}
-add_amenities()
-b = add_surroundings(0, [[row[z] for k in RINGS for z in h3.grid_ring(x, k) if z in row] for x in b.r9])
-for r in (8, 7):                                    # empty site: everything within ~1.4 km of the site, but outside it
-    around = {}
-    for s, g in b.groupby(f"r{r}").r9:
-        near = set().union(*(h3.grid_disk(x, max(RINGS)) for x in g)) - set(h3.cell_to_children(s, 9))
-        around[s] = [row[z] for z in near if z in row]
-    b = add_surroundings(r, [around[s] for s in b[f"r{r}"]])
-b = b.copy()
+def table(view=0):
+    """Causes and density of every hexagon and of its surroundings, all minus the average of the city."""
+    a = np.column_stack([around(OWN[k], view) for k in OWN]) - LEVEL.to_numpy()
+    return pd.DataFrame(np.column_stack([OWN - LEVEL, a]), columns=[*OWN, *AROUND])
 
 
-def near(metres, reach=1.):
-    """Closeness: 1 at the door, 0.37 at `reach` km, 0.02 at four times that. A minute more matters less the further away one is."""
-    return np.exp(-metres / 1000 / reach)
+# ---------------------------------------------------------------- estimation
+
+class Sums:
+    """Everything least squares needs, per ~36 km2 area of each city: number of hexagons, sums, sums of products. Any choice of areas
+    (training areas, one city, areas drawn at random) then takes milliseconds."""
+
+    def __init__(self, x, rows=slice(None)):
+        z, key = x.to_numpy()[rows], pd.DataFrame({"city": city, "r6": b.r6})[rows].reset_index(drop=True)
+        part = key.groupby(["city", "r6"]).indices
+        self.names, self.city, self.r6 = list(x), np.array([k for k, _ in part]), np.array([k for _, k in part])
+        self.n = np.array([len(i) for i in part.values()], float)
+        self.s = np.stack([z[i].sum(axis=0) for i in part.values()])
+        self.zz = np.stack([z[i].T @ z[i] for i in part.values()])
+
+    def within(self, weight=None):
+        """Sums of products over the given areas (weight per area), with the averages of the cities removed."""
+        w, total = np.ones(len(self.n)) if weight is None else np.asarray(weight, float), 0.
+        for k in np.unique(self.city[w > 0]):
+            i = (self.city == k) & (w > 0)
+            s = w[i] @ self.s[i]
+            total = total + np.tensordot(w[i], self.zz[i], 1) - np.outer(s, s) / (w[i] @ self.n[i])
+        return pd.DataFrame(total, self.names, self.names)
 
 
-ROAD_REACH = .5                                    # km; stations reach further than main roads
-FORM = {k: (lambda v: near(v, ROAD_REACH)) if k == "main road" else near if v.startswith("d_") else np.log1p for k, v in SITE.items()}
+def least_squares(g, target, names):
+    return pd.Series(np.linalg.lstsq(g.loc[names, names].to_numpy(), g.loc[names, target].to_numpy(), rcond=None)[0], names, dtype=float)
 
 
-def terms(view=0):
-    """The variables of the regression. Stations and main roads: closeness; stops, junctions and amenities: logarithm; each site
-    variable minus its average in the surroundings (0 = like the surroundings)."""
-    x = {SURROUNDINGS: b[f"ctx{view}"]}
-    for name, k in SITE.items():
-        x[name] = FORM[name](b[k]) - FORM[name]((b[k] - b[f"dif{view}_{k}"]).clip(lower=0))
-    x["amenities"], x["amenities around"] = b.amen, b.amen - b[f"dif{view}_amen"]
-    x["centre"] = b.r8.map(pd.read_parquet(OUT / "centres.parquet").set_index("r8").centre).fillna(False).astype(float)
-    return pd.DataFrame(x).fillna(0)
+def solve(g, leave=()):
+    """The three steps, from sums of products. leave: causes to leave out (weight 0). Returns one weight per cause, and Q."""
+    has = [k for k in CAUSES if k not in leave and g.loc[k, k] > 1e-6]             # a city without trams has no tram effect
+    first = [k for k in has if k not in BROAD]
+    w = least_squares(g, DENSITY, [*first, *(f"{k}, around" for k in first if k in LOCAL), f"{DENSITY}, around"])[first].reindex([*CAUSES, DENSITY]).fillna(0)
+    w[DENSITY] = -1.                                                                # minus what is left of the density, as one more column
+    left = pd.concat([g, (-(g[w.index] @ w)).rename("left")], axis=1)
+    broad = [k for k in has if k in BROAD]
+    w[broad] = least_squares(left, "left", broad)
+    miss, miss_around = -w, (-w).rename(lambda k: f"{k}, around")
+    between = lambda u, v: float(u @ g.loc[u.index, v.index] @ v)
+    return pd.concat([w[CAUSES], pd.Series({Q: between(miss, miss_around) / between(miss_around, miss_around)})])
 
 
-# ---------------------------------------------------------------- model
-
-def within(v, rows=slice(None)):
-    """v minus the average of its city."""
-    return (v[rows] - v[rows].groupby(city[rows]).transform("mean")).to_numpy()
-
-
-def fit(x, names=MAP, rows=slice(None), weight=None):
-    """One weight per variable, from the given hexagons only."""
-    w = 1. if weight is None else np.sqrt(weight[rows])[:, None]
-    return pd.Series(np.linalg.lstsq(within(x[names], rows) * w, within(y, rows) * np.ravel(w), rcond=None)[0], names)
-
-
-def area_folds(seed=SEED):
-    blocks = b.r6.unique()
-    order = np.random.default_rng(seed).permutation(blocks)
-    return b.r6.map({k: i % FOLDS for i, k in enumerate(order)}).to_numpy()
-
-
-def held_out(x, names=MAP, view=0, folds=None, weights=None):
-    """Log density of every hexagon before levelling, by a model that did not see its fold. x: view -> terms(view)."""
-    folds = area_folds() if folds is None else folds
-    p = np.zeros(len(b))
-    for k in np.unique(folds):
-        w = fit(x[0], names, folds != k)
-        p[folds == k] = x[view].loc[folds == k, names].to_numpy() @ w
-        if weights is not None:
-            weights[k] = w
+def parts(x, w):
+    """Log density by part: one per cause, and what the surroundings show beyond their own causes."""
+    p = x[CAUSES] * w[CAUSES]
+    p[Q] = w[Q] * (x[f"{DENSITY}, around"] - x[AROUND[:-1]].to_numpy() @ w[CAUSES].to_numpy())
     return p
 
 
-def to_gfa(log_density):
-    """GFA in m2 per hectare, each city scaled to its observed total."""
-    d = np.exp(np.asarray(log_density))
-    scale = b.gfa.groupby(city).sum() / pd.Series(d * area).groupby(city).sum()
-    return d * pd.Series(city).map(scale).to_numpy() * 1e4
+def held_out(x, sums, view=0, folds=None, leave=()):
+    """Log density by part, for every hexagon from a model that did not see its fold. x: view -> table(view). Not levelled."""
+    folds = area_folds() if folds is None else folds
+    of_area = pd.Series(folds).groupby([city, b.r6]).first()                        # a fold is made of whole areas, or of whole cities
+    fold_of, out = of_area[list(zip(sums.city, sums.r6))].to_numpy(), []
+    for k in np.unique(folds):
+        out.append(parts(x[view][folds == k], solve(sums.within(fold_of != k), leave)))
+    return pd.concat(out).sort_index()
 
 
 # ---------------------------------------------------------------- effects
 
-# a change that a masterplan could make to the site itself, in the units of terms()
-station = near(400) - near(1050)                   # 400 m from the site, about 1 km from the surroundings
-CHANGE = {SURROUNDINGS: ("surroundings 10% denser", np.log(1.1)), "train station": ("station at 400 m, none before", station),
-          "metro station": ("station at 400 m, none before", station), "tram stop": ("stop at 400 m, none before", station),
-          "stops within 800 m": ("8 stops instead of 4", np.log(9 / 5)), "junction density": ("50% more junctions than around", np.log(1.5)),
-          "main road": ("a main road at 100 m instead of 500 m", near(100, ROAD_REACH) - near(500, ROAD_REACH)),
-          "centre": ("the site is a centre", 1.), "amenities": ("twice the amenities, same surroundings", np.log(2))}
+# a change that a masterplan, or a better position, could bring; in the units of own_values()
+CHANGE = {"minutes to main centre": ("20 minutes from the main centre instead of 30", np.log(20 / 30)), "jobs within 15 min": ("twice the jobs within 15 minutes by car", np.log(2)),
+          "secondary centre": ("2 km from a secondary centre instead of 4", np.log(3 / 5)), "rail station": ("a station at 400 m that reaches 40 others, none before", (near(400) - near(5000)) * np.log(41)),
+          "tram stop": ("a stop at 400 m, none before", near(400) - near(5000)), "stops within 800 m": ("8 stops instead of 4", np.log(9 / 5)),
+          "street junctions": ("50% more junctions", np.log(1.5)), "centre": ("the site is a centre", 1.), Q: ("surroundings 10% denser than their causes explain", np.log(1.1))}
 
 
-def effects(x, names):
-    """Weight of every variable; standard error clustered on ~36 km2 areas (sites near each other are alike); overlap with the
-    others (VIF); the effect of a typical change on GFA in % with its 95% range; and in how many cities, fitted alone, the
-    direction is the same."""
-    X = within(x[names])
-    w = fit(x, names)
-    bread = np.linalg.inv(X.T @ X)
-    score = pd.DataFrame(X * (within(y) - X @ w)[:, None]).groupby(b.r6.to_numpy()).sum().to_numpy()
-    se = np.sqrt(np.diag(bread @ (score.T @ score) @ bread) * len(score) / (len(score) - 1))
-    alone = {}
-    for k in np.unique(city):                       # a city without trams has no tram effect
-        has = [n for n in names if within(x[n], city == k).std() > 1e-6]
-        alone[k] = fit(x, has, city == k)
-    alone = pd.DataFrame(alone).reindex(names)
-    size = np.array([CHANGE.get(k, ("", np.nan))[1] for k in names])
-    pc = lambda v: (100 * np.expm1(v * size)).round(1)
-    return pd.DataFrame({"weight": w.round(4), "standard_error": se.round(4), "overlap_vif": np.diag(np.linalg.inv(np.corrcoef(X.T))).round(2),
-                         "change": [CHANGE.get(k, ("",))[0] for k in names], "effect_pct": pc(w), "low_pct": pc(w - 1.96 * se), "high_pct": pc(w + 1.96 * se),
+def effects(sums, draws=500):
+    """Weight of every cause and the effect of a typical change on GFA in %. The 95% range redraws whole ~36 km2 areas within each city
+    and repeats all three steps, because sites near each other are alike and each step builds on the one before. Overlap with the other
+    causes (VIF), and in how many cities, fitted alone, the direction is the same."""
+    g, rng = sums.within(), np.random.default_rng(0)
+    w, drawn = solve(g), []
+    where = [np.flatnonzero(sums.city == k) for k in np.unique(sums.city)]
+    for _ in range(draws):
+        times = np.zeros(len(sums.n))
+        for i in where:
+            times[i] = np.bincount(rng.integers(len(i), size=len(i)), minlength=len(i))
+        drawn.append(solve(sums.within(times)))
+    drawn = pd.DataFrame(drawn)
+    alone = pd.DataFrame({k: solve(sums.within(sums.city == k)).replace(0, np.nan) for k in np.unique(sums.city)})
+    size, pc = pd.Series({k: v for k, (_, v) in CHANGE.items()})[w.index], lambda v: (100 * np.expm1(v)).round(1)
+    low, high = (drawn * size).quantile(.025), (drawn * size).quantile(.975)
+    d = np.sqrt(np.diag(g.loc[CAUSES, CAUSES]))
+    vif = pd.Series(np.diag(np.linalg.inv(g.loc[CAUSES, CAUSES] / np.outer(d, d))), CAUSES)
+    return pd.DataFrame({"measured": ["across the city" if k in BROAD else "between neighbours" if k != Q else "after the causes" for k in w.index], "weight": w.round(4), "standard_error": drawn.std().round(4),
+                         "overlap_vif": vif.reindex(w.index).round(2), "change": [CHANGE[k][0] for k in w.index], "effect_pct": pc(w * size), "low_pct": pc(low), "high_pct": pc(high),
                          "cities_same_direction": np.sign(alone).eq(np.sign(w), axis=0).sum(axis=1), "cities": alone.notna().sum(axis=1)}).rename_axis("variable")
-
-
-# ---------------------------------------------------------------- accuracy
-
-def r2(obs, pred):
-    return float(1 - ((obs - pred) ** 2).sum() / ((obs - obs.mean()) ** 2).sum())
-
-
-def sites(log_density, size):
-    """Observed and predicted GFA per site of the given size, with the density of its surroundings."""
-    view, unit, fewest = SITES[size]
-    t = pd.DataFrame({"city": city, "site": b[unit], "block": b.r6, "obs": b.gfa, "pred": to_gfa(log_density) * area / 1e4, "area": area, "ctx": b[f"ctx{view}"], "n": 1})
-    s = t.groupby(["city", "site"]).agg(obs=("obs", "sum"), pred=("pred", "sum"), area=("area", "sum"), n=("n", "sum"), ctx=("ctx", "mean"), block=("block", "first")).reset_index()
-    return s[s.n >= fewest]
-
-
-def accuracy(log_density, size):
-    """Typical (median) error and R2 of log density per city, and whether predicted differences are fair.
-
-    fairness: slope of the observed on the predicted uplift over the surroundings, within cities; 1 = fair, below 1 = the
-    model exaggerates differences, above 1 = it understates them (Mincer & Zarnowitz 1969).
-    """
-    s = sites(log_density, size)
-    err, lo, lp = (s.pred / s.obs - 1).abs(), np.log(s.obs / s.area), np.log(s.pred / s.area)
-    by = {k: {"r2": r2(lo[i], lp[i]), "median_error": float(err[i].median()), "within_25pct": float((err[i] <= .25).mean()), "n": len(i)}
-          for k, i in s.groupby("city").groups.items()}
-    within = lambda v: v - v.groupby(s.city).transform("mean")
-    p, o = within(lp - s.ctx), within(lo - s.ctx)
-    return {"mean": {k: over_cities({c: z[k] for c, z in by.items()}) for k in ("r2", "median_error", "within_25pct")}, "by_city": by,
-            "uplift_r2": r2(o, p), "fairness": float((p * o).sum() / (p * p).sum()) if (p * p).sum() > 1e-9 else None, "n": len(s)}
 
 
 # ---------------------------------------------------------------- run
 
-def split(log_density, x, weights, folds):
-    """GFA per hectare as baseline (the surroundings) + one part per group of variables; the parts add up exactly."""
-    w = pd.DataFrame(weights).T.loc[folds].to_numpy()                                     # the weights each hexagon was predicted with
-    effect = pd.DataFrame(x[MAP].to_numpy() * w, columns=MAP, index=b.index)
-    group = pd.DataFrame({g: effect[names].sum(axis=1) for g, names in GROUPS.items()})
-    pred, total = to_gfa(log_density), group.sum(axis=1).to_numpy()
-    base = pred / np.exp(total)
-    some = np.abs(total) > 1e-9
-    parts = group.mul(np.where(some, (pred - base) / np.where(some, total, 1), pred), axis=0)
-    assert np.allclose(base + parts.sum(axis=1), pred, rtol=1e-6)
-    return pred, base, parts, group
+def split(log_parts):
+    """GFA per hectare: an average place in the city + one part per group of causes + the surroundings; the parts add up exactly."""
+    group = pd.DataFrame({g: log_parts[names].sum(axis=1) for g, names in (GROUPS | {"Surroundings": [Q]}).items()})
+    total = group.sum(axis=1).to_numpy()
+    pred = to_gfa(total)
+    base, some = pred / np.exp(total), np.abs(total) > 1e-9
+    part = group.mul(np.where(some, (pred - base) / np.where(some, total, 1), pred), axis=0)
+    assert np.allclose(base + part.sum(axis=1), pred, rtol=1e-6)
+    return pred, base, part, group
 
 
 def main():
-    folds, weights = area_folds(), {}
-    x = {v: terms(v) for v, _, _ in SITES.values()}
-    versions = {"model": MAP, "without amenities": [SURROUNDINGS, *SITE], "masterplan": MASTERPLAN}
-    acc = {name: {size: accuracy(held_out(x, names, v[0], folds), size) for size, v in SITES.items()} for name, names in versions.items()}
-    acc |= {"new city" + ("" if name == "model" else f", {name}"): {size: accuracy(held_out(x, names, v[0], city), size) for size, v in SITES.items()} for name, names in versions.items()}
-    acc["surroundings only"] = {size: accuracy(b[f"ctx{v[0]}"], size) for size, v in SITES.items()}
+    x = {v: table(v) for v, _, _ in SITES.values()}
+    sums, acc = Sums(x[0]), {}
+    for test, folds in {"model": area_folds(), "new city": city}.items():
+        for size, (view, _, _) in SITES.items():
+            p = held_out(x, sums, view, folds)
+            acc.setdefault(test, {})[size] = accuracy(p.sum(axis=1), size)
+            acc.setdefault("causes alone" + ("" if test == "model" else ", new city"), {})[size] = accuracy(p[CAUSES].sum(axis=1), size)
+    acc["surroundings only"] = {size: accuracy(b[f"ctx{v}"], size) for size, (v, _, _) in SITES.items()}
     for name, sizes in acc.items():
         for size, a in sizes.items():
             m = a["mean"]
-            print(f"{name:28s} {size:6s} typical error {m['median_error']:.3f} | R2 {m['r2']:.3f} | within 25% {m['within_25pct']:.2f} | fairness {a['fairness'] or float('nan'):.2f} | sites {a['n']}")
+            print(f"{name:24s} {size:6s} typical error {m['median_error']:.3f} | R2 {m['r2']:.3f} | within 25% {m['within_25pct']:.2f} | fairness {a['fairness'] or float('nan'):.2f} | sites {a['n']}", flush=True)
 
-    table = pd.concat({"map": effects(x[0], MAP), "masterplan": effects(x[0], MASTERPLAN)}, names=["version"])
-    table.to_csv(Path(__file__).with_name("coefficients.csv"))
-    print(table.to_string())
+    e = effects(sums)
+    e.to_csv(Path(__file__).with_name("coefficients.csv"))
+    print(e.to_string())
 
-    pred, base, parts, group = split(held_out(x, MAP, 0, folds, weights), x[0], weights, folds)
+    pred, base, part, group = split(held_out(x, sums))
     b["obs_ha"], b["pred_ha"], b["base_ha"] = b.gfa / area * 1e4, pred, base
-    out = cells.merge(pd.concat([b[["r9", "obs_ha", "pred_ha", "base_ha", "am_ha", "am_own"]], parts.add_prefix("part_")], axis=1), on="r9", how="left")
+    out = cells.merge(pd.concat([b[["r9", "obs_ha", "pred_ha", "base_ha"]], part.add_prefix("part_")], axis=1), on="r9", how="left")
     out.to_parquet(OUT / "model_cells.parquet", index=False)
 
     share = lambda t: (t.abs().mean() / t.abs().mean().sum()).round(3).to_dict()
     ratio = b.obs_ha / b.pred_ha
-    summary = {"cells": len(cells), "built_cells": len(b), "groups": list(GROUPS), "accuracy": acc,
-               "uplift_shares": share(group), "uplift_shares_by_city": {k: share(group[city == k]) for k in sorted(set(city))},
-               "per_city": {k: {"built_cells": len(g), "median_obs_ha": float(g.obs_ha.median()), "gfa_mm2": float(g.gfa.sum() / 1e6),
-                                "amenities_ha": float(g.am_own.mean()), "share_below": float((ratio[g.index] < .8).mean()),
-                                "share_above": float((ratio[g.index] > 1.25).mean())} for k, g in b.groupby("city")}}
+    summary = {"cells": len(cells), "built_cells": len(b), "groups": list(group), "accuracy": acc,
+               "part_shares": share(group), "part_shares_by_city": {k: share(group[city == k]) for k in sorted(set(city))},
+               "per_city": {k: {"built_cells": len(g), "median_obs_ha": float(g.obs_ha.median()), "gfa_mm2": float(g.gfa.sum() / 1e6), "average_place_ha": float(g.base_ha.mean()),
+                                "share_below": float((ratio[g.index] < .8).mean()), "share_above": float((ratio[g.index] > 1.25).mean())} for k, g in b.groupby("city")}}
     (OUT / "model_summary.json").write_text(json.dumps(summary, indent=1))
-    print("shares of the adjustments", summary["uplift_shares"])
+    print("shares of the parts", summary["part_shares"])
 
 
 if __name__ == "__main__":

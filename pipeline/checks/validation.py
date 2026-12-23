@@ -1,140 +1,185 @@
-"""Does the published accuracy hold up, and what does one regression give up? All figures: empty ~70 ha sites, average over cities.
+"""Does the published accuracy hold up, and where is the model weak? Empty ~70 ha sites, average over cities, areas not seen.
 
-folds    other random divisions into training and test areas
-gap      a 1.4 km gap between training and test areas, so no training hexagon has a test hexagon in its surroundings
-         (Roberts et al. 2017, https://doi.org/10.1111/ecog.02881)
-weights  every city counts equally in training, whatever its size; and the four Dutch cities left out
-drivers  the model without one variable or group at a time
-trees    the same variables in more flexible models: a sum of curves (one variable per tree) and the tree model of v1.5; for all
-         sites and for the densest, the least dense and those much denser than their surroundings
-position accuracy near the centre, in between and at the edge of the city
-fairness observed against predicted, by how dense the model expects a site to be compared with its surroundings
+folds     other random divisions into training and test areas
+gap       a 1.4 km gap between training and test areas, so no training hexagon has a test hexagon in its surroundings
+          (Roberts et al. 2017, https://doi.org/10.1111/ecog.02881)
+weights   every city counts equally in training, whatever its size; and the four Dutch cities left out
+drivers   the model without one cause, or one group of causes, at a time
+trees     the same variables in a flexible model (LightGBM), which finds curves and interactions by itself; with the causes alone (also
+          in cities not seen), and with all
+kinds     accuracy near the centre and at the edge, in centres, in dense and sparse places; observed against predicted difference from the
+          surroundings
+centres   the rule for a masterplan: a site is predicted as an ordinary place, and a centre gets the premium of its own city
+          (centre_rule.csv) instead of the average weight; and whether a premium per city measured inside the equation does better
 
-Run: python3 checks/validation.py [folds|gap|weights|drivers|trees|position|fairness ...]     -> data/out/validation.json
-"trees" takes about 2 minutes, the others seconds.
+Run: python3 checks/validation.py folds | gap | weights | drivers | trees_causes | trees_all | trees_new_cities | kinds | centres     -> data/out/validation_<part>.json
+About a minute each, the trees three.
 """
 import json
-import multiprocessing as mp
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import h3
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m
-import tree_model as tm
+from base import OUT, RINGS, SET_OF, accuracy, area_folds, b, city, over_cities, sites, y
 
-FILE = m.OUT / "validation.json"
 SIZE, VIEW = "70 ha", 8
-b, city, x = m.b, m.city, {v: m.terms(v) for v in (0, VIEW)}
+x = {v: m.table(v) for v in (0, VIEW)}
 
 
 def report(name, p):
-    a = m.accuracy(p, SIZE)
-    print(f"{name:52s} typical error {a['mean']['median_error']:.3f} | R2 {a['mean']['r2']:.3f} | fairness {a['fairness']:.2f}", flush=True)
+    a = accuracy(p, SIZE)
+    print(f"{name:46s} typical error {a['mean']['median_error']:.3f} | R2 {a['mean']['r2']:.3f} | fairness {a['fairness']:.2f}", flush=True)
     return {"typical_error": a["mean"]["median_error"], "r2": a["mean"]["r2"], "fairness": a["fairness"]}
 
 
+def test(name, sums=None, folds=None, leave=()):
+    p = m.held_out(x, m.Sums(x[0]) if sums is None else sums, VIEW, folds, leave)
+    return {"all": report(name, p.sum(axis=1)), "causes alone": report(f"   {name}, causes alone", p[m.CAUSES].sum(axis=1))}
+
+
 def folds():
-    return {f"division {s}": report(f"division into areas {s}", m.held_out(x, m.MAP, VIEW, m.area_folds(s))) for s in range(5)}
+    sums = m.Sums(x[0])
+    return {f"division {s}": test(f"division into areas {s}", sums, area_folds(s)) for s in range(5)}
 
 
 def gap():
-    fold, p = m.area_folds(), np.zeros(len(b))
+    fold, p = area_folds(), []
     for k in np.unique(fold):
-        test = fold == k
-        ring = set().union(*(h3.grid_disk(c, max(m.RINGS)) for c in b.r9[test]))
-        p[test] = x[VIEW].loc[test, m.MAP].to_numpy() @ m.fit(x[0], m.MAP, ~test & ~b.r9.isin(ring).to_numpy())
-    return {"published division": report("published division", m.held_out(x, m.MAP, VIEW)), "with a 1.4 km gap": report("with a 1.4 km gap", p)}
+        test_rows = fold == k
+        ring = set().union(*(h3.grid_disk(c, max(RINGS)) for c in b.r9[test_rows]))
+        train = ~test_rows & ~b.r9.isin(ring).to_numpy()
+        p.append(m.parts(x[VIEW][test_rows], m.solve(m.Sums(x[0], train).within())))
+    return {"published division": test("published division"), "with a 1.4 km gap": report("with a 1.4 km gap", pd.concat(p).sort_index().sum(axis=1))}
 
 
 def weights():
-    fold, region, out = m.area_folds(), pd.Series(city).map(m.SET_OF), {}
-    equal = {k: 1 / v.groupby(v).transform("size").to_numpy() for k, v in (("every city", pd.Series(city)), ("every city, the Dutch as one", region))}
-    ways = {"every hexagon weighs the same (the tool)": np.ones(len(b)), **{f"{k} weighs the same": v for k, v in equal.items()}, "without the Dutch cities": (region != "nl").to_numpy(float)}
-    for version, names in (("map", m.MAP), ("masterplan", m.MASTERPLAN)):
-        for how, w in ways.items():
-            p = np.zeros(len(b))
-            for k in np.unique(fold):
-                p[fold == k] = x[VIEW].loc[fold == k, names].to_numpy() @ m.fit(x[0], names, fold != k, w)
-            out[f"{version}, {how}"] = report(f"{version}, {how}", p) | {"weights": m.fit(x[0], names, weight=w).round(3).to_dict()}
-    print(pd.DataFrame({k: v["weights"] for k, v in out.items() if k.startswith("map")}).round(2).to_string())
+    sums, fold, out = m.Sums(x[0]), area_folds(), {}
+    of_area = pd.Series(fold).groupby([city, b.r6]).first()[list(zip(sums.city, sums.r6))].to_numpy()
+    size, region = pd.Series(sums.n).groupby(sums.city).transform("sum").to_numpy(), pd.Series(sums.city).map(SET_OF)
+    ways = {"every hexagon weighs the same (the tool)": np.ones(len(sums.n)), "every city weighs the same": 1 / size, "without the Dutch cities": (region != "nl").to_numpy(float)}
+    for how, w in ways.items():
+        p = pd.concat([m.parts(x[VIEW][fold == k], m.solve(sums.within(w * (of_area != k)))) for k in np.unique(fold)]).sort_index()
+        out[how] = report(how, p.sum(axis=1)) | {"effects": {k: round(100 * float(np.expm1(v * m.CHANGE[k][1])), 1) for k, v in m.solve(sums.within(w)).items()}}
+    print(pd.DataFrame({k: v["effects"] for k, v in out.items()}).to_string())
     return out
 
 
 def drivers():
-    drop = {"nothing": []} | {k: [k] for k in m.SITE} | {g.lower(): v for g, v in m.GROUPS.items() if len(v) > 1}
-    lists = {"map": m.MAP, "masterplan": m.MASTERPLAN}
-    return {version: {f"without {k}": report(f"{version}, without {k}", m.held_out(x, [n for n in names if n not in v], VIEW)) for k, v in drop.items() if set(v) <= set(names)}
-            for version, names in lists.items()}
+    sums = m.Sums(x[0])
+    drop = {"nothing": []} | {k: [k] for k in m.CAUSES} | {g.lower() + " (group)": v for g, v in m.GROUPS.items() if len(v) > 1}
+    return {f"without {k}": test(f"without {k}", sums, leave=v) for k, v in drop.items()}
 
 
-def flexible(job):
-    """Held-out prediction of the tree model, or of the same with one variable per tree: a sum of curves, no interplay."""
-    test, curves = job
-    if not curves:
-        return sum(tm.predict(tm.fit(~test), test, VIEW))
-    slope, _ = tm.fit(~test)
-    rest = m.y - slope * b.ctx0
-    rest = (rest - m.city_mean(rest, ~test))[~test]
-    t = lgb.LGBMRegressor(**tm.TREES | dict(num_leaves=2, n_estimators=1500, learning_rate=.06), n_jobs=1).fit(tm.inputs(~test, 0), rest)
-    return slope * b.loc[test, f"ctx{VIEW}"].to_numpy() + t.predict(tm.inputs(test, VIEW))
+def trees(which, cities=False):
+    """How much do curves and interactions add? The equation against a plain regression and flexible trees, both fitted straight on density,
+    which predicts better but credits a station with its place in the city; and trees fitted on what the equation leaves."""
+    import lightgbm as lgb
+    from tree_model import TREES
+    fold = pd.factorize(pd.Series(city).map(SET_OF))[0] % 6 if cities else area_folds()             # six groups of whole cities
+    sums, flat = m.Sums(x[0]), {v: t.rename(columns=lambda k: k.replace(",", "")) for v, t in x.items()}
+    of_area = pd.Series(fold).groupby([city, b.r6]).first()[list(zip(sums.city, sums.r6))].to_numpy()
+    names = [k.replace(",", "") for k in (m.CAUSES if which == "causes" else [*m.CAUSES, *m.AROUND])]
+    of_part = lambda p: p[m.CAUSES].sum(axis=1) if which == "causes" else p.sum(axis=1)
+    grow = lambda rows, target: lgb.LGBMRegressor(**TREES, n_jobs=2).fit(flat[0].loc[rows, names], target)
+    pairs = lambda t: np.column_stack([t[names]] + [t[j] * t[k] for i, j in enumerate(m.CAUSES) for k in m.CAUSES[i:] if not j == k == "centre"])
+    pairs = {v: pairs(t) for v, t in flat.items()}
+    curves = lambda rows, target: lgb.LGBMRegressor(**TREES | dict(num_leaves=2, n_estimators=1500, learning_rate=.06), n_jobs=2).fit(flat[0].loc[rows, names], target)
+    p = {k: np.zeros(len(b)) for k in ("the equation", "plain regression", "plain regression with 35 pairs and squares", "a free curve per variable", "trees", "the equation, then trees on the rest")}
+    for k in np.unique(fold):
+        i, w = fold == k, m.solve(sums.within(of_area != k))
+        p["the equation"][i] = of_part(m.parts(x[VIEW][i], w))
+        X = flat[0].loc[~i, names]
+        p["plain regression"][i] = flat[VIEW].loc[i, names] @ np.linalg.lstsq(X, x[0].density[~i], rcond=None)[0]
+        p["plain regression with 35 pairs and squares"][i] = pairs[VIEW][i] @ np.linalg.lstsq(pairs[0][~i] - pairs[0][~i].mean(axis=0), x[0].density[~i], rcond=None)[0]
+        p["a free curve per variable"][i] = curves(~i, x[0].density[~i]).predict(flat[VIEW].loc[i, names])
+        p["trees"][i] = grow(~i, x[0].density[~i]).predict(flat[VIEW].loc[i, names])
+        p["the equation, then trees on the rest"][i] = p["the equation"][i] + grow(~i, x[0].density[~i] - of_part(m.parts(x[0][~i], w))).predict(flat[VIEW].loc[i, names])
+    return {k: report(f"{which}{', new cities' if cities else ''}: {k}", v) for k, v in p.items()}
 
 
-def trees():
-    out, fold = {}, m.area_folds()
-    p = {"one regression (the tool)": m.held_out(x, m.MAP, VIEW), "a sum of curves": np.zeros(len(b)), "decision trees (v1.5)": np.zeros(len(b))}
-    jobs = [(fold == k, c) for c in (True, False) for k in np.unique(fold)]
-    with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex:
-        for (test, curves), q in zip(jobs, ex.map(flexible, jobs)):
-            p["a sum of curves" if curves else "decision trees (v1.5)"][test] = q
-    for name, q in p.items():
-        s = m.sites(q, SIZE)
-        dens, ratio = s.obs / s.area, s.pred / s.obs
-        rank = dens.groupby(s.city).rank(pct=True)
-        kinds = {"densest tenth": rank > .9, "least dense tenth": rank <= .1, "1.5 times denser than the surroundings, or more": dens / np.exp(s.ctx) > 1.5}
-        out[name] = report(name, q) | {k: {"predicted / observed": float(ratio[i].median()), "typical error": float((ratio - 1).abs()[i].median()), "sites": int(i.sum())} for k, i in kinds.items()}
-        out[name]["by city"] = (ratio - 1).abs().groupby(s.city).median().round(3).to_dict()
-        print("   ", {k: round(out[name][k]["predicted / observed"], 2) for k in kinds}, out[name]["by city"])
-    best, base = out["decision trees (v1.5)"]["r2"], m.accuracy(b[f"ctx{VIEW}"], SIZE)["mean"]["r2"]
-    r = out["one regression (the tool)"]["r2"]
-    out["share of what the trees capture"] = {"of all variation": r / best, "of the gain on copying the surroundings": (r - base) / (best - base)}
-    print(out["share of what the trees capture"])
-    return out
+def trees_causes():
+    return trees("causes")
 
 
-def position():
-    """Thirds of each city's sites by distance to the centre."""
+def trees_all():
+    return trees("all")
+
+
+def trees_new_cities():
+    return trees("causes", cities=True)
+
+
+def kinds():
     out = {}
-    for name, p in (("area not seen", m.held_out(x, m.MAP, VIEW)), ("city not seen", m.held_out(x, m.MAP, VIEW, city)), ("surroundings only", b[f"ctx{VIEW}"].to_numpy())):
-        s = m.sites(p, SIZE)
-        s["d"] = s.site.map(b.groupby("r8").rel_d_centre.mean())
-        s["where"] = pd.cut(s.groupby("city").d.rank(pct=True), [0, 1 / 3, 2 / 3, 1], labels=["centre", "between", "edge"])
-        s["error"], s["o"], s["p"] = (s.pred / s.obs - 1).abs(), np.log(s.obs / s.area), np.log(s.pred / s.area)
-        by = s.groupby(["city", "where"], observed=True)
-        t = pd.DataFrame({"typical_error": by.error.median(), "level": by.pred.sum() / by.obs.sum(), "r2": by.apply(lambda g: m.r2(g.o, g.p))})
-        mean = t.groupby("where", observed=True).agg(lambda v: m.over_cities(v.droplevel("where"))).round(3)
-        out[name] = mean.to_dict("index") | {"edge_by_city": t.xs("edge", level="where").round(3).to_dict("index")}
-        print(f"{name}\n{mean.to_string()}")
+    p = m.held_out(x, m.Sums(x[0]), VIEW)
+    s = sites(p.sum(axis=1), SIZE)
+    s["error"], dens, ctx = (s.pred / s.obs - 1).abs(), s.obs / s.area, np.exp(s.ctx)
+    rank = lambda v: v.groupby(s.city).rank(pct=True)
+    minutes = rank(s.site.map(b.groupby("r8").t_main.mean()))
+    centre = s.site.map(pd.read_parquet(OUT / "centres.parquet").set_index("r8").centre).astype(bool)
+    groups = {"nearest third to the main centre": minutes <= 1 / 3, "middle third": (minutes > 1 / 3) & (minutes <= 2 / 3), "furthest third": minutes > 2 / 3, "centres": centre, "other places": ~centre,
+              "densest tenth": rank(dens) > .9, "least dense tenth": rank(dens) <= .1, "1.5 times denser than the surroundings, or more": dens / ctx > 1.5}
+    for name, i in groups.items():
+        out[name] = {"typical error": over_cities(s.error[i].groupby(s.city[i]).median()), "middle site, predicted / observed": over_cities((s.pred / s.obs)[i].groupby(s.city[i]).median()),
+                     "GFA, predicted / observed": over_cities(s.pred[i].groupby(s.city[i]).sum() / s.obs[i].groupby(s.city[i]).sum()), "sites": int(i.sum())}
+        print(f"{name:50s}", {k: round(v, 2) for k, v in out[name].items()})
+    lp, lo = np.log(s.pred / s.area) - s.ctx, np.log(dens) - s.ctx
+    t = s.groupby(pd.qcut(lp, [0, .1, .25, .5, .75, .9, .95, .99, 1])).apply(lambda g: pd.Series({"sites": len(g), "predicted x surroundings": np.exp(lp[g.index].median()), "observed x surroundings": np.exp(lo[g.index].median()), "observed / predicted GFA": g.obs.sum() / g.pred.sum()})).round(2)
+    print(t.to_string())
+    return out | {"difference from the surroundings": t.reset_index(drop=True).to_dict("records")}
+
+
+def premiums(sums, keep, draws):
+    """The effect of being a centre between neighbours, for each city by itself, then pulled towards the average of all cities as far as the
+    city's own figure is uncertain (redrawing its ~36 km2 areas)."""
+    names, rng, own, var = [k for k in m.CAUSES if k not in m.BROAD], np.random.default_rng(0), {}, {}
+
+    def effect(times):
+        g = sums.within(times)
+        has = [k for k in names if g.loc[k, k] > 1e-6]
+        return np.nan if g.loc["centre", "centre"] < 1e-3 else m.least_squares(g, m.DENSITY, [*has, *(f"{k}, around" for k in has if k in m.LOCAL), "density, around"])["centre"]
+
+    for c in np.unique(sums.city):
+        areas = np.flatnonzero((sums.city == c) & keep)
+        times = lambda drawn: np.bincount(areas[drawn], minlength=len(keep)).astype(float)
+        own[c] = effect(times(np.arange(len(areas))))
+        var[c] = np.nanvar([effect(times(rng.integers(len(areas), size=len(areas)))) for _ in range(draws)])
+    own, var = pd.Series(own), pd.Series(var)
+    between = max(1e-6, own.var() - var.mean())
+    mean = (own / (var + between)).sum() / (1 / (var + between)).sum()
+    return (own / var + mean / between) / (1 / var + 1 / between)
+
+
+def centres():
+    fold, sums, inside = area_folds(), m.Sums(x[0]), pd.Series(0., index=b.index)
+    of_area = pd.Series(fold).groupby([city, b.r6]).first()[list(zip(sums.city, sums.r6))].to_numpy()
+    for k in np.unique(fold):
+        inside[fold == k] = pd.Series(city)[fold == k].map(premiums(sums, of_area != k, 60)).to_numpy()
+    own = np.log1p(pd.read_csv(Path(m.__file__).with_name("centre_rule.csv"), index_col=0).extra_gfa)
+    p = m.held_out(x, sums, VIEW)
+    is_centre = m.OWN.centre.to_numpy()
+    ways = {"every centre gets the average weight (the map)": p.sum(axis=1), "the premium of its own city (a masterplan)": p.drop(columns="centre").sum(axis=1) + is_centre * pd.Series(city).map(own).to_numpy(),
+            "a premium per city, measured inside the equation": p.drop(columns="centre").sum(axis=1) + is_centre * inside,
+            "not knowing that it is a centre": m.held_out(x, sums, VIEW, leave=["centre"]).sum(axis=1)}
+    out = {}
+    for name, v in ways.items():
+        s = sites(v, SIZE)
+        c, r = s.site.map(pd.Series(is_centre).groupby(b.r8).first()) > 0, s.pred / s.obs
+        middle = r[c].groupby(s.city[c]).median()
+        out[name] = report(name, v) | {"error in centres": over_cities((r - 1).abs()[c].groupby(s.city[c]).median()), "middle centre, predicted / observed": over_cities(middle),
+                                       "GFA of all centres, predicted / observed": over_cities(s.pred[c].groupby(s.city[c]).sum() / s.obs[c].groupby(s.city[c]).sum()), "cities where centres are 10% or more off": int((middle - 1).abs().ge(.1).sum())}
+        print("   ", {k: round(q, 3) for k, q in out[name].items()})
+    out["premium by city, inside the equation"] = np.expm1(premiums(sums, np.ones(len(sums.n), bool), 200)).round(3).to_dict()
+    print("   premium by city, inside the equation", out["premium by city, inside the equation"])
     return out
-
-
-def fairness():
-    cut = [0, .1, .25, .5, .75, .9, .95, .99, 1]
-    s = m.sites(m.held_out(x, m.MAP, VIEW), SIZE)
-    s["p"], s["o"] = np.log(s.pred / s.area) - s.ctx, np.log(s.obs / s.area) - s.ctx
-    t = s.groupby(pd.qcut(s.p, cut)).agg(sites=("n", "size"), obs=("obs", "sum"), pred=("pred", "sum"), p=("p", "median"), o=("o", "median"))
-    T = pd.DataFrame({"sites": t.sites, "predicted x surroundings": np.exp(t.p), "observed x surroundings": np.exp(t.o), "observed / predicted GFA": t.obs / t.pred}).round(2)
-    print(T.to_string())
-    return {"bins": T.reset_index(drop=True).to_dict("records")}
 
 
 if __name__ == "__main__":
-    out = {}
-    for name in sys.argv[1:] or ("folds", "gap", "weights", "drivers", "trees", "position", "fairness"):
-        out[name] = globals()[name]()
-        FILE.write_text(json.dumps((json.loads(FILE.read_text()) if FILE.exists() else {}) | out, indent=1))
+    for part in sys.argv[1:]:
+        res = globals()[part]()
+        (OUT / f"validation_{part}.json").write_text(json.dumps(res, indent=1, default=float))

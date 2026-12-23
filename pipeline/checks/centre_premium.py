@@ -118,7 +118,7 @@ def part_premium():
 
 def part_bounds():
     import centres
-    import model as m
+    import model_v20 as m
     t, out = table(), {}
     c = pd.read_parquet(OUT / "centres.parquet").set_index("r8")
     dens = (m.b.gfa.groupby(m.b.r8).sum() / m.b.cell_area_m2.groupby(m.b.r8).sum()).reindex(c.index)
@@ -132,7 +132,7 @@ def part_bounds():
 
 
 def part_accuracy():
-    import model as m
+    import model_v20 as m
     t, out, x = table(), {}, {k: m.terms(k) for k in (0, 8)}
     err = lambda p, i=slice(None): m.over_cities((np.exp(np.log(p) - np.log(t.obs)) - 1).abs()[i].groupby(t.city[i]).median())
     r2 = lambda p: m.over_cities({k: 1 - ((np.log(t.dens[i]) - np.log(p[i] / t.area[i])) ** 2).sum() / ((np.log(t.dens[i]) - np.log(t.dens[i]).mean()) ** 2).sum() for k, i in t.groupby("city").groups.items()})
@@ -163,7 +163,7 @@ def part_accuracy():
 
 def part_plan():
     """The map version of the regression, given other amenities: why a plan's amenities are not simply entered."""
-    import model as m
+    import model_v20 as m
     b, t, w = m.b, table(), m.fit(m.terms(0), m.MAP)
     centre, around = b.r8.map(t.centre).fillna(False).to_numpy(bool), b.amen - b.dif8_amen
     typical = lambda v: v.where(centre).groupby(m.city).transform("median").to_numpy()
@@ -186,7 +186,7 @@ def part_plan():
 
 def part_sizes():
     import centres
-    import model as m
+    import model_v20 as m
     from centre_definition import official
     t = table()
     count = pd.read_parquet(OUT / "activity_r9.parquet").set_index("r9")

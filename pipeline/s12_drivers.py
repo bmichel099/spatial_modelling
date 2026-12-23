@@ -57,7 +57,7 @@ t["node_density_800"] = g.cc_density_800
 t["d_water_km"] = km_to(gpd.read_parquet(RAW / "overture_water.parquet"))
 t["d_park_km"] = km_to(gpd.read_parquet(RAW / "overture_parks.parquet"))
 t["main_road_800"], t["d_main_road_m"] = g.main_road_800, g.d_main_road_m
-t["log_cma_car"] = np.log1p(g.cma_car)
+t["log_cma_car"], t["jobs_15"], t["t_main"] = np.log1p(g.cma_car), g.jobs_15, g.t_main.replace(np.inf, np.nan)
 to_local = Transformer.from_crs("EPSG:4326", CRS_LOCAL, always_xy=True)
 centre = {k: to_local.transform(*c["centre"]) for k, c in CITIES.items()}
 t["d_centre_km"] = np.hypot(*(here - np.array([centre[c] for c in t.city])).T) / 1000

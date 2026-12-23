@@ -1,9 +1,12 @@
-"""Step 6 – jobs reachable by car.
+"""Step 6 – by car: jobs within reach and minutes to the main centre.
 
 Origins are H3 res-9 hexagons, destinations H3 res-7 zones (about 5 km2) across the whole region. Jobs stand for GHSL
 non-residential building volume, because there is no worldwide source of jobs.
-Travel times: Overture roads at typical free-flow speeds, plus 2 minutes to and from the car. Every zone counts
-exp(-0.07 x minutes), the decay used by the IGC Cities Spatial Model (https://cran.r-project.org/web/packages/IGC.CSM/).
+Travel times: Overture roads at typical free-flow speeds, plus 2 minutes to and from the car.
+  t_main    minutes to the main centre of the city (config.py)
+  jobs_15   jobs within 15 minutes
+  cma_car   all jobs, every zone counting exp(-0.07 x minutes), the decay used by the IGC Cities Spatial Model
+            (https://cran.r-project.org/web/packages/IGC.CSM/); for the checks
 Zones closer than 2.5 km are left out, so that a place's own density never counts towards its accessibility.
 
 Output: data/out_<set>/access_hex.parquet      Run: CITYSET=rom python3 s06_car_access.py
@@ -23,11 +26,11 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
-from config import CRS_LOCAL, GHSL_VNRES_2020, OUT, OVERTURE_BUCKET, PROXY, PROXY_HOSTPORT, RAW, REGION_BBOX
+from config import CITIES, CRS_LOCAL, GHSL_VNRES_2020, OUT, OVERTURE_BUCKET, PROXY, PROXY_HOSTPORT, RAW, REGION_BBOX
 
 SPEED = {"motorway": 100, "trunk": 80, "primary": 50, "secondary": 50, "tertiary": 40, "residential": 30, "living_street": 15, "unclassified": 40}
 REGIONAL = ["motorway", "trunk", "primary", "secondary", "tertiary"]       # smaller streets only near the study area
-DECAY, NEAR_KM, LIMIT_MIN = 0.07, 2.5, 60
+DECAY, NEAR_KM, LIMIT_MIN, CLOSE_MIN = 0.07, 2.5, 60, 15
 WGS, MOLLWEIDE = "EPSG:4326", "ESRI:54009"
 to_local = Transformer.from_crs(WGS, CRS_LOCAL, always_xy=True)
 lon0, lat0, lon1, lat1 = REGION_BBOX
@@ -115,9 +118,13 @@ if __name__ == "__main__":
     grid = pd.read_parquet(OUT / "grid.parquet")
     grid["r9"] = [h3.cell_to_parent(c, 9) for c in grid.h3]
     origins, zones = with_xy(grid.r9.unique(), "r9"), destination_zones()
-    minutes = car_times(origins, zones)
-    km = np.hypot(origins.x.to_numpy()[:, None] - zones.x.to_numpy(), origins.y.to_numpy()[:, None] - zones.y.to_numpy()) / 1000
-    weight = np.exp(-DECAY * minutes) * (km >= NEAR_KM)
-    out = pd.DataFrame({"r9": origins.r9, "cma_car": weight @ zones.jobs.to_numpy()})
+    centres = pd.DataFrame([{"z": k, "jobs": 0., "lon": c["centre"][0], "lat": c["centre"][1]} for k, c in CITIES.items()])
+    centres["x"], centres["y"] = to_local.transform(centres.lon.to_numpy(), centres.lat.to_numpy())
+    minutes = car_times(origins, pd.concat([zones, centres], ignore_index=True))
+    to_centre, minutes = pd.DataFrame(minutes[:, len(zones):], index=origins.r9, columns=centres.z), minutes[:, :len(zones)]
+    far = np.hypot(origins.x.to_numpy()[:, None] - zones.x.to_numpy(), origins.y.to_numpy()[:, None] - zones.y.to_numpy()) / 1000 >= NEAR_KM
+    jobs, city = zones.jobs.to_numpy(), grid.groupby("r9").city.first()
+    out = pd.DataFrame({"r9": origins.r9, "cma_car": (np.exp(-DECAY * minutes) * far) @ jobs, "jobs_15": (far & (minutes <= CLOSE_MIN)) @ jobs,
+                        "t_main": [to_centre.at[x, city[x]] for x in origins.r9]})
     grid[["h3", "r9"]].merge(out, on="r9", how="left").drop(columns="r9").to_parquet(OUT / "access_hex.parquet", index=False)
     print(out.describe().round(1).to_string())

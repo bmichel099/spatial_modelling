@@ -20,7 +20,11 @@ density model (TESTED in model_table.py; except street integration, not measured
 fitted with flexible trees (tree_model.py), as double machine learning asks for. It leaves out amenities and the density of the
 site itself, because those are what a centre brings.
 
-Outputs: data/out/centres.parquet, data/out/centres_summary.json      Run (before model.py): python3 centres.py
+The model also uses the distance to the nearest secondary centre: centre sites that touch belong together, and the group nearest to
+the centre point of the city (config.py) is the main centre; all other groups are secondary.
+
+Outputs: data/out/centres.parquet, data/out/secondary_centres.parquet (km per hexagon), data/out/centres_summary.json
+Run (before model.py): python3 centres.py
 """
 import json
 import multiprocessing as mp
@@ -30,11 +34,12 @@ import h3
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+from scipy.spatial import cKDTree
 from sklearn.metrics import roc_auc_score
 
-import model as m
+import base as m
 import tree_model as tm
-from config import DATA
+from config import DATA, SETS
 
 WORKPLACES = {"professional_service", "financial_service", "corporate_or_business_office", "real_estate_service", "media_service",
               "design_service", "technical_service", "legal_service", "government_office", "hotel"}
@@ -96,6 +101,30 @@ def find_centres():
     return s.drop(columns="hexagons")
 
 
+def km_to_secondary(s):
+    """Straight-line km from every built hexagon to the nearest secondary centre; none in the city: missing."""
+    out = pd.Series(np.nan, index=m.b.index)
+    points = {k: c["centre"] for v in SETS.values() for k, c in v["cities"].items()}
+    for k, g in s.groupby("city"):
+        flat = lambda la, lo: np.c_[np.asarray(la) * 111.32, np.asarray(lo) * 111.32 * np.cos(np.radians(points[k][1]))]
+        site = {x: flat(*np.array([h3.cell_to_latlng(x)]).T)[0] for x in g.index[g.centre]}
+        group = {}
+        for x in site:
+            if x not in group:
+                stack = [x]
+                while stack:
+                    q = stack.pop()
+                    if q not in group and q in site:
+                        group[q] = x
+                        stack += h3.grid_ring(q, 1)
+        main = group[min(site, key=lambda x: np.hypot(*(site[x] - flat([points[k][1]], [points[k][0]])[0])))]
+        second = np.array([xy for x, xy in site.items() if group[x] != main])
+        rows = m.b.index[m.b.city == k]
+        if len(second):
+            out[rows] = cKDTree(second).query(flat(*np.array([h3.cell_to_latlng(x) for x in m.b.r9[rows]]).T))[0]
+    return out
+
+
 def classifier(train, target):
     return lgb.LGBMClassifier(**{**tm.TREES, "n_estimators": 250}, n_jobs=1).fit(tm.inputs(train, 0, INPUTS), target[train])
 
@@ -130,5 +159,6 @@ if __name__ == "__main__":
                "auc_new_city": rank_quality(q.centre, q.chance_new_city, q.city),
                "auc_outside_core": rank_quality(q.centre[~q.core], q.chance[~q.core], q.city[~q.core])}
     s.reset_index().to_parquet(m.OUT / "centres.parquet")
+    pd.DataFrame({"r9": m.b.r9, "secondary_km": km_to_secondary(s)}).to_parquet(m.OUT / "secondary_centres.parquet", index=False)
     (m.OUT / "centres_summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))

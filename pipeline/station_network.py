@@ -1,4 +1,4 @@
-"""How well connected is each train or metro station? Built from track layout alone, so that it works in any city.
+"""Step 4b - how well connected is each train or metro station? Built from track layout alone, so that it works in any city.
 
 Line names are too patchy worldwide (36% of Kuala Lumpur's metro tracks carry one), so lines are not counted by name.
 1. Train and metro stop points within 250 m of each other form one station.
@@ -18,14 +18,11 @@ Per ~10 ha hexagon (centre point, walking at 5 km/h in a straight line x 1.3):
   reach_30        most stations reachable within 30 minutes, the walk included   (network closeness)
   between_800     highest betweenness within 800 m
 
-The tracks are downloaded from Overture on the first run.
+The model uses "reach" (model.py); the figures per hexagon serve the checks. The tracks are downloaded from Overture on the first run.
 
-Run: CITYSET=kl python3 checks/station_network.py     -> data/out_<set>/station_network_r9.parquet, stations_network.parquet,
+Run (after s03): CITYSET=kl python3 station_network.py     -> data/out_<set>/station_network_r9.parquet, stations_network.parquet,
      stations_links.parquet
 """
-import sys
-from pathlib import Path
-
 import geopandas as gpd
 import h3
 import networkx as nx
@@ -37,7 +34,6 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import CRS_LOCAL, OUT, OVERTURE_BUCKET, PROXY, RAW
 
 PASSENGER = ["subway", "light_rail", "monorail", "standard_gauge", "narrow_gauge"]
@@ -146,7 +142,7 @@ stations.assign(open=has_track).to_parquet(OUT / "stations_network.parquet", ind
 pd.DataFrame(R.edges(data="minutes"), columns=["a", "b", "minutes"]).to_parquet(OUT / "stations_links.parquet", index=False)      # for job_access.py
 
 # 4. hexagons
-cells = pd.read_parquet(OUT / "model_table.parquet", columns=["h3"]).h3
+cells = pd.read_parquet(OUT / "grid.parquet", columns=["h3"]).h3
 r9 = sorted({h3.cell_to_parent(x, 9) for x in cells})
 lat, lon = np.array([h3.cell_to_latlng(x) for x in r9]).T
 hx = np.c_[Transformer.from_crs("EPSG:4326", CRS_LOCAL, always_xy=True).transform(lon, lat)]

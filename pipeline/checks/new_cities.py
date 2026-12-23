@@ -15,17 +15,19 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import model as m  # noqa: E402
+from base import OUT, SITES, accuracy, b, city  # noqa: E402
 
 if __name__ == "__main__":
     names = sys.argv[1:]
-    assert set(names) <= set(m.city), sorted(set(m.city))
-    new, x, out = np.isin(m.city, names), {v: m.terms(v) for v, _, _ in m.SITES.values()}, {}
-    for version, variables in (("map", m.MAP), ("masterplan", m.MASTERPLAN)):
-        w = m.fit(x[0], variables, ~new)
-        for size, (view, _, _) in m.SITES.items():
-            ways = {"copy the surroundings": m.b[f"ctx{view}"], "blind": x[view][variables] @ w, "in training": m.held_out(x, variables, view)}
-            for how, p in ways.items():
-                out[f"{version}, {size}, {how}"] = {k: v for k, v in m.accuracy(p, size)["by_city"].items() if k in names}
+    assert set(names) <= set(city), sorted(set(city))
+    x, out = {v: m.table(v) for v, _, _ in SITES.values()}, {}
+    sums = m.Sums(x[0])
+    w = m.solve(sums.within(~np.isin(sums.city, names)))
+    for size, (view, _, _) in SITES.items():
+        blind = m.parts(x[view], w)
+        ways = {"copy the surroundings": b[f"ctx{view}"], "blind": blind.sum(axis=1), "blind, causes alone": blind[m.CAUSES].sum(axis=1), "in training": m.held_out(x, sums, view).sum(axis=1)}
+        for how, p in ways.items():
+            out[f"{size}, {how}"] = {k: v for k, v in accuracy(p, size)["by_city"].items() if k in names}
     t = pd.DataFrame({k: {c: v["median_error"] for c, v in r.items()} for k, r in out.items()}).T
     print(t.assign(average=t.mean(axis=1)).round(3).to_string())
-    (m.OUT / "new_cities.json").write_text(json.dumps(out, indent=1))
+    (OUT / "new_cities.json").write_text(json.dumps(out, indent=1))

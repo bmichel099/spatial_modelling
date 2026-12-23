@@ -105,7 +105,7 @@ The advances are in the inputs and the tests, not in the last calculation:
 
 ### New measures
 
-Built from track layout alone (`pipeline/checks/station_network.py`), because line names are missing for most tracks (only 36% of Kuala Lumpur's metro tracks have one):
+Built from track layout alone (`pipeline/station_network.py`), because line names are missing for most tracks (only 36% of Kuala Lumpur's metro tracks have one):
 
 | Measure | What it says |
 |---|---|
@@ -226,4 +226,4 @@ For a masterplan this matters more than the averages suggest: a station that is 
 
 ## Reproduce
 
-From `pipeline/`: `python3 checks/algorithms.py honest|context|rings|lenient`, then `CITYSET=<city> python3 checks/station_network.py` for every city and `python3 checks/station_drivers.py table|area|city|area_no_amenities|area_location_only|centres|lever`.
+From `pipeline/`: `python3 checks/algorithms.py honest|context|rings|lenient`, then `CITYSET=<city> python3 station_network.py` for every city and `python3 checks/station_drivers.py table|area|city|area_no_amenities|area_location_only|centres|lever`.

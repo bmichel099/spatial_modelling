@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import model as m  # noqa: E402
+import model_v20 as m  # noqa: E402
 
 LIGHT = ["houston", "santiago", "istanbul", "bangkok", "cairo", "dhaka"]
 b, city, x = m.b, m.city, {v: m.terms(v) for v in (0, 8)}

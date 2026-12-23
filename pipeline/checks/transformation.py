@@ -25,7 +25,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import centres
-import model as m
+import model_v20 as m
 import tree_model as tm
 from config import GHSL
 

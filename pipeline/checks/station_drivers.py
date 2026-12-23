@@ -1,6 +1,6 @@
 """Does it matter how many stations are around and how many lines meet there, on top of the distance to a station?
 
-Measures from checks/station_network.py, each as its own value and as the difference from the surroundings:
+Measures from station_network.py, each as its own value and as the difference from the surroundings:
   stations   stations within 1.6 km                    lines   most track directions at one station within 800 m
   both       directions of all stations within 1.6 km  reach   stations reachable within 30 minutes (network closeness)
   between    betweenness of the best station within 800 m
@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import model as m
+import model_v20 as m
 import tree_model as tm
 
 b, city, y = m.b, m.city, m.y

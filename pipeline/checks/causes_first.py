@@ -38,7 +38,7 @@ from causes import Causes
 TRANSPORT, STREETS, ACCESS = ["train station", "metro station", "tram stop", "stops within 800 m"], ["junction density", "main road"], ["distance to centre", "jobs by car", "jobs by rail"]
 SHORT = [*TRANSPORT, *STREETS, *ACCESS]
 S, AMEN = "density of surroundings", ["amenities", "amenities, difference"]
-import model as m
+import model_v20 as m
 
 CACHE = m.OUT / "causes_first_table.pkl"                  # the prepared variables; delete it after new data (about a minute to build)
 if CACHE.exists():

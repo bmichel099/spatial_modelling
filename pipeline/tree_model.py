@@ -2,13 +2,13 @@
 
 Not the tool's model any more (model.py is). It is kept for two jobs that need a flexible model:
 - a yardstick: how much of what can be predicted from the same variables does the one regression capture? (Fudenberg et al.,
-  https://scispace.com/papers/measuring-the-completeness-of-theories-1mdpci6lzv; checks/validation.py trees)
+  https://scispace.com/papers/measuring-the-completeness-of-theories-1mdpci6lzv; checks/validation_v20.py trees)
 - the first step of the centre premium, where double machine learning asks for flexible predictions (centres.py, checks/ceiling.py)
 The earlier checks that led to today's variables (checks/variables.py and others) were run with it and still are.
 """
 import lightgbm as lgb
 
-import model as m
+import base as m
 from model_table import SITE_DRIVERS, TESTED
 
 b = m.b

@@ -127,4 +127,4 @@ Averages over cities, the four Dutch cities counted as one, in both versions:
 - **Cut at 25 km from the centre:** Houston, Istanbul, Cairo, Bangkok and Dhaka. Santiago is complete.
 - **Studies were read as abstracts.** González Ugalde on Santiago is the one that would be most useful in full.
 
-Run: `run_city.sh` for each city, then `run_model.sh`; tests: `checks/new_cities.py`, `checks/regulation.py`, `checks/dutch_official.py`, `checks/validation.py weights`.
+Run: `run_city.sh` for each city, then `run_model.sh`; tests: `checks/new_cities.py`, `checks/regulation.py`, `checks/dutch_official.py`, `checks/validation_v20.py weights`.

@@ -1,6 +1,6 @@
 # Do stations, access and the centre drive density? A model that starts from causes
 
-**22 December 2026. A test and a proposal on the data of v2.0; the model has not changed.** A [later review](chicken_and_egg.md) of what came first, station or density, supports the method and changes two points: distance to the centre instead of jobs within reach by car, and about +18% instead of +24% for a masterplan's station. The [list of variables](right_variables.md) was then tested against all plausible alternatives and changed again. All figures: twenty-four cities, the four Dutch ones counted as one in averages of accuracy.
+**22 December 2026. A test and a proposal on the data of v2.0. Adopted in v2.1, with the [final list of variables](right_variables.md); the equation in use is described in the [methodology](methodology.md), section 8.** A [later review](chicken_and_egg.md) of what came first, station or density, supports the method and changes two points: distance to the centre instead of jobs within reach by car, and about +18% instead of +24% for a masterplan's station. The [list of variables](right_variables.md) was then tested against all plausible alternatives and changed again. All figures: twenty-four cities, the four Dutch ones counted as one in averages of accuracy.
 
 **How the sources were read.** P = paper read in full. A = abstract only. Points marked *(our reading)* are ours.
 
@@ -159,4 +159,4 @@ The [limits for levers](lever_evidence_v12.md) hold any station at +10%. That is
 - Travel times by rail are estimated from tracks and stations, without timetables. A line with one train an hour counts as much as one with twenty.
 - Trams: 15 of 20 cities, the least certain effect.
 
-**To repeat:** `pipeline/checks/causes_first.py`; the data come from `station_network.py`, `job_access.py measure` and `causes.py prepare`, which now also cover the six cities of v2.0.
+**To repeat:** `pipeline/checks/causes_first.py`; the data come from `pipeline/station_network.py`, `job_access.py measure` and `causes.py prepare`, which now also cover the six cities of v2.0.

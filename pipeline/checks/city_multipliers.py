@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import model as m
+import model_v20 as m
 
 VERSIONS = {"map": m.MAP, "masterplan": m.MASTERPLAN}
 REGION = {"Europe": ["amsterdam", "rotterdam", "den_haag", "utrecht", "london", "prague", "rome"], "Middle East": ["dubai", "riyadh", "cairo", "istanbul"],

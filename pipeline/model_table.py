@@ -4,8 +4,9 @@ cells  every hexagon of the study areas: observed GFA, building coverage and, if
 built  hexagons the model is trained and judged on: coverage above 5%, less than half water or park, not cut by the
        edge of the study area; with every driver except amenities (added in model.py, because they are relative)
 
-Drivers are listed in SITE_DRIVERS: one per idea, and only those that matter (checks/variables.py, docs/variables_v15.md). TESTED
-are the ones they replaced, kept in the table so that the checks can be repeated. Two rules keep them comparable between cities:
+The model (model.py) uses the tram stops, stops, junctions and POSITION, plus three variables of its own: rail by the stations it reaches,
+distance to a secondary centre and "is a centre". SITE_DRIVERS and TESTED also serve the likelihood of a centre (centres.py) and the
+earlier models. Two rules keep them comparable between cities:
 - jobs within reach and distance to the centre are measured relative to the city, because their absolute values mostly tell
   cities apart instead of places within a city;
 - distances to stations and main roads stop at 5 km ("none nearby").
@@ -35,8 +36,9 @@ TESTED = {
     "d_water_km": "distance to water",
     "d_park_km": "distance to park",
 }
+POSITION = ["t_main", "jobs_15"]           # minutes by car to the main centre; jobs within 15 minutes by car (s06_car_access.py)
 RELATIVE = {"rel_cma_car": "log_cma_car", "rel_d_centre": "d_centre_km"}
-RAW_DRIVERS = [RELATIVE.get(k, k) for k in [*SITE_DRIVERS, *TESTED]]
+RAW_DRIVERS = [RELATIVE.get(k, k) for k in [*SITE_DRIVERS, *TESTED]] + POSITION
 STATION_CAP_M = 5000
 RINGS = (2, 3, 4)                       # surroundings: built hexagons 2-4 rings away, about 0.6-1.4 km
 

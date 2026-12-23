@@ -2,6 +2,8 @@
 
 *December 2026. Marked (A): only the abstract or a summary could be read, so the figure still has to be checked in the full paper.*
 
+**v2.1 update.** The limit for a station rose from +10% to +18%, the level of metros opened since the mid-1980s in seven of our cities ([review](chicken_and_egg.md)). Main roads left the equation, so their limit is gone. The limit for streets is unchanged.
+
 ## Why limits are needed
 
 The model learns from cities as they are. Dense places have more stations, finer streets and more shops, so the model links them with density. That does not prove that adding one creates the other. Stations are often built where demand already exists, and shops follow residents.

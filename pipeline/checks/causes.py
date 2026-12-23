@@ -81,7 +81,7 @@ class Causes:
     """The variables in two views (0 fitting, 8 empty site), in groups. "around" = average over the surroundings."""
 
     def __init__(self):
-        import model as m
+        import model_v20 as m
         from job_access import Sites, surroundings
         self.m, b = m, m.b
         read = lambda name: pd.concat([pd.read_parquet(f / name) for f in m.FOLDERS.values()]).drop_duplicates("r9").set_index("r9").reindex(b.r9).reset_index(drop=True)

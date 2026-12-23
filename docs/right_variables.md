@@ -1,6 +1,6 @@
 # Do we have the right variables? All plausible causes tested against each other
 
-**22 December 2026. A test on the data of v2.0; the model has not changed.** It follows the proposal to [start from causes](causes_first.md) and the [review of what came first](chicken_and_egg.md), and changes the proposed list of variables. All figures: twenty-four cities, 173,269 hexagons, the four Dutch cities counted as one in averages of accuracy.
+**22 December 2026. A test on the data of v2.0. The list was adopted in v2.1.** It follows the proposal to [start from causes](causes_first.md) and the [review of what came first](chicken_and_egg.md), and changes the proposed list of variables. All figures: twenty-four cities, 173,269 hexagons, the four Dutch cities counted as one in averages of accuracy.
 
 **How the sources were read.** A = abstract only. Points marked *(our reading)* are ours.
 

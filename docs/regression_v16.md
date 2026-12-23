@@ -1,6 +1,8 @@
 # One regression for the map and for masterplans
 
-**22 December 2026, methodology v1.6, still in use. Eighteen cities, 125,653 built hexagons. The table in section 1 was measured again for v1.8, after two improvements of observed GFA (a [10 m height map](access_prices_heights.md) and [measured floor heights](floor_height.md)): the effects hardly moved. The typical error of a 70 ha site is now 17.7% on the map and 18.4% for a masterplan with the centre rule. Sections 2 to 4 give the v1.6 figures.**
+**In use from v1.6 to v2.0; replaced in v2.1 by an equation that [starts from causes](causes_first.md). The old one is kept in `pipeline/model_v20.py`.**
+
+**22 December 2026, methodology v1.6. Eighteen cities, 125,653 built hexagons. The table in section 1 was measured again for v1.8, after two improvements of observed GFA (a [10 m height map](access_prices_heights.md) and [measured floor heights](floor_height.md)): the effects hardly moved. The typical error of a 70 ha site is now 17.7% on the map and 18.4% for a masterplan with the centre rule. Sections 2 to 4 give the v1.6 figures.**
 
 Until v1.5 the tool combined a regression on the surroundings with a machine-learning model (gradient-boosted decision trees). It is now one ordinary regression: every variable has one effect, the same in every city. The variables, the data and the centre rule have not changed.
 
@@ -119,7 +121,7 @@ Our own test agrees with both sides: the trees do predict better here, but by a 
 
 ## 5. What stays of the trees
 
-- **A yardstick.** `checks/validation.py trees` reports what the regression misses. If the gap grows when cities or variables are added, the choice should be looked at again.
+- **A yardstick.** `checks/validation_v20.py trees` reports what the regression misses. If the gap grows when cities or variables are added, the choice should be looked at again.
 - **The first step of the centre premium,** where the published method (double machine learning) asks for flexible predictions ([write-up](centre_premium.md)).
 - **The floor-count model** ([methodology](methodology.md), section 7.4) is a separate model and has not changed.
 
@@ -130,4 +132,4 @@ Our own test agrees with both sides: the trees do predict better here, but by a 
 - **The centre rule is slightly generous:** the middle centre is predicted 5% too high.
 - **The theoretical ideal is a full [economic model of the city](https://scispace.com/papers/the-economics-of-density-evidence-from-the-berlin-wall-3s5allgn9q)** (A). It needs land prices, jobs and commuting data by zone, which we have not found openly for cities worldwide.
 
-Code: `pipeline/model.py` (the regression), `pipeline/tree_model.py` (the yardstick). Tests: `checks/validation.py`, `checks/variables.py additions`, `checks/centre_premium.py accuracy`.
+Code: `pipeline/model_v20.py` (the regression), `pipeline/tree_model.py` (the yardstick). Tests: `checks/validation_v20.py`, `checks/variables.py additions`, `checks/centre_premium.py accuracy`.

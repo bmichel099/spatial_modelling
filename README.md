@@ -2,23 +2,24 @@
 
 **[Open the city map](web/)** – observed and predicted floor area (GFA) for twenty-four cities: Amsterdam, Rotterdam, The Hague, Utrecht, London, Prague, Rome, Istanbul, Dubai, Riyadh, Cairo, Nairobi, Dhaka, Bangkok, Kuala Lumpur, Singapore, Manila, Seoul, Tokyo, Sydney, New York, Houston, São Paulo and Santiago.
 
-The tool estimates how much floor area a location can sustain, from worldwide data only, and compares it with what is built. It is made for masterplanning: which conditions – public transport, streets, main roads, amenities – go with which density? One regression covers all cities, with the same data and rules in each, on hexagons of about 10 ha (H3 resolution 9): every variable has one effect that can be read and questioned.
+The tool estimates how much floor area a location can sustain, from worldwide data only, and compares it with what is built. It is made for masterplanning: which conditions – position in the city, public transport, streets, being a centre – go with which density? One regression covers all cities, with the same data and rules in each, on hexagons of about 10 ha (H3 resolution 9): every variable has one effect that can be read and questioned.
 
 ## Documents
 
 **Start here**
-- [Methodology v2.0](docs/methodology.md) – what the tool does and why
-- [Six lightly regulated cities, and the Dutch cities like the others](docs/cities_v20.md) – v2.0: why these cities, how well they were predicted blind, whether the variables count for more where rules bind less, and what the Dutch switch changed
-- [One regression](docs/regression_v16.md) – the equation in use, what each variable goes with, what was gained and lost, and what research says about regression or machine learning
-- [Do we have the right variables?](docs/right_variables.md) – jobs, secondary centres, population and network position tested against each other in 24 cities, and the list we would now use
+- [Methodology v2.1](docs/methodology.md) – what the tool does and why
+- [Do stations, access and the centre drive density?](docs/causes_first.md) – v2.1: why the tool gave train stations so little effect, and the equation that starts from causes
+- [Do we have the right variables?](docs/right_variables.md) – v2.1: jobs, secondary centres, population and network position tested against each other in 24 cities, and the eight variables in use
+- [Interactions and fixed effects](docs/interactions_fixed_effects.md) – v2.1: which fixed effects are in the equation, why no more are needed, and why interactions are left out
 - [Which came first, the station or the density?](docs/chicken_and_egg.md) – two papers, a test in our own cities, and what it means for explaining density and for masterplans
-- [Do stations, access and the centre drive density?](docs/causes_first.md) – why the tool gave train stations so little effect, and a proposed model that starts from causes
+- [Six lightly regulated cities, and the Dutch cities like the others](docs/cities_v20.md) – v2.0: why these cities, how well they were predicted blind, whether the variables count for more where rules bind less, and what the Dutch switch changed
 - [Could the model do without the surroundings and the amenities?](docs/causes_only.md) – tests of a model built on causes only: access, centrality, geography
 - [Are planning rules the missing cause?](docs/zoning_new_york.md) – floor-area limits tested in New York, and a check of its observed GFA
 - [Dense places, and multipliers by city](docs/dense_places_and_cities.md) – tests: dense places are not predicted too low in general, but towers are under-recorded in some cities; what city-specific multipliers would add
 - [From building height to floors](docs/floor_height.md) – v1.8: metres per floor measured in every city instead of 3 m, how it is done step by step, and how it was tested
 - [Towers and stepped buildings](docs/building_parts.md) – v1.9: floors from the parts of a building, one rule for all cities, checked against official floor area in New York; what was not transferable
 - [Access to jobs, prices and building heights](docs/access_prices_heights.md) – tests: access, travel times and prices add nothing once the surroundings are known; a finer height map improves observed GFA (in use since v1.7)
+- [One regression](docs/regression_v16.md) – v1.6 to v2.0: the switch from machine learning to one regression, and what research says about the choice
 - [Which variables matter](docs/variables_v15.md) – v1.5: eight variables instead of fourteen, how much each one goes with density, and whether they overlap
 - [What counts as a centre, and a ceiling for a site](docs/ceiling_and_centres.md) – the centre definition in use and how it was tested; a ceiling that depends on the city and the place (proposal).
 - [How much more GFA comes with being a centre](docs/centre_premium.md) – the premium of a centre by city, and the rule that gives it to a masterplan (agreed).

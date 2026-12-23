@@ -1,6 +1,6 @@
 # Which came first, the station or the density? What it means for the model
 
-**22 December 2026. A review of two papers and a test on the data of v2.0; the model has not changed.**
+**22 December 2026. A review of two papers and a test on the data of v2.0. The causes-first equation and the +18% for a masterplan's station were adopted in v2.1.**
 
 **How the sources were read.** P = paper read in full. A = abstract only. Points marked *(our reading)* are ours.
 

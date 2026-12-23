@@ -169,4 +169,4 @@ About a third of the difference between sites stays unexplained. Candidates that
 
 ## 7. Run it
 
-From `pipeline/`: `CITYSET=<city> python3 checks/station_network.py` and `CITYSET=<city> python3 checks/job_access.py measure` for every city, then `python3 checks/job_access.py test masterplan|map|alone` and `python3 checks/job_access.py prices prices|rents|"travel times"`. For the heights: `python3 checks/height_map_test.py own`, `new`, `level` and `nairobi` (one to four minutes each).
+From `pipeline/`: `CITYSET=<city> python3 station_network.py` and `CITYSET=<city> python3 checks/job_access.py measure` for every city, then `python3 checks/job_access.py test masterplan|map|alone` and `python3 checks/job_access.py prices prices|rents|"travel times"`. For the heights: `python3 checks/height_map_test.py own`, `new`, `level` and `nairobi` (one to four minutes each).

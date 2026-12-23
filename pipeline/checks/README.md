@@ -1,12 +1,14 @@
-# Checks on the current model
+# Checks
 
 Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 
 | Script | Question |
 |---|---|
-| `validation.py` | Do accuracy and the choice of variables hold up? Other area divisions, a gap between training and test areas, equal city weights, decision trees as yardstick, one variable or group left out at a time, accuracy near the centre against the edge of the city, fairness for dense places |
+| `validation.py` | Do accuracy and the choice of variables hold up? Other area divisions, a gap between training and test areas, equal city weights, one variable or group left out at a time, a flexible model as yardstick (also in new cities), centre against edge, dense against sparse places, one premium for centres or one per city |
+| `interactions.py` | Does the equation need more fixed effects, or interactions between variables? (No: the fixed effects that matter are in, and interactions add nothing to the prediction) |
+| `validation_v20.py` | The same questions as `validation.py` for the equation of v1.6 to v2.0 |
 | `variables.py` | Which variables matter, by how much, and do they overlap? Drops them one at a time and compares short lists (with the trees, when the list was cut); shows the regression step by step, and tries every dropped variable again in it |
-| `levers.py` | What does a station, more junctions, a main road or a centre go with, before and after the limits from published studies (`lever_limits.csv`)? |
+| `levers.py` | What does a station, a tram stop, more junctions or a centre go with, before and after the limits from evidence (`lever_limits.csv`)? |
 | `centres_two_steps.py` | Would a separate model for centres predict GFA better? (No) |
 | `recorded_floors.py` | Is accuracy as good where floors are recorded as where they are estimated? (Yes) |
 | `floor_model.py` | How far off are estimated floors, in a known and in a new city, and against Google heights? Do they flatten real differences? Would a correction for building size help in every city? (No) |
@@ -16,7 +18,7 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `new_cities.py` | How well are cities predicted before the model has learned anything from them? |
 | `later_growth.py` | Does a gap between observed and predicted density foretell growth? Nairobi, 2004 to 2015 |
 | `algorithms.py` | Would a more modern algorithm predict better from the same inputs? Regression, trees, random forest, neural network and a simplified graph neural network, under strict and lenient tests |
-| `station_network.py`, `station_drivers.py` | How many stations are around, how many lines meet there and how much of the network is within 30 minutes; does any of it improve the prediction? |
+| `station_drivers.py` | Do the number of stations around, the lines meeting there and the part of the network within 30 minutes improve the prediction? (Not the prediction; the part of the network reached is in the equation since v2.1 because it describes a station better than its type) |
 | `dense_places.py` | Are dense places predicted too low, and do drivers count for more there? (Not in general; where towers have no recorded floors, probably yes) |
 | `city_multipliers.py` | How much do multipliers differ between cities, and would city-specific ones predict better? (They differ; the gain is small) |
 | `job_access.py` | Do jobs within reach by car or rail, rush-hour travel times, home prices or rents improve the regression? (No, once the surroundings are known) |
@@ -36,6 +38,6 @@ Run from `pipeline/`, after `model.py` (and `centres.py` for those on centres).
 | `centre_methods.py` | How to mark centres from activity: four published methods, on official centres, official Dutch floor area and with missing data |
 | `centre_premium.py` | How much more GFA comes with being a centre, by city; what a masterplan should get for it (writes `centre_rule.csv`); does the size of a centre matter? |
 
-Checks on algorithms, stations, transformation and ceilings use the tree model (`tree_model.py`) that was in use when they were made.
+`validation.py`, `interactions.py`, `levers.py` and `new_cities.py` test the model in use. The others were made with an earlier one and still use it: `model_v20.py` (v1.6 to v2.0), or `tree_model.py` (until v1.5) for algorithms, stations, transformation and ceilings.
 
 Accuracy for a city the model has never seen is part of `model.py` ("new city"). `floor_model.py` needs only steps 8–10, and `ground_truth.py` steps 8–11 plus the data named in the script.

@@ -25,7 +25,7 @@ import statsmodels.api as sm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import model as m
+import model_v20 as m
 from ceiling import built_since_2000, pinball
 
 warnings.filterwarnings("ignore")

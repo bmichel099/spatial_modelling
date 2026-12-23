@@ -185,7 +185,7 @@ def add(x, near, name, v):
 def test(version):
     import warnings
     warnings.filterwarnings("ignore")
-    import model as m
+    import model_v20 as m
     b = m.b
     acc = pd.concat([pd.read_parquet(f / "job_access_r9.parquet") for f in m.FOLDERS.values()]).drop_duplicates("r9").set_index("r9").reindex(b.r9).reset_index()
     assert acc.rail_jobs.notna().all()
@@ -225,7 +225,7 @@ def prices(what):
     import warnings
     warnings.filterwarnings("ignore")
     from scipy.spatial import cKDTree
-    import model as m
+    import model_v20 as m
     b, raw = m.b, m.OUT.parent / "raw_liotta"
     need = {"travel times": ["minutes by public transport", "minutes by car"], "prices": ["price"], "rents": ["Rent"]}[what]
     names = {c: c.lower() for c in ("Amsterdam", "Rotterdam", "London", "Prague", "Rome", "Sao_Paulo", "Singapore", "Sydney", "New_York")} | {"The_Hague": "den_haag"}

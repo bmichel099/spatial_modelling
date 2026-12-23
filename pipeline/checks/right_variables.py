@@ -159,6 +159,16 @@ class Race:
         level = x[0].groupby(m.city).transform("mean").to_numpy()
         self.x = {v: x[v].to_numpy() - level for v in x}
         self.y, self.near = m.y.to_numpy() - m.city_mean(m.y), c.near
+        self.sums()
+        r8 = c.sites.site
+        self.site, n = r8, np.bincount(r8)
+        self.obs, self.size = np.bincount(r8, b.gfa), np.bincount(r8, m.area)
+        s = pd.DataFrame({"r8": r8, "city": m.city, "r6": b.r6}).groupby("r8").first()
+        self.site_city, self.site_block, self.enough = s.city.to_numpy(), s.r6.to_numpy(), n >= 5
+
+    def sums(self):
+        """Sums of squares of the columns in self.x: per fold, area and city. Run again after changing the columns."""
+        m, b = self.m, self.m.b
         z = np.column_stack([self.x[0], self.y])
         self.folds = {"areas": m.area_folds(), "cities": pd.factorize(m.city)[0]}
         self.city = self.folds["cities"]
@@ -176,11 +186,6 @@ class Race:
         self.blocks = np.stack([z[i].T @ z[i] for i in pd.Series(range(len(z))).groupby(b.r6.to_numpy()).indices.values()])      # for standard errors
         self.full = self.blocks.sum(axis=0)
         self.by_city = {k: z[m.city == k].T @ z[m.city == k] for k in np.unique(m.city)}
-        r8 = c.sites.site
-        self.site, n = r8, np.bincount(r8)
-        self.obs, self.size = np.bincount(r8, b.gfa), np.bincount(r8, m.area)
-        s = pd.DataFrame({"r8": r8, "city": m.city, "r6": b.r6}).groupby("r8").first()
-        self.site_city, self.site_block, self.enough = s.city.to_numpy(), s.r6.to_numpy(), n >= 5
 
     def solve(self, g, names, target):
         i = [self.at[k] for k in names]
@@ -269,7 +274,7 @@ def show(name, r):
 
 def race():
     """Prepared once (about a minute), then read from data/out/right_variables_table.pkl; delete it after new data."""
-    import model as m
+    import model_v20 as m
     f = m.OUT / "right_variables_table.pkl"
     if not f.exists():
         r = Race()
@@ -463,5 +468,5 @@ if __name__ == "__main__":
     part, *how = sys.argv[1:]
     res = globals()[{"combinations": "combinations_"}.get(part, part)](*how)
     if res is not None:
-        import model as m
+        import model_v20 as m
         (m.OUT / f"right_variables_{'_'.join([part, *how])}.json").write_text(json.dumps(res, indent=1, default=float))

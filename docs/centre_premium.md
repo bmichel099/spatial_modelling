@@ -4,6 +4,21 @@
 
 **v2.0 update: measured again on twenty-four cities** ([why](cities_v20.md)). The average stays at +30% (95% range 27% to 32%), from +5% in Riyadh to +53% in Sydney. In the six new cities it is +21% to +33%: Santiago +21%, Dhaka +25%, Bangkok +27%, Istanbul +27%, Cairo +28%, Houston +33%. The rule still gives centres the right GFA: the middle centre is predicted at 104% of what is built, and centres are 10% or more off in 4 of 24 cities. Current figures for every city are in `pipeline/centre_rule.csv`; the tables below are those of v1.8.
 
+**v2.1 update: the premium per city is probably no longer needed (to decide).** The premiums in `centre_rule.csv` were measured outside the equation, by comparing centres with similar places. The equation of v2.1 measures being a centre itself, at +24% (95% range 23% to 27%, the same direction in 24 of 24 cities). Four ways to treat a place we know is a centre, for empty ~70 ha sites in areas not seen:
+
+| | Typical error, all sites | Middle centre, predicted / built | GFA of all centres, predicted / built | Cities where centres are 10% or more off |
+|---|---|---|---|---|
+| **One premium for all cities, +24% (the city map)** | 18.8% | 106% | 97% | **6 of 24** |
+| A premium per city, `centre_rule.csv`, +5% to +53% (the rule for a masterplan) | 18.6% | 109% | 100% | 12 of 24 |
+| A premium per city, measured inside the equation, +8% to +33% | 18.7% | 106% | 98% | 6 of 24 |
+| Not knowing that it is a centre | 19.2% | 92% | 86% | 5 of 24 |
+
+- **One premium does as well as one per city** once it is measured inside the equation. The large differences between cities (Sydney +53%, Riyadh +5%) came partly from causes that the comparison did not hold constant *(our reading)*.
+- The second row flatters itself a little: its premiums were measured on all places, including those tested.
+- One premium needs nothing measured in a new city. The amenity level that makes a plan a centre would still come from the city.
+
+To repeat, from `pipeline/`: `python3 checks/validation.py centres`.
+
 The aim is not to find places that could become centres. It is to know how much more GFA goes with being one, so that a masterplan with the conditions of a centre is credited for it.
 
 **How the sources were read.** P = read in the relevant parts from a PDF supplied. A = abstract only. Points marked *(our reading)* are ours.

@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import model as m
+import model_v20 as m
 import tree_model as tm
 
 b, city, folds = m.b, m.city, m.area_folds()
