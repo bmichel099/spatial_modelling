@@ -37,6 +37,7 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 - [The height model](docs/height_model.md) – average floors, tall floors and ground coverage from seven drivers: which effects hold, the range for a site, and a test on made-up data that shows what happens if stations were placed where buildings are already tall
 - [One rule for the main centre of every city](docs/main_centres.md) – counting business services finds the largest business centre in 13 of 18 cities, one short of what was needed: not adopted
 - [Published business centres as main centres](docs/published_centres.md) – all effects with the present and the published centres side by side; closeness to a centre goes with taller buildings, but made-up data show that its size cannot be trusted, so it is a description and not an effect
+- [Smaller centres](docs/smaller_centres.md) – buildings near a smaller centre are about 5% taller, in every city; about a third of this comes from the centres themselves. The list of drivers stays as it is
 - [Corrections to the text of v2.1.1](docs/note_corrections.md) – what the text claimed beyond the tests, and what it says now
 
 **Background**

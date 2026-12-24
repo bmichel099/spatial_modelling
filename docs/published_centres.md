@@ -106,7 +106,7 @@ Offices cluster where buildings are tall. It also works the other way: in Chines
 
 ## 6. The results in short
 
-1. **With the published centres, closeness goes with taller buildings more clearly.** Places 20 instead of 30 minutes from a main centre are 13% taller on average floors (9 to 17; 20 of 21 cities agree). With the present centres it was 9% (4 to 15; 17 of 21).
+1. **With the published centres, closeness goes with taller buildings more clearly.** Places 20 instead of 30 minutes from a main centre are 13% taller on average floors (9 to 17; 20 of 21 cities agree). If every published centre in the study area counted, also those of The Hague and Newark, it would be 12% (7 to 17). With the present centres it was 9% (4 to 15; 17 of 21).
 2. **It is a description, not an effect.** In made-up cities whose centre stands in the tallest area, the equation finds +4.6% where the truth is zero and +15.1% where it is +10%. Both errors are above the limits of section 4.
 3. **The gain from 9 to 13% proves nothing.** It is 4 points, and in the made-up cities flattery alone adds about 5. So we cannot say that the new centres measure closeness better.
 4. **The other six drivers hardly move.** One label changes: the rail station on coverage goes from "fails" to "borderline". It still gets no credit.
@@ -252,8 +252,8 @@ So closeness does not only matter next to the centre itself.
 
 ## 12. Limits, and where this differs from the brief
 
-- **The Hague is covered after all,** as part of Rotterdam (section 2). The brief and our own page said it was not. We followed the brief. Changing this would move the main figure from +13 to +12%, together with Newark.
-- **The published list is short.** It has one to five centres per city. Canary Wharf in London (its station is 3.7 km from the nearest outline), Shinjuku in Tokyo (3.3 km) and the King Abdullah Financial District in Riyadh (6.7 km) are not on it. For a site next to one of them, minutes to the nearest centre say too little.
+- **The Hague is covered after all,** as part of Rotterdam (section 2). The brief and our own page said it was not. We followed the brief. Changing this would move the main figure from +13 to +12%, together with Newark. **Decided on 24 December 2026:** the rule stays as committed, and the +12% is reported beside the main figure.
+- **The published list is short.** It has one to five centres per city. Canary Wharf in London (its station is 3.7 km from the nearest outline), Shinjuku in Tokyo (3.3 km) and the King Abdullah Financial District in Riyadh (6.7 km) are not on it. For a site next to one of them, minutes to the nearest centre say too little. [Smaller centres](smaller_centres.md) shows which of the three our own list finds. **Decided on 24 December 2026:** in the masterplan tool, the user can add a missing centre and sees the result with and without it.
 - **Two kinds of centre stand side by side:** published business centres in 18 cities, the present ones in six. With the 18 cities alone closeness goes with +13, +24 and +8%, against +13, +24 and +10%.
 - **One centre is a little too far.** The middle of Houston's second prime location is joined to the road network at a motorway, which adds about two minutes to every trip there. The rule fixes the method, so it stays.
 - **The made-up data cover average floors only.** We did not test how much tall floors are flattered.
