@@ -220,6 +220,8 @@ A second calculation with its own inputs and its own equation gives the same cor
 | Tall floors, station | +36.6 / +35.4% | +35.9 / +34.4% | 0.95 / 0.89 |
 | Tall floors, tram stop | +46.1 / +49.6% | +48.4 / +52.6% | 1.05 / 1.02 |
 
+**We keep a weight of 1** (decided on 24 December 2026). The paper weights the parts that rest on estimates, to narrow the ranges. We do not, for three reasons: our recorded cities are not a random sample, the weighted version says the same, and a fixed weight is simpler to explain.
+
 The park on average floors, the only doubtful case in section 7, stays on the edge: with the map, its range now runs from just below zero to +6.0%. A second calculation by another route gives the same figures.
 
 **What the paper asks for, and where we stand**
