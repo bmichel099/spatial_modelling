@@ -69,7 +69,7 @@ So a plan gets no credit for a new smaller centre, nor for a shorter trip to one
 
 The main figure of each outcome is in bold. All eight other choices point the same way; on average floors they lie between +3.9% and +5.7%.
 
-**Read by the table in section 4,** all three outcomes pass but do not remain: 75% had to be left without the centres themselves, and 63 to 64% is. For that case we wrote "only the centres themselves are taller". For height this turns out to be too strong. What is left is still clearly above zero, for average and for tall floors. For coverage it is not.
+**Read by the table in section 4,** all three outcomes pass but do not remain: 75% had to be left without the centres themselves, and 63 to 64% is. For that case we wrote "only the centres themselves are taller". For height this turns out to be too strong: in all cities together, what is left is still above zero, for average and for tall floors. The eight cities with recorded floors point the same way, but there the range includes zero (+3.7%, −2.6 to +10.4, on average floors; +4.8%, −2.5 to +12.5, on tall floors). For coverage, what is left is not clearly above zero in either.
 
 **The seven drivers hardly move.** With smaller centres in the equation, on average floors:
 
