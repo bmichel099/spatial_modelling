@@ -145,7 +145,7 @@ So **water and parks do not pass on tall floors either.** The idea that views pa
 
 ## 7. How well does it predict?
 
-*Tested further on 24 December 2026, with the published centres: on unseen regions, recorded floors only and new neighbourhoods. The ranges for the masterplan tool now come from there ([how well the model works](height_validation.md)).*
+*Tested further on 24 December 2026, with the published centres: on unseen regions, recorded floors only and new neighbourhoods. The ranges for the masterplan tool now come from there ([how well the model works](height_validation.md)). Two cities that played no part in the model, Hyderabad and Jakarta, were predicted as well: it works in both on average floors, but not on tall floors in Jakarta ([two new cities](two_new_cities.md#7-does-the-model-work-in-a-city-it-has-never-met)).*
 
 Sites of about 70 ha, in cities the equation has not seen. Each city keeps its own level.
 

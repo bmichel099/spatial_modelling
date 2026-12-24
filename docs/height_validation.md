@@ -4,7 +4,7 @@
 
 *Sections 1 to 5 were written and committed before any of these tests was run.*
 
-**The results are in [section 6](#6-the-results-in-short), and the ranges for the masterplan tool in [section 11](#11-the-range-for-the-masterplan-tool).**
+**The results are in [section 6](#6-the-results-in-short), and the ranges for the masterplan tool in [section 11](#11-the-range-for-the-masterplan-tool).** Two cities that played no part in the model, Hyderabad and Jakarta, were predicted afterwards: [how well that worked](two_new_cities.md#7-does-the-model-work-in-a-city-it-has-never-met).
 
 **How the sources were read.** F = full text or data. E = abstract and an automatic extract of the text. A = abstract only.
 

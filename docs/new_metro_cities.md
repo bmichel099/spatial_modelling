@@ -4,6 +4,8 @@
 
 *Section 1 was written and committed before the measures in it were taken.*
 
+**Since then:** Hyderabad and Jakarta were chosen, without Doha, and tested on the same day. The timing test is still not settled ([the result](two_new_cities.md#6-the-results-in-short)). The rest of this page is as it was before the choice.
+
 **In short: we suggest Hyderabad and Jakarta, with Doha as an optional third.** They would raise the chance of finding a real station effect from 69% to 89% (91% with Doha), if all of today's extra floors near metro stations are a real effect. If only half of them are, no group of cities settles it ([section 3](#3-what-the-cities-add-to-the-test)). The reasons are in [section 4](#4-what-we-recommend).
 
 **How the sources were read.** F = full text or data. S = search result only: the figure stands in the summary of the page, which could not be opened from here.

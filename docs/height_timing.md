@@ -4,6 +4,8 @@
 
 **Result, added after the run:** the test does not settle whether the extra floors near stations are an effect or placement. In the two cities whose metro opened after the buildings, the extra is smaller (+7% against +22%), but with only two cities this could be chance. A masterplan keeps the range of 0 to +12% on average floors for a new station, and zero is a real possibility.
 
+**Repeated with four cities on 24 December 2026,** with Hyderabad and Jakarta added: still not settled. The two new cities disagree: Jakarta has 45% more floors next to its new metro stations, Hyderabad 6%. Together they are level with the other cities, which points to placement, the other way than Riyadh and Dhaka ([the result](two_new_cities.md#6-the-results-in-short)). No more cities are added to this test.
+
 *How the sources were read:* P = the passages used were read in the paper. A = abstract only. S = search result only, the page could not be opened from here.
 
 ## 1. The question

@@ -6,12 +6,14 @@ rehearse   the timing test on made-up floors: real streets, stations and centres
            Uses no height of the two cities
 scores     both cities predicted by the present height model (height_coefficients.csv), as cities it has never met
 timing     the timing test of height_timing.py with four cities whose metro opened after the buildings, every city shown, and its answer
+later      what was looked at after the result, to understand it. It decides nothing
+picture    the extra floors near a metro station in every city -> docs/images/metro_floors_by_city.png
 
 The two cities are not in config.py, so that the live model, the floor model and the map stay as they are: this script adds them for its own runs
 only. Their floors come from the floor model as it is. Nothing is learned from them.
 
 Run from pipeline/:  python3 checks/two_new_cities.py get hyd      (about 20 minutes a city)      -> data/raw_hyd, data/out_hyd
-                     python3 checks/two_new_cities.py rehearse | scores | timing                  -> data/out/two_new_cities_<part>.csv
+                     python3 checks/two_new_cities.py rehearse | scores | timing | later | picture    -> data/out/two_new_cities_<part>.csv ("later" only prints)
 """
 import itertools
 import json
@@ -117,6 +119,14 @@ METRO, TRAIN, RAIL, EARLIER = "metro station", "train station", "rail station", 
 FLOORS, WORDS = "average floors", ["as large", "clearly smaller", "not clear"]
 
 
+def closeness(stations, places):
+    """How close every place is to its best station: on foot, times the log of the number of stations it reaches, as in the model."""
+    from model import WALK, near
+    from scipy.spatial import cKDTree
+    d, j = cKDTree(stations[["x", "y"]]).query(places[["x", "y"]], k=np.arange(1, min(8, len(stations)) + 1))
+    return (near(WALK * d) * np.log1p(stations.reach.to_numpy()[j])).max(axis=1)
+
+
 class Timing:
     """The effect of a station in every city alone, by version of the test. It is a weighted sum of the logs of the floors of its places, so the weights are
     worked out once, and the same weights serve real and made-up floors. A station is at 400 m and reaches 40 others."""
@@ -124,8 +134,6 @@ class Timing:
     def __init__(self):
         import model_height as mh
         from metro_candidates import stations
-        from model import WALK, near
-        from scipy.spatial import cKDTree
         self.mh, b = mh, mh.b
         self.step, self.names, self.part = mh.CHANGE[RAIL][1], mh.NAMES, [np.flatnonzero(mh.sets == k) for k in mh.NAMES]
         own = mh.OWN.assign(**{METRO: 0., TRAIN: 0.})
@@ -133,8 +141,7 @@ class Timing:
             st = stations(k)
             for name, q in ((METRO, st[st.metro]), (TRAIN, st[~st.metro])):
                 if len(q):
-                    d, j = cKDTree(q[["x", "y"]]).query(b.loc[i, ["x", "y"]], k=np.arange(1, min(8, len(q)) + 1))
-                    own.loc[i, name] = (near(WALK * d) * np.log1p(q.reach.to_numpy()[j])).max(axis=1)
+                    own.loc[i, name] = closeness(q, b.loc[i])
         land = mh.read("causes_r9.parquet", "r9").reindex(b.r9)
         self.own = own.assign(**{k: land[k.replace(" over in ", "_")].to_numpy() for k in EARLIER})
         minutes, others = mh.DRIVERS[0], [k for k in mh.NEARBY if k != RAIL]
@@ -389,6 +396,87 @@ def timing():
         print(f"{rule}: {', '.join(said)} -> {word}" + (f" -> {means[word]}" if "alone" not in rule else ""))
 
 
+def later():
+    """Looked at after the result. It decides nothing: does one city make the answer, does one part of a city make its figure, what stood near the new stations
+    before, and which stations of Jakarta go with the extra floors?"""
+    import geopandas as gpd
+    from metro_candidates import stations
+    from scipy.spatial import cKDTree
+    from scipy.stats import t as student
+    t, percent = Timing(), lambda v: 100 * np.expm1(v)
+    mh, b, names, main, y = t.mh, t.mh.b, list(t.names), t.deciding[0], t.mh.Y[:, 0]
+    own = pd.Series(t.effects(y[:, None], main)[0], names).dropna()
+    place = own.rank()
+    groups = np.array([sum(g) for g in itertools.combinations(place, len(NEW))])
+    print(f"place among the {len(own)} cities, 1 = fewest extra floors: {place[NEW].astype(int).to_dict()} | groups of four with places as low: {(groups <= place[NEW].sum()).sum()} of {len(groups)}")
+    each, se = {v: t.effects(y[:, None], v) for v in t.versions}, t.errors(y[:, None])
+    for c in NEW:
+        how = dict(new=[k for k in NEW if k != c], among=[k for k in names if k != c], fresh=[k for k in ADDED if k != c])
+        q, (said, _) = reading(each[main], names, **how).iloc[0], words(t, each, se, t.deciding, **how)
+        print(f"without {c}: {percent(q.new):+.1f}% against {percent(q.others):+.1f}%, {q['groups as low']} of {q.of} groups of three as low | the five versions: {', '.join(said.iloc[0])}")
+    for c in ADDED:
+        k = names.index(c)
+        left = percent(t.left[main][k] @ y[t.part[k]])
+        print(f"{c}: {percent(own[c]):+.1f}%, without any one area of ~36 km2 {left.min():+.1f} to {left.max():+.1f}%")
+    land = t.effects(100 * mh.within(mh.read("causes_r9.parquet", "r9").reindex(b.r9)[["built_1975", "built_2000"]].reset_index(drop=True)), main)
+    land = pd.DataFrame(land.T, names, ["built over in 1975", "in 2000"]).dropna()
+    print("\nland near a metro station against the land next door, in percentage points\n" + pd.concat([land.loc[NEW], land.drop(NEW).mean().rename("the others").to_frame().T]).round(1).to_string())
+    i, st = t.part[names.index("jkt")], stations("jkt")
+    line = gpd.read_parquet(config.DATA / "raw_jkt/overture_transit.parquet").query("`class` == 'subway_station'").geometry
+    line = st.metro & (cKDTree(np.c_[line.x, line.y]).query(st[["x", "y"]])[0] <= 100)
+    kinds = {"metro line": st[line], "light rail and airport train": st[st.metro & ~line]}
+    drivers = [mh.DRIVERS[0], *kinds, TRAIN, *(k for k in mh.NEARBY if k != RAIL)]
+    X = mh.design(drivers, own=t.own.assign(**{k: pd.Series(closeness(q, b.loc[i]), i).reindex(b.index, fill_value=0) for k, q in kinds.items()}))[i]
+    floors = lambda use: b.gfa[i][use].sum() / b.foot[i][use].sum()
+    print(f"\nJakarta by kind of new station; average floors in the whole study area {floors(slice(None)):.1f}")
+    for k, q in kinds.items():
+        effect, left = t.row(X, drivers.index(k)) @ y[i], t.without_areas(X, drivers.index(k), i) @ y[i]
+        reach = student.ppf(.975, len(left) - 1) * np.sqrt((len(left) - 1) / len(left) * ((left - effect) ** 2).sum())
+        print(f"{k}, {len(q)} stations: {percent(effect):+.1f}% ({percent(effect - reach):+.1f} to {percent(effect + reach):+.1f}) | average floors within 500 m {floors(cKDTree(q[['x', 'y']]).query(b.loc[i, ['x', 'y']])[0] < 500):.1f}")
+
+
+def picture():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from PIL import Image
+    plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "font.size": 13})
+    v, name = "the height model, metro and trains apart", {k: next(iter(q["cities"].values()))["name"] for k, q in config.SETS.items()} | {"nl": "Dutch cities (4)"}
+    t = pd.read_csv(config.DATA / "out/two_new_cities_timing.csv").query("outcome == @FLOORS").set_index("city")[[v, f"{v}: low", f"{v}: high"]].dropna().sort_values(v)
+    others = pd.read_csv(config.DATA / "out/two_new_cities_reading.csv").query("outcome == @FLOORS and version == @v and cities == 'the two new cities'").others.iloc[0]
+    blue, orange, grey, ink, soft, low, high = "#257de0", "#f47230", "#9a9a9a", "#191919", "#666666", -38, 125
+    colour = dict.fromkeys(ADDED, blue) | dict.fromkeys(["ruh", "dac"], orange)
+    fig, ax = plt.subplots(figsize=(8, 10.9), dpi=200)
+    for y, (c, (mid, a, z)) in enumerate(t.iterrows()):
+        k = colour.get(c, grey)
+        ax.plot([max(a, low), min(z, high)], [y, y], color=k, lw=2.2, solid_capstyle="round", alpha=1 if c in colour else .75)
+        for beyond, at, sign in ((a < low, low, "<"), (z > high, high, ">")):
+            if beyond:
+                ax.plot(at, y, marker=sign, color=k, ms=7, clip_on=False)
+        ax.plot(mid, y, "o", color=k, ms=10, mec="white", mew=1.6, zorder=4)
+        ax.text(high + 6, y, f"{mid:+.0f}%".replace("-", "−"), va="center", color=ink, fontweight="semibold" if c in colour else "normal")
+    ax.axvline(0, color="#c9c9c9", lw=1.2, zorder=1)
+    ax.axvline(others, color=soft, lw=1.3, ls=(0, (4, 3)), zorder=1)
+    ax.text(others + 2, len(t) - .35, f"average of the other {len(t) - len(NEW)}: {others:+.0f}%", color=soft, va="center", fontsize=12)
+    ax.set(xlim=(low - 7, high), ylim=(-.8, len(t) + .1), axisbelow=True)
+    ax.set_xticks([-25, 0, 25, 50, 75, 100], ["−25%", "0", "+25%", "+50%", "+75%", "+100%"])
+    ax.set_yticks(range(len(t)), [name[c] for c in t.index], va="center")
+    ax.tick_params(length=0, colors=soft)
+    for label, c in zip(ax.get_yticklabels(), t.index):
+        label.set(color=ink, fontweight="semibold" if c in colour else "normal")
+    ax.grid(axis="x", color="#ededed")
+    ax.spines[:].set_visible(False)
+    fig.text(.03, .975, "Extra floors near a metro station, city by city", fontsize=19, fontweight="bold", color=ink, va="top")
+    fig.text(.03, .943, "Average floors with a metro station at 400 m that reaches 40 others, against none.\nOther drivers held constant. Lines: 95% ranges; an arrow means the range goes on.", fontsize=12.2, color=soft, va="top", linespacing=1.4)
+    key = {"Metro newer than most buildings: new in this test": blue, "Metro newer than most buildings: seen before": orange, "Other cities": grey}
+    fig.legend(handles=[Line2D([], [], color=k, marker="o", ms=9, lw=2.2, mec="white", label=text) for text, k in key.items()], loc="upper left", bbox_to_anchor=(.03, .888), frameon=False, fontsize=12.2, labelcolor=ink, borderaxespad=0, borderpad=0)
+    fig.subplots_adjust(left=.215, right=.88, top=.8, bottom=.045)
+    path = PIPELINE.parent / "docs/images/metro_floors_by_city.png"
+    fig.savefig(path)
+    Image.open(path).convert("RGB").quantize(64).save(path, optimize=True)
+
+
 if __name__ == "__main__":
     part, *rest = sys.argv[1:]
-    {"get": lambda: get(rest[0], rest[1:] or STEPS), "rehearse": rehearse, "scores": scores, "timing": timing}[part]()
+    {"get": lambda: get(rest[0], rest[1:] or STEPS), "rehearse": rehearse, "scores": scores, "timing": timing, "later": later, "picture": picture}[part]()
