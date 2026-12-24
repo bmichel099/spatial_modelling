@@ -1,0 +1,183 @@
+"""How much do errors in the height data change the effects of the height model (../model_height.py)? The rule and the reading of every result were
+written first: docs/height_errors.md. The two values of every building, recorded and estimated, are prepared by height_errors.py.
+
+    corrected effect = effect on estimated floors everywhere + effect on recorded floors - effect on the estimates of the same buildings
+
+The last two are measured on the same places of the eight cities with mostly recorded floors (prediction-powered inference: Lu, Bates and Wang
+2024). Everything is done with and without the 10 m height map among the inputs of the floor model.
+
+example  made-up floors with a known answer: does the calculation find it?
+correct  every effect before and after the correction, on average and on tall floors
+carry    does the correction hold in a city that it was not measured in? Each of the eight in turn is treated as if no floor were recorded
+others   the correction measured in other ways
+
+Run from pipeline/ (after height_errors.py for every city set):  python3 checks/height_correction.py example correct carry others     (about two minutes)
+Output: data/out/height_correction_<part>.csv
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import t as student
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+from base import OUT, b, city
+from config import SETS
+from height_errors import out as prepared
+from model_height import DRIVERS, FLOORS, NAMES, RECORDED, TALL, design, effects, fit, percent, sets, solve, sums, within
+from published_centres import only, text
+
+KINDS, HALF, n = {"with the map": "map", "without the map": "no_map"}, .5, len(DRIVERS)
+EIGHT = np.isin(city, RECORDED)
+IN_EIGHT = np.isin(NAMES, np.unique(sets[EIGHT]))
+T7, G = student.ppf(.975, IN_EIGHT.sum() - 1), len(NAMES)                                              # only eight cities tell how wrong the estimates are
+
+
+# ---------------------------------------------------------------- data
+
+def read():
+    t = pd.concat([pd.read_parquet(prepared(s, "places")) for s in SETS]).drop_duplicates("r9").set_index("r9").reindex(b.r9).reset_index(drop=True)
+    assert np.allclose(np.log(t.now / t.foot), np.log(b.gfa / b.foot), atol=1e-6) and np.allclose(t["now, tall"] * b.foot, b.tall, rtol=1e-6)      # today's data, rebuilt
+    known = (EIGHT & (t.foot_known >= HALF * t.foot) & (t.n_known >= HALF * t.n)).to_numpy()          # places to compare: the rule by which the floor model learns
+    return t, known
+
+
+def log_floors(t, kind, outcome):
+    """Log of average or tall floors of every place. kind "known: ..." counts the buildings with recorded floors only."""
+    v = t[f"{kind}, tall"] if outcome == TALL else t[kind] / t["foot_known" if kind.startswith("known") else "foot"]
+    return np.log(v.where(v > 0)).to_numpy()
+
+
+def compared(t, known, outcome, kind):
+    """Recorded and estimated floors of the same buildings, in the places to compare; zero elsewhere (those rows are not used)."""
+    v = np.column_stack([log_floors(t, "known: recorded", outcome), log_floors(t, f"known: {kind}", outcome)])
+    assert np.isfinite(v[known]).all()
+    return np.where(known[:, None], v, 0)
+
+
+# ---------------------------------------------------------------- the correction
+
+def spread_of(value, without):
+    """CV3 standard error of any combination of effects, from its values without each city."""
+    return np.sqrt((G - 1) / G * ((without - value) ** 2).sum(0))
+
+
+def ranged(value, without, name):
+    """Effect in % with its 95% range."""
+    reach = T7 * spread_of(value, without)
+    low, high = np.sort([percent(value - reach), percent(value + reach)], 0)
+    return {name: percent(value), f"{name}, low": low, f"{name}, high": high}
+
+
+def correct(X, today, everywhere, pair, known, weight=None):
+    """today, everywhere: log floors of all places (minus the city average), as they are now and on estimates only. pair: recorded and estimated,
+    in the places to compare. weight: of every city, for the first terms and the comparison."""
+    (a, _, wa), (e, _, we) = (fit(*sums(X, y)) for y in (today, everywhere))
+    Z, V = only(known, X, pair)
+    zz, zv = sums(Z, V)
+    r, _, wr = fit(zz, zv)
+    d, wd = r[:, 0] - r[:, 1], wr[..., 0] - wr[..., 1]
+    own = effects(*sums(Z, V[:, 0] - V[:, 1], EIGHT))                                                 # the correction itself: the error, explained by the drivers
+    t = pd.DataFrame(ranged(a, wa, "today") | {"recorded": percent(r[:, 0]), "estimated": percent(r[:, 1])}
+                     | {"correction": own.effect.to_numpy(), "correction, low": own.low.to_numpy(), "correction, high": own.high.to_numpy(), "cities": own.cities.to_numpy(), "of": own.of.to_numpy()}
+                     | {"everywhere": percent(e)} | ranged(e + d, we + wd, "corrected") | ranged(a + d, wa + wd, "as in the brief") | ranged(e + d - a, we + wd - wa, "change"), DRIVERS)
+    without = percent(we + wd)[IN_EIGHT]
+    return t.assign(**{"part": np.log1p(t.corrected / 100) / np.log1p(t.today / 100), "part, as in the brief": np.log1p(t["as in the brief"] / 100) / np.log1p(t.today / 100),
+                       "lowest without one of the eight": without.min(0), "highest": without.max(0)})
+
+
+def example():
+    """Known effects; estimates that keep 60% of every difference and add errors of their own; recorded floors in the places of the eight cities only."""
+    t, known = read()
+    X, rng = design(), np.random.default_rng(0)
+    true = np.zeros(X.shape[1])
+    true[:n] = np.log1p(np.array([10, 20, 20, 8, -8, 0, -9]) / 100) / [np.log1p(p / 100) for p in percent(np.ones(X.shape[1]))]
+    level = X @ true + .3 * rng.standard_normal(len(b))
+    guess = .6 * level + .2 * rng.standard_normal(len(b))
+    pair = np.column_stack([level, guess])
+    q = correct(X, *(within(pd.Series(v)) for v in (np.where(known, level, guess), guess)), np.where(known[:, None], pair, 0), known)
+    print("\nMADE-UP FLOORS\n" + q.assign(true=percent(true))[["true", "everywhere", "today", "corrected", "corrected, low", "corrected, high", "as in the brief"]].round(1).to_string())
+    assert ((q["corrected, low"] <= percent(true)) & (percent(true) <= q["corrected, high"])).all()
+
+
+def table():
+    t, known = read()
+    X, rows = design(), []
+    print("places to compare, by city:", pd.Series(sets[known]).value_counts().to_dict(), "| of all places there, %:", (100 * pd.Series(known[EIGHT]).groupby(sets[EIGHT]).mean()).round().astype(int).to_dict())
+    for outcome in (FLOORS, TALL):
+        for name, kind in KINDS.items():
+            now = "now" if kind == "map" else "now, no_map"
+            y = [within(pd.Series(log_floors(t, k, outcome))) for k in (now, kind)]
+            rows.append(correct(X, *y, compared(t, known, outcome, kind), known).assign(outcome=outcome, map=name))
+    q = pd.concat(rows).rename_axis("driver").reset_index()
+    q.to_csv(OUT / "height_correction_correct.csv", index=False)
+    show = lambda name: [text(*r) for r in q[[name, f"{name}, low", f"{name}, high"]].to_numpy()]
+    s = q[["outcome", "map", "driver"]].assign(**{k: show(k) for k in ("today", "corrected", "as in the brief", "correction", "change")}, recorded=q.recorded.round(1), estimated=q.estimated.round(1), everywhere=q.everywhere.round(1),
+                                               agree=q.cities.astype(str) + " of " + q.of.astype(str), part=q.part.round(2), **{"part, brief": q["part, as in the brief"].round(2), "without one": [f"{l:.1f} to {h:.1f}" for l, h in zip(q["lowest without one of the eight"], q.highest)]})
+    for (outcome, name), g in s.groupby(["outcome", "map"], sort=False):
+        print(f"\n{outcome.upper()}, {name}\n" + g.drop(columns=["outcome", "map"]).set_index("driver").to_string())
+
+
+def carry():
+    """Each of the eight cities as if none of its floors were recorded: its effects on estimates, corrected with the other seven, against its
+    effects on recorded floors. "own areas": estimates by a model that knows other areas of the city; "city": by one that knows none of it."""
+    t, known = read()
+    X, rows = design(), []
+    for outcome in (FLOORS, TALL):
+        for name, kind in KINDS.items():
+            for hidden, k in {"own areas": kind, "city": f"{kind}_city"}.items():
+                Z, V = only(known, X, compared(t, known, outcome, k))
+                xx, xy = (v[IN_EIGHT] for v in sums(Z, V))
+                for g, s in enumerate(NAMES[IN_EIGHT]):
+                    rest = np.arange(len(xx)) != g
+                    r, e = solve(xx[g], xy[g]).T[:, :n]
+                    others = solve(xx[rest].sum(0), xy[rest].sum(0))
+                    d = (others[:, 0] - others[:, 1])[:n]
+                    has = np.diag(xx[g])[:n] > 1e-9
+                    rows.append(pd.DataFrame({"outcome": outcome, "map": name, "hidden": hidden, "set": s, "driver": DRIVERS, "recorded": percent(r), "estimated": percent(e), "corrected": percent(e + d),
+                                              "closer": np.abs(e + d - r) < np.abs(e - r)})[has])
+    q = pd.concat(rows)
+    q.to_csv(OUT / "height_correction_carry.csv", index=False)
+    c = q.groupby(["outcome", "map", "hidden", "driver"], sort=False).closer.agg(["sum", "size"])
+    c = c.assign(needed=np.ceil(.75 * c["size"]).astype(int)).assign(carries=lambda d: d["sum"] >= d.needed)
+    print("\nCITIES IN WHICH THE CORRECTION BRINGS THE EFFECT CLOSER TO THE RECORDED ONE\n" + c.unstack("driver")[["sum", "size"]].to_string())
+    for d in DRIVERS[:3]:
+        print(f"\n{d}, by city, own areas\n" + q[(q.driver == d) & (q.hidden == "own areas")].pivot(index=["outcome", "map"], columns="set", values=["recorded", "estimated", "corrected"]).round(0).T.to_string())
+
+
+def others():
+    """The corrected effect if the correction is measured in another way. Every line changes one thing."""
+    t, known = read()
+    X, rows = design(), []
+    for outcome in (FLOORS, TALL):
+        for name, kind in KINDS.items():
+            y = within(pd.Series(log_floors(t, kind, outcome)))
+            xx, xy = sums(X, y)
+            first = solve(xx.sum(0), xy.sum(0))
+            size = np.array([(sets == s).sum() for s in NAMES])
+
+            def difference(where, pair, w=None):
+                Z, V = only(where, X, pair)
+                zz, zv = sums(Z, V)
+                w = np.ones(G) if w is None else np.array([1 / max(1, (where & (sets == s)).sum()) for s in NAMES])
+                d = solve((zz * w[:, None, None]).sum(0), (zv * w[:, None, None]).sum(0))
+                return d[:, 0] - d[:, 1]
+
+            now = "now" if kind == "map" else "now, no_map"
+            whole = np.column_stack([log_floors(t, now, outcome), log_floors(t, kind, outcome)])
+            pair, keep = compared(t, known, outcome, kind), ~np.isin(NAMES, ["nbo", "cai"])
+            d = difference(known, pair)
+            ways = {"main figure": first + d, "estimates that never saw the city": first + difference(known, compared(t, known, outcome, f"{kind}_city")),
+                    "every city counts the same": solve((xx / size[:, None, None]).sum(0), (xy / size[:, None]).sum(0)) + difference(known, pair, True),
+                    "all places and buildings of the eight cities": first + difference(EIGHT, np.where(EIGHT[:, None], whole, 0)), "without Nairobi and Cairo": solve(xx[keep].sum(0), xy[keep].sum(0)) + d}
+            rows += [pd.Series(percent(v), DRIVERS, name=(outcome, name, k)) for k, v in ways.items()]
+    q = pd.DataFrame(rows)
+    q.index = pd.MultiIndex.from_tuples(q.index, names=["outcome", "map", "way"])
+    q.to_csv(OUT / "height_correction_others.csv")
+    print("\nTHE CORRECTED EFFECT, MEASURED IN OTHER WAYS\n" + q.round(1).to_string())
+
+
+if __name__ == "__main__":
+    for part in sys.argv[1:]:
+        {"example": example, "correct": table, "carry": carry, "others": others}[part]()
