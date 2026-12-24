@@ -123,7 +123,7 @@ They are not part of the test. The places are listed to be judged by eye.
 **It finds a business centre, but not always the largest.**
 
 - *Three failures sit on a smaller prime location.* In London, Santiago and Amsterdam the place found is within 0.5 km of the second largest. The published method gives each firm a weight for its jobs and adds head offices, and then the City (20% of the jobs of this kind, against 2% for the West End), El Golf (37% against 21% for the old centre) and Zuid (7% against 4%) come first. We count every firm once, which favours areas with many small firms. Section 2 named this risk before the count.
-- *Two are in between.* In Dubai the rule leaves Al Fahidi for Business Bay, but that is still 3.8 km from the largest, around Emirates Towers. In Tokyo it finds Kanda, at the northern edge of the only prime location, which is large (9 km²).
+- *Two are in between.* In Dubai the rule leaves Al Fahidi for Business Bay, but that is still 3.8 km from the largest, around Emirates Towers. In Tokyo it finds Kanda, at the north-eastern edge of the only prime location, which is large (9 km²).
 - *Four of the eight distant centres are put right:* Riyadh, Istanbul, Manila and Bangkok. London, Tokyo and, slightly, Santiago get further away.
 
 **Three limits of the test itself**
@@ -135,7 +135,11 @@ They are not part of the test. The places are listed to be judged by eye.
 ## 9. What could come next
 
 1. **Keep the present centres and go on to task 6.** Minutes then mean "to the present, mostly historic centre", with the list of [distant centres](height_model.md#10-the-main-centres) beside every result. In Dubai, Riyadh, Istanbul, Manila, Bangkok and Santiago closeness says little about access to today's largest business centre.
-2. **Test the same rule once more, in cities nobody here has looked at.** The published data cover 125 cities, 107 of them not among ours. The rule would stay exactly as it is, the limit too (the same share, 78% or 84 of the 107), both fixed before the count, and the result would be final. It needs only places and the outline of the urban area, no building data. This is no variant of the rule. It is a larger test, which can fail as clearly as it can pass.
+2. **Come back to it in task 7, with one better rule and cities nobody here has looked at.** The published data cover 125 cities, 107 of them not among ours. That allows an honest split: our 18 cities show what to improve (above all, that a firm should count by its likely number of jobs, as in the paper), and the 107 others are the test. The rule and the limit are fixed before the count, there is one attempt, and its result is final. It needs only places and the outline of the urban area, no building data.
+
+We suggest the first now and the second in task 7. Task 6 corrects the height data, which does not depend on the centre, and the model can be fitted again in a minute if the centre changes later.
+
+*Why not simply test the same rule on the 107 cities?* After 13 of 18, the chance that it reaches the same limit there (84 of 107) is only about one in four (beta-binomial, starting from no opinion about the rule).
 
 What we would *not* do: change the weights, the radius or the yardstick now and test again on the same 18 cities. After seeing where the rule fails, a change that passes would prove nothing.
 
