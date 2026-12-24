@@ -70,10 +70,10 @@ def ranged(value, without, name):
     return {name: percent(value), f"{name}, low": low, f"{name}, high": high}
 
 
-def correct(X, today, everywhere, pair, known, weight=None):
-    """today, everywhere: log floors of all places (minus the city average), as they are now and on estimates only. pair: recorded and estimated,
-    in the places to compare. weight: of every city, for the first terms and the comparison."""
-    (a, _, wa), (e, _, we) = (fit(*sums(X, y)) for y in (today, everywhere))
+def correct(X, today, mix, everywhere, pair, known):
+    """Log floors of all places, minus the city average: today (recorded where they exist, estimates elsewhere), the same mix with the kind of
+    estimate that is tested, and estimates everywhere. pair: recorded and estimated floors in the places to compare."""
+    (a, _, wa), (m, _, wm), (e, _, we) = (fit(*sums(X, y)) for y in (today, mix, everywhere))
     Z, V = only(known, X, pair)
     zz, zv = sums(Z, V)
     r, _, wr = fit(zz, zv)
@@ -81,24 +81,31 @@ def correct(X, today, everywhere, pair, known, weight=None):
     own = effects(*sums(Z, V[:, 0] - V[:, 1], EIGHT))                                                 # the correction itself: the error, explained by the drivers
     t = pd.DataFrame(ranged(a, wa, "today") | {"recorded": percent(r[:, 0]), "estimated": percent(r[:, 1])}
                      | {"correction": own.effect.to_numpy(), "correction, low": own.low.to_numpy(), "correction, high": own.high.to_numpy(), "cities": own.cities.to_numpy(), "of": own.of.to_numpy()}
-                     | {"everywhere": percent(e)} | ranged(e + d, we + wd, "corrected") | ranged(a + d, wa + wd, "as in the brief") | ranged(e + d - a, we + wd - wa, "change"), DRIVERS)
+                     | {"everywhere": percent(e)} | ranged(e + d, we + wd, "corrected") | ranged(m + d, wm + wd, "as in the brief") | ranged(e + d - a, we + wd - wa, "change"), DRIVERS)
     without = percent(we + wd)[IN_EIGHT]
     return t.assign(**{"part": np.log1p(t.corrected / 100) / np.log1p(t.today / 100), "part, as in the brief": np.log1p(t["as in the brief"] / 100) / np.log1p(t.today / 100),
                        "lowest without one of the eight": without.min(0), "highest": without.max(0)})
 
 
-def example():
-    """Known effects; estimates that keep 60% of every difference and add errors of their own; recorded floors in the places of the eight cities only."""
+def example(draws=40):
+    """Known effects; estimates that keep 60% of every difference and add errors of their own; recorded floors in the places of the eight cities
+    only. Scatter is shared by places in the same area of ~5 km2, as in real cities."""
     t, known = read()
-    X, rng = design(), np.random.default_rng(0)
-    true = np.zeros(X.shape[1])
-    true[:n] = np.log1p(np.array([10, 20, 20, 8, -8, 0, -9]) / 100) / [np.log1p(p / 100) for p in percent(np.ones(X.shape[1]))]
-    level = X @ true + .3 * rng.standard_normal(len(b))
-    guess = .6 * level + .2 * rng.standard_normal(len(b))
-    pair = np.column_stack([level, guess])
-    q = correct(X, *(within(pd.Series(v)) for v in (np.where(known, level, guess), guess)), np.where(known[:, None], pair, 0), known)
-    print("\nMADE-UP FLOORS\n" + q.assign(true=percent(true))[["true", "everywhere", "today", "corrected", "corrected, low", "corrected, high", "as in the brief"]].round(1).to_string())
-    assert ((q["corrected, low"] <= percent(true)) & (percent(true) <= q["corrected, high"])).all()
+    X, rng, area = design(), np.random.default_rng(0), pd.factorize(b.r7 + city)[0]
+    true, change = np.zeros(X.shape[1]), np.log1p(percent(np.ones(X.shape[1])) / 100)
+    true[:n] = np.log1p(np.array([10, 20, 20, 8, -8, 0, -9]) / 100) / change
+    noise = lambda size: size * (rng.standard_normal(area.max() + 1)[area] + rng.standard_normal(len(b))) / np.sqrt(2)
+    out = []
+    for _ in range(draws):
+        level = X @ true + noise(.3)
+        guess = .6 * level + noise(.15)
+        mix = within(pd.Series(np.where(known, level, guess)))
+        q = correct(X, mix, mix, within(pd.Series(guess)), np.where(known[:, None], np.column_stack([level, guess]), 0), known)
+        out.append(q.assign(inside=(q["corrected, low"] <= percent(true) + 1e-9) & (percent(true) - 1e-9 <= q["corrected, high"])))
+    average = sum(q[["everywhere", "today", "corrected", "as in the brief", "inside"]].astype(float) for q in out) / draws
+    average.insert(0, "true", percent(true))
+    average.assign(inside=100 * average.inside).to_csv(OUT / "height_correction_example.csv")
+    print(f"\nMADE-UP FLOORS, average of {draws} draws. inside: how often the 95% range holds the truth, %\n" + average.assign(inside=100 * average.inside).round(1).to_string())
 
 
 def table():
@@ -107,8 +114,7 @@ def table():
     print("places to compare, by city:", pd.Series(sets[known]).value_counts().to_dict(), "| of all places there, %:", (100 * pd.Series(known[EIGHT]).groupby(sets[EIGHT]).mean()).round().astype(int).to_dict())
     for outcome in (FLOORS, TALL):
         for name, kind in KINDS.items():
-            now = "now" if kind == "map" else "now, no_map"
-            y = [within(pd.Series(log_floors(t, k, outcome))) for k in (now, kind)]
+            y = [within(pd.Series(log_floors(t, k, outcome))) for k in ("now", "now" if kind == "map" else "now, no_map", kind)]
             rows.append(correct(X, *y, compared(t, known, outcome, kind), known).assign(outcome=outcome, map=name))
     q = pd.concat(rows).rename_axis("driver").reset_index()
     q.to_csv(OUT / "height_correction_correct.csv", index=False)

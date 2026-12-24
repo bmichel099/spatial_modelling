@@ -2,7 +2,7 @@
 
 **Task 6 of the height model, 24 December 2026.** On branch `claude/height-drivers`. It changes neither the live model, v2.1.1, nor the map, nor the list of drivers.
 
-*Sections 1 to 5 were written and committed before any effect was measured on estimated floors.*
+*Sections 1 to 5 were written and committed before any effect was measured on estimated floors. Two readings were made more precise in a second commit, also before any effect: which estimates count when a city is hidden, and what a range that includes zero means.*
 
 **How the sources were read.** F = full text. E = abstract and an automatic extract of the full text. A = abstract only.
 
@@ -41,7 +41,7 @@ So everything is done twice. The second time, the floor model learns from the sa
 
 The method assumes that recorded buildings are a random sample. Ours are not: they come from eight cities, and from the better-mapped places in them. Three tests:
 
-- **Hide a city.** Each of the eight cities in turn is treated as if none of its floors were recorded. Its effects on estimated floors are corrected with the other seven, and compared with its effects on recorded floors. For a driver, the correction **carries over** if it brings the effect closer to the recorded one in at least three quarters of the cities (6 of 8; for tram stops 6 of 7).
+- **Hide a city.** Each of the eight cities in turn is treated as if none of its floors were recorded. Its effects on estimated floors are corrected with the other seven, and compared with its effects on recorded floors. For a driver, the correction **carries over** if it brings the effect closer to the recorded one in at least three quarters of the cities (6 of 8; for tram stops 6 of 7). We read this with the same estimates as the main correction, and show it beside with estimates that saw no building of the city.
 - **Poorer estimates.** In a city without any recorded floors, estimates are worse than in the eight. So the correction is measured again with a floor model that saw no building of the city. This is the high end.
 - **Other ways to measure it:** every city counts the same; all places and buildings of the eight cities instead of the well-recorded ones; each of the eight left out; without Nairobi and Cairo, where floors come from Google heights, whose errors the eight cities do not show.
 
@@ -55,8 +55,10 @@ For every driver that passes or is borderline on the outcome (minutes to a main 
 |---|---|
 | More than four thirds | Errors in the heights hide part of the effect |
 | Between three quarters and four thirds | The errors matter little |
-| Less than three quarters, or the range of the corrected effect includes zero | Part of the effect comes from the errors |
+| Less than three quarters | Part of the effect comes from the errors |
 
+- **Today's effect** is the one in all 24 cities, also for tall floors, because this is the figure that rests on estimates. The main figure of tall floors, from the eight cities, stands beside it.
+- **If the range of the change includes zero,** we add that the change is not clear. If the range of the corrected effect includes zero, we add that the corrected effect is not clearly different from zero. Neither shows that an effect is an error: with eight cities, ranges are wide.
 - **If the correction does not carry over,** we say so and do not rely on it.
 - **With or without the map:** if the two corrected effects differ by less than a quarter (in logs), it does not matter here what the map learned from. If they differ more, we read the one without the map.
 - **Drivers that fail** (junctions, water, park and slope on floors) get no such reading. We only say if the range of a corrected effect excludes zero, because errors may then hide an effect.

@@ -60,7 +60,7 @@ def far_from(centres):
 def only(keep, *tables):
     """The places kept, minus the new average of their city; the others become zero, so that they add nothing to the sums."""
     code = pd.factorize(city)[0]
-    n = np.bincount(code, keep)
+    n = np.maximum(1, np.bincount(code, keep))                                                       # a city without any place kept adds nothing
     out = []
     for v in tables:
         v = v.reshape(len(v), -1) * keep[:, None]
