@@ -225,9 +225,13 @@ In the other ten cities it is 0.2 to 1.7 km.
 
 ## 12. What is open
 
-1. **Which centre?** A rule that finds the main business centre in the same way in every city could replace the historic centres. It would have to be decided before looking at the fit.
+1. **Which centre?** One rule for all cities, counting business services, was written down and tested on its location before any fit. It lands within 2 km of the largest prime location in 13 of 18 cities and needed 14, so the present centres stay ([main centres](main_centres.md)).
 2. **A range that depends on the site.** The 80% range is too narrow for the tallest sites and for some cities.
 3. **Height data.** Tall floors, and part of the effects on average floors, rest on estimated floors outside the eight cities. That is task 6.
+
+**Decided on 24 December 2026, for later tasks**
+- *Task 7:* the 80% range is measured separately for sites with low, middle and high expected floors, relative to their city. Each group gets its range from the cities that were left out, and is checked in the same way.
+- *Task 9:* land steeper than 15% is taken out of the usable land of a site by default, like water and parks. The user can change it. The equation stays as it is.
 
 ## How to repeat it
 

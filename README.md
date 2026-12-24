@@ -35,6 +35,7 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 - [Tall buildings](docs/tall_buildings.md) – a second measure of height, the floors that the tallest tenth of the floor area reaches: right where floors are recorded, too low where they are estimated
 - [Terrain, scarce land and airport limits](docs/terrain_airports.md) – slope goes with less ground coverage but not with height (borderline: Istanbul and São Paulo, the two hilliest cities, point the other way); land lost to water or slopes shows nothing; near runways a warning, not a cap
 - [The height model](docs/height_model.md) – average floors, tall floors and ground coverage from seven drivers: which effects hold, the range for a site, and a test on made-up data that shows what happens if stations were placed where buildings are already tall
+- [One rule for the main centre of every city](docs/main_centres.md) – counting business services finds the largest business centre in 13 of 18 cities, one short of what was needed: not adopted
 - [Corrections to the text of v2.1.1](docs/note_corrections.md) – what the text claimed beyond the tests, and what it says now
 
 **Background**

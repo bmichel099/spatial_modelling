@@ -239,7 +239,7 @@ The published article adds:
 ### What follows
 
 1. The verdicts stay: slope on coverage only (borderline; Istanbul and São Paulo, the two hilliest cities, point the other way), land lost left out.
-2. **Proposal, not yet decided:** the site tool should ask for land steeper than 15% to be taken out of a site's usable land, like water and parks. This is a rule for the user of the tool; the equation stays as it is. Fewer than 2% of the built places in any city are that steep, so the data would hardly change.
+2. **Decided on 24 December 2026:** the site tool (task 9) takes land steeper than 15% out of a site's usable land by default, like water and parks. The user can change it; the equation stays as it is. Fewer than 2% of the built places in any city are that steep, so the data would hardly change.
 
 ## 10. What is still uncertain
 

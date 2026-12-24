@@ -11,7 +11,7 @@
 Minutes to the main centre is one of the seven drivers of the [height model](height_model.md). Most of our main centres are historic squares. In eight of the 18 cities that can be compared, they lie more than 2 km from the largest business centre published by [Ahlfeldt, Albers and Behrens](https://sites.google.com/view/ahlfeldt/toolkits-and-webtools/prime-locations) (F).
 
 Before writing this page we had seen:
-- the distances between the present centres and the published prime locations ([height_model.md, section 9](height_model.md));
+- the distances between the present centres and the published prime locations ([height_model.md, section 10](height_model.md#10-the-main-centres));
 - the effects of all seven drivers with the present centres;
 - how many places of each category Rome has, without their location.
 
@@ -75,3 +75,76 @@ Offices cluster where buildings are tall. So a centre found by counting offices 
 ---
 
 *Everything below was written after the rule was applied.*
+
+## 6. The result: not accepted
+
+**The rule lands within 2 km of the largest prime location in 13 of the 18 cities. It needed 14.** So the present centres stay, and the work stopped here: no minutes were calculated again, nothing was fitted, and sections 4 and 5 were not carried out. The results of the [height model](height_model.md) stand as they are.
+
+No other category, radius or weight was tried. A second calculation with separate code finds the same places and the same distances. (In São Paulo two hexagons 340 m apart are almost tied, and it picks the other one; the city passes with either.)
+
+| City | Place found | Services within 750 m | From the present centre | To the largest prime location | Present centre to it |
+|---|---|---|---|---|---|
+| **Santiago** | [Barrio La Bolsa](https://www.openstreetmap.org/?mlat=-33.4417&mlon=-70.6496#map=15/-33.4417/-70.6496) | 946 | 0.4 km | **5.5 km** | 5.3 km |
+| **Dubai** | [Business Bay](https://www.openstreetmap.org/?mlat=25.1839&mlon=55.2662#map=15/25.1839/55.2662) | 740 | 9.4 km | **3.8 km** | 5.6 km |
+| **Amsterdam** | [Spui](https://www.openstreetmap.org/?mlat=52.3696&mlon=4.8877#map=15/52.3696/4.8877) | 2,008 | 0.5 km | **3.5 km** | 4.0 km |
+| **London** | [Mayfair and Soho](https://www.openstreetmap.org/?mlat=51.5124&mlon=-0.1409#map=15/51.5124/-0.1409) | 7,405 | 1.1 km | **3.2 km** | 2.4 km |
+| **Tokyo** | [Kanda](https://www.openstreetmap.org/?mlat=35.6951&mlon=139.7723#map=15/35.6951/139.7723) | 2,207 | 1.6 km | **2.7 km** | 1.3 km |
+| Bangkok | [Si Lom](https://www.openstreetmap.org/?mlat=13.7268&mlon=100.5312#map=15/13.7268/100.5312) | 697 | 4.6 km | 1.8 km | 5.4 km |
+| Istanbul | [Mecidiyeköy](https://www.openstreetmap.org/?mlat=41.0643&mlon=28.9952#map=15/41.0643/28.9952) | 1,182 | 5.6 km | 1.7 km | 7.3 km |
+| São Paulo | [Old centre, by Largo da Memória](https://www.openstreetmap.org/?mlat=-23.5482&mlon=-46.6379#map=15/-23.5482/-46.6379) | 1,977 | 0.5 km | 1.3 km | 1.5 km |
+| Kuala Lumpur | [City Centre (KLCC)](https://www.openstreetmap.org/?mlat=3.1545&mlon=101.7130#map=15/3.1545/101.7130) | 512 | 2.3 km | 0.7 km | 1.7 km |
+| New York | [Midtown](https://www.openstreetmap.org/?mlat=40.7526&mlon=-73.9837#map=15/40.7526/-73.9837) | 15,701 | 0.5 km | 0.6 km | 1.0 km |
+| Singapore | [Raffles Place](https://www.openstreetmap.org/?mlat=1.2826&mlon=103.8487#map=15/1.2826/103.8487) | 990 | 0.9 km | 0.6 km | 0.3 km |
+| Utrecht | [Janskerkhof](https://www.openstreetmap.org/?mlat=52.0924&mlon=5.1243#map=15/52.0924/5.1243) | 873 | 0.3 km | 0.5 km | 0.7 km |
+| Riyadh | [Olaya](https://www.openstreetmap.org/?mlat=24.7020&mlon=46.6800#map=15/24.7020/46.6800) | 158 | 8.5 km | 0.4 km | 8.2 km |
+| Manila | [Makati](https://www.openstreetmap.org/?mlat=14.5561&mlon=121.0204#map=15/14.5561/121.0204) | 1,658 | 6.0 km | 0.3 km | 5.7 km |
+| Houston | [Downtown](https://www.openstreetmap.org/?mlat=29.7599&mlon=-95.3637#map=15/29.7599/-95.3637) | 2,362 | 0.6 km | 0.3 km | 0.5 km |
+| Sydney | [City, near Wynyard](https://www.openstreetmap.org/?mlat=-33.8681&mlon=151.2064#map=15/-33.8681/151.2064) | 4,947 | 0.6 km | 0.3 km | 0.3 km |
+| Rotterdam | [Centrum, near Schouwburgplein](https://www.openstreetmap.org/?mlat=51.9197&mlon=4.4769#map=15/51.9197/4.4769) | 1,283 | 0.4 km | 0.3 km | 0.6 km |
+| Seoul | [Euljiro 1-ga](https://www.openstreetmap.org/?mlat=37.5646&mlon=126.9814#map=15/37.5646/126.9814) | 395 | 0.4 km | 0.3 km | 0.2 km |
+
+Names are the nearest districts in Overture divisions; the links open the exact place in OpenStreetMap. The five cities in bold fail.
+
+## 7. The six cities without a published location
+
+They are not part of the test. The places are listed to be judged by eye.
+
+| City | Place found | Services within 750 m | From the present centre |
+|---|---|---|---|
+| Rome | [Piazza Giovine Italia, north of the Vatican](https://www.openstreetmap.org/?mlat=41.9122&mlon=12.4598#map=15/41.9122/12.4598) | 2,874 | **2.7 km** from Piazza Venezia |
+| Cairo | [Downtown, by Talaat Harb Square](https://www.openstreetmap.org/?mlat=30.0505&mlon=31.2401#map=15/30.0505/31.2401) | 425 | 0.8 km from Tahrir Square |
+| The Hague | [Willemspark](https://www.openstreetmap.org/?mlat=52.0854&mlon=4.3088#map=15/52.0854/4.3088) | 846 | 0.7 km from the Binnenhof |
+| Dhaka | [Paltan](https://www.openstreetmap.org/?mlat=23.7312&mlon=90.4146#map=15/23.7312/90.4146) | 1,214 | 0.6 km from Zero Point |
+| Prague | [Senovážné náměstí](https://www.openstreetmap.org/?mlat=50.0849&mlon=14.4274#map=15/50.0849/14.4274) | 931 | 0.5 km from Old Town Square |
+| Nairobi | [City Square, business district](https://www.openstreetmap.org/?mlat=-1.2854&mlon=36.8219#map=15/-1.2854/36.8219) | 1,627 | 0.1 km from the present centre |
+
+## 8. Why it fails, and what it does get right
+
+**It finds a business centre, but not always the largest.**
+
+- *Three failures sit on a smaller prime location.* In London, Santiago and Amsterdam the place found is within 0.5 km of the second largest. The published method gives each firm a weight for its jobs and adds head offices, and then the City (20% of the jobs of this kind, against 2% for the West End), El Golf (37% against 21% for the old centre) and Zuid (7% against 4%) come first. We count every firm once, which favours areas with many small firms. Section 2 named this risk before the count.
+- *Two are in between.* In Dubai the rule leaves Al Fahidi for Business Bay, but that is still 3.8 km from the largest, around Emirates Towers. In Tokyo it finds Kanda, at the northern edge of the only prime location, which is large (9 km²).
+- *Four of the eight distant centres are put right:* Riyadh, Istanbul, Manila and Bangkok. London, Tokyo and, slightly, Santiago get further away.
+
+**Three limits of the test itself**
+
+- **The middle or the outline?** We wrote "to the middle of the prime location" before the count, in line with the 10 of 18 in the brief. Measured to the *outline*, it would be 15 of 18, and 11 for the present centres. Tokyo and London would then pass. This was seen after the result, so it changes nothing.
+- **Eighteen cities are few.** 13 of 18 is 72%; the share in all such cities could be anywhere from 49% to 88% (95% range). So the test can tell a good rule from a bad one, but hardly 13 from 14.
+- **Thin maps.** Riyadh has 158 services at its busiest point and Seoul 395, against 15,701 in New York. Both land in the right place here, but fewer places on the map make the result less certain.
+
+## 9. What could come next
+
+1. **Keep the present centres and go on to task 6.** Minutes then mean "to the present, mostly historic centre", with the list of [distant centres](height_model.md#10-the-main-centres) beside every result. In Dubai, Riyadh, Istanbul, Manila, Bangkok and Santiago closeness says little about access to today's largest business centre.
+2. **Test the same rule once more, in cities nobody here has looked at.** The published data cover 125 cities, 107 of them not among ours. The rule would stay exactly as it is, the limit too (the same share, 78% or 84 of the 107), both fixed before the count, and the result would be final. It needs only places and the outline of the urban area, no building data. This is no variant of the rule. It is a larger test, which can fail as clearly as it can pass.
+
+What we would *not* do: change the weights, the radius or the yardstick now and test again on the same 18 cities. After seeing where the rule fails, a change that passes would prove nothing.
+
+## 10. Where this differs from the brief
+
+Nothing in the brief turned out to be wrong. One phrase can be read in two ways: "within 2 km of the largest published prime location" does not say whether to its middle or its outline (section 8).
+
+## How to repeat it
+
+From `pipeline/`: `python3 checks/business_centre.py` (a few seconds). It holds the rule and the test; no model reads its result. `config.py` is unchanged.
+
+Prime locations: Ahlfeldt, G. M., Albers, T. N. H. and Behrens, K., "Prime Locations", American Economic Review: Insights; data under the MIT licence, commit `05c4b40`. Places and district names: Overture Maps, release 2026-12-16.0.
