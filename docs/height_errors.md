@@ -4,7 +4,7 @@
 
 *Sections 1 to 5 were written and committed before any effect was measured on estimated floors. Two readings were made more precise in a second commit, also before any effect: which estimates count when a city is hidden, and what a range that includes zero means.*
 
-**How the sources were read.** F = full text. E = abstract and an automatic extract of the full text. A = abstract only.
+**How the sources were read.** F = full text. E = abstract and an automatic extract of the full text. A = abstract only. *The paper behind the correction was read in full after the results (section 13); its links here were updated then.*
 
 ## 1. The problem, and what we have already seen
 
@@ -24,7 +24,7 @@ Published work warns about this. Effects measured on filled-in outcomes are [wro
 1. **Two values per building.** In the eight cities where at least half of the floor area rests on recorded floors, every building with recorded floors gets a second value: what the floor model estimates for it when its area (about 5 km²) was left out of the learning. This is known as [cross-prediction](https://scispace.com/papers/cross-prediction-powered-inference-40a3rv9t0o) (A). Heights that Microsoft estimated from images do not count as recorded.
 2. **The places to compare** are those where buildings with recorded floors make up at least half of the outlines and half of the buildings. The floor model learns from the same places. Average and tall floors are calculated twice there, from the same buildings: once with recorded and once with estimated floors.
 3. **The correction** is the effect on recorded floors minus the effect on estimated floors, in logs, with the equation of the [height model](published_centres.md): seven drivers, published centres.
-4. **The corrected effect** is the effect in all 24 cities, measured on estimated floors everywhere, plus the correction ([Lu, Bates and Wang 2024](https://scispace.com/papers/quantifying-uncertainty-in-area-and-regression-coefficient-42jhywirbapv), E).
+4. **The corrected effect** is the effect in all 24 cities, measured on estimated floors everywhere, plus the correction ([Lu, Kluger, Bates and Wang](https://arxiv.org/abs/2407.13659), F).
 5. **Ranges:** all parts are calculated again without each city in turn, together. The 95% range uses the t value for eight cities, because only eight tell how wrong the estimates are.
 
 **Where the brief and the paper differ.** The brief adds the correction to "the effect in all cities". Our data are a mix: recorded floors where they exist, estimates elsewhere. In the paper, the first term uses estimates for every place, also where the truth is known. If the correction is added to the mix, the recorded part is corrected for errors that it does not have. **So we read the paper's form, and show the brief's form as written beside it.**
@@ -124,7 +124,7 @@ So estimates mostly miss what is particular to a building, and less what goes wi
 2. Today, with recorded floors where they exist: +39%. Towers near stations have recorded floors more often, which makes a station look better.
 3. Corrected: +37 / +35%.
 
-This supports the decision after [task 3](tall_buildings.md) not to correct for uneven recording alone. That estimates shrink the effects also fits theory: if an outcome is the best guess of the true value, [effects are pulled towards zero](https://scispace.com/papers/bias-from-classical-and-other-forms-of-measurement-error-3nsv6wd794) (E).
+This supports the decision after [task 3](tall_buildings.md) not to correct for uneven recording alone. That estimates shrink the effects also fits theory: if an outcome is the best guess of the true value, [effects are pulled towards zero](https://scispace.com/papers/bias-from-classical-and-other-forms-of-measurement-error-3nsv6wd794) (E). The paper behind our correction shows both sides on simulated maps ([Lu, Kluger, Bates and Wang](https://arxiv.org/abs/2407.13659), F). A map that pulls high values down and low values up shrinks the effects. Purely random errors in the outcome do not change them. So only the pull towards the middle matters here, not every wrong floor count.
 
 ## 9. Does the correction hold in another city?
 
@@ -185,7 +185,7 @@ A second calculation with its own inputs and its own equation gives the same cor
 
 ## 12. Where this differs from the brief
 
-- **The formula.** The brief adds the correction to today's effect, which already holds recorded floors. That corrects part of the data twice (section 2), and on made-up floors it overshoots (section 10). In the brief's form the effects are, with / without the map:
+- **The formula.** The brief adds the correction to today's effect, which already holds recorded floors. That corrects part of the data twice (section 2), and on made-up floors it overshoots (section 10). The full paper confirms that its first term uses estimates only (section 13). In the brief's form the effects are, with / without the map:
 
 | | Closeness | Station | Tram stop |
 |---|---|---|---|
@@ -209,14 +209,36 @@ A second calculation with its own inputs and its own equation gives the same cor
 
 **How it will be read, written before running it:** with the bands of section 5. If a driver falls in the same band as in our form, the tuned version says the same. If not, we say which one and why. Nothing is replaced. From how closely estimates follow recorded floors (already seen, section 8) we expect factors of about 0.9 and little change.
 
+**The result: the tuned version says the same.** Every driver falls in the same band, and no effect moves by more than 3 points. With / without the 10 m height map:
+
+| | Our form | Tuned version | Factor |
+|---|---|---|---|
+| Average floors, closeness | +12.6 / +13.4% | +12.4 / +13.0% | 0.98 / 0.91 |
+| Average floors, station | +18.5 / +18.1% | +18.5 / +18.1% | 0.94 / 0.88 |
+| Average floors, tram stop | +29.5 / +29.9% | +30.8 / +32.5% | 0.98 / 0.94 |
+| Tall floors, closeness | +24.6 / +25.8% | +24.2 / +25.1% | 0.93 / 0.88 |
+| Tall floors, station | +36.6 / +35.4% | +35.9 / +34.4% | 0.95 / 0.89 |
+| Tall floors, tram stop | +46.1 / +49.6% | +48.4 / +52.6% | 1.05 / 1.02 |
+
+The park on average floors, the only doubtful case in section 7, stays on the edge: with the map, its range now runs from just below zero to +6.0%. A second calculation by another route gives the same figures.
+
+**What the paper asks for, and where we stand**
+
+| The paper (F) | Our correction |
+|---|---|
+| The first term uses estimates for every place, also where the truth is known | Done. The brief's form differs here (section 12) |
+| The model behind the estimates must not have learned from the places compared, nor have been tuned on them. Otherwise errors look too small | Done for the floor model: it never saw the area, and its settings have not changed since its first version. **Unknown for the 10 m height map,** which is why everything is repeated without it |
+| The recorded places must be a random sample | **Not met.** So the paper's guarantee does not hold for us, and the correction stays a check |
+| Ranges by drawing the places again at random. The paper says that this ignores that neighbours are alike | We leave out whole cities in turn, which allows for it |
+| A map that fits very well can still give wrong effects | So the good fit of the floor model proves nothing about the effects. This is why the check was needed |
+
 ## 14. Limits
 
 - **Eight cities stand for 24.** They give 26,013 places to compare, 58% of them in New York and Houston. Singapore gives only 495. Most of the other cities have few recorded floors, so nothing can be checked there.
-- **Recorded buildings are not a random sample.** If whether floors are recorded depends on how tall a building is, [every method of this kind can be wrong](https://scispace.com/papers/demystifying-prediction-powered-inference-61amr0h1pkhm) (E), also one that uses recorded floors only.
+- **Recorded buildings are not a random sample,** and the method asks for one ([Lu, Kluger, Bates and Wang](https://arxiv.org/abs/2407.13659), F). If whether floors are recorded depends on how tall a building is, [every method of this kind can be wrong](https://scispace.com/papers/demystifying-prediction-powered-inference-61amr0h1pkhm) (E), also one that uses recorded floors only.
 - **Nairobi and Cairo** use Google heights, whose errors the eight cities do not show. Without the two, the results are nearly the same.
 - **Recorded floors have errors too.** We take them as true.
-- **We could not open the full paper of Lu, Bates and Wang** (arxiv.org is not reachable from here). We used its abstract and an extract.
 
 ## How to repeat it
 
-From `pipeline/`: `python3 checks/height_errors.py learn` and `learn_cities` (about ten minutes), then `buildings` and `hexagons` for every city set (about 35 minutes for all, three at a time), then `python3 checks/height_correction.py example correct carry others` (about two minutes).
+From `pipeline/`: `python3 checks/height_errors.py learn` and `learn_cities` (about ten minutes), then `buildings` and `hexagons` for every city set (about 35 minutes for all, three at a time), then `python3 checks/height_correction.py example correct carry others` (about three minutes).

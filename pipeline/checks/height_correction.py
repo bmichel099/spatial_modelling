@@ -3,15 +3,15 @@ written first: docs/height_errors.md. The two values of every building, recorded
 
     corrected effect = effect on estimated floors everywhere + effect on recorded floors - effect on the estimates of the same buildings
 
-The last two are measured on the same places of the eight cities with mostly recorded floors (prediction-powered inference: Lu, Bates and Wang
-2024). Everything is done with and without the 10 m height map among the inputs of the floor model.
+The last two are measured on the same places of the eight cities with mostly recorded floors (prediction-powered inference: Lu, Kluger, Bates
+and Wang 2025, arXiv:2407.13659v7). Everything is done with and without the 10 m height map among the inputs of the floor model.
 
 example  made-up floors with a known answer: does the calculation find it?
-correct  every effect before and after the correction, on average and on tall floors
+correct  every effect before and after the correction, on average and on tall floors, with the paper's tuned version beside it
 carry    does the correction hold in a city that it was not measured in? Each of the eight in turn is treated as if no floor were recorded
 others   the correction measured in other ways
 
-Run from pipeline/ (after height_errors.py for every city set):  python3 checks/height_correction.py example correct carry others     (about two minutes)
+Run from pipeline/ (after height_errors.py for every city set):  python3 checks/height_correction.py example correct carry others     (about three minutes)
 Output: data/out/height_correction_<part>.csv
 """
 import sys
@@ -71,6 +71,16 @@ def ranged(value, without, name, t=T7):
     return {name: percent(value), f"{name}, low": low, f"{name}, high": high}
 
 
+def tuned(Z, V, e, we, r, wr):
+    """The paper's tuned version: recorded + factor x (estimates everywhere - estimates in the places compared). The factor, a matrix, makes the
+    range as narrow as possible if places are independent (its Appendix B). Factor 1 is the correction above. Decides nothing."""
+    part, estimated = [np.flatnonzero(sets == s) for s in NAMES], V[:, 1] - Z @ r[:, 1]
+    D, C12, C22 = (np.stack([(Z[i] * w[i, None]).T @ Z[i] for i in part]) for w in (np.ones(len(Z)), (V[:, 0] - Z @ r[:, 0]) * estimated, estimated ** 2))
+    factor = lambda k: np.linalg.pinv(D[k].sum(0)) @ C12[k].sum(0) @ np.linalg.pinv(C22[k].sum(0)) @ D[k].sum(0)
+    best, rest = factor(np.arange(G)), [factor(np.arange(G) != g) for g in range(G)]
+    return r[:, 0] + best @ (e - r[:, 1]), np.stack([a[:, 0] + f @ (b - a[:, 1]) for f, a, b in zip(rest, wr, we)]), np.diag(best)[:n]
+
+
 def correct(X, today, mix, everywhere, pair, known):
     """Log floors of all places, minus the city average: today (recorded where they exist, estimates elsewhere), the same mix with the kind of
     estimate that is tested, and estimates everywhere. pair: recorded and estimated floors in the places to compare."""
@@ -79,10 +89,12 @@ def correct(X, today, mix, everywhere, pair, known):
     zz, zv = sums(Z, V)
     r, _, wr = fit(zz, zv)
     d, wd = r[:, 0] - r[:, 1], wr[..., 0] - wr[..., 1]
+    q, wq, factor = tuned(Z, V, e, we, r, wr)
     own = effects(*sums(Z, V[:, 0] - V[:, 1], EIGHT))                                                 # the correction itself: the error, explained by the drivers
     t = pd.DataFrame(ranged(a, wa, "today", T20) | {"recorded": percent(r[:, 0]), "estimated": percent(r[:, 1])}
                      | {"correction": own.effect.to_numpy(), "correction, low": own.low.to_numpy(), "correction, high": own.high.to_numpy(), "cities": own.cities.to_numpy(), "of": own.of.to_numpy()}
-                     | {"everywhere": percent(e)} | ranged(e + d, we + wd, "corrected") | ranged(m + d, wm + wd, "as in the brief") | ranged(e + d - a, we + wd - wa, "change"), DRIVERS)
+                     | {"everywhere": percent(e)} | ranged(e + d, we + wd, "corrected") | ranged(m + d, wm + wd, "as in the brief") | ranged(e + d - a, we + wd - wa, "change")
+                     | ranged(q, wq, "tuned") | {"factor": factor}, DRIVERS)
     without = percent(we + wd)[IN_EIGHT]
     return t.assign(**{"part": np.log1p(t.corrected / 100) / np.log1p(t.today / 100), "part, as in the brief": np.log1p(t["as in the brief"] / 100) / np.log1p(t.today / 100),
                        "lowest without one of the eight": without.min(0), "highest": without.max(0)})
@@ -103,7 +115,7 @@ def example(draws=40):
         mix = within(pd.Series(np.where(known, level, guess)))
         q = correct(X, mix, mix, within(pd.Series(guess)), np.where(known[:, None], np.column_stack([level, guess]), 0), known)
         out.append(q.assign(inside=(q["corrected, low"] <= percent(true) + 1e-9) & (percent(true) - 1e-9 <= q["corrected, high"])))
-    average = sum(q[["everywhere", "today", "corrected", "as in the brief", "inside"]].astype(float) for q in out) / draws
+    average = sum(q[["everywhere", "today", "corrected", "as in the brief", "tuned", "inside"]].astype(float) for q in out) / draws
     average.insert(0, "true", percent(true))
     average.assign(inside=100 * average.inside).to_csv(OUT / "height_correction_example.csv")
     print(f"\nMADE-UP FLOORS, average of {draws} draws. inside: how often the 95% range holds the truth, %\n" + average.assign(inside=100 * average.inside).round(1).to_string())
@@ -120,7 +132,7 @@ def table():
     q = pd.concat(rows).rename_axis("driver").reset_index()
     q.to_csv(OUT / "height_correction_correct.csv", index=False)
     show = lambda name: [text(*r) for r in q[[name, f"{name}, low", f"{name}, high"]].to_numpy()]
-    s = q[["outcome", "map", "driver"]].assign(**{k: show(k) for k in ("today", "corrected", "as in the brief", "correction", "change")}, recorded=q.recorded.round(1), estimated=q.estimated.round(1), everywhere=q.everywhere.round(1),
+    s = q[["outcome", "map", "driver"]].assign(**{k: show(k) for k in ("today", "corrected", "as in the brief", "tuned", "correction", "change")}, recorded=q.recorded.round(1), estimated=q.estimated.round(1), everywhere=q.everywhere.round(1),
                                                agree=q.cities.astype(str) + " of " + q.of.astype(str), part=q.part.round(2), **{"part, brief": q["part, as in the brief"].round(2), "without one": [f"{l:.1f} to {h:.1f}" for l, h in zip(q["lowest without one of the eight"], q.highest)]})
     for (outcome, name), g in s.groupby(["outcome", "map"], sort=False):
         print(f"\n{outcome.upper()}, {name}\n" + g.drop(columns=["outcome", "map"]).set_index("driver").to_string())
