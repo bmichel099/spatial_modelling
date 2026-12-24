@@ -103,3 +103,171 @@ Offices cluster where buildings are tall. It also works the other way: in Chines
 ---
 
 *Everything below was written after the travel times were calculated and the model was fitted.*
+
+## 6. The results in short
+
+1. **With the published centres, closeness goes with taller buildings more clearly.** Places 20 instead of 30 minutes from a main centre are 13% taller on average floors (9 to 17; 20 of 21 cities agree). With the present centres it was 9% (4 to 15; 17 of 21).
+2. **It is a description, not an effect.** In made-up cities whose centre stands in the tallest area, the equation finds +4.6% where the truth is zero and +15.1% where it is +10%. Both errors are above the limits of section 4.
+3. **The gain from 9 to 13% proves nothing.** It is 4 points, and in the made-up cities flattery alone adds about 5. So we cannot say that the new centres measure closeness better.
+4. **The other six drivers hardly move.** One label changes: the rail station on coverage goes from "fails" to "borderline". It still gets no credit.
+5. **For a masterplan,** closeness helps to say what is usual at a site. A plan gets no credit for shortening the trip to a centre. The credit of a new station does not change.
+
+## 7. Present and new centres side by side
+
+*Present* means the centres of `config.py` in all 24 cities. *New* means the rule of section 2. Every cell gives the effect with its 95% range, then the cities that agree on the direction.
+
+**Average floors, the main outcome**
+
+| Driver | Present centres | New centres | Label |
+|---|---|---|---|
+| **20 minutes from a main centre instead of 30** | +9% (+4 to +15); 17 of 21 | **+13% (+9 to +17); 20 of 21** | passes, as a description |
+| Rail station at 400 m that reaches 40 others | +20% (+15 to +25); 20 of 21 | +20% (+15 to +25); 20 of 21 | passes |
+| Tram stop at 400 m | +23% (+13 to +35); 12 of 17 | +24% (+14 to +35); 13 of 17 | borderline |
+| 50% more street junctions | −1% (−2 to 0); 14 of 21 | −1% (−2 to 0); 14 of 21 | fails |
+| Water at 400 m instead of 2 km | +4% (0 to +8); 10 of 21 | +4% (0 to +8); 10 of 21 | fails |
+| Park at 400 m instead of 2 km | +1% (−2 to +3); 16 of 21 | +1% (−2 to +3); 17 of 21 | fails |
+| Slope of 10% instead of 2% | 0% (−4 to +4); 9 of 21 | 0% (−4 to +4); 12 of 21 | fails |
+
+**Tall floors.** The eight cities with mostly recorded floors are the main figure.
+
+| Driver | Eight cities, present | Eight cities, new | All cities, present | All cities, new | Label |
+|---|---|---|---|---|---|
+| **20 minutes from a main centre instead of 30** | +9% (−8 to +29) | **+16% (+3 to +32)** | +18% (+9 to +28); 17 of 21 | +24% (+16 to +32); 20 of 21 | passes, as a description |
+| Rail station | +32% (+20 to +45) | +32% (+20 to +46) | +39% (+29 to +49); 18 of 21 | +39% (+30 to +49); 18 of 21 | passes |
+| Tram stop | +46% (+20 to +77) | +46% (+20 to +77) | +37% (+21 to +55); 13 of 17 | +38% (+22 to +55); 13 of 17 | borderline |
+| Street junctions | +1% (−2 to +3) | +1% (−2 to +3) | 0% (−1 to +1); 10 of 21 | 0% (−1 to +1); 11 of 21 | fails |
+| Water | +7% (−2 to +16) | +7% (−2 to +16) | +5% (−1 to +10); 12 of 21 | +5% (−1 to +11); 12 of 21 | fails |
+| Park | +2% (−2 to +6) | +2% (−2 to +6) | 0% (−3 to +4); 14 of 21 | +1% (−3 to +4); 16 of 21 | fails |
+| Slope | −4% (−16 to +9) | −4% (−15 to +8) | 0% (−7 to +6); 11 of 21 | 0% (−6 to +7); 11 of 21 | fails |
+
+**Coverage of usable land**
+
+| Driver | Present centres | New centres | Label |
+|---|---|---|---|
+| **20 minutes from a main centre instead of 30** | +9% (+4 to +14); 18 of 21 | **+10% (+5 to +16); 18 of 21** | passes, as a description |
+| Street junctions | +8% (+6 to +11); 20 of 21 | +8% (+6 to +11); 20 of 21 | passes |
+| Rail station | +7% (+3 to +12); 14 of 21 | +7% (+3 to +12); 15 of 21 | fails → **borderline** |
+| Tram stop | +16% (+9 to +24); 13 of 17 | +16% (+9 to +24); 13 of 17 | borderline |
+| Water | −7% (−13 to −1); 15 of 21 | −7% (−13 to −1); 15 of 21 | borderline |
+| Slope * | −9% (−15 to −2); 16 of 21 | −9% (−15 to −2); 16 of 21 | borderline |
+| Park | 0% (−3 to +2); 9 of 21 | 0% (−3 to +3); 8 of 21 | fails |
+
+*\* Istanbul and São Paulo, the two hilliest cities by the median slope of their built places, point the other way, with the present and with the new centres.*
+
+**The other choices.** All eight point the same way for minutes, on all three outcomes.
+
+| 20 minutes instead of 30 | Average floors | Tall floors | Coverage |
+|---|---|---|---|
+| **Main figure, all cities** | **+13%** | **+24%** | **+10%** |
+| Recorded floors only (eight cities) | +11% | +16% | +9% |
+| Every city counts the same | +13% | +24% | +11% |
+| Poisson | +18% | +38% | +9% |
+| Without the wider area | +14% | +24% | +11% |
+| Access to jobs instead: twice the jobs in reach | +19% | +31% | +22% |
+| The largest prime location instead of the nearest | +12% | +22% | +9% |
+| Present centres in all cities | +9% | +18% | +9% |
+| The 18 covered cities only | +13% | +24% | +8% |
+
+Judged on its own by the full rule, access to jobs passes on average and on tall floors and fails on coverage (13 of 21 cities), as before.
+
+**If every published centre in the study area counted,** The Hague would use the prime location published for Rotterdam, and New York also the one of Newark. Closeness would go with +12% (+7 to +17) on average floors and +10% (+5 to +15) on coverage. On tall floors in the eight cities it would be +13%, with a range that just includes zero (−0.2 to +28).
+
+## 8. How the two are read
+
+| | New effect, compared with the present one (in logs) | By section 3 |
+|---|---|---|
+| Average floors | 1.38 times | More than a third larger: either the new centres measure closeness better, or closeness is flattered |
+| Tall floors | 1.75 times in the eight cities, 1.29 in all | The same for the main figure |
+| Coverage | 1.13 times | The choice of centre matters little |
+
+Section 9 has to tell which of the two it is. It cannot rule out flattery: on average floors, flattery of the size found there is enough to explain the whole difference.
+
+**Both errors are known from research.** If the centre is put in the wrong place, the fall in density with distance comes out [too weak](https://scispace.com/papers/population-density-gradients-and-urbanisation-measurement-36hil0avmp) (A). So +9% may be too low. If the centre is picked by its offices, closeness can come out too strong, as section 9 shows. So +13% may be too high.
+
+**Other studies point the same way.** In 62 large metropolitan areas, the density of jobs goes with the distance to the [nearest subcentre as well as to the traditional centre](https://scispace.com/papers/employment-densities-spatial-autocorrelation-and-subcenters-5at4uershr) (A). In Addis Ababa, a city outside our list, [buildings get much lower](https://scispace.com/papers/testing-the-gradient-predictions-of-the-monocentric-city-ri6m9mufuv) (A) away from the centre.
+
+**How much the minutes change.** In Manila, Istanbul and Seoul, half of the built places get a time that differs by more than 5 minutes. In Sydney, Dubai, Riyadh, Bangkok, Houston, São Paulo and Utrecht it is a fifth to almost a half, in Amsterdam and New York 11 to 14%. In the other 12 cities that is true of fewer than 1 place in 100. In Dubai the median time falls from 23 to 15 minutes, because the nearest of four centres counts.
+
+**Which city points the other way?** On average floors only Prague. With the present centres it was Seoul, Prague, Riyadh and Istanbul.
+
+**How well both predict** sites of about 70 ha in cities the equation has not seen. This decides nothing.
+
+| | Average floors | Tall floors | Coverage |
+|---|---|---|---|
+| Differences within a city explained (R²), present → new | 22% → 26% | 8% → 12% | 15% → 15% |
+| Typical error | 21% → 20% | 53% → 52% | 20% → 20% |
+| 80% range, times the expected value | 0.68 to 1.39 → 0.69 to 1.38 | 0.42 to 1.78 → 0.43 to 1.78 | 0.64 to 1.39, both |
+
+## 9. Is closeness flattered? Yes, beyond the limits
+
+**9a. Without the middle.** Leaving out the 4,731 places within 2 km of a centre in use (3% of all) hardly weakens closeness.
+
+| | All places | Without the middle | Part that is left (in logs) |
+|---|---|---|---|
+| Average floors | +13% (+9 to +17) | +11% (+8 to +15) | 87%: **remains** |
+| Tall floors | +24% (+16 to +32) | +21% (+14 to +29) | 91%: **remains** |
+| Tall floors, eight cities | +16% (+3 to +32) | +15% (+2 to +29) | 90%: **remains** |
+| Coverage | +10% (+5 to +16) | +10% (+5 to +16) | 102%: **remains** |
+
+So closeness does not only matter next to the centre itself.
+
+**9b. Made-up data,** 300 rounds each, average floors. The table shows what the equation finds on average.
+
+| Where the centre stands | True effect 0 | True effect +10% | The 95% range contains the truth |
+|---|---|---|---|
+| Where the real ones are | −0.1% | +9.9% | in 95% of the rounds |
+| **One per city, in its tallest area** (this decides) | **+4.6%** (limit +2) | **+15.1%** (limit +12.5) | in 40% |
+| As many as the city has, in its tallest areas | +6.2% | +16.9% | in 13% |
+
+**The verdict: minutes to the main centre are a description, not an effect.** This holds for all three outcomes. We say "places closer to a main centre are taller", never that being closer makes them taller.
+
+**What stands beside it, without a say in the verdict**
+
+- **The equation itself is sound.** With the centres where they really are, it returns the truth. The error comes only from where the centre is put.
+- **Test 9a would not have noticed.** The same step in the made-up cities still finds +3.2% where the truth is zero, and +13.6% where it is +10%.
+- **The made-up case is more extreme than reality, but not by far.** On a scale from 0 for the lowest area of a city to 100 for the tallest, the areas of our 47 real centres stand at 93 on average, and 85% of them are in the tallest tenth. A centre placed for its height stands at 99 to 100. In made-up cities where nothing is flattered, the real centres would stand at 68 without an effect and at 83 with +10%.
+- **The present centres are not free of the problem.** Their areas stand at 90 on average, and two-thirds are in the tallest tenth.
+
+*Looked at after the result, so it changes nothing:*
+
+- **Flattery alone does not explain what we see.** None of the 300 rounds with a true effect of zero reaches the +13% we measure. The highest finds +10.2% with one centre and +11.5% with several.
+- **But the size cannot be trusted.** Without the middle, 87% of the effect is left on average floors. In made-up cities without flattery it is 95 to 105%, with flattery 82 to 94% (nine rounds in ten). So either there is some flattery, or closeness counts more near the centre. We cannot tell which.
+
+## 10. What it means for a masterplan
+
+- **Closeness stays a condition of the site.** It can be a step from the average of the city to what is usual at the site, worded as "places this close to a business centre are usually this much taller".
+- **No credit for shortening the trip.** A new road or bridge that brings the site closer to a centre adds nothing to the expected height. The brief already gives no credit for being close to one.
+- **A new station keeps its credit:** 0 to +12% on average floors, +6% in the central figure, nothing on coverage, always next to the result without it. The effect we measure for a station is the same with both sets of centres.
+- **A plan that becomes a centre itself** is not covered by this. That stays a scenario of its own.
+
+## 11. Does anything else in the height model change?
+
+- **One label:** the rail station on coverage, from "fails" (14 of 21 cities) to "borderline" (15 of 21).
+- **No single city decides the result.** Without any one city, closeness on average floors stays between +12.6 and +14.5%, and the station between +19.1 and +21.5%.
+- **History.** With the land built over in 1975 held constant, 103% of the station effect on average floors is left, as before.
+- **The 80% range still holds:** 80% of the sites fall inside it on all three outcomes. As before it is too narrow in Seoul (44% on average floors) and for the tenth of sites with the most expected floors (72%).
+- **A new city.** Closeness on average floors can be expected between 0 and +29% (before: −7 to +30%).
+
+`pipeline/height_coefficients.csv` now holds the results with the new centres. Its column "read as" says "description" for minutes and "effect" for the other drivers that pass.
+
+## 12. Limits, and where this differs from the brief
+
+- **The Hague is covered after all,** as part of Rotterdam (section 2). The brief and our own page said it was not. We followed the brief. Changing this would move the main figure from +13 to +12%, together with Newark.
+- **The published list is short.** It has one to five centres per city. Canary Wharf in London (its station is 3.7 km from the nearest outline), Shinjuku in Tokyo (3.3 km) and the King Abdullah Financial District in Riyadh (6.7 km) are not on it. For a site next to one of them, minutes to the nearest centre say too little.
+- **Two kinds of centre stand side by side:** published business centres in 18 cities, the present ones in six. With the 18 cities alone closeness goes with +13, +24 and +8%, against +13, +24 and +10%.
+- **One centre is a little too far.** The middle of Houston's second prime location is joined to the road network at a motorway, which adds about two minutes to every trip there. The rule fixes the method, so it stays.
+- **The made-up data cover average floors only.** We did not test how much tall floors are flattered.
+- **What would settle it?** Timing: whether buildings near a business centre grew after the offices came. We have no dates for the centres. Without dates, a study of driving in Los Angeles deals with a similar problem by using [access to historic places and to early 20th-century transport](https://scispace.com/papers/urban-spatial-structure-and-the-potential-for-vehicle-miles-30a3ky8b5t) (A) in place of today's. Our historic centres could serve in that way. But a protected old town keeps buildings low for reasons of its own, so the test would not be clean, and we did not run it.
+
+## How to repeat it
+
+From `pipeline/`:
+
+1. `python3 main_centres.py list`, then `CITYSET=<set> python3 main_centres.py` for every city set (half a minute each). The minutes to the present centres equal the stored ones exactly.
+2. `python3 model_height.py`
+3. `python3 checks/published_centres.py compare|change|middle|predict|any|areas`
+4. `python3 checks/centre_simulation.py`: `areas`, `minutes`, `rounds` and `table`, as described at the top of that file.
+
+Plain least squares with one level per city gives the same effects, and separate code gives the same result for three made-up rounds.
+
+Prime locations: Ahlfeldt, G. M., Albers, T. N. H. and Behrens, K., "Prime Locations", American Economic Review: Insights; data under the MIT licence, commit `05c4b40` ([licence text](../pipeline/main_centres_licence.txt)).

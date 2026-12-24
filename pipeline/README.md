@@ -22,7 +22,8 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | | `terrain_airports.py` | Slope, land lost to water or steep slopes within 2 km, and runways ([terrain and airports](../docs/terrain_airports.md), not used by the live model). Per city, after step 12 | `terrain_r9.parquet`, `runways.parquet` |
 | | `base.py` | Shared by the model and the checks: all hexagons in one table, averages of the surroundings, test areas, accuracy | – |
 | 15 | `model.py` | **The model**: causes first, then the surroundings; its predictions, effects and accuracy | `coefficients.csv`, `model_cells.parquet`, `model_summary.json` |
-| | `model_height.py` | The height model, in preparation: average floors, tall floors and coverage from their drivers alone ([write-up](../docs/height_model.md), not used by the map). After step 15 | `height_coefficients.csv`, `height_cells.parquet` |
+| | `main_centres.py` | Main centres of the height model: the published business centres of Ahlfeldt, Albers and Behrens where they exist, else the centre of `config.py`; minutes by car to them ([write-up](../docs/published_centres.md), not used by the map). After step 6 | `main_centres.csv`, `centre_minutes.parquet` |
+| | `model_height.py` | The height model, in preparation: average floors, tall floors and coverage from their drivers alone ([write-up](../docs/height_model.md), not used by the map). After step 15 and `main_centres.py` | `height_coefficients.csv`, `height_cells.parquet` |
 | 16 | `web_export.py` | Data behind the map | `web/data/` |
 
 Run everything for a city, then refit the model on all cities:

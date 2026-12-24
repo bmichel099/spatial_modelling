@@ -5,15 +5,17 @@
 Outcomes   average floors (the main one), tall floors (the floors that the tallest tenth of the floor area reaches), coverage of usable land.
            Floor area = average floors x coverage of usable land x usable land; usable land leaves out water and parks
 Drivers    a closed list, the same for every outcome. The height or density of a place or its surroundings is never an input
-Read as    only the drivers in place, and only those that pass the rule in docs/height_model.md, section 1. The surroundings and the wider
-           area are there to compare a place with its neighbours: the SLX model at two scales (https://doi.org/10.1080/17421772.2018.1468571)
+Centres    minutes to the nearest published business centre, or to the present centre of config.py in the six cities without one (main_centres.py)
+Read as    only the drivers in place, and only those that pass the rule in docs/height_model.md, section 1. Minutes to the main centre are a
+           description, not an effect: closeness can look more important than it is (docs/published_centres.md, section 9). The surroundings and
+           the wider area are there to compare a place with its neighbours: the SLX model at two scales (https://doi.org/10.1080/17421772.2018.1468571)
 Ranges     cities are the unit: one city left out at a time (CV3, t with G-1) and a restricted wild cluster bootstrap
            (https://doi.org/10.1016/j.jeconom.2022.04.001). The four Dutch cities count as one
 Range of a site: the errors in cities the equation has not seen
 
 Outputs: height_coefficients.csv, data/out/height_cells.parquet
-Run (after model.py, s11 and terrain_airports.py for every city):  python3 model_height.py      (about a minute)
-Checks: checks/height_model.py, checks/height_simulation.py. The live model is still model.py.
+Run (after model.py, s11, terrain_airports.py and main_centres.py for every city):  python3 model_height.py      (about a minute)
+Checks: checks/height_model.py, checks/height_simulation.py, checks/published_centres.py, checks/centre_simulation.py. The live model is still model.py.
 """
 import numpy as np
 import pandas as pd
@@ -21,6 +23,7 @@ from scipy.stats import t as student
 
 from base import FOLDERS, SET_OF, SITES, around, b, city, near
 from config import OUT, ROOT
+from main_centres import PRIME
 from model import CHANGE as OLD, OWN
 
 NEARBY = ["rail station", "tram stop", "street junctions", "water", "park", "slope"]                  # these differ between neighbours
@@ -48,7 +51,10 @@ floors_of = read("hex_floors.parquet", "hexagon")                               
 terrain = read("terrain_r9.parquet", "r9").reindex(b.r9).reset_index(drop=True)
 b["usable_m2"] = (b.cell_area_m2 - b.water_m2 - b.parks_m2).clip(lower=.2 * b.cell_area_m2)
 b["tall"] = floors_of.floors_top10.reindex(b.r9).to_numpy() * b.foot
+minutes = read("centre_minutes.parquet", "r9").reindex(b.r9).reset_index(drop=True)
 OWN = OWN[DRIVERS[:4]].assign(**{"water": near(1000 * b.d_water_km), "park": near(1000 * b.d_park_km), "slope": np.log1p(terrain.slope), JOBS: b.log_cma_car})
+OWN, LARGEST, PRESENT = (OWN.assign(**{DRIVERS[0]: np.log(minutes[k])}) for k in ("nearest", "largest", "present"))
+COVERED = np.isin(city, list(PRIME))                                                                  # the 18 cities with a published centre
 Y = within(pd.DataFrame({k: np.log(b[a] / b[c]) for k, (a, c) in OUTCOMES.items()}))
 assert np.isfinite(Y).all() and OWN.notna().all().all()
 
@@ -121,13 +127,16 @@ def effects(xx, xy, drivers=DRIVERS, test=False):
     return t.assign(P=[p_value(xx, xy, j) for j in range(n)]) if test else t
 
 
-def judge(outcome, drivers=DRIVERS):
-    """The rule of docs/height_model.md: effects, the other choices, and the label of every driver."""
-    y, X, swap = Y[:, list(OUTCOMES).index(outcome)], design(drivers), [{DRIVERS[0]: JOBS, JOBS: DRIVERS[0]}.get(k, k) for k in drivers]
+def judge(outcome, drivers=DRIVERS, own=OWN):
+    """The rule of docs/height_model.md: effects, the other choices, and the label of every driver. Three choices were added with the published
+    centres (docs/published_centres.md); own=PRESENT gives the result with the present centres, by the five choices there were then."""
+    y, X, swap = Y[:, list(OUTCOMES).index(outcome)], design(drivers, own=own), [{DRIVERS[0]: JOBS, JOBS: DRIVERS[0]}.get(k, k) for k in drivers]
     get = lambda f, names=drivers: percent(f[0], names)
     t, eight = effects(*sums(X, y), drivers, True), effects(*sums(X, y, np.isin(city, RECORDED)), drivers, True)
     others = pd.DataFrame({"recorded floors": eight.effect.to_numpy(), "every city counts the same": get(fit(*sums(X, y, equal=True))), "Poisson": percent(poisson(X, *OUTCOMES[outcome]), drivers),
-                           "without the wider area": get(fit(*sums(design(drivers, False), y))), f"{swap[0]} instead": get(fit(*sums(design(swap), y)), swap)}, drivers)
+                           "without the wider area": get(fit(*sums(design(drivers, False, own), y))), f"{swap[0]} instead": get(fit(*sums(design(swap, own=own), y)), swap)}, drivers)
+    if own is OWN:
+        others = others.assign(**{"largest centre": get(fit(*sums(design(drivers, own=LARGEST), y))), "present centres": get(fit(*sums(design(drivers, own=PRESENT), y))), "18 covered cities": get(fit(*sums(X, y, COVERED)))})
     t = t.join(eight.add_prefix("eight: "))
     t["eight / all"] = np.log1p(t["eight: effect"] / 100) / np.log1p(t.effect / 100)
     minimum, agree = np.ceil(.75 * t.of), (np.sign(others).T == np.sign(t.effect)).T
@@ -140,10 +149,10 @@ def judge(outcome, drivers=DRIVERS):
     return t, others
 
 
-def spread(outcome, drivers=DRIVERS):
+def spread(outcome, drivers=DRIVERS, own=OWN):
     """Each effect in each city alone (errors by areas of ~5 km2), combined by random effects (DerSimonian-Laird): the average, how much the
     effect really differs between cities, and the range to expect in a new city (t with k-2)."""
-    y, X, n, own = Y[:, list(OUTCOMES).index(outcome)], design(drivers), len(drivers), {}
+    y, X, n, alone = Y[:, list(OUTCOMES).index(outcome)], design(drivers, own=own), len(drivers), {}
     for k in NAMES:
         i = np.flatnonzero(sets == k)
         have = np.flatnonzero((X[i] ** 2).sum(0) > 1e-9)
@@ -151,10 +160,10 @@ def spread(outcome, drivers=DRIVERS):
         w = A @ (Z.T @ y[i])
         s = pd.DataFrame(Z * (y[i] - Z @ w)[:, None]).groupby(b.r7.to_numpy()[i]).sum().to_numpy()
         V = A @ (s.T @ s) @ A * len(s) / (len(s) - 1)
-        own[k] = pd.DataFrame({"w": w, "v": np.diag(V)}, have).reindex(range(n))
+        alone[k] = pd.DataFrame({"w": w, "v": np.diag(V)}, have).reindex(range(n))
     out = []
     for j, d in enumerate(drivers):
-        w, v = (np.array([q[c][j] for q in own.values()]) for c in "wv")
+        w, v = (np.array([q[c][j] for q in alone.values()]) for c in "wv")
         w, v = w[~np.isnan(w)], v[~np.isnan(w)]
         a, k = 1 / v, len(w)
         q = (a * (w - (a * w).sum() / a.sum()) ** 2).sum()
@@ -164,7 +173,7 @@ def spread(outcome, drivers=DRIVERS):
         reach = student.ppf(.975, k - 2) * np.sqrt(tau2 + 1 / a.sum())
         low, high = np.sort(100 * np.expm1((mean + np.array([-reach, reach])) * CHANGE[d][1]))
         out.append({"average of cities": 100 * np.expm1(mean * CHANGE[d][1]), "sd between cities": abs(np.sqrt(tau2) * CHANGE[d][1]), "new city: low": low, "new city: high": high})
-    each = pd.DataFrame({k: percent(q.w.to_numpy(), drivers) for k, q in own.items()}, drivers).T
+    each = pd.DataFrame({k: percent(q.w.to_numpy(), drivers) for k, q in alone.items()}, drivers).T
     return pd.DataFrame(out, drivers), each
 
 
@@ -220,9 +229,10 @@ def main():
     rows = []
     for j, outcome in enumerate(OUTCOMES):
         t, others = judge(outcome)
+        t["read as"] = np.where(t.label != "passes", "", np.where(t.index == DRIVERS[0], "description", "effect"))
         t = t.join(spread(outcome)[0]).join(others.add_prefix("other: "))
         t.insert(0, "change", [CHANGE[k][0] for k in DRIVERS])
-        print(f"\n{outcome.upper()}\n" + t[["effect", "low", "high", "P", "cities", "of", "eight: effect", "eight: low", "eight: high", "eight / all", "new city: low", "new city: high", "label", "because"]].round(3).to_string(), flush=True)
+        print(f"\n{outcome.upper()}\n" + t[["effect", "low", "high", "P", "cities", "of", "eight: effect", "eight: low", "eight: high", "eight / all", "new city: low", "new city: high", "label", "read as", "because"]].round(3).to_string(), flush=True)
         r = pd.DataFrame(columns, columns=["driver", "where"]).assign(outcome=outcome, coefficient=beta[:, j])
         rows.append(r.merge(t.rename_axis("driver").reset_index().assign(where="in place"), how="left", on=["driver", "where"]))
     cells = []

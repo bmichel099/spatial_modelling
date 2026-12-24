@@ -134,6 +134,8 @@ They are not part of the test. The places are listed to be judged by eye.
 
 ## 9. What could come next
 
+**Decided on 24 December 2026: neither of the two below.** Our own rule and the idea of testing it on 107 other cities are dropped. The height model uses the published prime locations in the 18 cities that have them, and the present centres in the other six. The result is in [published centres](published_centres.md). What follows is what we proposed at the time.
+
 1. **Keep the present centres and go on to task 6.** Minutes then mean "to the present, mostly historic centre", with the list of [distant centres](height_model.md#10-the-main-centres) beside every result. In Dubai, Riyadh, Istanbul, Manila, Bangkok and Santiago closeness says little about access to today's largest business centre.
 2. **Come back to it in task 7, with one better rule and cities nobody here has looked at.** The published data cover 125 cities, 107 of them not among ours. That allows an honest split: our 18 cities show what to improve (above all, that a firm should count by its likely number of jobs, as in the paper), and the 107 others are the test. The rule and the limit are fixed before the count, there is one attempt, and its result is final. It needs only places and the outline of the urban area, no building data.
 

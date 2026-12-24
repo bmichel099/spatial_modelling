@@ -157,12 +157,12 @@ def in_tallest(places, height):
 
 
 def rounds(placement, first, count):
-    X = design()
+    X = design(own=mh.PRESENT)                                                                        # made in task 5, with the present centres
     columns = [*DRIVERS, *(f"{k}, surroundings" for k in mh.NEARBY), *(f"{k}, wider area" for k in mh.NEARBY)]
     j3 = [RAIL, columns.index("rail station, surroundings"), columns.index("rail station, wider area")]
     beta = fit(*sums(X, Y))[0][:, 0]
     hidden = Hidden(Y[:, 0] - X @ beta)
-    tau = spread(mh.FLOORS)[0]["sd between cities"].to_numpy() / np.abs(STEP)
+    tau = spread(mh.FLOORS, own=mh.PRESENT)[0]["sd between cities"].to_numpy() / np.abs(STEP)
     context = np.r_[np.zeros(n), beta[n:]]                                                            # the part of the surroundings and the wider area, as fitted
     today = stations()
     assert np.abs(rail_columns(rail(today)) - X[:, j3]).max() < 1e-9                                  # the driver is rebuilt exactly

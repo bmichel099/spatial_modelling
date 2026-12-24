@@ -1,6 +1,6 @@
 """Checks on the height model (../model_height.py). What counts as a good result was written first: docs/height_model.md, sections 1 to 3.
 
-agree    the same effects from the scripts of the earlier tasks, and from plain least squares
+agree    the same effects from the scripts of the earlier tasks, and from plain least squares; with the present centres, which those scripts use
 tall     are effects stronger on tall floors than on average floors? And every outcome with access to jobs instead of minutes
 history  the land already built over in 1975 held constant
 range    does the 80% range of a site contain 80% of the sites, in cities the equation has not seen? Typical error and R2 there
@@ -20,6 +20,7 @@ import pandas as pd
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import model_height as mh
 from base import OUT, b, city, over_cities, r2
+from main_centres import PRIME
 from model_height import COVER, DRIVERS, FLOORS, JOBS, NAMES, NEARBY, OUTCOMES, OWN, RECORDED, TALL, Y, design, effects, fit, judge, percent, places, site_range, solve, sums
 from s10_floor_model import NAMES as LABEL
 
@@ -30,7 +31,7 @@ text = lambda t: [f"{e:+.1f} ({l:+.1f} to {h:+.1f})" for e, l, h in zip(t.effect
 def agree():
     import height_terrain as ht
     hf, hm, _ = ht.setup()
-    names, X = [*hf.FINAL, ht.SLOPE], design()
+    names, X = [*hf.FINAL, ht.SLOPE], design(own=mh.PRESENT)
     A, B = hm.design(names), X
     print("drivers of the two scripts, largest gap:", np.abs(A - B).max())
     for j, k in enumerate(OUTCOMES):
@@ -149,12 +150,8 @@ def levels():
     print(r.round(3).to_string())
 
 
-PRIME = {"amsterdam": 1, "rotterdam": 97, "utrecht": 119, "kuala_lumpur": 55, "dubai": 31, "riyadh": 96, "london": 61, "sydney": 111, "tokyo": 117, "new_york": 79, "manila": 92, "seoul": 106,
-         "singapore": 108, "sao_paulo": 112, "houston": 48, "santiago": 104, "istanbul": 50, "bangkok": 7}      # their city numbers; Manila is called Quezon City there
-
-
 def centres():
-    """Only a comparison: prime locations are not an input, and no centre is moved."""
+    """Only a comparison. It was made in task 5, before the prime locations became the main centres (../main_centres.py)."""
     import geopandas as gpd
     from config import SETS
     prime = gpd.read_file(f"zip://{OUT.parent / 'prime_locations/shape_all.zip'}").rename(columns={"PLrankByCi": "rank", "PLID_Globa": "id"})

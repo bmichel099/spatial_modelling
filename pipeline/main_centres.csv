@@ -1,0 +1,50 @@
+published_for,lies_in,id,rank,share_of_jobs,lon,lat,used
+amsterdam,amsterdam,1_1,1,6.60235,4.87268,52.33919,True
+amsterdam,amsterdam,1_2,2,3.88309,4.89252,52.36690,True
+amsterdam,amsterdam,1_3,3,0.91983,4.87147,52.35544,True
+bangkok,bangkok,7_1,1,41.11293,100.54576,13.73373,True
+not published,cairo,present centre,1,,31.23570,30.04440,True
+not published,den_haag,present centre,1,,4.31330,52.07990,True
+rotterdam,den_haag,97_2,2,2.81259,4.33325,52.07931,False
+not published,dhaka,present centre,1,,90.41250,23.72660,True
+dubai,dubai,31_2,1,14.48034,55.28024,25.21597,True
+dubai,dubai,31_1,2,13.70023,55.32900,25.25898,True
+dubai,dubai,31_3,3,3.83715,55.14287,25.07054,True
+dubai,dubai,31_4,4,2.37350,55.30927,25.24421,True
+houston,houston,48_1,1,33.36587,-95.36574,29.75754,True
+houston,houston,48_2,2,2.09566,-95.56277,29.78129,True
+istanbul,istanbul,50_3,1,7.20464,29.00958,41.07573,True
+istanbul,istanbul,50_1,2,3.82057,28.96978,41.06180,True
+istanbul,istanbul,50_2,3,3.29604,29.02831,40.99089,True
+kuala_lumpur,kuala_lumpur,55_1,1,17.12279,101.70694,3.15514,True
+kuala_lumpur,kuala_lumpur,55_2,2,4.72787,101.66389,3.14973,True
+kuala_lumpur,kuala_lumpur,55_3,3,4.02529,101.67595,3.11851,True
+kuala_lumpur,kuala_lumpur,55_5,4,2.36309,101.68821,3.13206,True
+kuala_lumpur,kuala_lumpur,55_4,5,0.96780,101.69677,3.14411,True
+london,london,61_1,1,19.66292,-0.09554,51.51624,True
+london,london,61_2,2,2.36530,-0.14257,51.51271,True
+manila,manila,92_1,1,20.68298,121.01723,14.55620,True
+manila,manila,92_4,2,2.68389,121.04614,14.55213,True
+manila,manila,92_2,3,2.51590,121.06090,14.58526,True
+manila,manila,92_3,4,1.91809,121.02810,14.63825,True
+not published,nairobi,present centre,1,,36.82190,-1.28640,True
+"Newark, NJ",new_york,80_1,1,7.57741,-74.16930,40.73604,False
+new_york,new_york,79_1,1,25.37202,-73.97913,40.75641,True
+new_york,new_york,79_2,2,7.43379,-74.01030,40.70929,True
+not published,prague,present centre,1,,14.42130,50.08750,True
+riyadh,riyadh,96_1,1,15.45701,46.68152,24.69887,True
+not published,rome,present centre,1,,12.48280,41.89550,True
+rotterdam,rotterdam,97_1,1,12.26941,4.47925,51.91742,True
+santiago,santiago,104_1,1,36.94480,-70.59937,-33.41602,True
+santiago,santiago,104_2,2,20.88269,-70.65211,-33.44032,True
+sao_paulo,sao_paulo,112_2,1,16.18220,-46.64751,-23.55563,True
+sao_paulo,sao_paulo,112_1,2,12.74371,-46.68281,-23.58984,True
+seoul,seoul,106_3,1,33.86038,126.98003,37.56701,True
+seoul,seoul,106_2,2,20.33255,127.02620,37.49565,True
+seoul,seoul,106_1,3,10.85822,126.92627,37.52335,True
+singapore,singapore,108_1,1,56.45232,103.84960,1.28758,True
+sydney,sydney,111_1,1,25.40206,151.20798,-33.87062,True
+sydney,sydney,111_2,2,5.41755,151.00566,-33.81492,True
+tokyo,tokyo,117_1,1,43.79031,139.75494,35.67541,True
+utrecht,utrecht,119_1,1,6.16399,5.13126,52.09230,True
+utrecht,utrecht,119_2,2,1.92692,5.08222,52.06685,True

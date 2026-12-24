@@ -21,12 +21,11 @@ from scipy.spatial import cKDTree
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 from config import DATA, OUT, SETS
+from main_centres import PRIME
 
 SERVICES = {"professional_service", "financial_service", "corporate_or_business_office", "real_estate_service", "media_service",
             "design_service", "technical_service", "legal_service"}
 CLOSED, RADIUS_M, LIMIT_KM, NEEDED = ["permanently_closed", "temporarily_closed"], 750, 2, 14
-PRIME = {"amsterdam": 1, "rotterdam": 97, "utrecht": 119, "kuala_lumpur": 55, "dubai": 31, "riyadh": 96, "london": 61, "sydney": 111, "tokyo": 117, "new_york": 79, "manila": 92, "seoul": 106,
-         "singapore": 108, "sao_paulo": 112, "houston": 48, "santiago": 104, "istanbul": 50, "bangkok": 7}      # their city numbers, as in checks/height_model.py
 
 
 def busiest(hexagons, services):

@@ -4,6 +4,8 @@
 
 *Sections 1 to 4 were written and committed before the model was fitted.*
 
+**Newer results exist.** The figures on this page use the present centres of `config.py`. Since 24 December 2026 the height model measures minutes to the nearest published business centre. [Published centres](published_centres.md) shows all effects side by side. Minutes go from +9% to +13% on average floors and are now read as a description, not as an effect; the other drivers hardly change.
+
 **How the sources were read.** F = full text or data. A = abstract only.
 
 ## 1. What is fixed before the fit
@@ -199,7 +201,7 @@ In the eight cities the parts are 106%, 103% and 51%. Adding the year 2000 chang
 
 ## 10. The main centres
 
-Ahlfeldt, Albers and Behrens find ["prime locations"](https://cep.lse.ac.uk/_NEW/PUBLICATIONS/abstract.asp?index=7318) (A), very dense clusters of business services, in 125 cities worldwide. Their [outlines](https://github.com/Ahlfeldt/AABPL-toolkit) cover 18 of our 24 cities. Not covered: The Hague, Prague, Rome, Nairobi, Cairo and Dhaka.
+Ahlfeldt, Albers and Behrens find ["prime locations"](https://cep.lse.ac.uk/_NEW/PUBLICATIONS/abstract.asp?index=7318) (A), very dense clusters of business services, in 125 cities worldwide. Their [outlines](https://github.com/Ahlfeldt/AABPL-toolkit) cover 18 of our 24 cities. Not covered: Prague, Rome, Nairobi, Cairo and Dhaka. The Hague has no entry of its own, but it is not uncovered, as we first wrote: the data treat Rotterdam and The Hague as one city, and its second prime location lies in The Hague (corrected on 24 December 2026).
 
 | More than 2 km from the largest | Our centre | To the largest | To the nearest | The largest lies near |
 |---|---|---|---|---|
@@ -225,7 +227,7 @@ In the other ten cities it is 0.2 to 1.7 km.
 
 ## 12. What is open
 
-1. **Which centre?** One rule for all cities, counting business services, was written down and tested on its location before any fit. It lands within 2 km of the largest prime location in 13 of 18 cities and needed 14, so the present centres stay ([main centres](main_centres.md)).
+1. **Which centre?** Settled on 24 December 2026. Our own rule, counting business services, was tested on its location before any fit. It lands within 2 km of the largest prime location in 13 of 18 cities and needed 14, so it was dropped ([main centres](main_centres.md)). The model now uses the published prime locations in the 18 cities that have them and the present centres in the other six ([published centres](published_centres.md)).
 2. **A range that depends on the site.** The 80% range is too narrow for the tallest sites and for some cities.
 3. **Height data.** Tall floors, and part of the effects on average floors, rest on estimated floors outside the eight cities. That is task 6.
 
@@ -235,6 +237,6 @@ In the other ten cities it is 0.2 to 1.7 km.
 
 ## How to repeat it
 
-From `pipeline/`: `python3 model_height.py` (about a minute), then `python3 checks/height_model.py agree|tall|jobs|history|range|cities|levels|centres` and `python3 checks/height_simulation.py`, as described at the top of that file. The model and the scripts of tasks 1 to 4 give identical effects.
+From `pipeline/`: `python3 model_height.py` (about a minute), then `python3 checks/height_model.py agree|tall|jobs|history|range|cities|levels|centres` and `python3 checks/height_simulation.py`, as described at the top of that file. The model and the scripts of tasks 1 to 4 give identical effects. The model has used the published centres since 24 December 2026; the figures on this page come from the version of commit `4e0245f`. `python3 checks/published_centres.py compare` gives the effects with both.
 
 Prime locations: Ahlfeldt, G. M., Albers, T. N. H. and Behrens, K., "Prime Locations", American Economic Review: Insights; data under the MIT licence, commit `05c4b40`.
