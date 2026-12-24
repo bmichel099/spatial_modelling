@@ -1,0 +1,49 @@
+outcome,size,expected floors,from,low,high,used,top / bottom
+average floors,70 ha,low,all cities,0.708806,1.36868,False,1.93097
+average floors,70 ha,middle,all cities,0.701753,1.38254,False,1.97012
+average floors,70 ha,high,all cities,0.657717,1.40193,True,2.13151
+tall floors,70 ha,low,all cities,0.447572,1.65564,False,3.69915
+tall floors,70 ha,middle,all cities,0.428224,1.68741,True,3.94049
+tall floors,70 ha,high,all cities,0.404634,1.99944,True,4.94135
+coverage of usable land,70 ha,low,all cities,0.636459,1.45819,True,2.29111
+coverage of usable land,70 ha,middle,all cities,0.649409,1.36828,True,2.10696
+coverage of usable land,70 ha,high,all cities,0.638776,1.35582,True,2.12253
+floor area per usable land,70 ha,low,all cities,0.530589,1.65462,False,3.11846
+floor area per usable land,70 ha,middle,all cities,0.530162,1.54386,False,2.91206
+floor area per usable land,70 ha,high,all cities,0.504661,1.51874,True,3.00943
+average floors,70 ha,low,eight cities,0.637278,1.55982,True,2.44763
+average floors,70 ha,middle,eight cities,0.658625,1.48982,True,2.26202
+average floors,70 ha,high,eight cities,0.651851,1.3452,False,2.06366
+tall floors,70 ha,low,eight cities,0.464656,1.92393,True,4.14055
+tall floors,70 ha,middle,eight cities,0.497621,1.74417,False,3.50501
+tall floors,70 ha,high,eight cities,0.473756,1.6101,False,3.39858
+coverage of usable land,70 ha,low,eight cities,0.689133,1.55446,False,2.25567
+coverage of usable land,70 ha,middle,eight cities,0.66251,1.29259,False,1.95104
+coverage of usable land,70 ha,high,eight cities,0.668698,1.38547,False,2.07189
+floor area per usable land,70 ha,low,eight cities,0.520659,1.72237,True,3.30806
+floor area per usable land,70 ha,middle,eight cities,0.516442,1.54535,True,2.9923
+floor area per usable land,70 ha,high,eight cities,0.519119,1.52404,False,2.93581
+average floors,9 ha,low,all cities,0.654692,1.40734,False,2.14962
+average floors,9 ha,middle,all cities,0.63937,1.46812,False,2.2962
+average floors,9 ha,high,all cities,0.583665,1.51747,False,2.5999
+tall floors,9 ha,low,all cities,0.503249,1.59864,False,3.17663
+tall floors,9 ha,middle,all cities,0.451688,1.6757,False,3.70986
+tall floors,9 ha,high,all cities,0.38737,1.95829,True,5.05533
+coverage of usable land,9 ha,low,all cities,0.457196,1.60066,True,3.50103
+coverage of usable land,9 ha,middle,all cities,0.466528,1.55463,True,3.33234
+coverage of usable land,9 ha,high,all cities,0.489608,1.52138,True,3.10735
+floor area per usable land,9 ha,low,all cities,0.373565,1.81393,False,4.85572
+floor area per usable land,9 ha,middle,all cities,0.367081,1.74,False,4.74011
+floor area per usable land,9 ha,high,all cities,0.364357,1.74348,False,4.7851
+average floors,9 ha,low,eight cities,0.561269,1.65775,True,2.95358
+average floors,9 ha,middle,eight cities,0.541503,1.68346,True,3.10887
+average floors,9 ha,high,eight cities,0.539435,1.50786,True,2.79525
+tall floors,9 ha,low,eight cities,0.461215,1.92746,True,4.1791
+tall floors,9 ha,middle,eight cities,0.437868,1.87315,True,4.27789
+tall floors,9 ha,high,eight cities,0.422348,1.66004,False,3.93049
+coverage of usable land,9 ha,low,eight cities,0.496484,1.66844,False,3.36051
+coverage of usable land,9 ha,middle,eight cities,0.480812,1.49008,False,3.0991
+coverage of usable land,9 ha,high,eight cities,0.51149,1.55334,False,3.0369
+floor area per usable land,9 ha,low,eight cities,0.359373,1.93598,True,5.38711
+floor area per usable land,9 ha,middle,eight cities,0.346695,1.79697,True,5.18314
+floor area per usable land,9 ha,high,eight cities,0.352536,1.76657,True,5.01103

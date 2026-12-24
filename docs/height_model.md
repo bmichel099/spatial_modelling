@@ -145,6 +145,8 @@ So **water and parks do not pass on tall floors either.** The idea that views pa
 
 ## 7. How well does it predict?
 
+*Tested further on 24 December 2026, with the published centres: on unseen regions, recorded floors only and new neighbourhoods. The ranges for the masterplan tool now come from there ([how well the model works](height_validation.md)).*
+
 Sites of about 70 ha, in cities the equation has not seen. Each city keeps its own level.
 
 | | Average floors | Tall floors | Coverage |
@@ -228,11 +230,12 @@ In the other ten cities it is 0.2 to 1.7 km.
 ## 12. What is open
 
 1. **Which centre?** Settled on 24 December 2026. Our own rule, counting business services, was tested on its location before any fit. It lands within 2 km of the largest prime location in 13 of 18 cities and needed 14, so it was dropped ([main centres](main_centres.md)). The model now uses the published prime locations in the 18 cities that have them and the present centres in the other six ([published centres](published_centres.md)).
-2. **A range that depends on the site.** The 80% range is too narrow for the tallest sites and for some cities.
+2. **A range that depends on the site.** Settled on 24 December 2026. The range is now measured for three groups of sites, once in all cities and once in the eight with recorded floors, and the masterplan tool gets the wider of the two ([how well the model works](height_validation.md#11-the-range-for-the-masterplan-tool)). It replaces the ranges of section 7. It still misses too many new neighbourhoods on coverage and floor area.
 3. **Height data.** Tall floors, and part of the effects on average floors, rest on estimated floors outside the eight cities. **Checked on 24 December 2026:** correcting for errors in the heights hardly changes the effects, on average floors or on tall floors ([errors in the height data](height_errors.md)). Towers with estimated floors are still too low.
+4. **More than distance.** On average floors, minutes to the main centre alone predict nearly as well as all seven drivers, and in five cities height hardly follows distance at all ([where it fails](height_validation.md#9-where-it-fails)).
 
 **Decided on 24 December 2026, for later tasks**
-- *Task 7:* the 80% range is measured separately for sites with low, middle and high expected floors, relative to their city. Each group gets its range from the cities that were left out, and is checked in the same way.
+- *Task 7 (done):* the 80% range is measured separately for sites with low, middle and high expected floors, relative to their city. Each group gets its range from the cities that were left out, and is checked in the same way.
 - *Task 9:* land steeper than 15% is taken out of the usable land of a site by default, like water and parks. The user can change it. The equation stays as it is.
 - *Task 9:* minutes to a main centre are a description, not an effect. The user can add a missing main centre and sees the result with and without it. A plan gets no credit for a shorter trip to a centre.
 
