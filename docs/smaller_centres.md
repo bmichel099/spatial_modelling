@@ -56,3 +56,44 @@ Of the 41 published centres in use, 34 stand in a centre of `centres.py`, and 37
 - The height model takes no input from shops, because they are not mapped evenly worldwide. This is why smaller centres left the list in the first place.
 
 So a plan gets no credit for a new smaller centre, nor for a shorter trip to one.
+
+## 5. The result
+
+**Buildings are a little taller near a smaller centre, in every city. About a third of this comes from the centres themselves.** The list of drivers stays as it is.
+
+| 2 km from a smaller centre instead of 4 | All cities | Cities that agree | Eight cities with recorded floors | Label | Without the centres themselves | Part that is left (in logs) |
+|---|---|---|---|---|---|---|
+| **Average floors** | **+5.3%** (3.1 to 7.5) | 21 of 21 | +5.5% (−0.3 to +11.7) | passes | +3.4% (0.9 to 5.8), 19 of 21 | 64% |
+| Tall floors | +7.9% (5.6 to 10.3) | 21 of 21 | **+7.3%** (0.3 to 14.8) | passes | +4.9% (2.5 to 7.4), 18 of 21 | 63% |
+| Coverage of usable land | +4.4% (0.9 to 8.1) | 17 of 21 | +3.2% (−1.1 to +7.6) | passes | +2.7% (−0.8 to +6.4), 14 of 21 | 63% |
+
+The main figure of each outcome is in bold. All eight other choices point the same way; on average floors they lie between +3.9% and +5.7%.
+
+**Read by the table in section 4,** all three outcomes pass but do not remain: 75% had to be left without the centres themselves, and 63 to 64% is. For that case we wrote "only the centres themselves are taller". For height this turns out to be too strong. What is left is still clearly above zero, for average and for tall floors. For coverage it is not.
+
+**The seven drivers hardly move.** With smaller centres in the equation, on average floors:
+
+| | Without | With |
+|---|---|---|
+| 20 minutes from a main centre instead of 30 | +13.3% | +14.2% |
+| A rail station at 400 m that reaches 40 others, instead of none | +20.0% | +18.8% |
+| A tram stop at 400 m, instead of none | +23.9% | +22.8% |
+
+- No effect changes by more than a quarter, except five on the three outcomes that are below 1% with or without.
+- Three labels change, each by one or two cities: a tram stop on average floors (13 to 14 of 17 cities) and on tall floors (13 to 15) would pass instead of being borderline, and a station on coverage (15 to 14 of 21) would fail. By our rule these three depend on smaller centres. Nothing follows from it, because the list is closed and a plan gets no credit for any of the three.
+
+**Cities not seen.** On average floors, R² for places of about 70 ha rises from 0.26 to 0.28, and the typical error falls from 20.3% to 19.9%.
+
+## 6. What it means
+
+- **The list stays closed.** Leaving smaller centres out does little harm: the other effects are nearly the same without them.
+- **For a masterplan:** no credit for a new smaller centre, nor for a shorter trip to one. The pattern does not tell what came first, the centre or the tall buildings.
+- **A missing main centre** has to be added by the user of the masterplan tool, as decided for task 9. The list of `centres.py` can suggest Canary Wharf or Shinjuku, but not a new district like the one in Riyadh, and it would suggest 863 places in all.
+
+## 7. Limits
+
+- The centres come from Overture, which is more complete in some cities than in others. Each city is compared with itself only.
+- The distance is a straight line, as in the live model, not minutes.
+- We did not run made-up data for smaller centres (section 4).
+
+**To repeat it:** from `pipeline/`, `python3 checks/smaller_centres.py where effects predict` (about two minutes).
