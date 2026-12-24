@@ -181,7 +181,7 @@ A second calculation with its own inputs and its own equation gives the same cor
 - **For the model:** errors in the heights are no reason to change or distrust the effects. The corrected ones stand beside the main result.
 - **For a masterplan:** a new station keeps its 0 to +12% on average floors, +6% in the central figure, always beside the result without it. A tram, water and slope get no credit, and closeness stays a description.
 - **It says nothing about the level.** Where floors are estimated, [towers still come out too low](tall_buildings.md). The correction is about differences between places.
-- **For task 7, the range of a site.** On average floors, the 80% range holds 74% of the sites in the eight cities with recorded floors and 84% in the others. On tall floors it holds 84% and 78%. We do not know why; estimated average floors vary only about 9% less than recorded ones. We suggest checking the range in the eight cities separately. *(Not part of the rules above.)*
+- **For task 7, the range of a site.** On average floors, the 80% range holds 74% of the sites in the eight cities with recorded floors and 84% in the others. On tall floors it holds 84% and 78%. We do not know why; estimated average floors vary only about 9% less than recorded ones. The brief already plans a separate test on these eight cities, and this shows why it is needed. *(Not part of the rules above.)*
 
 ## 12. Where this differs from the brief
 
