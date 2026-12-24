@@ -2,7 +2,7 @@
 
 **Task 9 of the height model, 24 December 2026.** On branch `claude/height-drivers`, not merged. It changes neither the live model, v2.1.1, nor the map, and it fits nothing again.
 
-*Sections 1 to 10 were written and committed before the tool was built and before any site was run. Two sentences were changed afterwards, still before any code: the limit on new streets (section 5) and what the test of the stations can show (section 10, test 6).*
+*Sections 1 to 10 were written and committed before the tool was built and before any site was run. Two sentences were changed afterwards, still before any code: the limit on new streets (section 5) and what the test of the stations can show (section 10, test 6). Three small changes came while the tool was built, before either public site was run: small new ponds and parks stay part of the land (section 3), stations can be named in English (section 2), and the result with the historic centre also stands beside when a centre is added in a covered city (section 8).*
 
 **How the sources were read.** F = full text or data. E = abstract and an automatic extract of the text. A = abstract only.
 
@@ -23,7 +23,7 @@ One small file per site (JSON), next to the drawings it names. Only the first th
 | Title and city | Text | Required |
 | Site boundary | GeoJSON or shapefile | Required |
 | **Business centres** | Name and position | Required where no [published centre](published_centres.md) covers the city: the tool stops and asks. It never guesses. In a covered city, a large centre that is missing can be added |
-| New stations | Points, each with the stations it reaches in 30 minutes, or the names of its neighbours on the line. The tool then counts the reach as the model does ([`station_network.py`](../pipeline/station_network.py)) | No new station |
+| New stations | Points, each with the stations it reaches in 30 minutes, or the names of its neighbours on the line, in English or in the local script. The tool then counts the reach as the model does ([`station_network.py`](../pipeline/station_network.py)) | No new station |
 | New streets | Centrelines of the whole layout. They replace today's streets inside the site, and ends within 20 m of a street outside are joined to it | Today's streets |
 | New water and parks | Areas | None |
 | Steep land | In or out | Land steeper than 15% is taken out |
@@ -35,7 +35,7 @@ One small file per site (JSON), next to the drawings it names. Only the first th
 ## 3. How a site is measured
 
 1. **Hexagons.** The site is laid over the hexagons of about 10 ha of the model. Each counts with the part of it that lies in the site. At least half of the site must lie in the study area of its city, or the tool stops. If more than 5% lies outside, the page says so.
-2. **Usable land** = the site without water, parks and land steeper than 15%, today's and the plan's. Water and parks are cut from the boundary itself; steep land comes from the [terrain step](terrain_airports.md), by hexagon.
+2. **Usable land** = the site without water, parks and land steeper than 15%, today's and the plan's. Water and parks are cut from the boundary itself; steep land comes from the [terrain step](terrain_airports.md), by hexagon. New water up to 10 ha and new parks up to 5 ha stay part of the land: the model does not know such small ones, and ordinary places have them too. The page says so when a plan has some.
 3. **Drivers in place.** The same seven values as in the model, for every hexagon, built or not.
 4. **Surroundings (0.6–1.4 km) and wider area (~36 km²).** As in the model, from the built hexagons there. **They stay as they are today under any plan**, because a plan is credited only with what it adds to its own location.
 5. **Expected values.** The equation of [`height_coefficients.csv`](../pipeline/height_coefficients.csv), with the level of the city as in `places()` of [`model_height.py`](../pipeline/model_height.py). Average floors are weighted by expected footprint and coverage by usable land, so floor area = average floors × coverage × usable land.
@@ -58,7 +58,7 @@ One small file per site (JSON), next to the drawings it names. Only the first th
 |---|---|---|---|
 | **A new station** | **0 to +12%, +6% in the middle**, beside the result without it | Nothing | – |
 | **New streets** | Nothing: junctions fail the rule on floors | The effect of the equation: +8.0% for 50% more junctions. Up to the average of the city it counts in full, beyond that at most +10% | – |
-| **New water or parks** | Nothing | Nothing: water is borderline and parks fail | Less |
+| **New water or parks** | Nothing | Nothing: water is borderline and parks fail | Less, by water above 10 ha and parks above 5 ha |
 | A road or bridge that shortens the trip to a centre | Nothing: the minutes stay as they are today | Nothing | – |
 | A tram stop | Nothing: borderline | Nothing | – |
 
@@ -100,9 +100,9 @@ For every outcome, the page uses the test of [task 7](height_validation.md): the
 
 ## 8. Centres
 
-- **Covered city (18):** the published centres give the main figure. If the user adds a missing one, the result with it stands beside.
+- **Covered city (18):** the published centres give the main figure. If the user adds a missing one, the result with it stands beside, and so does the result with the historic centre.
 - **City without a published centre:** the centres that the user enters give the main figure, and the result with the historic centre stands beside. The equation was fitted with the historic centre in Cairo, Dhaka, The Hague, Nairobi, Prague and Rome, and it is not fitted again.
-- **If the two differ by more than 10% on average floors, the page says so at the top.** It also says so if the model works with one and fails with the other.
+- **If one of these differs from the main figure by more than 10% on average floors, the page says so at the top.** It also says so if the model works with one and fails with the other.
 - We never choose between centres by which one fits better.
 
 ## 9. What the page says beside the result
