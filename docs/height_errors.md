@@ -195,7 +195,21 @@ A second calculation with its own inputs and its own equation gives the same cor
   Only trams would be read differently: 1.32 and 1.35 times today's effect on average floors, 1.36 and 1.46 on tall floors, so "errors hide part of the effect" in three of four cases.
 - **"Tall floors need it more"** is not confirmed (section 8).
 
-## 13. Limits
+## 13. Checked against the full paper
+
+*Read in full on 24 December 2026, after the results above. The paper has changed since its first version: it is now by Lu, Kluger, Bates and Wang, "Regression coefficient estimation from remote sensing maps" ([version 7, July 2025](https://arxiv.org/abs/2407.13659), F).*
+
+**The tuned version.** The paper goes one step beyond the form we used. It multiplies the two terms on estimated floors by a factor that makes the range as narrow as possible (its equation 1 and Appendix B):
+
+> corrected effect = effect on recorded floors + factor × (effect on estimates everywhere − effect on estimates in the places compared)
+
+- **A factor of 1 is our form.** It assumes that the *errors* of the estimates are alike in all cities.
+- **A factor of 0 uses recorded floors only.** It assumes that the *effects* are alike in all cities.
+- If the recorded places were a random sample, any factor would give the right answer, and the paper's the most precise one. Ours are not a random sample, so our form stays the main one.
+
+**How it will be read, written before running it:** with the bands of section 5. If a driver falls in the same band as in our form, the tuned version says the same. If not, we say which one and why. Nothing is replaced. From how closely estimates follow recorded floors (already seen, section 8) we expect factors of about 0.9 and little change.
+
+## 14. Limits
 
 - **Eight cities stand for 24.** They give 26,013 places to compare, 58% of them in New York and Houston. Singapore gives only 495. Most of the other cities have few recorded floors, so nothing can be checked there.
 - **Recorded buildings are not a random sample.** If whether floors are recorded depends on how tall a building is, [every method of this kind can be wrong](https://scispace.com/papers/demystifying-prediction-powered-inference-61amr0h1pkhm) (E), also one that uses recorded floors only.
