@@ -2,7 +2,7 @@
 
 **Task 9 of the height model, 24 December 2026.** On branch `claude/height-drivers`, not merged. It changes neither the live model, v2.1.1, nor the map, and it fits nothing again.
 
-*Sections 1 to 10 were written and committed before the tool was built and before any site was run.*
+*Sections 1 to 10 were written and committed before the tool was built and before any site was run. Two sentences were changed afterwards, still before any code: the limit on new streets (section 5) and what the test of the stations can show (section 10, test 6).*
 
 **How the sources were read.** F = full text or data. E = abstract and an automatic extract of the text. A = abstract only.
 
@@ -57,18 +57,19 @@ One small file per site (JSON), next to the drawings it names. Only the first th
 | The plan has | Average floors | Coverage of usable land | Usable land |
 |---|---|---|---|
 | **A new station** | **0 to +12%, +6% in the middle**, beside the result without it | Nothing | – |
-| **New streets** | Nothing: junctions fail the rule on floors | The effect of the equation: +8.0% for 50% more junctions. Never more than the limit of +10% in [`lever_limits.csv`](../pipeline/lever_limits.csv) | – |
+| **New streets** | Nothing: junctions fail the rule on floors | The effect of the equation: +8.0% for 50% more junctions. Up to the average of the city it counts in full, beyond that at most +10% | – |
 | **New water or parks** | Nothing | Nothing: water is borderline and parks fail | Less |
 | A road or bridge that shortens the trip to a centre | Nothing: the minutes stay as they are today | Nothing | – |
 | A tram stop | Nothing: borderline | Nothing | – |
 
 - **The station credit is scaled.** +12% belongs to a station at 400 m that reaches 40 others. A hexagon whose station is further away or reaches fewer gets less, in proportion to the driver. One that is closer or reaches more gets no more than +12%. If a site has a station already, only the improvement counts.
+- **Streets in two parts.** Streets up to the average of the city's built places only make the site an ordinary place, so they count in full. What a denser layout adds beyond that is limited to +10% ([`lever_limits.csv`](../pipeline/lever_limits.csv)), the size that [published evidence](lever_evidence_v12.md) supports for moving from a poorly to a well-connected layout. The first version of this page limited the whole effect to +10%. An empty site has hardly any streets, so it would then have looked unbuildable even with a complete layout.
 - **Tall floors get no credit for a station**, because none was agreed.
 - The page says that the [timing test](two_new_cities.md) does not settle whether the station credit is an effect or placement.
 
 ## 6. Similar places
 
-**Which places.** The 100 places of the same size (about 70 ha or 10 ha) that are nearest to the site in the seven drivers in place, each driver relative to its own city and multiplied by its effect on average floors. **The places of the site's own city are left out**, for two reasons. The nearest ones would be its neighbours, and the tool would copy the heights around the site. And the range and the warning below are measured in the same way, in cities not seen.
+**Which places.** The 100 places of the same size (about 70 ha or 10 ha) that are nearest to the site in the seven drivers in place, each driver relative to its own city and multiplied by its effect on average floors. **The places of the site's own city are left out** (the four Dutch cities count as one), for two reasons. The nearest ones would be its neighbours, and the tool would copy the heights around the site. And the range and the warning below are measured in the same way, in cities not seen.
 
 **What they show.** Their average floors, divided by the average of their own city and multiplied by the average of the site's city: the middle half, where the top quarter begins and where the top tenth begins.
 
@@ -128,7 +129,7 @@ The 8% is the satellite figure (GHSL) that agrees best with our own limit for "l
 3. A new station never adds more than 12% to average floors, whatever it reaches, and nothing to coverage.
 4. A site with impossible values triggers the warning.
 5. The junctions counted for a site with today's streets equal those of the model.
-6. The reach counted for a station from its neighbours equals the reach that the model gives it.
+6. A station entered by the names of its neighbours gets the reach that the model gives it, exactly if the minutes between them are given as well. Without them the tool uses the straight line. In six city sets, 9 in 10 stations then come within 4–6%, measured on 1 + reach.
 7. The check of section 7 returns the scores already published for the 24 cities and the two new ones.
 8. A published centre entered by hand returns the published minutes. A city without one stops the tool until a centre is entered.
 9. A site file outside `data/` is refused, and the page asks nothing from the internet.
