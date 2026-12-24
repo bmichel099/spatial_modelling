@@ -42,6 +42,7 @@ The tool estimates how much floor area a location can sustain, from worldwide da
 - [How well the height model works](docs/height_validation.md) – tested on cities and world regions it has not seen, on recorded floors only and on new neighbourhoods, against two simple rules: right to about 20% on average floors, hardly better there than distance to the main centre alone; it fails in Seoul, Istanbul, Singapore, Cairo and Prague
 - [Cities with a new metro that could be added](docs/new_metro_cities.md) – twelve candidates, and how much each would help to tell a real station effect from placement
 - [Hyderabad and Jakarta](docs/two_new_cities.md) – two cities that played no part in the model. On average floors it is right to about 16% and 9% there, but it fails on tall floors in Jakarta. The timing test of the station effect, repeated with them, is still not settled: Jakarta has 45% more floors next to its new metro stations, Hyderabad 6%
+- [The masterplan tool](docs/masterplan_tool.md) – a site boundary and a plan go in, one page in plain language comes out: expected floors, coverage and floor area with their ranges, what a new station or new streets could add, similar places, and how well the model works in that city. In 8 of the 24 cities it works on every measure, in Seoul on none
 - [Corrections to the text of v2.1.1](docs/note_corrections.md) – what the text claimed beyond the tests, and what it says now
 
 **Background**

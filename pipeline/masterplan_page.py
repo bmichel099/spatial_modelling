@@ -12,6 +12,7 @@ HILLY = "Istanbul and São Paulo, the two hilliest cities by the median slope of
 
 fl = lambda x: f"{x:.1f}" if x < 9.95 else f"{x:.0f}"
 pct = lambda x: f"{100 * x:.0f}%"
+SIZE = {"9 ha": "10 ha"}                                                                              # places of 9 ha in the tables, about 10 ha in words
 SHOW = {FLOORS: fl, TALL: fl, COVER: pct, AREA: lambda x: f"{x:.2f}"}
 CALLED = {FLOORS: "Average floors", COVER: "Ground covered by buildings", AREA: "Floor area per usable land", TALL: "The tallest tenth"}
 big = lambda x: f"{round(x, 2 - floor(log10(x))):,.0f}"                                                 # three figures: 484,000
@@ -44,6 +45,10 @@ def works(r, k=FLOORS):
     return not r["check"][k]["signs"]
 
 
+def stations(r):
+    return "the new stations" if len(r["plan"]["stations"]) > 1 else "the new station"
+
+
 def alerts(r):
     """What changes how the figures may be read. It comes before them."""
     out, city, f, c, main = [], esc(r["city"]), r["figures"][FLOORS], r["centres"], r["check"][FLOORS]
@@ -68,7 +73,7 @@ def overview(r):
     held = "8 in 10 such places" if works(r) else f"held {r['check'][FLOORS]['inside']:.0f} in 100 here"
     rows = [("grey", f"{city} today", "the average building", f["city"], None), ("blue", "Expected here", "without a new station" if r["station"] else held, f["expected"], (f["low"], f["high"]))]
     if t := r["station"]:
-        rows.append(("orange", "With the new station", f"0 to {change(t['high'])}, {change(t['central'])} in the middle", f["expected"] * t["central"], (f["expected"], f["expected"] * t["high"])))
+        rows.append(("orange", f"With {stations(r)}", f"0 to {change(t['high'])}, {change(t['central'])} in the middle", f["expected"] * t["central"], (f["expected"], f["expected"] * t["high"])))
     for q in c["beside"]:
         rows.append(("ring", "With the historic centre" if q["name"] == "historic" else f"With {listed([esc(x) for x in c['entered']])}", "instead" if q["name"] == "historic" else "as a further centre", q[FLOORS], None))
     rows.append(("ring", "With access to jobs", "instead of minutes to a centre", r["jobs"][FLOORS], None))
@@ -123,7 +128,7 @@ def top(r):
         lead = (f'<p class="hero two"><span><b>{fl(f["city"])}</b> floors: the average building in {city}</span><span><b>{fl(f["expected"])}</b> floors: what the model expects here</span></p>'
                 f'<p class="claim">The second figure is no better a guess than the first. Its range, {fl(f["low"])} to {fl(f["high"])}, held only {r["check"][FLOORS]["inside"]:.0f} in 100 places of {city} in our test.</p>')
     if t:
-        lead += (f'<p class="claim plan"><b>With the new station:</b> {fl(f["expected"])} to {fl(f["expected"] * t["high"])} floors, {fl(f["expected"] * t["central"])} in the middle (0 to {change(t["high"])}). '
+        lead += (f'<p class="claim plan"><b>With {stations(r)}:</b> {fl(f["expected"])} to {fl(f["expected"] * t["high"])} floors, {fl(f["expected"] * t["central"])} in the middle (0 to {change(t["high"])}). '
                  f'Our tests do not settle whether stations make buildings taller, or are put where tall buildings were coming anyway.</p>')
     if p:
         lead += f'<p class="claim plan"><b>The proposal has {fl(p)} floors on average.</b> {READING[(p > s["high"]) + (p > s["top"])][0]} <a href="#places">Similar places</a> show why.</p>'
@@ -132,15 +137,15 @@ def top(r):
             f'{f" (not counted: {listed(gone)})" if gone else ""} · {made.day} {made:%B %Y}</p></header>{alerts(r)}<div class="lead"><div>{lead}</div>{site_map(r)}</div>{overview(r)}')
 
 
-READING = [("The conditions commonly go with this height.", "Nothing more from this page"),
+READING = [("The conditions commonly go with this height.", "Nothing more about the conditions"),
            ("Some similar places reach it.", "What those places have, and how the plan provides it"),
            ("The conditions alone do not explain it.", "Another reason, such as a new centre, scarce land or a landmark role")]
 
 
 def figures(r):
     f, city, t, usable = r["figures"], esc(r["city"]), r["station"], r["site"]["usable planned"]
-    head = ["", "Expected here", "Range", *(["With the new station"] if t else []), f"{city} today"]
-    means = {FLOORS: "floor area divided by the ground that buildings cover", COVER: "share of the usable land", AREA: "average floors × ground covered: a floor area ratio", TALL: "floors that the tallest tenth of the floor area reaches"}
+    head = ["", "Expected here", "Range", *([f"With {stations(r)}"] if t else []), f"{city} today"]
+    means = {FLOORS: "floor area divided by the ground that buildings cover", COVER: "share of the usable land", AREA: "average floors × ground covered. Streets count as land, so a floor area ratio per plot would be higher", TALL: "floors that the tallest tenth of the floor area reaches"}
     rows = []
     for k in (FLOORS, COVER, AREA):
         x, show = f[k], SHOW[k]
@@ -148,14 +153,14 @@ def figures(r):
         rows.append(("", [f"{CALLED[k]}<small>{means[k]}</small>" + ("" if works(r, k) else f'<small class="weak">Does not work in {city}: <a href="#trust">see the test</a></small>'), f"<b>{show(x['expected'])}</b>", f"{show(x['low'])} to {show(x['high'])}",
                           *([with_it] if t else []), show(x["city"])]))
     x = f[AREA]
-    rows.append(("", [f"Total floor area<small>on {ha(usable)} of usable land</small>", f"<b>{big(x['expected'] * usable)} m²</b>", f"{big(x['low'] * usable)} to {big(x['high'] * usable)} m²",
-                      *([f"{big(x['expected'] * usable)} to {big(x['expected'] * t['high'] * usable)} m²"] if t else []), "–"]))
+    rows.append(("", [f"Total floor area<small>on {ha(usable)} of usable land</small>", f"<b>{big(x['expected'] * usable)}&nbsp;m²</b>", f"{big(x['low'] * usable)} to {big(x['high'] * usable)}&nbsp;m²",
+                      *([f"{big(x['expected'] * usable)} to {big(x['expected'] * t['high'] * usable)}&nbsp;m²"] if t else []), "–"]))
     if x := f.get(TALL):
         rows.append(("", [f"{CALLED[TALL]}<small>{means[TALL]}</small>", f"<b>{fl(x['expected'])}</b>", f"{fl(x['low'])} to {fl(x['high'])}", *(["no credit agreed"] if t else []), fl(x["city"])]))
         after = "Read tall floors only together with their range."
     else:
         after = f"<b>Tall floors cannot be used in {city}</b>, because our check failed there ({'; '.join(r['check'][TALL]['signs'])}). Look at the <a href='#places'>ten similar places</a> instead."
-    return section("The figures", table(head, rows), f'<p class="soft">{after} The ranges come from places of about {r["places of"]} in the {r["third"]} third of their city by expected height, like this site. In cities that the model had not seen, they held 8 in 10 such places; '
+    return section("The figures", table(head, rows), f'<p class="soft">{after} The ranges come from places of about {SIZE.get(r["places of"], r["places of"])} in the {r["third"]} third of their city by expected height, like this site. In cities that the model had not seen, they held 8 in 10 such places; '
                                          f'in {city}, {r["check"][FLOORS]["inside"]:.0f} in 100 on average floors.</p>')
 
 
@@ -183,8 +188,10 @@ def plan(r):
     """What was entered, and what it is credited with."""
     p, f, t, c, s = r["plan"], r["figures"], r["station"], r["conditions"], r["site"]
     rows = []
-    for q in p["stations"]:
-        rows.append(("", [f"{esc(q['name'])}<small>new station, {'on the site' if q['km'] < .05 else km(q['km']) + ' from the site'}, {q['reach']:.0f} others within 30 minutes</small>", f"0 to {change(t['high'])}, {change(t['central'])} in the middle", "nothing", "–"]))
+    if new := p["stations"]:
+        where = lambda q: f"{esc(q['name'])}: {'on the site' if q['km'] < .05 else km(q['km']) + ' away'}, reaches {q['reach']:.0f} others within 30 minutes"
+        rows.append(("", ["New stations" * (len(new) > 1) or "New station", f"0 to {change(t['high'])}, {change(t['central'])} in the middle", "nothing", "–"]))
+        rows[-1][1][0] += "".join(f"<small>{where(q)}</small>" for q in new)
     if p["streets"]:
         rows.append(("", [f"New streets<small>junctions within 800 m on foot: {c['junctions planned']:.0f} instead of {c['junctions'][0]:.0f}</small>", "nothing", f"{pct(f[COVER]['today'])} → {pct(f[COVER]['expected'])}<small>{change(f[COVER]['expected'] / f[COVER]['today'])}</small>", "–"]))
     if p["water"] or p["parks"]:
@@ -194,8 +201,8 @@ def plan(r):
                        "New water and parks only take usable land away. A shorter trip to a centre or a tram stop earns nothing.</p>")
     more = ""
     if t:
-        more = (f"<p>The full credit of {change(1 + r['station credit']['high'])} belongs to a station within 400 m that reaches 40 others. A site gets less where parts of it are further away or a station exists already. <b>We cannot tell whether a station makes buildings taller, or whether stations "
-                f"are put where taller buildings were coming anyway:</b> {link(DOCS + 'two_new_cities.md', 'our test of what came first')} does not settle it. So count on the result without the station, and read the credit as a possibility.</p>")
+        more = (f"<p>The full credit of {change(1 + r['station credit']['high'])} belongs to a station within 400 m on foot that reaches 40 others. A site gets less where parts of it are further away or a station exists already. <b>We cannot tell whether a station makes buildings taller, or whether stations "
+                f"are put where taller buildings were coming anyway:</b> {link(DOCS + 'two_new_cities.md', 'our test of what came first')} does not settle it. So count on the result without {stations(r)}, and read the credit as a possibility.</p>")
     return section("What the plan is credited with", table(["In the plan", "Average floors", "Ground covered", "Usable land"], rows), more)
 
 
@@ -212,7 +219,7 @@ def why(r):
     bar = lambda x: f'<span class="push"><i style="{"left" if x >= 1 else "right"}:50%;width:{50 * abs(log(x)) / widest:.1f}%"></i></span>{change(x)}'
     rows = [("", [f"{head}<small>{sub}</small>", here, there, bar(q["floors"]), change(q["coverage"])]) for (head, sub, (here, there)), q in zip(read, r["contributions"])]
     total = [f[k]["expected"] / f[k]["city"] for k in (FLOORS, COVER)]
-    rows.append(("sum", ["All lines multiplied", "", "", change(total[0]), change(total[1])]))
+    rows.append(("sum", ["All lines multiplied", "", "", f'<span class="push none"></span>{change(total[0])}', change(total[1])]))
     return section("Why this figure", f"<p>We start from the average building in {city}, {fl(f[FLOORS]['city'])} floors, and multiply by one line after the other. The result is {fl(f[FLOORS]['expected'])}. The heights around the site play no part.</p>",
                    table(["Condition", "Here", f"Average building in {city}", "Average floors", "Ground covered"], rows, "lines"),
                    f'<p class="soft">Closeness to a centre describes where tall buildings stand. It is not an effect, so a road that shortens the trip earns a plan nothing. On floors, only the rail station passes our tests; trams are borderline, and streets, water, parks and slope show nothing clear. '
@@ -242,15 +249,17 @@ def similar(r):
     return (section("How to read a proposed height", f"<p>Each dot is one of the {s['number']} places in other cities whose conditions are most like those of this site. They lie in {s['cities']} cities. Their heights are scaled to {city}: a place with twice the average of its own city is shown at twice the average of {city}.</p>",
                     f'<figure class="dots"><svg viewBox="0 0 1000 {H:.0f}" role="img" aria-label="Average floors of the {s["number"]} most similar places">{zones}{dots}{marks}</svg><div class="track">{numbers}</div><figcaption><span>Average floors</span>{key}</figcaption></figure>',
                     table(["The proposal has", "What it means", "What the team should show"], rows),
-                    f"<p>Only a few of these places were built after 2000. Among the {s['recent number']} most similar ones that mostly were, the middle half has {fl(s['recent']['low'])} to {fl(s['recent']['high'])} floors, and the top tenth starts at {fl(s['recent']['top'])}.</p>")
+                    f"<p>Of these places, {({0: 'none', 1: 'one'}).get(s['recent among'], s['recent among'])} {'was' if s['recent among'] == 1 else 'were'} built mostly since 2000. Among the {s['recent number']} most similar places that were, the middle half has {fl(s['recent']['low'])} to {fl(s['recent']['high'])} floors, and the top tenth starts at {fl(s['recent']['top'])}.</p>",
+                    f"<p>{'<b>In ' + city + ' this reading is weak,</b> as the model does not work there. ' if not works(r) else ''}We tried the two marks on the {s['marks held']['places']:,} places of {city} itself: {100 * s['marks held']['high']:.0f} in 100 lie below the first one "
+                    f"(75 would be right) and {100 * s['marks held']['top']:.0f} in 100 below the second (90 would be right).</p>")
             + section('<span id="places">Ten similar places to look at</span>', table(["Place", "Average floors", "Compared with its city", "Tallest tenth", "Built mostly since 2000"], [("", one(e)) for e in s["examples"]], "short"),
-                      f'<p class="soft">The nearest matches with a name, at most two per city. Each is an area of about {r["places of"]} around the point on the map, with its own floors, not scaled. Recorded: at least half of its floor area comes from floors or heights on the open map. The names open OpenStreetMap.</p>'))
+                      f'<p class="soft">The nearest matches with a name, at most two per city. Each is an area of about {SIZE.get(r["places of"], r["places of"])} around the point on the map, with its own floors, not scaled. Cities differ in height, so read "Compared with its city" first. Recorded: at least half of its floor area comes from floors or heights on the open map. The names open OpenStreetMap.</p>'))
 
 
 def trust(r):
     city, c = esc(r["city"]), r["check"]
-    rows = [("", [CALLED[k], *(f"{c[k][m]:.0f}%" for m in (MODEL, "distance alone", "city average")), f"{c[k]['inside']:.0f} in 100", "Works" if works(r, k) else f"<b>Does not work:</b> {'; '.join(c[k]['signs'])}"]) for k in (FLOORS, COVER, AREA, TALL)]
-    alone = "On average floors the first two are alike: here the distance to a centre does most of the work, and the other conditions add little." if c[FLOORS][MODEL] > .95 * c[FLOORS]["distance alone"] else ""
+    rows = [("", [CALLED[k], *(f"{c[k][m]:.0f}%" for m in (MODEL, "distance alone", "city average")), f"{c[k]['inside']:.0f}&nbsp;in&nbsp;100", "Works" if works(r, k) else f"<strong>Does not work:</strong> {'; '.join(c[k]['signs'])}"]) for k in (FLOORS, COVER, AREA, TALL)]
+    alone = "On average floors the first two are alike: here the distance to a centre does most of the work, and the other conditions add little." if works(r) and c[FLOORS][MODEL] > .95 * c[FLOORS]["distance alone"] else ""
     return section(f'<span id="trust">How far to trust this in {city}</span>', f"<p>We hid {city} from the model and let it guess {c[FLOORS]['sites']:,} places of about 70 ha there. The table shows by how much a typical guess missed: half of the guesses were closer, half were further off. Beside it stand two simpler guesses.</p>",
                    table(["", "This model", "Distance to a centre alone", "City average everywhere", "Its range held", "Verdict"], rows), f"<p>{alone}</p>" if alone else "")
 
@@ -300,11 +309,11 @@ i.water{background:var(--water)}i.park{background:var(--park)}i.site{background:
 .dots svg{display:block;width:100%;height:auto;border-bottom:1px solid var(--grey)}.dots circle{fill:var(--blue)}.z0{fill:var(--panel);background:var(--panel)}.z1{fill:var(--line);background:var(--line)}.z2{background:var(--bg)}.dots line{stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}.dots line.asked{stroke:var(--orange)}
 .line-key{width:0!important;height:15px!important;border-left:2.5px solid var(--ink);border-radius:0!important;vertical-align:-3px}.line-key.asked{border-color:var(--orange)}.zone{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;border:1px solid var(--grey);border-radius:2px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:14px 0}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}thead th{font-size:13px;font-weight:400;color:var(--soft);vertical-align:bottom;border-color:var(--grey)}tbody th{font-weight:600}td b{font-size:18px}.weak{color:var(--stop)}
-.here th,.here td{background:var(--panel)}.sum th,.sum td{font-weight:700;border-bottom:0}.lines td:nth-child(4){white-space:nowrap;width:210px}.push{display:inline-block;position:relative;width:120px;height:12px;margin-right:10px;vertical-align:-1px;background:linear-gradient(var(--grey),var(--grey)) 50% 0/1px 100% no-repeat}.push i{position:absolute;inset-block:0;background:var(--blue);border-radius:2px}
+.here th,.here td{background:var(--panel)}.sum th,.sum td{font-weight:700;border-bottom:0}.lines td:nth-child(4){white-space:nowrap;width:210px}.push{display:inline-block;position:relative;width:120px;height:12px;margin-right:10px;vertical-align:-1px;background:linear-gradient(var(--grey),var(--grey)) 50% 0/1px 100% no-repeat}.push.none{background:none}.push i{position:absolute;inset-block:0;background:var(--blue);border-radius:2px}
 @media(max-width:820px){.lead{grid-template-columns:1fr}}
 @media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;grid-row:2;min-height:30px}.row .value small{display:inline;margin-left:6px}.axis>span:not(.track){display:none}.axis .track{grid-row:1;min-height:20px}
 table:not(.short){margin-top:6px}table:not(.short) thead{display:none}table:not(.short) tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}table:not(.short) :is(th,td){display:flow-root;border:0;padding:2px 0;width:auto}table:not(.short) td{padding-left:10.5em}
-table:not(.short) td::before{content:attr(data-l);float:left;width:12em;margin-left:-12.9em;color:var(--soft);font-size:13px;line-height:1.7}table td:empty{display:none!important}.short{font-size:14px}.short :is(th,td){padding-right:8px}.short thead th{font-size:12px}}
+table:not(.short) td::before{content:attr(data-l);float:left;width:12em;margin-left:-12.9em;color:var(--soft);font-size:13px;line-height:1.7}table td:empty{display:none!important}.lines td:nth-child(4){width:auto}.lines .push{float:right;margin:6px 0 0}.push.none{display:none}.short{font-size:14px}.short :is(th,td){padding-right:8px}.short thead th{font-size:12px}}
 @media print{:root{color-scheme:light!important}body{font-size:9.5pt;line-height:1.4}main{padding:0 6px;max-width:none}h1{font-size:26pt}h2{font-size:14pt}section{margin-top:20px}small,.soft,footer,figcaption,thead th,.axis .track,.dots .track{font-size:8pt}.claim,.plan{font-size:10.5pt}.hero b{font-size:44pt}.two b{font-size:32pt}td b,.value b{font-size:11pt}
 tr,figure,.notes li,.lead{break-inside:avoid}h2{break-after:avoid}.lead{grid-template-columns:5fr 6fr;margin-top:16px}.scale{margin-top:16px}.track{min-height:32px}.row .name{padding:1px 0;font-size:9pt}th,td{padding:6px 10px 6px 0}}
 """

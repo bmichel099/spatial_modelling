@@ -47,7 +47,7 @@ The metros of Hyderabad and Jakarta opened after most of their buildings ([how t
 
 **Data.** The same steps and sources as for every other city. The floor model is used as it is and learns nothing from the two cities. As everywhere, metres per floor are measured in the city itself as far as it has enough recorded buildings.
 
-**Main centres.** Jakarta's is the [published prime location](https://github.com/Ahlfeldt/AABPL-toolkit) (F), the only one in its study area. Hyderabad is not on that list. Its two centres are the office districts that hold [about 91% of the city's office space](https://addressadvisors.com/market-insights/hyderabad-commercial-real-estate-market-dynamics-q1-2026) (S), placed where OpenStreetMap puts their names ([1](https://www.openstreetmap.org/node/2926946739), [2](https://www.openstreetmap.org/node/10724816503)) (F). They lie 14 and 16 km from Charminar. Minutes go to the nearest centre, as in [published centres](published_centres.md). For Hyderabad, every result is also shown with the historic centre.
+**Main centres.** Jakarta's is the [published prime location](https://github.com/Ahlfeldt/AABPL-toolkit) (F), the only one in its study area. Hyderabad is not on that list. Its two centres are the office districts that hold [about 91% of the city's office space](https://addressadvisors.com/market-insights/hyderabad-commercial-real-estate-market-dynamics-q1-2026) (S, since confirmed on the page itself, Q1 2026), placed where OpenStreetMap puts their names ([1](https://www.openstreetmap.org/node/2926946739), [2](https://www.openstreetmap.org/node/10724816503)) (F). They lie 14 and 16 km from Charminar. Minutes go to the nearest centre, as in [published centres](published_centres.md). For Hyderabad, every result is also shown with the historic centre.
 
 **How they compare with the 24 cities.** Jakarta lies inside what the model has seen. Hyderabad lies just outside: its typical place is further from a main centre (24 minutes by car, against 14 to 23 in the other cities), has more street junctions, and was built later (the least land built over in 1975). So we expect the model to do less well there.
 
@@ -218,7 +218,7 @@ It is read on average floors only, because the credit is on average floors only.
 
 - **In Hyderabad the centre decides.** With Charminar the model fails on average floors: it explains none of the differences (R² −0.10, and 0.10 was needed). On tall floors it is worse still (−0.28). Only coverage gets better.
 - **In Jakarta it hardly matters:** the two centres are 4 km apart.
-- **For the masterplan tool:** in a city without a published centre, the result depends on the centres that the user enters. The tool should ask for the business centres of today, and say how much hangs on them.
+- **For the masterplan tool:** in a city without a published centre, the result depends on the centres that the user enters. The tool should ask for the business centres of today, and say how much hangs on them. *([It does](masterplan_tool.md#8-centres), since 24 December 2026.)*
 
 ## 8. The timing test
 
@@ -356,7 +356,7 @@ On its own, only Jakarta's figure for 2000 is clear (standard error 1.3 points).
 
 - **Condition 3 is stricter than the brief** (section 4). It made no difference to the answer.
 - **The metro is read alone in all five versions.** The first test read all rail stations in four of them. Its own rule gives the same answer.
-- **The two main centres of Hyderabad** stand where OpenStreetMap puts the names of the districts. The share of office space in them comes from a search summary; the page itself could not be opened.
+- **The two main centres of Hyderabad** stand where OpenStreetMap puts the names of the districts. The share of office space in them came from a search summary. It has since been confirmed on the source page (Q1 2026).
 - **"As large" for the four cities was almost out of reach,** as section 5 says. The test could hardly have removed the credit.
 - **Some of Jakarta's stations are very new.** The last ones opened in September 2026. They are counted, because a station that was not open cannot have made buildings taller.
 - **The model was not fitted again** with the two cities. That is a separate decision.

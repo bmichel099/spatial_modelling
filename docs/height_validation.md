@@ -288,7 +288,7 @@ The ranges for a single hexagon (9 ha) are wider. All are in [`pipeline/height_r
 
 - **The expected value says what is usual at this distance from a main centre, in this city.** Stations, streets, water, parks and slope fine-tune it.
 - **A site can still differ a lot.** Half of the sites are more than 20% off, and 15 to 21% lie outside the range.
-- **In the five cities of section 9 the expected value is worth little more than the average of the city.** The same check can be run in any city with mapped buildings, so the tool could show for every city how well the model works there. That is a choice for task 9, not decided.
+- **In the five cities of section 9 the expected value is worth little more than the average of the city.** The same check can be run in any city with mapped buildings, so the tool could show for every city how well the model works there. *Decided on 24 December 2026: the [masterplan tool](masterplan_tool.md#where-the-model-works) does.*
 
 ## 13. Limits
 

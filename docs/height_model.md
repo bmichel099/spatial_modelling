@@ -236,8 +236,8 @@ In the other ten cities it is 0.2 to 1.7 km.
 
 **Decided on 24 December 2026, for later tasks**
 - *Task 7 (done):* the 80% range is measured separately for sites with low, middle and high expected floors, relative to their city. Each group gets its range from the cities that were left out, and is checked in the same way.
-- *Task 9:* land steeper than 15% is taken out of the usable land of a site by default, like water and parks. The user can change it. The equation stays as it is.
-- *Task 9:* minutes to a main centre are a description, not an effect. The user can add a missing main centre and sees the result with and without it. A plan gets no credit for a shorter trip to a centre.
+- *Task 9 (done, [the masterplan tool](masterplan_tool.md)):* land steeper than 15% is taken out of the usable land of a site by default, like water and parks. The user can change it. The equation stays as it is.
+- *Task 9 (done):* minutes to a main centre are a description, not an effect. The user can add a missing main centre and sees the result with and without it. A plan gets no credit for a shorter trip to a centre.
 
 ## How to repeat it
 

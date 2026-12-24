@@ -6,7 +6,7 @@ site.json     anywhere under data/, which git ignores, next to the drawings it n
   about                     a sentence or two under the title
   centres                   {"name": [lon, lat], ..}: needed where no published business centre covers the city; elsewhere, a large centre that is missing
   stations                  [{"name": .., "lon": .., "lat": .., "links": {"neighbour on the line": minutes or null, ..}}], or "reach": stations within 30 minutes
-  streets                   centrelines of the whole layout; they replace today's streets inside the site
+  streets                   centrelines of the whole layout; they replace today's streets inside the site. Lines that cross become a junction: leave out bridges and tunnels
   water, parks              new water and parks
   steep_land                "in" counts land steeper than 15% as usable; else it is taken out
   planning_limit            {"text": .., "source": ..}
@@ -287,25 +287,27 @@ class Tool:
         foot = q.groupby(unit).foot.sum()
         return {mh.FLOORS: q.gfa.sum() / q.foot.sum(), mh.TALL: (t[mh.TALL] * foot).sum() / foot.sum(), mh.COVER: q.foot.sum() / q.usable_m2.sum()}
 
+    def means(self, X, size, t):
+        """The seven drivers in place of some places, relative to their city: the mean of their hexagons, by usable land."""
+        land, by = self.b.usable_m2, [self.city, self.b[self.mh.SITES[size][1]].to_numpy()]
+        z = pd.DataFrame(X[:, :len(self.mh.DRIVERS)] * land.to_numpy()[:, None]).groupby(by).sum()
+        return z.div(land.groupby(by).sum(), axis=0).loc[list(zip(t.city, t.hexagon))].to_numpy()
+
     @lru_cache(None)
     def places(self, size):
-        """Every place of this size in the 24 cities, and its seven drivers relative to its city: floors relative to its city, and whether most of it was built after 2000."""
-        mh, b, unit = self.mh, self.b, self.mh.SITES[size][1]
-        t, n = self.observed(size), len(mh.DRIVERS)
-        z = pd.DataFrame(self.published.X[:, :n] * b.usable_m2.to_numpy()[:, None]).groupby([self.city, b[unit].to_numpy()]).sum()
-        z = z.div(b.usable_m2.groupby([self.city, b[unit].to_numpy()]).sum(), axis=0).loc[list(zip(t.city, t.hexagon))].to_numpy()
+        """Every place of this size: its floors relative to its city, whether most of it was built after 2000, whether it belongs to the 24 cities, and its drivers."""
+        mh, b, unit, t = self.mh, self.b, self.mh.SITES[size][1], self.observed(size)
         land = mh.read("causes_r9.parquet", "r9").reindex(b.r9)[["built_2000", "built_2020"]].groupby(b[unit].to_numpy()).sum().reindex(t.hexagon)
         average = pd.DataFrame({k: self.average(k, size) for k in t.city.unique()}).T.loc[t.city].reset_index(drop=True)
-        t = t.assign(relative=t[mh.FLOORS] / average[mh.FLOORS], recent=((land.built_2000 < UNBUILT * land.built_2020) & (land.built_2020 > 0)).to_numpy())
-        known = t.set.isin(KNOWN).to_numpy()
-        return t[known].reset_index(drop=True), z[known]
+        recent = (land.built_2000 < UNBUILT * land.built_2020) & (land.built_2020 > 0)
+        return t.assign(relative=t[mh.FLOORS] / average[mh.FLOORS], recent=recent.to_numpy(), known=t.set.isin(KNOWN)), self.means(self.published.X, size, t)
 
     @lru_cache(None)
     def yardstick(self, size, outcome):
         """For the similarity score: the average distance between places in the drivers, each times its effect on the outcome, and the score that 95 in 100 places stay
         below when their own city is left out."""
         t, z = self.places(size)
-        z = z * self.beta[:z.shape[1], list(self.mh.OUTCOMES).index(outcome)]
+        t, z = t[t.known], z[t.known] * self.beta[:z.shape[1], list(self.mh.OUTCOMES).index(outcome)]
         some = z[np.random.default_rng(0).choice(len(z), 1000, replace=False)]
         average = np.mean([cdist(q, z).mean() for q in np.array_split(some, 20)])
         nearest = np.concatenate([cKDTree(z[t.set != k]).query(z[t.set == k])[0] for k in KNOWN])
@@ -432,8 +434,8 @@ class Site:
                 mh.COVER: level[mh.COVER] * np.average(np.exp(cover), weights=self.land)}
 
     def station(self, eq, credit):
-        """What the new stations multiply average floors by. The credit counts in full for a station at 400 m that reaches 40 others, and in part for one further away or
-        with fewer connections. If there is a station already, only the improvement counts."""
+        """What the new stations multiply average floors by. The credit counts in full for a station 400 m away on foot that reaches 40 others, and in part for one
+        further away or with fewer connections. If there is a station already, only the improvement counts."""
         k = "rail station"
         share = ((self.with_station[k] - self.plan[k]) / self.tool.mh.CHANGE[k][1]).clip(0, 1)
         z = self.rows(eq, self.today) @ eq.beta
@@ -484,7 +486,7 @@ class Site:
         """The places outside the city whose drivers are most like those of the site, and how unusual the site is. A new station counts in the score and not in the
         search: places near stations are taller for reasons that cannot be told apart from the station."""
         mh, (t, z) = self.tool.mh, self.tool.places(self.size)
-        n, others, floors = z.shape[1], (t.set != self.code).to_numpy(), self.tool.average(self.town, self.size)[mh.FLOORS]
+        n, others, floors = z.shape[1], (t.known & (t.set != self.code)).to_numpy(), self.tool.average(self.town, self.size)[mh.FLOORS]
         t, z = t[others].reset_index(drop=True), z[others]
 
         def far(v, outcome):
@@ -498,7 +500,17 @@ class Site:
         recent, order_all = order[t.recent.to_numpy()[order]][:RECENT], order[:SIMILAR]
         bands = lambda i: (t.relative.iloc[i].quantile(list(QUARTERS.values())) * floors).set_axis(list(QUARTERS)).to_dict()
         return {"number": SIMILAR, "cities": t.city.iloc[order_all].nunique(), "floors": bands(order_all), "each": sorted(t.relative.iloc[order_all] * floors),
-                "recent number": RECENT, "recent": bands(recent), "score": score, "examples": self.examples(t.iloc[order])}
+                "recent among": int(t.recent.iloc[order_all].sum()), "recent number": RECENT, "recent": bands(recent), "score": score, "marks held": self.marks(eq),
+                "examples": self.examples(t.iloc[order])}
+
+    def marks(self, eq):
+        """How the two marks for reading a proposed height do in this city: the share of its own places that lie below the top quarter and below the top tenth of the
+        places in other cities that are most like them."""
+        t, _ = self.tool.places(self.size)
+        others, own, w = (t.known & (t.set != self.code)).to_numpy(), t[t.city == self.town], self.tool.beta[:len(self.tool.mh.DRIVERS), 0]
+        near = cKDTree(self.tool.places(self.size)[1][others] * w).query(self.tool.means(eq.X, self.size, own) * w, SIMILAR)[1]
+        marks = np.quantile(t.relative.to_numpy()[others][near], [QUARTERS["high"], QUARTERS["top"]], axis=1)
+        return {"high": (own.relative <= marks[0]).mean(), "top": (own.relative <= marks[1]).mean(), "places": len(own)}
 
     def examples(self, t):
         """The nearest places that have a name: at most two per city, at least 2 km apart."""
