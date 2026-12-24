@@ -147,7 +147,7 @@ Decided on 23 December 2026, after this result:
 1. **Average floors stay the main outcome.** They hold up with estimated floors.
 2. **An effect on tall floors counts only if it also holds in the eight cities,** in the same direction and with at least half the size it has in all cities. The effect in the eight cities is the main figure. The rule is written out in [terrain and airports](terrain_airports.md#2-the-rule-for-each-input).
 3. **No correction for uneven recording alone.** Uneven recording makes a station look 2–6% better than it is, but estimated floors also shrink every difference between places. The two pull in opposite directions and roughly cancel out, so correcting only one would add an error.
-4. **Task 6 corrects both together,** for tall floors as well as average floors, by comparing effects on recorded and on estimated floors in the eight cities.
+4. **Task 6 corrects both together,** for tall floors as well as average floors, by comparing effects on recorded and on estimated floors in the eight cities. *Done on 24 December 2026:* the two errors do nearly cancel out. A station goes with +39% on tall floors before and +35 to +37% after ([errors in the height data](height_errors.md)).
 
 ## 7. What is still wrong
 

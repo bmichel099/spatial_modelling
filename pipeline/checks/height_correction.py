@@ -32,6 +32,7 @@ KINDS, HALF, n = {"with the map": "map", "without the map": "no_map"}, .5, len(D
 EIGHT = np.isin(city, RECORDED)
 IN_EIGHT = np.isin(NAMES, np.unique(sets[EIGHT]))
 T7, G = student.ppf(.975, IN_EIGHT.sum() - 1), len(NAMES)                                              # only eight cities tell how wrong the estimates are
+T20 = student.ppf(.975, G - 1)                                                                        # today's effects rest on all of them
 
 
 # ---------------------------------------------------------------- data
@@ -63,9 +64,9 @@ def spread_of(value, without):
     return np.sqrt((G - 1) / G * ((without - value) ** 2).sum(0))
 
 
-def ranged(value, without, name):
+def ranged(value, without, name, t=T7):
     """Effect in % with its 95% range."""
-    reach = T7 * spread_of(value, without)
+    reach = t * spread_of(value, without)
     low, high = np.sort([percent(value - reach), percent(value + reach)], 0)
     return {name: percent(value), f"{name}, low": low, f"{name}, high": high}
 
@@ -79,7 +80,7 @@ def correct(X, today, mix, everywhere, pair, known):
     r, _, wr = fit(zz, zv)
     d, wd = r[:, 0] - r[:, 1], wr[..., 0] - wr[..., 1]
     own = effects(*sums(Z, V[:, 0] - V[:, 1], EIGHT))                                                 # the correction itself: the error, explained by the drivers
-    t = pd.DataFrame(ranged(a, wa, "today") | {"recorded": percent(r[:, 0]), "estimated": percent(r[:, 1])}
+    t = pd.DataFrame(ranged(a, wa, "today", T20) | {"recorded": percent(r[:, 0]), "estimated": percent(r[:, 1])}
                      | {"correction": own.effect.to_numpy(), "correction, low": own.low.to_numpy(), "correction, high": own.high.to_numpy(), "cities": own.cities.to_numpy(), "of": own.of.to_numpy()}
                      | {"everywhere": percent(e)} | ranged(e + d, we + wd, "corrected") | ranged(m + d, wm + wd, "as in the brief") | ranged(e + d - a, we + wd - wa, "change"), DRIVERS)
     without = percent(we + wd)[IN_EIGHT]
@@ -176,7 +177,8 @@ def others():
             d = difference(known, pair)
             ways = {"main figure": first + d, "estimates that never saw the city": first + difference(known, compared(t, known, outcome, f"{kind}_city")),
                     "every city counts the same": solve((xx / size[:, None, None]).sum(0), (xy / size[:, None]).sum(0)) + difference(known, pair, True),
-                    "all places and buildings of the eight cities": first + difference(EIGHT, np.where(EIGHT[:, None], whole, 0)), "without Nairobi and Cairo": solve(xx[keep].sum(0), xy[keep].sum(0)) + d}
+                    "all places and buildings of the eight cities": first + difference(EIGHT, np.where(EIGHT[:, None], whole, 0)), "without Nairobi and Cairo": solve(xx[keep].sum(0), xy[keep].sum(0)) + d,
+                    "the eight cities alone": solve(*(v.sum(0) for v in sums(X, y, EIGHT))) + d}               # added after the results were seen; decides nothing
             rows += [pd.Series(percent(v), DRIVERS, name=(outcome, name, k)) for k, v in ways.items()]
     q = pd.DataFrame(rows)
     q.index = pd.MultiIndex.from_tuples(q.index, names=["outcome", "map", "way"])

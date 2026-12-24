@@ -229,7 +229,7 @@ In the other ten cities it is 0.2 to 1.7 km.
 
 1. **Which centre?** Settled on 24 December 2026. Our own rule, counting business services, was tested on its location before any fit. It lands within 2 km of the largest prime location in 13 of 18 cities and needed 14, so it was dropped ([main centres](main_centres.md)). The model now uses the published prime locations in the 18 cities that have them and the present centres in the other six ([published centres](published_centres.md)).
 2. **A range that depends on the site.** The 80% range is too narrow for the tallest sites and for some cities.
-3. **Height data.** Tall floors, and part of the effects on average floors, rest on estimated floors outside the eight cities. That is task 6.
+3. **Height data.** Tall floors, and part of the effects on average floors, rest on estimated floors outside the eight cities. **Checked on 24 December 2026:** correcting for errors in the heights hardly changes the effects, on average floors or on tall floors ([errors in the height data](height_errors.md)). Towers with estimated floors are still too low.
 
 **Decided on 24 December 2026, for later tasks**
 - *Task 7:* the 80% range is measured separately for sites with low, middle and high expected floors, relative to their city. Each group gets its range from the cities that were left out, and is checked in the same way.
