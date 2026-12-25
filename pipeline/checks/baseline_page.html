@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Height model baseline</title>
+<meta name="claude:search" content="A research page that compares a building height model with simple rules such as copying the neighbours, for sites in 24 cities. The reader sees a table of errors, a chart of observed against expected floors for every city, and maps of one chosen city with its largest misses. White page, blue dots and maps, yellow marks; also known as a benchmark or model validation page.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--ink2:light-dark(#5b6470,#a4adb7);--line:light-dark(#e3e6ea,#2a3038);--slab:#ffd84a;--slabink:#101418;
+--water:light-dark(#dbe7f0,#1b2a36);--dot:light-dark(#1b64be,#6aabf1);
+--s0:light-dark(#cce3fd,#0e3d7e);--s1:light-dark(#9dc8f7,#1757ac);--s2:light-dark(#6aabf1,#2370cd);--s3:light-dark(#257de0,#338ced);--s4:light-dark(#0f4a96,#8cc0f6);--s5:light-dark(#0a2a57,#d4e7fd);
+--d0:light-dark(#dc3c3d,#eb6263);--d1:light-dark(#f09a9a,#a34a4c);--d2:light-dark(#c5cad1,#4d5560);--d3:light-dark(#84b9f3,#2370cd);--d4:light-dark(#1b64be,#6aabf1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.06;margin:0 0 14px;max-width:20ch;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+section{margin-top:clamp(40px,6vw,72px)}
+a{color:inherit;text-underline-offset:3px}
+small,.note{color:var(--ink2);font-size:14px}
+.figs{display:flex;flex-wrap:wrap;gap:12px 30px;margin:22px 0 0;align-items:stretch}
+.fig{display:flex;flex-direction:column;justify-content:start;padding:12px 0;max-width:23ch}
+.fig b{font-size:34px;line-height:1.1}
+.fig span{font-size:14px;color:var(--ink2)}
+.fig.key{background:var(--slab);color:var(--slabink);padding:12px 18px;border-radius:4px}
+.fig.key span{color:var(--slabink)}
+.scroll{overflow-x:auto;margin:16px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+thead th{font-size:13px;line-height:1.35;font-weight:600;vertical-align:bottom;border-bottom:1px solid var(--ink)}
+th small{display:block;font-weight:400;font-size:13px;line-height:1.35}
+.name{text-align:left;font-weight:600;padding-left:0;min-width:172px}
+thead .beside{color:var(--ink2);font-weight:400}
+td.best{background:var(--slab);color:var(--slabink);font-weight:700}
+tr.ours th,tr.ours td{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 44px;align-items:center;margin-top:18px}
+canvas{display:block;width:100%;touch-action:pan-y}
+#small{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:18px 16px;margin-top:22px}
+#small button{font:inherit;color:inherit;background:none;border:0;border-radius:6px;padding:6px;text-align:left;cursor:pointer}
+#small button:hover b{text-decoration:underline;text-underline-offset:3px}
+#small button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+#small b{display:block;line-height:1.25}#small span{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 18px}
+select,.bar button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+:focus-visible{outline:3px solid #257de0;outline-offset:2px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 32px}
+.views canvas.map{border:1px solid var(--line);border-radius:8px}
+.key-row{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px;color:var(--ink2)}
+.key-row i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 44px;margin-top:26px}
+ol{list-style:none;margin:0;padding:0}
+ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+ol i{font-style:normal;font-weight:700;font-size:13px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+#down i{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+ol p{margin:0;font-size:15px;line-height:1.45}
+#tip{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:8px 11px;border-radius:6px;max-width:250px;visibility:hidden}
+#tip b{display:block}
+@media(max-width:760px){.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fig b{font-size:30px}.fig{justify-content:start}.two,.views,.lists{grid-template-columns:minmax(0,1fr)}#small{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}th,td{padding:8px 9px}.scroll .name{position:sticky;left:0;background:var(--bg);min-width:0;width:38vw;max-width:38vw}}
+</style>
+</head>
+<body>
+<main>
+<h1>Copying the neighbours beats our height model</h1>
+<p>We pretend that a site of about 70 ha is empty and ask eight rules how tall its buildings are on average. Every rule is told the average of the city. Everything else it had to learn in the other cities.</p>
+<div class="figs">
+<div class="fig key"><b>{{average floors|eight cities with recorded floors|next blocks}}%</b><span>typical error when we copy the next blocks</span></div>
+<div class="fig"><b>{{average floors|eight cities with recorded floors|height model}}%</b><span>with the model, which never sees the neighbours</span></div>
+<div class="fig"><b>{{average floors|eight cities with recorded floors|distance alone}}%</b><span>with distance to a main centre alone</span></div>
+<div class="fig"><b>{{average floors|eight cities with recorded floors|city average}}%</b><span>with the average of the city</span></div>
+</div>
+<p class="note" style="margin-top:14px">Average floors in the eight cities where many buildings have a recorded number of floors. We read these first, because estimated floors flatter copying. On all 23,191 sites the four figures are {{average floors|all sites|next blocks}}%, {{average floors|all sites|height model}}%, {{average floors|all sites|distance alone}}% and {{average floors|all sites|city average}}%. Typical error: half of the sites are off by less, half by more.</p>
+
+<section>
+<h2>The model adds something in one case: sites that should be lower than their surroundings</h2>
+<p>There, the surroundings alone miss by {{average floors|should stand below|surroundings}}%. Together with the model it is {{average floors|should stand below|model plus surroundings}}%. In every other set of sites, adding the model changes less than a point or makes it worse.</p>
+<div class="scroll">{{BASELINE}}</div>
+<p class="note">The lowest error of every column is marked. Grey columns were not asked for or are parts of another column. *Only 39 sites, and no city group with 20 of them, so there is no verdict for this set.</p>
+<p><strong>What copying cannot do:</strong> it says what is usual next door. It cannot say what changes when a site gets a station or a finer street network, which is what a masterplan needs. That is why the height of the neighbours stays out of the model. It is only the mark to beat.</p>
+</section>
+
+<section>
+<h2>The model gets the broad pattern right, not the single site</h2>
+<div class="two">
+<div><canvas id="all" role="img" aria-label="Observed against expected floors for all sites, relative to the average of their city"></canvas></div>
+<div>
+<p>One dot is one site, and on the line both figures are equal. Nine in ten sites are expected to have between {{e05}} and {{e95}} times the average floors of their city. In reality they range from {{o05}} to {{o95}} times.</p>
+<p>So the model knows that buildings are taller near the centres, but it cannot tell which site stands out. Inside a city it explains {{share}} of the differences (R² {{r2}}), and next blocks explain {{share_next}} (R² {{r2_next}}).</p>
+<p class="note">This chart shows floors relative to the average of each city. Otherwise it would look better than it is, because the model is given that average.</p>
+</div>
+</div>
+<p style="margin-top:28px"><strong>Every city, predicted without its own data.</strong> Expected floors from left to right, observed floors from bottom to top. Choose a city to see it on the map below.</p>
+<div id="small"></div>
+</section>
+
+<section id="city">
+<h2 id="cityname"></h2>
+<div class="bar"><label for="pick">City</label><select id="pick"></select><button id="before" type="button">Previous</button><button id="after" type="button">Next</button></div>
+<p id="cityline"></p>
+<div class="views">
+<div><h3>Observed floors</h3><canvas class="map" id="mo" role="img" aria-label="Map of observed floors"></canvas><div class="key-row floors"></div></div>
+<div><h3>Expected floors</h3><canvas class="map" id="me" role="img" aria-label="Map of expected floors"></canvas><div class="key-row floors"></div></div>
+<div><h3>Observed compared with expected</h3><canvas class="map" id="md" role="img" aria-label="Map of the difference between observed and expected floors"></canvas><div class="key-row" id="diffkey"></div></div>
+<div><h3>Observed against expected</h3><canvas id="big" role="img" aria-label="Observed against expected floors of the chosen city"></canvas></div>
+</div>
+<p class="note" style="margin-top:14px">Rings are the main centres that the model knows. Numbers are the largest misses, listed below: filled where the site is taller than expected, open where it is lower. Point at a site, or tap it, for its figures.</p>
+<div class="lists">
+<div><h3>Five sites taller than expected</h3><ol id="up"></ol></div>
+<div><h3>Five sites lower than expected</h3><ol id="down"></ol></div>
+</div>
+</section>
+
+<section>
+<h2>What the largest misses have in common</h2>
+<p>We looked at all 240 of them: five in each direction, in each city. <strong>The likely reason is a reading, not a finding.</strong> It comes from the map, the building data and what is known about the place.</p>
+<div class="scroll" style="max-width:640px">{{REASONS}}</div>
+<p>Map error means that the floors on the map cannot be right, such as the height of a stadium counted as floors. Main centre means that the model knows the centre but still expects too little. We added three reasons when we wrote the rules (another centre, another use, not clear) and two while reading (main centre, informal settlement).</p>
+</section>
+
+<section>
+<h2>Errors in the data are not what holds the model back</h2>
+<p>In eight cities many buildings have a recorded number of floors. There we can compare the same buildings with recorded and with estimated floors. The estimates are off by {{est}}%. The model misses by {{rec_model}}% against recorded floors and by {{est_model}}% against estimated ones. So better height data alone would not make the misses smaller.</p>
+<div class="scroll">{{ERRORS}}</div>
+<p class="note">The last column is an upper limit. It is the share of the squared misses that the errors of the estimates would make up if they only added to them. In fact they also hide some misses, because estimates make tall and low buildings look more alike.</p>
+</section>
+
+<section>
+<h2>Larger places are easier to predict</h2>
+<p>Tall floors are the floors of the tallest tenth of the floor area. They were never measured for places of 5 km².</p>
+<div class="scroll">{{SIZES}}</div>
+</section>
+
+<section>
+<h2>Every city in figures</h2>
+<div class="scroll">{{CITIES}}</div>
+<p class="note">Sites of about 70 ha with at least five of seven hexagons built. The four Dutch cities count as one group in all averages. Rules, method and all results: <a href="{{SOURCE}}baseline.md">baseline.md</a>. List of the largest misses: <a href="{{SOURCE}}baseline_misses.csv">baseline_misses.csv</a>. Buildings, places and water: Overture Maps and © OpenStreetMap contributors; the other sources are in <a href="{{SOURCE}}methodology.md">methodology.md</a>.</p>
+</section>
+</main>
+<div id="tip" role="status"></div>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+{
+const $ = id => document.getElementById(id), cities = JSON.parse($("data").textContent), KEYS = Object.keys(cities);
+const RATIO = [1 / 1.5, 1 / 1.15, 1.15, 1.5], RATIO_NAMES = ["over 33% lower", "13–33% lower", "about as expected", "15–50% taller", "over 50% taller"], STEPS = [.5, .7, 1, 1.4, 2];
+const one = v => v.toFixed(1), two = v => v.toFixed(2).replace("-", "−"), el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const percent = r => r >= 1 ? `${Math.round(100 * (r - 1))}% taller than expected` : `${Math.round(100 * (1 - r))}% lower than expected`;
+let now = KEYS.includes("seoul") ? "seoul" : KEYS[0], hot = -1, C = {};
+
+const probe = el("span"); probe.hidden = true; document.body.append(probe);
+const color = name => { probe.style.color = `var(--${name})`; return getComputedStyle(probe).color; };
+const colors = () => { for (const k of ["bg", "ink", "ink2", "line", "water", "dot", "s0", "s1", "s2", "s3", "s4", "s5", "d0", "d1", "d2", "d3", "d4"]) C[k] = color(k); };
+const klass = (v, breaks) => { let i = 0; while (i < breaks.length && v >= breaks[i]) i++; return i; };
+
+const sheet = (canvas, height) => {                                          // a canvas in CSS pixels, sharp on every screen
+  const w = canvas.clientWidth, h = Math.round(height(w)), r = Math.min(devicePixelRatio || 1, 3), g = canvas.getContext("2d");
+  canvas.width = w * r; canvas.height = h * r; canvas.style.height = h + "px"; g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  return [g, w, h];
+};
+const badge = (g, x, y, n, up) => {                                          // filled: taller than expected; open: lower
+  g.beginPath(); g.arc(x, y, 10, 0, 7); g.fillStyle = C.bg; g.fill(); g.beginPath(); g.arc(x, y, 8.5, 0, 7); g.fillStyle = up ? C.ink : C.bg; g.fill(); g.lineWidth = 1.5; g.strokeStyle = C.ink; g.stroke();
+  g.fillStyle = up ? C.bg : C.ink; g.font = "700 11px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, x, y + .5);
+};
+
+const scatter = (canvas, xs, ys, o) => {
+  const [g, w, h] = sheet(canvas, w => w), L = o.small ? 20 : 46, B = o.small ? 18 : 44, T = 6, R = 8, [a, z] = o.span, span = Math.log(z / a);
+  const X = v => L + (w - L - R) * Math.log(v / a) / span, Y = v => h - B - (h - B - T) * Math.log(v / a) / span;
+  g.font = `${o.small ? 11 : 13}px system-ui,sans-serif`; g.fillStyle = C.ink2; g.strokeStyle = C.line; g.lineWidth = 1;
+  o.ticks.forEach(([v, name], i) => {
+    g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), h - B); g.moveTo(L, Y(v)); g.lineTo(w - R, Y(v)); g.stroke();
+    if (o.small && i % 2) return;
+    g.textAlign = "center"; g.textBaseline = "top"; g.fillText(name, X(v), h - B + 5); g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(name, L - 6, Y(v));
+  });
+  g.globalAlpha = o.alpha; g.fillStyle = C.dot; const r = o.r;
+  for (let i = 0; i < xs.length; i++) { g.beginPath(); g.arc(X(xs[i]), Y(ys[i]), r, 0, 7); g.fill(); }
+  g.globalAlpha = 1; g.strokeStyle = C.ink; g.lineWidth = o.small ? 1 : 1.5; g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(z), Y(z)); g.stroke();
+  if (!o.small) { g.fillStyle = C.ink2; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(o.x, L + (w - L - R) / 2, h - 6); g.save(); g.translate(12, T + (h - B - T) / 2); g.rotate(-Math.PI / 2); g.fillText(o.y, 0, 0); g.restore();
+    g.save(); const m = a * (z / a) ** .86; g.translate(X(m), Y(m)); g.rotate(-Math.atan2(Y(a) - Y(z), X(z) - X(a))); g.fillStyle = C.ink; g.fillText("equal", 0, -7); g.restore(); }
+  return {X, Y, g};
+};
+const FLOOR = [1, 2, 4, 8, 16, 32].map(v => [v, String(v)]);
+
+const map = (canvas, d, fill, numbers) => {
+  const x0 = Math.min(...d.x) - 90, x1 = Math.max(...d.x) + 90, y0 = Math.min(...d.y) - 90, y1 = Math.max(...d.y) + 90;
+  const [g, w, h] = sheet(canvas, w => Math.min(w * (y1 - y0) / (x1 - x0), 640)), k = Math.min(w / (x1 - x0), h / (y1 - y0));
+  const X = v => w / 2 + (v - (x0 + x1) / 2) * k, Y = v => h / 2 - (v - (y0 + y1) / 2) * k;
+  g.fillStyle = C.water;
+  for (const part of d.water) { g.beginPath(); for (const ring of part) { for (let i = 0; i < ring.length; i += 2) g[i ? "lineTo" : "moveTo"](X(ring[i]), Y(ring[i + 1])); g.closePath(); } g.fill("evenodd"); }
+  const hex = i => { g.beginPath(); for (let j = 0; j < d.hex.length; j += 2) g[j ? "lineTo" : "moveTo"](X(d.x[i] + d.hex[j]), Y(d.y[i] + d.hex[j + 1])); g.closePath(); };
+  g.lineWidth = .6;
+  for (let i = 0; i < d.x.length; i++) { hex(i); g.fillStyle = g.strokeStyle = fill(i); g.fill(); g.stroke(); }
+  for (let i = 0; i < d.centres.length; i += 2) { g.beginPath(); g.arc(X(d.centres[i]), Y(d.centres[i + 1]), 5, 0, 7); g.lineWidth = 4.5; g.strokeStyle = C.bg; g.stroke(); g.lineWidth = 2; g.strokeStyle = C.ink; g.stroke(); }
+  if (numbers) for (const [i, up, n] of d.misses) badge(g, X(d.x[i]), Y(d.y[i]), n, up);
+  if (hot >= 0) { hex(hot); g.lineWidth = 4; g.strokeStyle = C.bg; g.stroke(); g.lineWidth = 2; g.strokeStyle = C.ink; g.stroke(); }
+  canvas.find = (px, py) => { let best = -1, near = 1e9; for (let i = 0; i < d.x.length; i++) { const q = Math.hypot(X(d.x[i]) - px, Y(d.y[i]) - py); if (q < near) [best, near] = [i, q]; } return near < Math.max(60 * k, 12) ? best : -1; };
+};
+
+const drawCity = () => {
+  const d = cities[now], breaks = STEPS.map(s => s * d.average * 100), o = d.o.map(v => v / 100), e = d.e.map(v => v / 100);
+  map($("mo"), d, i => C["s" + klass(d.o[i], breaks)]); map($("me"), d, i => C["s" + klass(d.e[i], breaks)]); map($("md"), d, i => C["d" + klass(d.o[i] / d.e[i], RATIO)], true);
+  const {X, Y, g} = scatter($("big"), e, o, {span: [.9, 36], ticks: FLOOR, r: 2.6, alpha: .35, x: "expected floors", y: "observed floors"});
+  for (const [i, up, n] of d.misses) badge(g, X(e[i]), Y(o[i]), n, up);
+  if (hot >= 0) { g.beginPath(); g.arc(X(e[hot]), Y(o[hot]), 6, 0, 7); g.fillStyle = C.ink; g.fill(); g.lineWidth = 2; g.strokeStyle = C.bg; g.stroke(); }
+  $("big").find = (px, py) => { let best = -1, near = 18; for (let i = 0; i < o.length; i++) { const q = Math.hypot(X(e[i]) - px, Y(o[i]) - py); if (q < near) [best, near] = [i, q]; } return best; };
+};
+const legends = () => {
+  const d = cities[now], f = STEPS.map(s => one(s * d.average)), names = [`under ${f[0]}`, ...f.slice(1).map((v, i) => `${f[i]}–${v}`), `over ${f[4]}`];
+  const row = (box, names, k) => box.replaceChildren(...names.map((t, i) => { const s = el("span"), m = el("i"); m.style.background = `var(--${k}${i})`; s.append(m, t); return s; }));
+  document.querySelectorAll(".floors").forEach(q => row(q, names, "s")); row($("diffkey"), RATIO_NAMES, "d");
+};
+const show = key => {
+  now = key; hot = -1; $("pick").value = key; const d = cities[key];
+  $("cityname").textContent = `${d.name}: typical error ${one(d.error)}%, R² ${two(d.r2)}`;
+  $("cityline").textContent = `${d.x.length.toLocaleString("en-GB")} sites, ${one(d.average)} floors on average. ` + (d.recorded ? "One of the eight cities where many buildings have a recorded number of floors." : "Most floors here are estimated, so read single sites with care.")
+    + (d.r2 < .1 ? " With an R² this close to zero, the model says hardly more about single sites than the average of the city does." : "");
+  for (const [id, up] of [["up", true], ["down", false]]) $(id).replaceChildren(...d.misses.filter(m => m[1] === up).map(([i, , n, place, reason, there, recorded]) => {
+    const li = el("li"), box = el("div"), head = el("p"), line = el("p", `${there}.`), last = el("p", undefined, "note");
+    head.append(el("b", place), ` – ${one(d.o[i] / 100)} floors, ${one(d.e[i] / 100)} expected`); last.append("Likely reason: ", el("b", reason), `. ${recorded}% of the floor area is recorded.`); box.append(head, line, last); li.append(el("i", n), box); return li; }));
+  document.querySelectorAll("#small button").forEach(q => q.setAttribute("aria-pressed", q.dataset.key === key)); legends(); drawCity();
+};
+
+const tip = $("tip"), hide = () => { tip.style.visibility = "hidden"; if (hot >= 0) { hot = -1; drawCity(); } };
+for (const id of ["mo", "me", "md", "big"]) {
+  const c = $(id), over = ev => {
+    const q = c.getBoundingClientRect(), i = c.find(ev.clientX - q.left, ev.clientY - q.top); if (i < 0) return hide();
+    const d = cities[now]; if (i !== hot) { hot = i; drawCity(); const m = d.misses.find(m => m[0] === i);
+      tip.replaceChildren(el("b", m ? m[3] : d.names[d.n[i]]), `Observed ${one(d.o[i] / 100)} floors, expected ${one(d.e[i] / 100)}: ${percent(d.o[i] / d.e[i])}.` + (m ? ` Likely reason: ${m[4]}.` : "")); }
+    tip.style.visibility = "visible"; const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(ev.clientX + 14, innerWidth - w - 8)) + "px"; tip.style.top = (ev.clientY + h + 24 > innerHeight ? ev.clientY - h - 14 : ev.clientY + 16) + "px";
+  };
+  c.addEventListener("pointermove", over); c.addEventListener("pointerdown", over); c.addEventListener("pointerleave", ev => ev.pointerType === "touch" || hide());   // after a tap the label stays
+}
+addEventListener("pointerdown", ev => ev.target.find || hide());
+addEventListener("scroll", () => { if (tip.style.visibility === "visible") hide(); }, {passive: true});
+
+for (const k of KEYS) {
+  const d = cities[k], b = el("button"), c = el("canvas"); b.type = "button"; b.dataset.key = k; b.append(el("b", d.name), el("span", `error ${one(d.error)}% · R² ${two(d.r2)}`), c);
+  b.onclick = () => { show(k); $("city").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }; $("small").append(b); $("pick").append(new Option(d.name, k));
+}
+$("pick").onchange = () => show($("pick").value);
+const step = n => show(KEYS[(KEYS.indexOf(now) + n + KEYS.length) % KEYS.length]); $("before").onclick = () => step(-1); $("after").onclick = () => step(1);
+
+const X_ALL = [], Y_ALL = []; for (const k of KEYS) { const d = cities[k]; d.e.forEach((v, i) => { X_ALL.push(v / 100 / d.average); Y_ALL.push(d.o[i] / 100 / d.average); }); }
+const drawAll = () => {
+  colors();
+  scatter($("all"), X_ALL, Y_ALL, {span: [.18, 11], ticks: [[.25, "¼"], [.5, "½"], [1, "1"], [2, "2"], [4, "4"], [8, "8×"]], r: 1.6, alpha: .1, x: "expected ÷ average of the city", y: "observed ÷ average of the city"});
+  document.querySelectorAll("#small button").forEach(b => { const d = cities[b.dataset.key]; scatter(b.querySelector("canvas"), d.e.map(v => v / 100), d.o.map(v => v / 100), {small: true, span: [.9, 36], ticks: FLOOR, r: 1.3, alpha: .35}); });
+  drawCity();
+};
+colors(); show(now);
+let width = 0; const watch = new ResizeObserver(() => { const w = document.querySelector("main").clientWidth; if (w !== width) { width = w; drawAll(); } }); watch.observe(document.querySelector("main"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll); const theme = new MutationObserver(drawAll); theme.observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+}
+</script>
+</body>
+</html>

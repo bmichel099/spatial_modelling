@@ -1,0 +1,241 @@
+city,hexagon,lat,lon,stands,rank,place,observed floors,expected floors,observed / expected,"recorded floors, %",likely reason,what is there
+amsterdam,88196952e1fffff,52.3155,4.9403,taller,1,Venserpolder (stadium),10.9,4.3,2.54,97,map error,The football stadium's 75 m are counted as 23 floors; without it 4.9 floors
+amsterdam,88196824dbfffff,52.3632,4.8057,taller,2,Nieuw-West (Osdorp),7.0,3.4,2.07,95,housing estate,Apartment blocks of a post-war extension of the city
+amsterdam,881969c9e3fffff,52.4042,4.8905,taller,3,NDSM,5.6,3.2,1.76,73,recent project,Former shipyard with new apartment towers among the halls
+amsterdam,8819682457fffff,52.4056,4.7578,taller,4,Ruigoord (port),5.1,3.1,1.63,100,map error,Warehouses: 39 m of height counted as 11 floors
+amsterdam,88196951a1fffff,52.2593,4.7803,taller,5,Stommeerhof (Aalsmeer),4.2,2.6,1.61,4,map error,"One hall of 45 ha, the flower auction, estimated at 4 floors"
+amsterdam,8819694349fffff,52.2464,4.7756,lower,1,Vrouwentroost (Aalsmeer),1.1,2.6,0.42,16,another use,Greenhouses: 89% of the built ground
+amsterdam,8819694309fffff,52.2274,4.7624,lower,2,Kudelstaart,1.2,2.5,0.46,13,another use,Greenhouses: 81% of the built ground
+amsterdam,8819695189fffff,52.2699,4.8222,lower,3,Nieuw Oosteinde,1.3,2.7,0.47,68,another use,Greenhouses: 75% of the built ground
+amsterdam,881969514dfffff,52.3375,4.7962,lower,4,Sloten,2.0,3.3,0.6,27,not clear,Old village with low houses and allotment gardens
+amsterdam,8819695a83fffff,52.2623,4.7308,lower,5,Rijsenhout,1.8,2.9,0.62,49,not clear,Village of low houses and businesses beside the airport
+bangkok,8864a4b169fffff,13.7424,100.545,taller,1,Lang Suan,14.5,6.0,2.4,71,main centre,"Offices and apartment towers, 1 km from the main centre"
+bangkok,8864a48495fffff,13.7407,100.564,taller,2,Khlong Toei Nuea (Asok),10.5,5.0,2.1,61,another centre,Offices and apartment towers along Sukhumvit Road
+bangkok,8864a4b939fffff,13.9148,100.552,taller,3,Muang Thong Thani,6.8,3.4,2.01,18,housing estate,Private new town with apartment slabs and exhibition halls; 18% recorded
+bangkok,8864a4b355fffff,13.6717,100.544,taller,4,Moo 1 (Phra Pradaeng),7.2,3.6,1.99,63,map error,One complex: 34 floors counted over an outline of 1.2 ha; without it 5.1 floors
+bangkok,8864a4b14bfffff,13.7202,100.529,taller,5,Sathon,9.9,5.1,1.94,66,another centre,Office district of Silom and Sathon
+bangkok,8864a4b113fffff,13.74,100.484,lower,1,Bangkok Yai,2.5,4.1,0.61,0,not clear,Old low quarter with temples on the west bank; all floors estimated
+bangkok,8864a4b849fffff,13.8286,100.548,lower,2,Thetsaban Nimit Nuea,2.8,4.3,0.66,0,housing estate,Private estates of houses; all floors estimated
+bangkok,8864a4ba89fffff,13.7942,100.494,lower,3,Khlong Manao,2.2,3.3,0.66,0,not clear,Small houses; all floors estimated
+bangkok,8864a4b859fffff,13.8229,100.525,lower,4,Wong Sawang,2.4,3.7,0.66,0,not clear,Small houses; all floors estimated
+bangkok,8864a486d7fffff,13.6667,100.599,lower,5,Bang Na Tai,2.5,3.7,0.67,0,housing estate,Private estates of houses; all floors estimated
+cairo,883e6288e3fffff,29.9778,31.129,taller,1,Nazlet Al Siman (Giza),19.0,2.9,6.53,100,map error,A pyramid of 136 m is counted as 41 floors: 93% of the floor area
+cairo,883e6285a5fffff,30.0355,31.3663,taller,2,District 10 (Nasr City),7.3,2.8,2.6,100,housing estate,Cooperative housing in a planned district
+cairo,883e62853bfffff,30.0702,31.3449,taller,3,Supply and Provision Buildings (Nasr City),6.7,3.1,2.16,100,housing estate,"Apartment blocks built for groups of state employees, and a mall"
+cairo,883e628583fffff,30.056,31.4003,taller,4,Block 2 (Nasr City),5.1,2.4,2.08,100,recent project,Apartment blocks of up to 8 floors; 54% built since 2000
+cairo,883e6288c3fffff,29.9971,31.1451,taller,5,Kafrat Nassar (Giza),5.7,2.9,1.98,100,not clear,Apartment blocks on small plots
+cairo,883e628c47fffff,30.0009,31.2617,lower,1,Al Tounsy,1.2,3.7,0.32,100,another use,Cemetery: 89% of the land
+cairo,883e628c49fffff,30.0189,31.2599,lower,2,Arab Al Yassar,1.2,3.6,0.34,100,another use,Cemetery: 71% of the land
+cairo,883e628e1dfffff,30.0523,31.2837,lower,3,El Soltan Barkouk,1.3,3.4,0.38,100,another use,Northern Cemetery: 75% of the land
+cairo,883e628f17fffff,30.0035,31.2344,lower,4,Al Dayoura (Old Cairo),1.8,4.6,0.4,100,protected area,"Old Cairo: churches, cemeteries and a large park"
+cairo,883e628e8dfffff,30.0278,31.322,lower,5,East Insurance,1.3,3.2,0.42,100,not clear,Low housing between main roads and open land
+den_haag,88196bb13dfffff,52.0008,4.3532,taller,1,Poptahof (Delft),5.3,2.5,2.09,83,housing estate,Apartment slabs
+den_haag,88196bb35bfffff,52.0597,4.4748,taller,2,Zoetermeer,5.7,2.8,2.05,49,housing estate,Planned new town with apartment blocks around its centre
+den_haag,88196b8583fffff,52.059,4.2608,taller,3,Haagsche Park (Leyweg),4.5,2.3,1.92,61,map error,A hospital's 15 floors are counted over its whole outline of 2.5 ha; without it 3.3 floors
+den_haag,88196b85d9fffff,52.0766,4.2984,taller,4,Kortenbos,5.3,2.9,1.86,20,main centre,"Dense quarter 1.1 km from the main centre, with a hospital counted at 15 floors"
+den_haag,88196b84e9fffff,52.0813,4.3315,taller,5,Rivierenbuurt,6.6,3.6,1.83,49,main centre,"Offices and apartment towers, 1.3 km from the main centre"
+den_haag,88196bb339fffff,52.0428,4.4247,lower,1,'s-Gravenhout,1.0,2.6,0.39,20,another use,Greenhouses: 95% of the built ground
+den_haag,88196bbae3fffff,51.9777,4.2948,lower,2,Oostbuurt,1.1,2.3,0.46,6,another use,Greenhouses: 93% of the built ground
+den_haag,88196bba37fffff,51.9928,4.2625,lower,3,Blaker,1.1,2.2,0.5,32,another use,Greenhouses: 94% of the built ground
+den_haag,88196bba1dfffff,52.0105,4.3001,lower,4,Zonneveld,1.1,2.2,0.51,29,another use,Greenhouses: 93% of the built ground
+den_haag,88196bb15bfffff,52.0169,4.4155,lower,5,Pijnacker Noord,1.1,2.1,0.54,48,another use,Greenhouses: 73% of the built ground
+dhaka,883cf105b9fffff,23.8641,90.4006,taller,1,Badshartek (Uttara),5.5,2.7,2.01,1,housing estate,Planned residential sectors; 1% recorded
+dhaka,883cf13b15fffff,23.8185,90.436,taller,2,Bashundhara Residential Area,5.1,2.6,1.92,0,housing estate,Private planned area with blocks of about 5 floors; all floors estimated
+dhaka,883cf1009dfffff,23.8828,90.2677,taller,3,C&B (Savar),4.5,2.4,1.83,56,another use,University campus with halls of residence
+dhaka,883cf13b21fffff,23.797,90.4106,taller,4,Gulshan,5.7,3.2,1.74,7,another centre,Business and embassy district; 7% recorded
+dhaka,883cf10c93fffff,23.7747,90.414,taller,5,Niketan,5.1,3.1,1.66,23,another centre,Private housing area beside the offices of Gulshan and Mohakhali; 23% recorded
+dhaka,883cf1755bfffff,23.641,90.4149,lower,1,Bashundhara Riverview,2.1,3.3,0.63,0,housing estate,Plotted housing area south of the river; all floors estimated
+dhaka,883cf17715fffff,23.664,90.3925,lower,2,Jhilmil Residential,2.1,3.3,0.64,0,recent project,"Planned housing area south of the river, not built out yet; all floors estimated"
+dhaka,883cf174edfffff,23.6541,90.4733,lower,3,Fatullah,2.2,3.4,0.65,0,not clear,Small houses and workshops; all floors estimated
+dhaka,883cf17767fffff,23.6503,90.3533,lower,4,South Town,2.0,3.1,0.65,0,housing estate,Plotted housing area south of the river; all floors estimated
+dhaka,883cf17753fffff,23.6863,90.3891,lower,5,Shuvadda,2.1,3.1,0.66,0,not clear,Small houses across the river from the old centre; all floors estimated
+dubai,8843accacbfffff,25.3017,55.3773,taller,1,Al Nahda,20.3,4.0,5.06,97,not clear,Apartment towers of up to 45 floors at the border of Dubai and Sharjah
+dubai,8843acc1edfffff,25.3241,55.3821,taller,2,Al Majaz (Sharjah),20.4,4.1,4.95,83,another centre,Towers around the lagoon in the centre of Sharjah
+dubai,8843a1226bfffff,25.0441,55.2183,taller,3,Carmen Village North (Dubai Sports City),14.2,3.5,4.07,74,recent project,Towers and a stadium; 57% built since 2000
+dubai,8843acc1c7fffff,25.3411,55.3938,taller,4,Al Qasimia (Sharjah),13.6,3.8,3.6,68,another centre,"Inner Sharjah, with blocks of up to 20 floors"
+dubai,8843a136a1fffff,25.1843,55.272,taller,5,Business Bay,17.3,5.6,3.12,82,another centre,"New business district; one outline of 1.8 ha counted at 56 floors, without it 11.9 floors"
+dubai,8843a13153fffff,25.0419,55.1219,lower,1,The Gardens,1.9,5.0,0.38,88,housing estate,"Low apartment blocks by one developer, and a one-storey mall of 20 ha"
+dubai,8843a13a8dfffff,24.9798,55.1568,lower,2,Dubai Investment Park 1,1.3,3.5,0.38,63,another use,Industrial and business park
+dubai,8843a132b7fffff,25.1096,55.1681,lower,3,Al Sufouh,2.6,6.5,0.39,12,not clear,Villas and schools next to office towers; the zoning was not checked
+dubai,8843a1303bfffff,25.0704,55.1519,lower,4,Meadows 2,2.5,5.9,0.42,0,housing estate,Villas by one developer
+dubai,8843a13109fffff,25.025,55.1104,lower,5,Gardenia Townhomes (Jebel Ali Village),2.0,4.6,0.43,60,housing estate,Townhouses and staff housing
+houston,88446ca855fffff,29.6855,-95.4099,taller,1,Westridge (NRG Park),13.1,2.1,6.13,100,map error,The stadium's 79 m are counted as 22 floors: half of the floor area
+houston,88446ca8dbfffff,29.7382,-95.4674,taller,2,Lamar Terrace (Galleria),10.2,1.8,5.73,100,map error,A tower's 79 m are counted over the whole mall of 11 ha: 71% of the floor area
+houston,88446ca983fffff,29.7554,-95.3678,taller,3,Downtown,17.2,3.3,5.28,99,main centre,Office towers
+houston,88446ca839fffff,29.7088,-95.3959,taller,4,Texas Medical Center,8.0,2.4,3.37,98,another use,Hospital campus: 61% of the built ground
+houston,88446ca8c7fffff,29.7312,-95.432,taller,5,Greenway,6.4,1.9,3.35,95,another centre,Office district with apartment blocks
+houston,88446ca9b3fffff,29.7786,-95.3638,lower,1,Near Northside,1.5,2.9,0.5,97,not clear,"Small houses from before 1975, 2 km from downtown"
+houston,88446c322dfffff,29.8015,-95.3698,lower,2,Silverdale,1.4,2.6,0.55,92,not clear,"Small houses, mostly from before 1975"
+houston,88446c06b3fffff,29.7799,-95.2936,lower,3,Pleasantville,1.2,2.0,0.59,74,housing estate,"Houses of one planned subdivision, near the port"
+houston,88446c06c5fffff,29.7262,-95.2863,lower,4,Magnolia Park,1.3,2.1,0.61,92,not clear,"Small houses, mostly from before 1975, near the port"
+houston,88446ca91dfffff,29.7022,-95.3404,lower,5,University Oaks,1.3,2.2,0.61,98,not clear,"Small houses, mostly from before 1975"
+istanbul,881ec915abfffff,40.9919,29.1199,taller,1,Ataşehir,13.4,4.0,3.39,63,another centre,Planned district with office and apartment towers
+istanbul,881ec9c5a7fffff,41.0123,28.6803,taller,2,Zafer (Esenyurt),10.0,3.0,3.33,8,housing estate,Private estates of towers; 8% recorded
+istanbul,881ec91a4bfffff,41.0396,28.7679,taller,3,İstasyon Mahallesi (Halkalı),12.4,4.0,3.08,58,recent project,Estates of towers near a rail station; 69% built since 2000
+istanbul,881ec9c4cbfffff,41.0998,28.7593,taller,4,Kayaşehir,11.1,3.7,2.96,91,recent project,Public housing estate; 87% built since 2000
+istanbul,881ec91365fffff,41.106,28.7889,taller,5,Başakşehir,11.0,3.9,2.8,77,housing estate,"Planned estates, mostly built between 1975 and 2000"
+istanbul,881ec90213fffff,40.9907,29.0287,lower,1,Osmanağa (Kadıköy),3.6,8.6,0.42,15,not clear,"One of the main centres, with old buildings on small plots; 15% recorded"
+istanbul,881ec91707fffff,41.0829,29.0463,lower,2,Bebek,2.8,6.4,0.44,7,planning rule,"Shore of the Bosphorus, where a special law limits building; steep, with a campus"
+istanbul,881ec90243fffff,41.0141,28.9848,lower,3,Hocapaşa (Topkapı Palace),2.9,6.5,0.44,1,protected area,Historic peninsula with the palace and its park
+istanbul,881ec91719fffff,41.0977,29.0747,lower,4,Kanlıca,2.0,4.2,0.47,0,planning rule,"Shore of the Bosphorus, where a special law limits building"
+istanbul,881ec911d3fffff,41.0374,28.9409,lower,5,Ayvansaray,2.7,5.5,0.49,4,protected area,Old quarter at the city walls
+kuala_lumpur,8865051907fffff,3.0118,101.815,taller,1,Taman Puncak Saujana (Kajang),10.4,2.5,4.15,45,recent project,Apartment towers; 73% built since 2000
+kuala_lumpur,8865054691fffff,3.1725,101.654,taller,2,Mont Kiara,12.6,3.9,3.25,45,housing estate,Planned district of condominium towers
+kuala_lumpur,8865057355fffff,3.168,101.613,taller,3,Kampung Bukit Lanjan (Damansara Perdana),11.4,3.5,3.21,59,housing estate,Condominium towers and a large mall on a hillside
+kuala_lumpur,8865050927fffff,3.1528,101.706,taller,4,Kampung Cendana (KLCC),16.1,6.2,2.6,58,main centre,Office towers
+kuala_lumpur,8865050843fffff,3.0542,101.675,taller,5,Jalil Sutera (Bukit Jalil),9.8,3.8,2.58,8,recent project,"Apartment towers and a mall; 64% built since 2000, 8% recorded"
+kuala_lumpur,88650544dbfffff,3.2049,101.639,lower,1,Taman Kepong,2.2,4.4,0.49,4,housing estate,Terraced houses and a light industrial estate
+kuala_lumpur,88650509cbfffff,3.1026,101.652,lower,2,Section 9 (Petaling Jaya),2.3,4.4,0.51,9,housing estate,Planned low-rise sections
+kuala_lumpur,88650508a5fffff,3.1055,101.616,lower,3,Taman Subang (Kampung Tunku),2.1,4.1,0.52,39,housing estate,Planned areas of houses
+kuala_lumpur,88650544cbfffff,3.2108,101.662,lower,4,Jinjang,2.3,4.3,0.53,4,housing estate,Planned village of small houses from the 1950s
+kuala_lumpur,8865050933fffff,3.1395,101.678,lower,5,Federal Hill,2.6,4.8,0.54,0,protected area,Government bungalows and a community forest: 57% of the land
+london,88194ad229fffff,51.5022,-0.017,taller,1,Canary Wharf,16.8,3.9,4.33,91,another centre,Office district that the list of main centres misses
+london,88194ad301fffff,51.5127,-0.0779,taller,2,Leadenhall Market (City),11.4,4.2,2.73,74,main centre,"Office towers, 1.3 km from the main centre"
+london,88195d244bfffff,51.3196,-0.5573,taller,3,Woking,4.5,1.7,2.61,73,another centre,Centre of a town 36 km from the main centre
+london,88195da5e7fffff,51.5538,-0.2774,taller,4,Wembley Stadium,6.9,2.7,2.53,86,map error,The stadium's 52 m are counted as 18 floors: 60% of the floor area
+london,88195d3657fffff,51.4726,-0.4208,taller,5,Hatton (Heathrow),4.6,2.2,2.05,0,map error,"Aircraft hangars, estimated at 4 floors"
+london,88195daebbfffff,51.5352,-0.3336,lower,1,The Woodlands Estate (Perivale),1.8,3.0,0.61,87,housing estate,Rows of houses from before 1975
+london,88194adab3fffff,51.4064,-0.1962,lower,2,Merton Park (Morden),1.9,3.0,0.62,67,not clear,"Houses from before 1975, and a park"
+london,88195da5d7fffff,51.5377,-0.2243,lower,3,Brondesbury,2.0,3.1,0.65,97,not clear,Houses from before 1975
+london,88195dae99fffff,51.5445,-0.3055,lower,4,Alperton,1.9,2.8,0.66,91,not clear,"Houses from before 1975, open space and a golf course"
+london,88194adb4bfffff,51.5192,-0.2804,lower,5,Hanger Hill Garden Estate,2.2,3.2,0.67,91,protected area,"Conservation area, beside railway land and industry"
+manila,88694ec089fffff,14.5859,121.063,taller,1,San Antonio Village (Ortigas Center),15.5,3.5,4.38,86,main centre,Office district
+manila,88694ec1d3fffff,14.5506,121.045,taller,2,Pinagkaisahan (Bonifacio Global City),11.0,3.2,3.4,91,main centre,Office district with apartment towers
+manila,88694ec037fffff,14.5599,121.025,taller,3,Salcedo Village (Makati),10.9,3.3,3.35,85,main centre,Office district with apartment towers
+manila,88694ec11dfffff,14.5417,120.984,taller,4,Barangay 76 (Mall of Asia),7.6,2.8,2.67,97,another centre,"Offices, hotels and a mall on reclaimed land"
+manila,88694ec897fffff,14.425,121.039,taller,5,Rizal Village (Alabang),5.4,2.1,2.6,74,another centre,Business district 14 km from the main centre
+manila,88694ec76bfffff,14.6281,121.086,lower,1,Saint Joseph Village (Marikina),1.9,2.9,0.65,32,housing estate,"Planned areas of houses in a river valley, and a mall"
+manila,88694ec1e9fffff,14.5323,121.004,lower,2,Barangay 156 (Pasay),2.0,3.1,0.66,1,not clear,"Small houses, a rail depot and a cemetery, 600 m from a runway; all floors estimated"
+manila,88694ec303fffff,14.5888,120.956,lower,3,BASECO Compound,1.6,2.4,0.68,1,informal settlement,Small houses on port land; 71% built since 2000
+manila,88694ec2b7fffff,14.6082,121.062,lower,4,Bayanihan (Camp Aguinaldo),2.1,3.1,0.7,6,another use,Military camp: 98% of the land
+manila,88694ed5d5fffff,14.6951,121.083,lower,5,Luna Homes,1.7,2.4,0.7,1,not clear,"6,452 very small buildings; all floors estimated"
+nairobi,887a6e42edfffff,-1.2697,36.8487,taller,1,Fourth Street (Eastleigh),5.4,2.1,2.61,100,another centre,Trading district with tall blocks of flats
+nairobi,887a6e428bfffff,-1.2707,36.8106,taller,2,Parklands (Westlands),5.9,2.4,2.44,100,another centre,Office towers of Westlands
+nairobi,887a6e55e7fffff,-1.2953,36.7919,taller,3,Hurlingham (Kilimani),5.0,2.1,2.34,100,recent project,Houses replaced by blocks of flats
+nairobi,887a6e5537fffff,-1.2964,36.815,taller,4,Upper Hill,5.2,2.6,2.02,100,main centre,"Office district, 1.3 km from the main centre"
+nairobi,887a6e5563fffff,-1.3232,36.8427,taller,5,Nairobi South,4.2,2.2,1.89,100,not clear,Blocks of flats and warehouses
+nairobi,887a6e420bfffff,-1.2933,36.8681,lower,1,Makadara,1.2,2.1,0.57,100,housing estate,Old municipal estates of small houses
+nairobi,887a6e55e9fffff,-1.3124,36.7948,lower,2,Laini Saba (Kibera),1.4,2.5,0.57,100,informal settlement,"4,263 very small buildings"
+nairobi,887a6e55b7fffff,-1.2738,36.7575,lower,3,Gatina (Kangemi),1.2,1.9,0.62,100,informal settlement,"2,641 very small buildings"
+nairobi,887a6e421bfffff,-1.2922,36.845,lower,4,Bama (Kaloleni),1.3,2.2,0.62,100,housing estate,Old municipal estate of small houses
+nairobi,887a6e46e9fffff,-1.2673,36.6797,lower,5,Thogoto,1.1,1.8,0.63,100,not clear,"Village houses and farms, 16 km from the main centre"
+new_york,882a100151fffff,40.8758,-73.8276,taller,1,Co-op City,10.9,2.9,3.73,100,housing estate,Estate of apartment towers by one cooperative
+new_york,882a107289fffff,40.7097,-74.0077,taller,2,Financial District,20.5,5.7,3.63,99,main centre,Office towers
+new_york,882a100d61fffff,40.7608,-73.9733,taller,3,Midtown East,19.3,5.6,3.45,100,main centre,Office towers
+new_york,882a107253fffff,40.7522,-74.0008,taller,4,Hudson Yards,15.6,4.9,3.16,100,recent project,"Towers over the rail yards, 1.9 km from the main centre"
+new_york,882a100d3dfffff,40.7317,-73.9743,taller,5,Stuyvesant Town,12.2,4.5,2.69,100,housing estate,Estate of apartment blocks by one owner
+new_york,882a1046bbfffff,40.8094,-74.1295,lower,1,Lyndhurst (New Jersey),1.5,3.1,0.47,94,planning rule,"Town of one- and two-family houses, probably zoned that way"
+new_york,882a1046c9fffff,40.8552,-74.1036,lower,2,Wallington (New Jersey),1.5,3.0,0.51,92,planning rule,"Town of one- and two-family houses, probably zoned that way"
+new_york,882a10465bfffff,40.8843,-74.1026,lower,3,Garfield (New Jersey),1.4,2.7,0.51,99,planning rule,"Town of one- and two-family houses, probably zoned that way"
+new_york,882a1046d9fffff,40.8371,-74.0878,lower,4,Carlstadt (New Jersey),1.5,2.9,0.51,100,planning rule,"Town of one- and two-family houses, probably zoned that way"
+new_york,882a107aabfffff,40.6951,-74.2444,lower,5,Hillside (New Jersey),1.4,2.6,0.52,99,planning rule,"Town of one- and two-family houses, probably zoned that way"
+prague,881e354a33fffff,50.0436,14.3217,taller,1,Stodůlky,7.1,2.8,2.52,94,housing estate,Panel-built estate
+prague,881e35402bfffff,50.1279,14.4176,taller,2,Bohnice,6.0,2.6,2.28,96,housing estate,Panel-built estate
+prague,881e354f27fffff,50.0094,14.4513,taller,3,Praha-Libuš,5.5,2.5,2.16,88,housing estate,Panel-built estate
+prague,881e354c6bfffff,50.0261,14.5265,taller,4,Háje,6.0,2.8,2.12,95,housing estate,Panel-built estate
+prague,881e354529fffff,50.1029,14.5788,taller,5,Černý Most,5.6,2.7,2.05,95,housing estate,Panel-built estate
+prague,881e354139fffff,50.0923,14.3729,lower,1,Staré Střešovice,1.3,3.5,0.37,84,protected area,Villa colonies in conservation zones
+prague,881e3548c3fffff,50.0115,14.3923,lower,2,Velká Chuchle,1.4,3.2,0.43,39,not clear,"Former village with houses, a racecourse and a nature reserve"
+prague,881e354ac1fffff,50.0661,14.3597,lower,3,Košíře,1.7,3.9,0.43,69,not clear,Houses on a steep hillside beside a park
+prague,881e354125fffff,50.0774,14.332,lower,4,Motol,1.6,3.6,0.45,84,not clear,Houses beside a large nature area
+prague,881e354525fffff,50.0898,14.5722,lower,5,Dolní Počernice,1.3,2.8,0.46,62,not clear,"Former village with houses, beside nature reserves"
+riyadh,885373690bfffff,24.7619,46.6378,taller,1,King Abdullah Financial District,13.3,3.7,3.6,75,another centre,Office district that the list of main centres misses
+riyadh,8853736a37fffff,24.816,46.6936,taller,2,Imam Muhammad ibn Saud University,6.4,3.2,2.04,0,another use,Campus; all floors estimated
+riyadh,885355d33bfffff,24.6511,46.6924,taller,3,An Namudhajiyah,7.0,3.7,1.9,0,map error,"One office complex, estimated at 16 floors over 3.3 ha: 58% of the floor area"
+riyadh,8853736c19fffff,24.7581,46.8644,taller,4,Ar Rimayah,5.2,2.8,1.85,2,another use,Hospital and university campus; 2% recorded
+riyadh,885355d319fffff,24.6721,46.7011,taller,5,As Salamah,6.9,4.3,1.62,0,not clear,Blocks around a security compound; all floors estimated
+riyadh,885355d01dfffff,24.6376,46.7446,lower,1,As Sinaiyah,1.8,3.3,0.53,0,another use,Industrial area
+riyadh,885355dab9fffff,24.5372,46.6789,lower,2,Al Marwah,1.6,2.8,0.57,0,another use,Markets and warehouses
+riyadh,885355d1d7fffff,24.5869,46.7419,lower,3,Al Masani,1.9,3.2,0.6,0,another use,Markets and warehouses
+riyadh,885355d34dfffff,24.6938,46.6645,lower,4,North Maathar,2.3,3.7,0.61,0,not clear,"Large villas, 1.8 km from the main centre; all floors estimated"
+riyadh,885355c347fffff,24.5324,46.7164,lower,5,Badr,1.6,2.6,0.62,0,another use,Industrial area
+rome,881e805185fffff,41.8171,12.4575,taller,1,Torrino Nord,8.3,3.0,2.73,91,recent project,"Towers, offices and a mall; 72% built since 2000"
+rome,881e80550dfffff,41.8537,12.5914,taller,2,Torre Maura,5.7,2.8,2.04,97,housing estate,"Apartment blocks, one of them 2.2 ha with 8 floors"
+rome,881e8051d3fffff,41.8416,12.491,taller,3,Poggio Ameno,6.1,3.2,1.89,66,housing estate,Planned apartment blocks between parks
+rome,881e8051b7fffff,41.7966,12.4853,taller,4,Fonte Laurentina,4.6,2.6,1.77,49,housing estate,Planned apartment district beside state offices
+rome,881e805a91fffff,41.7823,12.438,taller,5,Tor de' Cenci,4.6,2.6,1.75,93,housing estate,Planned apartment district
+rome,881e8052c9fffff,41.9502,12.4857,lower,1,Tor di Quinto,2.0,3.8,0.52,45,another use,"Barracks, sports grounds and workshops by the river"
+rome,881e8051e9fffff,41.8294,12.4325,lower,2,Colle del Sole (Magliana),2.0,3.8,0.53,61,another use,Industrial area
+rome,881e804349fffff,41.7925,12.4658,lower,3,Vallerano,1.4,2.6,0.53,88,not clear,Low houses near the edge; 82% built since 1975
+rome,881e805705fffff,41.9029,12.5748,lower,4,Roma V (Centro Carni),2.2,4.1,0.53,88,another use,Wholesale meat market: one outline of 4.3 ha with 2 floors
+rome,881e805ac5fffff,41.7926,12.3823,lower,5,Casal Bernocchi,1.6,2.9,0.54,72,protected area,Houses beside a state nature reserve: 32% of the land
+rotterdam,88196ba35dfffff,51.9338,4.3671,taller,1,Vogelbuurt (Schiedam),5.4,2.6,2.1,90,housing estate,Apartment slabs
+rotterdam,88196bb767fffff,51.9632,4.5409,taller,2,Romeijnshof (Ommoord),6.5,3.1,2.07,81,housing estate,Apartment slabs
+rotterdam,88196baa49fffff,51.9096,4.2144,taller,3,Rozenburg (Europoort),5.0,2.4,2.04,41,map error,Oil tanks counted as buildings of about 6 floors
+rotterdam,88196ba153fffff,51.8772,4.3158,taller,4,Vondelingenplaat (Botlek),4.9,2.5,1.97,34,map error,Tanks and plants of the port counted as buildings of several floors
+rotterdam,88196bb211fffff,52.0363,4.5356,taller,5,Kruisweg (Bleiswijk),4.0,2.1,1.91,28,map error,Distribution halls estimated at 5 floors
+rotterdam,88196bb2bdfffff,51.9906,4.5255,lower,1,Hoeksekade,1.1,2.2,0.47,11,another use,Greenhouses: 94% of the built ground
+rotterdam,88196bb2adfffff,52.005,4.5055,lower,2,Edelsteenwijk,1.1,2.1,0.5,18,another use,Greenhouses: 92% of the built ground
+rotterdam,88196bb237fffff,52.0255,4.494,lower,3,Noordeinde,1.1,2.1,0.52,20,another use,Greenhouses: 94% of the built ground
+rotterdam,88196bb047fffff,52.0209,4.4609,lower,4,Klapwijk,1.1,2.2,0.53,51,another use,Greenhouses: 83% of the built ground
+rotterdam,88196bb2e9fffff,52.0233,4.531,lower,5,De Hoefslag,1.2,2.1,0.57,25,another use,Greenhouses: 88% of the built ground
+santiago,88b2c556dbfffff,-33.4064,-70.5779,taller,1,Nueva Las Condes,11.5,2.8,4.06,66,another centre,"Offices and a mall, 2.2 km from the main centre"
+santiago,88b2c51827fffff,-33.3745,-70.5439,taller,2,Tabancura,7.7,2.0,3.77,3,not clear,Apartment blocks on a hillside; 3% recorded
+santiago,88b2c5568bfffff,-33.4167,-70.6006,taller,3,Sanhattan,9.7,3.7,2.64,63,main centre,Office towers
+santiago,88b2c55411fffff,-33.439,-70.6555,taller,4,Barrio Santa Ana,8.3,3.9,2.16,21,main centre,Historic centre; 21% recorded
+santiago,88b2c519abfffff,-33.4159,-70.5571,taller,5,Roncesvalles,4.4,2.3,1.96,25,not clear,Apartment blocks among houses; 25% recorded
+santiago,88b2c55459fffff,-33.4119,-70.6498,lower,1,Población Las Rosas,1.6,2.8,0.57,0,another use,General Cemetery: 85% of the land
+santiago,88b2c554a5fffff,-33.4804,-70.6687,lower,2,Bobadilla Osorio,1.6,2.7,0.58,3,not clear,Small houses; 3% recorded
+santiago,88b2c55615fffff,-33.3904,-70.6385,lower,3,Población La Pirámide,1.5,2.4,0.62,1,housing estate,Estates of small houses; 1% recorded
+santiago,88b2c50b55fffff,-33.4486,-70.5571,lower,4,Barrio Palmas de Mallorca,1.5,2.4,0.62,1,housing estate,Estates of houses; 1% recorded
+santiago,88b2c55427fffff,-33.4469,-70.7028,lower,5,Barrio Quidora,1.6,2.5,0.63,1,not clear,Small houses; 1% recorded
+sao_paulo,88a8100557fffff,-23.622,-46.735,taller,1,Jardim Parque Morumbi,8.9,2.3,3.79,6,housing estate,Gated estates of apartment towers; 6% recorded
+sao_paulo,88a81004e7fffff,-23.5868,-46.7982,taller,2,Raposo Tavares,7.3,2.0,3.6,83,recent project,Large housing project on 40% of the land
+sao_paulo,88a8100ec5fffff,-23.5875,-46.685,taller,3,Vila Olímpia,9.6,3.6,2.68,24,main centre,Office district; 24% recorded
+sao_paulo,88a8100e53fffff,-23.6153,-46.6797,taller,4,Campo Belo,7.4,2.9,2.56,53,not clear,Apartment towers among houses
+sao_paulo,88a8100c15fffff,-23.5465,-46.6409,taller,5,República,9.6,3.9,2.46,99,main centre,Historic centre
+sao_paulo,88a8100e9dfffff,-23.5618,-46.7087,lower,1,Alto de Pinheiros,1.7,3.3,0.51,91,planning rule,"Detached houses, probably in a residential-only zone (at most 10 m)"
+sao_paulo,88a8100edbfffff,-23.578,-46.7245,lower,2,Caxingui,1.5,2.8,0.51,49,planning rule,"Detached houses, probably in a residential-only zone (at most 10 m)"
+sao_paulo,88a8100765fffff,-23.683,-46.7092,lower,3,Socorro,1.3,2.4,0.54,95,not clear,Small houses near a reservoir
+sao_paulo,88a8100731fffff,-23.6509,-46.7389,lower,4,João Gaspar III,1.4,2.6,0.54,92,not clear,"3,510 small houses on small plots"
+sao_paulo,88a810028dfffff,-23.7236,-46.6921,lower,5,Clóvis Vaz de Souza,1.3,2.4,0.56,93,not clear,"3,437 small houses on small plots"
+seoul,8830e0ad31fffff,37.4414,126.804,taller,1,Eunhaeng-dong (Siheung),17.4,5.5,3.16,91,recent project,New district of apartment towers; 70% built since 2000
+seoul,8830e0a617fffff,37.684,126.81,taller,2,Goyang (Wi City),16.0,5.2,3.08,86,recent project,New estates of apartment towers; 40% built since 2000
+seoul,8830e1cf31fffff,37.5069,127.158,taller,3,Macheon-dong (Hanam Gamil),18.5,6.0,3.08,87,recent project,New district of apartment towers
+seoul,8830e034a5fffff,37.3922,126.98,taller,4,Pyeongchon-dong,19.0,6.2,3.05,91,housing estate,Estates of apartment towers: 73% of the built ground
+seoul,8830e1c85dfffff,37.4882,127.056,taller,5,Dogok-dong (Tower Palace),31.3,10.5,2.98,82,housing estate,Estates of apartment towers with up to 69 floors
+seoul,8830e1cb2bfffff,37.4528,127.009,lower,1,Yangjae-dong,1.2,8.5,0.14,0,planning rule,"Greenhouses (90% of the built ground), probably in the green belt"
+seoul,8830e1c19bfffff,37.5776,127.129,lower,2,Guri,1.1,6.7,0.17,0,planning rule,"Greenhouses (91% of the built ground), probably in the green belt"
+seoul,8830e0a599fffff,37.6087,126.867,lower,3,Hwajeon-dong (Goyang),1.4,7.4,0.18,0,planning rule,"Greenhouses in the green belt, now site of a new town"
+seoul,8830e1c983fffff,37.4252,127.103,lower,4,Seongnam,1.4,6.3,0.21,48,planning rule,"Greenhouses beside a military airfield, probably in the green belt"
+seoul,8830e1d321fffff,37.6693,126.896,lower,5,Samha-ri,1.5,5.8,0.25,0,planning rule,"Greenhouses and a military post, probably in the green belt"
+singapore,88652634e7fffff,1.453,103.818,taller,1,Wellington Vale (Sembawang),9.8,4.7,2.08,93,housing estate,Public housing
+singapore,886526add7fffff,1.3591,103.937,taller,2,Tampines Starlight,10.2,5.0,2.04,97,housing estate,Public housing
+singapore,886520ca17fffff,1.3392,103.7,taller,3,Jurong West,10.3,5.1,2.01,90,housing estate,Public housing
+singapore,886520ca2dfffff,1.359,103.742,taller,4,Brickworks (Bukit Batok),9.6,4.8,1.99,90,housing estate,Public housing
+singapore,886526363dfffff,1.3944,103.879,taller,5,Jalan Kayu (Fernvale),12.0,6.2,1.96,91,housing estate,Public housing
+singapore,886520d913fffff,1.3223,103.818,lower,1,University Park (Bukit Timah),2.2,6.9,0.32,23,planning rule,"Houses, which may have two or three storeys, a campus and the Botanic Gardens"
+singapore,886520d937fffff,1.3521,103.83,lower,2,Upper Thomson,2.3,7.1,0.33,22,planning rule,"Houses, which may have two or three storeys, beside a nature reserve"
+singapore,886520d985fffff,1.3396,103.793,lower,3,Swiss Club (Turf City),1.9,5.4,0.35,16,another use,"Former racecourse, stables and building sites"
+singapore,8865263689fffff,1.3753,103.828,lower,4,Sembawang Hills,2.2,5.8,0.37,13,planning rule,"Houses, which may have two or three storeys, beside a nature reserve"
+singapore,88652636bdfffff,1.3992,103.817,lower,5,Springleaf,2.2,5.9,0.37,46,planning rule,"Houses, which may have two or three storeys, beside a nature park"
+sydney,88be0e2469fffff,-33.7798,151.12,taller,1,Macquarie Park,7.7,2.0,3.95,86,another centre,Offices and a university; a mall of 8.7 ha counted at 10 floors
+sydney,88be0e26c1fffff,-33.8452,151.061,taller,2,Sydney Olympic Park,8.2,2.2,3.71,62,map error,The stadium's 58 m are counted as 18 floors: 53% of the floor area
+sydney,88be0e3435fffff,-33.8764,151.211,taller,3,Koreatown (city centre),9.6,3.5,2.77,96,main centre,Office and apartment towers
+sydney,88be0e35e3fffff,-33.8368,151.211,taller,4,North Sydney,7.3,2.9,2.55,90,another centre,Office district across the harbour
+sydney,88be0e3403fffff,-33.9005,151.213,taller,5,Waterloo,5.4,2.3,2.31,70,recent project,Apartment blocks on former industrial land
+sydney,88be0e26b5fffff,-33.8021,151.029,lower,1,Oatlands,1.2,2.4,0.49,93,planning rule,Low-density residential zone: houses up to 9 m; golf course
+sydney,88be085363fffff,-33.8133,150.983,lower,2,Westmead,1.4,2.5,0.54,91,planning rule,"Suburb of houses, probably in the same low-density zone"
+sydney,88be0e2619fffff,-33.8485,151.093,lower,3,Concord West,1.2,2.2,0.56,1,planning rule,"Suburb of houses, probably in the same low-density zone"
+sydney,88be0e24d9fffff,-33.7999,151.007,lower,4,North Parramatta,1.6,2.9,0.56,72,planning rule,"Suburb of houses, probably in the same low-density zone"
+sydney,88be0e24c5fffff,-33.7792,151.038,lower,5,Carlingford,1.2,2.0,0.59,92,planning rule,Low-density residential zone: houses up to 9 m
+tokyo,882f5aa42bfffff,35.4768,139.724,taller,1,Ogishima (Kawasaki),11.0,2.9,3.77,0,map error,"Halls of a steelworks, estimated at about 10 floors"
+tokyo,882f5a16bbfffff,35.6505,140.04,taller,2,Nakase (Makuhari),11.6,3.2,3.68,82,another centre,Planned business district 26 km from the main centre; exhibition halls counted at 9 floors
+tokyo,882f5aad11fffff,35.6536,139.776,taller,3,Harumi,17.7,5.1,3.49,74,recent project,Apartment and office towers on reclaimed land
+tokyo,882f5a375bfffff,35.6878,139.694,taller,4,Nishi-Shinjuku,15.5,4.9,3.14,86,another centre,Office district that the list of main centres misses
+tokyo,882f5aadcbfffff,35.641,139.748,taller,5,Shibaura,14.4,4.7,3.06,36,recent project,Apartment towers on the waterfront; 36% recorded
+tokyo,882f5a30c3fffff,35.7491,139.749,lower,1,Showamachi,2.7,5.2,0.51,12,not clear,Small houses between two rail yards; 12% recorded
+tokyo,882f5a301bfffff,35.7473,139.777,lower,2,Machiya,2.8,5.0,0.55,14,not clear,"3,392 small houses on small plots; 14% recorded"
+tokyo,882f5a36edfffff,35.677,139.637,lower,3,Eifuku,2.3,4.2,0.55,13,planning rule,"Houses, probably in a low-rise residential zone (at most 10 m)"
+tokyo,882f5a3619fffff,35.6546,139.65,lower,4,Gōtokuji,2.7,4.8,0.56,36,planning rule,"Houses, probably in a low-rise residential zone (at most 10 or 12 m)"
+tokyo,882f5a3763fffff,35.7222,139.72,lower,5,Minami-Ikebukuro,3.2,5.7,0.56,10,not clear,Small houses around a cemetery; 10% recorded
+utrecht,88196909cdfffff,52.0871,5.1033,taller,1,Leidseweg (station district),7.4,3.7,2.0,45,another centre,Offices at the central station; exhibition halls estimated at 7 floors
+utrecht,8819690969fffff,52.1298,5.0558,taller,2,Op Buuren (Maarssen),4.0,2.5,1.58,0,not clear,New houses and flats by the canal; all floors estimated
+utrecht,8819690811fffff,52.0892,5.1738,taller,3,De Uithof,4.9,3.1,1.57,72,another use,University campus: 88% of the land
+utrecht,8819690959fffff,52.1198,5.1091,taller,4,Zambesidreef (Overvecht),4.1,2.7,1.49,74,housing estate,Apartment slabs
+utrecht,8819690833fffff,52.0778,5.1443,taller,5,Oost (stadium),4.7,3.5,1.34,23,map error,"The stadium, estimated at 7 floors, is 38% of the floor area; without it 3.8 floors"
+utrecht,881969463bfffff,52.095,4.9796,lower,1,Harmelerwaard,1.0,2.4,0.43,22,another use,Greenhouses: 96% of the built ground
+utrecht,88196909b5fffff,52.043,5.0681,lower,2,Nieuwegein,2.0,2.9,0.67,15,housing estate,Houses of a planned new town
+utrecht,88196909edfffff,52.0826,5.07,lower,3,Halve Maan-Zuid,2.1,2.9,0.71,54,not clear,"Houses, a park and a business estate"
+utrecht,8819697221fffff,52.0086,5.0871,lower,4,Klaphek (Nieuwegein),2.1,2.9,0.72,17,housing estate,Houses of a planned new town
+utrecht,881969083bfffff,52.0839,5.1528,lower,5,Galgenwaard,2.6,3.5,0.74,49,not clear,"Houses, barracks and student housing"
