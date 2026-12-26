@@ -221,7 +221,27 @@ The facts about both sites come from search summaries, and the pages say so. The
 - **Similar places are mostly old ones, and can come from few cities.** Of the 100 places most like the site in London, one was built mostly since 2000, and they lie in 3 cities. For the one in Seoul it is none, in 17 cities.
 - **A site of several hundred hectares** gets the range of places of about 70 ha, which is probably too wide.
 
-## 12. How to repeat it
+## 12. The benchmark: what finished projects reached
+
+*Added on 26 December 2026, after [task 7f](planned_projects.md). This rule was committed before the test was run by ring. Known before: the figures of each ring, and that one range for all rings holds 76 of the 101 projects.*
+
+**Why.** The expected floors say what is usual where the conditions are like those of the site. Planned projects often stand well above them, and worldwide data cannot say how far. So the page also gives a record: how finished projects stand to the buildings around them. **It stands apart from the expected floors, which do not change.**
+
+**How it is made**
+
+1. **Around the site:** the average floors (floor area ÷ ground area) of all buildings whose middle lies within 900 m of the boundary, without the site itself. The projects were measured in the same way.
+2. **The ring:** the places of about 70 ha of a city are sorted by minutes by car to its largest main centre and split into three equal parts. A site belongs to the ring of its own minutes, as every project does. A centre or a station that the user adds does not change it.
+3. **Three figures:** for the 101 projects that were [drawn without looking at height](planned_projects.md#3-how-the-projects-are-drawn), observed floors ÷ floors around. From the projects of the site's ring we take the figure that one in ten stays below, the average on the log scale, and the figure that one in ten exceeds.
+4. **Three heights:** the floors around the site times each of these figures.
+5. **The 34 well-known projects** of [task 7e](spatial_model.md) stand on a line of their own, all rings together. They were listed because people know them. So their line says what such projects reached, not what is usual.
+
+**When there is none.** If buildings cover less than 5% of the land within 900 m, our limit for "little or no building", the page gives no benchmark. Only one of the 101 projects had so little around it (4.8%).
+
+**What the page says with it:** that it is a record of what was built and not a forecast, how many projects stand behind it, and that it does not show what a new station or a new centre would add.
+
+**The test.** Every project is held against the figures of its ring from the other cities (the four Dutch cities count as one, as in every test). It lies inside if its floors lie between the lower and the upper height. We report how many do, for all projects and by ring, next to one range for all rings. 8 in 10 would be right. There is no pass mark, and we try no other version.
+
+## 13. How to repeat it
 
 From `pipeline/`, with the data of all cities in `data/`:
 
