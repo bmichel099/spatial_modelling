@@ -335,7 +335,7 @@ def enough():
 def write():
     per_ring, log, kept, todo = enough()
     assert not len(todo), f"{len(todo)} areas still have to be looked up"
-    text = ["planned by", "built", "used for", "sources"]
+    text = ["in English", "planned by", "built", "used for", "sources"]
     log = log.assign(hectares=log.hectares.round(1), minutes=log.minutes.round(1), kept=log["rejected because"] == "").drop(columns="because")
     log[["city", "ring", "place in the order", "of", "name", "other names", "on the map", "hectares", "minutes", "kept", "rejected because", "looked up", *text, "id"]].to_csv(LOG, index=False)
     row = log.set_index("id")

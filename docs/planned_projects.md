@@ -121,3 +121,134 @@ Only where building years and floor areas are official: New York City, Houston a
 | Named areas | Their number differs a lot: 48 in Prague, 88 in Rome, 89 in Dhaka, 4,712 in Tokyo. A project without a name on the map cannot be drawn |
 | Who decides | One reader, from published sources, by the rule in section 2 |
 | Other projects | Many remain among the ordinary places, because nobody has listed them all. So π₀ compares projects with a mix that holds some projects too |
+
+## 9. The list
+
+**101 projects in 24 cities:** 27 in the inner ring, 42 in the middle one and 32 in the outer one. Two per ring were enough, so no ring went on for a third. *Drawn and committed before any height was measured.*
+
+| | Areas |
+|---|---|
+| Gone through, in random order | 2,129 |
+| Taken out automatically | 1,746: another use 745, built before 2000 958, not largely complete 27, overlaps a project of task 7e 10 or one already kept 6 |
+| Looked up | 383 |
+| Kept | 101 |
+
+Of the 282 areas rejected after a look-up, most were not planned as a whole according to any published source, or had no published date while the images pointed to before 2000. Each reason is in [the log](../pipeline/checks/planned_projects_log.csv).
+
+**What the list looks like**
+
+- **Six projects** in Amsterdam, Dubai, Houston, Kuala Lumpur, Rotterdam, Singapore and Sydney. **One** in Prague and Rome, **two** in Dhaka, Nairobi, Tokyo: few named areas there, or the 10 look-ups per ring ran out.
+- **Land:** 41 stand on land that was mostly built over in 2000, 34 on land that was mostly unbuilt, 26 in between.
+- **Size:** 10 to 271 ha, half of them below 22 ha.
+- **Dates:** official building years for 25; published dates or satellite images for the other 76.
+- Many are ordinary: gated estates, suburbs, a retail park, a fish market. That is the point of drawing them.
+
+The projects are named in the table at the end of this page.
+
+## The 101 projects
+
+Ring 1 is the third of the city closest to its largest main centre. Outlines, sources and names on the map are in [planned_projects.geojson](../pipeline/checks/planned_projects.geojson). "Images" is the chance by satellite that the area was built since 2000.
+
+| City | Ring | Project | ha | Planned by | Built |
+|---|---|---|---|---|---|
+| Amsterdam | 1 | Plantage de Sniep Zuid | 10 | Municipality of Diemen: council decision of 2001 on the redevelopment, of 2006 on building the new district, zoning plan of 2011 | since 2006 |
+| Amsterdam | 1 | Vivaldi | 29 | City of Amsterdam, a quarter of Zuidas with its own zoning plan (2016) | since 2006, a few plots still open |
+| Amsterdam | 2 | Oostpoort | 10 | City of Amsterdam with OCP (Bouwfonds, Ymere, Stadgenoot): urban plan of 2004 for the former gasworks | 90% since 2000, by official years |
+| Amsterdam | 2 | Steigereiland-Noord | 27 | City of Amsterdam, as part of the first phase of IJburg | since 2000, first phase of IJburg; one plot still open |
+| Amsterdam | 3 | De Bongerd | 22 | City of Amsterdam (district Noord) with De Bongerd Development Consortium | 98% since 2000, by official years; last part of about 110 homes to come |
+| Amsterdam | 3 | Schiphol-Rijk | 125 | Schiphol Area Development Company (city, municipality, province and airport), from the 1990s | 61% since 2000, by official years |
+| Bangkok | 1 | Thanapirom village | 11 | one housing project (developer not named in the sources) | completed in 2009 |
+| Bangkok | 2 | Villa Nakarin On Nut-Wongwaen | 12 | one housing estate; developer not named in the source | completed in 2012 |
+| Bangkok | 2 | Perfect Place | 93 | Property Perfect (developer) | last phase completed in 2018; images: unbuilt in 2000 |
+| Bangkok | 3 | Laddarom Elegance Ratchaphruek-Rattanathibet | 13 | Quality Houses (developer) | no date published; images: unbuilt in 2000 |
+| Bangkok | 3 | Wisetsuk Nakhon, project 19, phase 1 | 33 | Wisatesuk (developer) | completed in 2012 |
+| Cairo | 1 | Imbaba Airport housing project | 22 | Egyptian Ministry of Housing (Central Agency for Reconstruction), on the land of the former Imbaba airport | first works finished in 2017, homes on sale since 2020 |
+| Cairo | 2 | Fifth phase, Duweiqa housing | 23 | state housing project in Duweiqa (Suzanne Mubarak housing); that this is its fifth phase comes from the map only | all homes of the project assigned by 2010; images: 88% |
+| Cairo | 2 | Zone H, Hadayek El Ahram | 45 | one of 16 lettered zones laid out by a housing association (Hadayek El Ahram); sources differ on its name | no date published; images: 99% |
+| Cairo | 3 | El Diyar compound | 128 | one gated compound with its own master plan (Diyar El Mokhabarat); developer not named in the source | no date published; images: unbuilt in 2000 |
+| Cairo | 3 | Zone A, South of the Academy, New Cairo | 62 | New Urban Communities Authority, as a quarter of the new town New Cairo (South of the Academy, zone A); plots built one by one | no date published; New Cairo was founded in 2000; images: unbuilt in 2000 |
+| The Hague | 1 | Hoornwijck | 12 | Municipality of Rijswijk, turned into a business park from 1997 | 91% since 2000, by official years |
+| The Hague | 1 | Ypenburgse Poort | 18 | City of Delft (laid out the business park and sold the plots; name fixed in 1996) | 83% since 2000, by official years; last plots sold after 2000 |
+| The Hague | 2 | Harnaschpolder | 49 | Municipality of Delft, with Midden-Delfland and developers: plan of 2005 for about 1,300 homes | 87% since 2000, by official years |
+| The Hague | 2 | Molenbuurt | 14 | Municipality of Delft: plan for Voordijkshoorn, part 2 of Harnaschpolder | 2006-2007 |
+| The Hague | 3 | Ackerswoude | 40 | Municipality of Pijnacker-Nootdorp, on former greenhouse land | nearly all homes delivered by 2022 |
+| Dhaka | 2 | Rupayan City | 12 | Rupayan Housing Estate (developer) | since 2014, handed over from 2022 |
+| Dhaka | 2 | Sector 9, Uttara Model Town | 36 | Dhaka Improvement Trust, now RAJUK: sector 9 of Uttara Model Town, plots built one by one | plots laid out by about 1990, buildings later; images: 65% |
+| Dubai | 1 | Al Khail Gate Residential | 61 | Dubai Properties Group (developer) | no year published; phase 2 being handed over when reported; images: 98% |
+| Dubai | 1 | Downtown Dubai | 266 | Emaar Properties (developer) | since 2004, most of it handed over from 2009 |
+| Dubai | 2 | District 13 | 62 | Nakheel (master developer), a district of Jumeirah Village Circle; plots built by several builders | no date published for the district; first homes in Jumeirah Village Circle delivered from about 2010; images: 97% |
+| Dubai | 2 | The Springs 2 | 21 | Emaar (developer), part of The Springs | launched in 1999, completed in the early to mid 2000s; images: 96% |
+| Dubai | 3 | Green Community Phase 3 | 17 | Properties Investment (Dubai Investments and Union Properties) | since 2015; first stage lived in since 2017, last one due by the end of 2017 |
+| Dubai | 3 | Al Furjan | 270 | Nakheel (developer) | since 2009; first phase finished in 2013, last homes due in 2024 |
+| Houston | 1 | Gulfgate Center | 19 | Wulfe & Co. (developer) with the City of Houston, in place of a mall of 1956 | rebuilt from 2001, first part opened in 2002 |
+| Houston | 1 | Somerset Green | 19 | Hines (developer), 46 acres of former industrial land | since 2013; 100% since 2000, by official years |
+| Houston | 2 | Bayou Estates | 31 | one subdivision (developer not named in the source) | median year 2003; 65% since 2000, by official years |
+| Houston | 2 | Sierra Vista | 12 | one subdivision; developer not named in the source | median year 2005; 100% since 2000, by official years |
+| Houston | 3 | Forestwood | 70 | one subdivision; latest part by Lennar | median year 2005; 69% since 2000, by official years |
+| Houston | 3 | Silver Oak Trails | 43 | one subdivision; developer not named in the source | 2003 to about 2007; 100% since 2000, by official years |
+| Istanbul | 1 | TEM Avrupa Konutları | 14 | Emlak Konut (public housing investor) with Artaş, Öztaş and Doğu | since the end of 2007 |
+| Istanbul | 2 | Yeşil Vadi Konutları | 19 | KİPTAŞ (housing company of the metropolitan municipality) | the mosque at its centre dates from 2010; images: unbuilt in 2000 |
+| Istanbul | 2 | Yıldız Teknopark | 11 | Yıldız Technical University and its technology park company | in Davutpaşa since 2009, last building 2017 |
+| Istanbul | 3 | Avrupa Konutları Atakent 3 | 18 | Artaş (developer) with Emlak Konut | delivered in 2012 |
+| Istanbul | 3 | Kayaşehir 18. Bölge | 10 | TOKİ (national housing administration) | on sale in 2015, delivered in the three years after |
+| Kuala Lumpur | 1 | Alam Sutera | 25 | I&P Group, now part of SP Setia (developer) | launched in 2005; images: 99% |
+| Kuala Lumpur | 1 | Desa Mentari | 19 | Mentari Housing Development (developer), on state land, to rehouse squatters | about 2003, start not published |
+| Kuala Lumpur | 2 | PUJ 1 | 16 | launched by one developer and finished by another (IJM Corporation) | launched in 2001, completed in 2006 |
+| Kuala Lumpur | 2 | Serena | 12 | IOI Properties (developer), a quarter of the township Bandar Puteri Puchong | no date published; images: 97% |
+| Kuala Lumpur | 3 | Aman Perdana | 126 | Mah Sing Group (developer), 314 acres | since 2004; images: unbuilt in 2000 |
+| Kuala Lumpur | 3 | Indah 12 | 18 | SP Setia (developer), a quarter of Setia Alam | no date published; images: 99% |
+| London | 1 | Royal Arsenal Riverside | 26 | Berkeley Group (developer) with the borough of Greenwich, on the former Royal Arsenal; masterplan by Allies and Morrison | since 2000; about 4,000 of more than 5,000 homes built, and 23 listed buildings kept |
+| London | 1 | Royal Wharf | 15 | Ballymore and Oxley (developers) | first homes in 2017, finished in 2020 |
+| London | 2 | Millbrook Park | 16 | London Borough of Barnet and the landowners (Inglis Consortium): one outline permission for the former barracks | since about 2012, last works due in 2026 |
+| London | 3 | St. George's Park | 10 | Bellway (developer), on the site of the former St George's Hospital | first residents in 2021, one home left for sale in March 2025 |
+| Manila | 2 | Glenrose East | 17 | Sta. Lucia Land (developer) | no date published; images: 86% |
+| Manila | 2 | Victoria Place Subdivision | 13 | one gated subdivision with a clubhouse (developer not named in the sources) | no date published; images: 64% |
+| Manila | 3 | Santa Barbara 2 | 11 | Filinvest Land (developer), a phase of Mission Hills at Havila | one listing gives 1991, other phases followed after 2010; images: 68% |
+| Nairobi | 2 | Greenspan Housing Estate | 16 | one gated community in Donholm (developer not named in the sources) | no date published; images: 100% |
+| Nairobi | 2 | Nasra Garden Estate | 45 | one controlled estate built to an initial plan (developer not named in the sources) | no date published; images: 84% |
+| New York | 1 | The Plaza at Harmon Meadows | 36 | Hartz Mountain Industries (developer) | begun in 1981, more buildings later (469 flats among them); images: 53% |
+| New York | 1 | XChange at Secaucus Junction | 20 | Fraternity Meadows (developer) | since 2006, first homes in 2008 |
+| New York | 2 | Avalon at Wesmont Station | 27 | Somerset Development, with AvalonBay and Pulte, on the site of an aircraft engine factory | since 2008 |
+| New York | 2 | Cambridge Heights At Nutley | 23 | one gated community (developer not named in the sources) | homes of 2001 |
+| New York | 3 | Gateway Center | 35 | Related Companies (developer) | opened in 2002, extended in 2014 |
+| Prague | 3 | Metropole Zličín | 12 | Portland Trust (developer) | opened in October 2002 |
+| Riyadh | 1 | Homes for doctors and nurses, King Saud University | 14 | King Saud University, a public body (homes for the staff of its hospitals, on its campus) | no date published; images: 72% |
+| Riyadh | 2 | SABIC headquarters | 29 | SABIC (company), its headquarters | no date published; images: 79% |
+| Riyadh | 2 | Al Nakhla residential resort | 32 | one gated community of the Al Nakhla company | no opening date published; images: 96% |
+| Riyadh | 3 | Al Reem compound | 16 | Mohammad Al Habib Real Estate (developer) | on the market in 2012 |
+| Rome | 2 | Roma Est | 14 | one shopping centre (managed by Klépierre; developer not named in the sources) | opened in 2007 |
+| Rotterdam | 1 | Burgen | 26 | Vestia (housing company) with the municipality of Rotterdam: renewal of the Burgen | from 2000 to about 2010; 71% since 2000 by official years |
+| Rotterdam | 1 | Fascinatio | 22 | municipality of Capelle aan den IJssel: the ring of businesses of its district Fascinatio | since 2001; 99% since 2000 by official years |
+| Rotterdam | 2 | Bolwerk | 13 | municipality of Lansingerland, part of the new district Westpolder/Bolwerk | 98% since 2000, by official years |
+| Rotterdam | 2 | Gouden Griffel | 23 | municipality of Lansingerland, part of the new district Westpolder/Bolwerk | 100% since 2000, by official years |
+| Rotterdam | 3 | Keijzershof | 68 | municipality of Pijnacker-Nootdorp | since 2000; the last parts under way |
+| Rotterdam | 3 | Tuindershof | 24 | municipality of Pijnacker-Nootdorp | 82% since 2000, by official years; plan of 2019, last homes under way |
+| Santiago | 1 | Mall Paseo Quilín | 14 | Inmobiliaria Paseo Quilín (the Cousiño family and a partner) | opened in 2006 |
+| Santiago | 1 | Mall Plaza Norte | 17 | Mallplaza (developer) | opened in 2003, extension announced for 2011 |
+| Santiago | 2 | Jardín de la Foresta | 10 | one condominium (developer not named in the sources) | no date published; images: 82% |
+| Santiago | 2 | Terminal Pesquero Metropolitano | 39 | State of Chile with a grant from the Government of Japan: one wholesale fish market | agreed in 1994, opened in 1995 or 1996, retail market in 2004; images: 90% |
+| São Paulo | 2 | Lorian Boulevard | 26 | one gated condominium (developer not named in the sources) | listed as built in 2016, one of its buildings in 2022; images: 97% |
+| São Paulo | 3 | Residencial Tamboré 6 Villagio | 14 | one gated community in the planned district of Tamboré (developer not named in the sources) | no reliable date published; images: 99% |
+| São Paulo | 3 | Villa Solaia | 34 | one gated community in Tamboré (developer not named in the sources) | no date published; images: 71% |
+| Seoul | 1 | Mapo Raemian Prugio | 14 | a redevelopment association (Ahyeon area 3), built by Samsung C&T and Daewoo | completed in 2014, on a cleared older quarter |
+| Seoul | 2 | Sinnae Udian, block 2 | 11 | SH Corporation, the housing company of the city of Seoul: block 2 of its Sinnae 3 area | lived in since the end of 2013 |
+| Seoul | 2 | Jamsil Trizium | 15 | a rebuilding association (Jamsil estate 3), built by GS, Hyundai and Hyundai Development | completed in August 2007, on a cleared older estate |
+| Seoul | 3 | Wi City Blooming, block 3 | 10 | Byucksan Engineering & Construction (developer), in the Siksa development area | since 2007, lived in since the end of 2010 |
+| Seoul | 3 | Keunmaeul Daelim Hyundai | 12 | Daelim and Hyundai (builders), one housing estate | approved for use in December 2001 |
+| Singapore | 1 | Biopolis | 13 | JTC Corporation, part of the one-north plan of 2001 | first phase in 2003, 13 buildings by 2013, one more phase since 2020 |
+| Singapore | 1 | Central Subzone | 107 | the Urban Redevelopment Authority, a public body, on reclaimed land | plan of 2003, towers in the years after it; images: 62% |
+| Singapore | 2 | Anchorvale | 202 | Housing and Development Board, one of the four neighbourhoods of Sengkang New Town | first flats in 2001, later ones until 2021 |
+| Singapore | 2 | Waterway East | 149 | the Housing and Development Board, a public body | homes from about 2015; images: 87% |
+| Singapore | 3 | Northshore | 56 | the Housing and Development Board, a public body | first homes completed in 2020; images: 61% |
+| Singapore | 3 | Punggol Town Centre | 126 | Housing and Development Board: town centre of the new town Punggol 21 | first homes of the new town in 2001, mall in 2016; images: 72% |
+| Sydney | 1 | Barangaroo | 23 | Barangaroo Delivery Authority (State of New South Wales), on the former container wharves; Lendlease built the south | first towers from 2012 to 2016, the south complete in 2026; 5.2 of 22 ha still to come |
+| Sydney | 1 | Breakfast Point | 53 | Rosecorp (developer), on a former gasworks | master plan adopted by the council in 2002, last homes in 2017 |
+| Sydney | 2 | Nelsons Grove | 14 | one retirement village in Pemulwuy (run by Keyton; developer not named in the sources) | no date published; images: 95% |
+| Sydney | 2 | Wentworth Point | 68 | one development control plan (Homebush Bay West) for former industrial land; plots by Billbergia and others | about 1,500 homes by 2011, 5,900 occupied by 2021; about 1,600 still to come |
+| Sydney | 3 | Anglicare The Ponds Village | 13 | Anglicare (operator of the retirement village) | no date published for the first homes; the care home beside it opened in 2017; images: 100% |
+| Sydney | 3 | Waterside Estate | 25 | Stockland (developer) | sixth stage before the planning panel in 2011; images: 99% |
+| Tokyo | 2 | Shin-Kawasaki | 17 | City of Kawasaki: district plan for the former Shin-Tsurumi marshalling yard | first research buildings in 2000, others in 2003 and 2019 |
+| Tokyo | 3 | Aeon LakeTown mori | 18 | Urban Renaissance Agency (new town), Aeon and Obayashi (mall) | opened in October 2008 |
+| Utrecht | 2 | Parkwijk, Langerak | 170 | municipality of Utrecht, the first districts of Leidsche Rijn (plans of 1998 and 2000) | since 1998; 76% since 2000 by official years |
+| Utrecht | 2 | Terwijde. De Wetering | 271 | municipality of Utrecht, part of Leidsche Rijn (plan of 2002 for the business park) | 99% since 2000, by official years |
+| Utrecht | 3 | Veldhuizen | 142 | municipality of Vleuten-De Meern (now Utrecht), part of the Leidsche Rijn development | 75% since 2000, by official years |
