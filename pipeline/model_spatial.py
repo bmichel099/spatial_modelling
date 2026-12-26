@@ -318,11 +318,12 @@ class Unseen:
         for g, f in self.fits.items():
             i = self.group == g
             self.middle[i], self.u[i], self.spread[i] = (v[i] for v in self.says(f))
-        self.tenths = {}
+        self.tenths, self.others = {}, {}                                                             # others: the leftovers behind the tenths, and their weights
         for g in m.groups if tenths else ():
             others = [seen[tuple(sorted((g, h)))][1][h] for h in m.groups if h != g]
             weight = np.concatenate([np.full(len(z), 1 / len(z)) for z in others])
-            self.tenths[g] = np.array([quantile(z, weight, TENTHS) for z in np.concatenate(others).T])
+            self.others[g] = np.concatenate(others), weight / weight.sum()
+            self.tenths[g] = np.array([quantile(z, weight, TENTHS) for z in self.others[g][0].T])
 
     def new(self, f):
         """The variance of u of a place about which nothing is known but its position."""

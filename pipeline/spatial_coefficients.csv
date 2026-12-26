@@ -1,0 +1,121 @@
+outcome,places,term,where,change,coefficient,effect,low,high,agree,city_groups
+average floors,all cities,minutes to main centre,the place itself,20 minutes from the main centre instead of 30,-0.7272,34.29293,24.65847,44.67201,21.0,21.0
+average floors,all cities,rail station,the place itself,"a station at 400 m that reaches 40 others, none before",0.0754,20.41829,11.91711,29.56521,19.0,21.0
+average floors,all cities,tram stop,the place itself,"a stop at 400 m, none before",0.37722,28.44286,-1.7398,67.89675,13.0,17.0
+average floors,all cities,street junctions,the place itself,50% more junctions,-0.03115,-1.25511,-2.9507,0.4701,15.0,21.0
+average floors,all cities,water,the place itself,water at 400 m instead of 2 km,0.01209,0.64863,-4.9451,6.57154,14.0,21.0
+average floors,all cities,park,the place itself,a park at 400 m instead of 2 km,0.05558,3.01786,-1.08015,7.28564,14.0,21.0
+average floors,all cities,slope,the place itself,a slope of 10% instead of 2%,0.011,1.4396,-4.34817,7.57757,11.0,21.0
+average floors,all cities,minutes to main centre,its neighbours,20 minutes from the main centre instead of 30,0.4541,-16.81647,-23.98673,-8.96985,19.0,21.0
+average floors,all cities,rail station,its neighbours,"a station at 400 m that reaches 40 others, none before",0.02953,7.54904,-2.83268,19.03998,10.0,21.0
+average floors,all cities,tram stop,its neighbours,"a stop at 400 m, none before",-0.26701,-16.23759,-46.42121,30.94996,8.0,17.0
+average floors,all cities,street junctions,its neighbours,50% more junctions,-0.01067,-0.43162,-1.659,0.81109,11.0,21.0
+average floors,all cities,water,its neighbours,water at 400 m instead of 2 km,0.07129,3.88774,-1.14759,9.17955,12.0,21.0
+average floors,all cities,park,its neighbours,a park at 400 m instead of 2 km,0.10446,5.74743,-1.99378,14.10008,11.0,21.0
+average floors,all cities,slope,its neighbours,a slope of 10% instead of 2%,-0.01821,-2.3388,-8.00017,3.67094,11.0,21.0
+average floors,all cities,minutes to main centre,both together,20 minutes from the main centre instead of 30,-0.2731,11.7096,6.62668,17.03482,17.0,21.0
+average floors,all cities,rail station,both together,"a station at 400 m that reaches 40 others, none before",0.10493,29.50871,20.13778,39.61059,19.0,21.0
+average floors,all cities,tram stop,both together,"a stop at 400 m, none before",0.1102,7.58683,-13.17951,33.3202,11.0,17.0
+average floors,all cities,street junctions,both together,50% more junctions,-0.04182,-1.68131,-3.7545,0.43654,13.0,21.0
+average floors,all cities,water,both together,water at 400 m instead of 2 km,0.08338,4.56158,-0.62796,10.02214,13.0,21.0
+average floors,all cities,park,both together,a park at 400 m instead of 2 km,0.16003,8.93873,0.84168,17.68594,12.0,21.0
+average floors,all cities,slope,both together,a slope of 10% instead of 2%,-0.00721,-0.93288,-9.40239,8.3284,10.0,21.0
+average floors,all cities,main centres,0 km away,"a main centre, none before",0.50568,65.81189,7.7405,155.18338,15.0,21.0
+average floors,all cities,main centres,1 km away,"a main centre, none before",0.50568,19.43116,6.73669,33.63542,15.0,21.0
+average floors,all cities,main centres,2 km away,"a main centre, none before",0.50568,6.43384,-1.13884,14.58657,15.0,21.0
+average floors,all cities,main centres,5 km away,"a main centre, none before",0.50568,0.27034,-0.80328,1.35559,15.0,21.0
+average floors,all cities,main centres,10 km away,"a main centre, none before",0.50568,0.00144,-0.01643,0.01931,15.0,21.0
+average floors,all cities,l,share of u that the neighbours have in common,,0.70032,,0.64629,0.7493,,
+average floors,all cities,k,km over which the effect of a centre falls to 37%,,0.95552,,0.44164,2.06733,,
+average floors,all cities,ratio,spread of e in places that hold a main centre over the spread elsewhere,,2.05319,,1.50239,2.80591,,
+average floors,all cities,sigma,spread of e,,0.20801,,0.1745,0.24795,,
+tall floors,all cities,minutes to main centre,the place itself,20 minutes from the main centre instead of 30,-1.44721,79.82136,53.66038,110.43631,20.0,21.0
+tall floors,all cities,rail station,the place itself,"a station at 400 m that reaches 40 others, none before",0.15465,46.3874,26.38447,69.5562,21.0,21.0
+tall floors,all cities,tram stop,the place itself,"a stop at 400 m, none before",0.24735,17.8376,1.15705,37.26875,10.0,17.0
+tall floors,all cities,street junctions,the place itself,50% more junctions,-0.04235,-1.7026,-3.86582,0.5093,14.0,21.0
+tall floors,all cities,water,the place itself,water at 400 m instead of 2 km,0.11689,6.45294,-1.97693,15.60777,17.0,21.0
+tall floors,all cities,park,the place itself,a park at 400 m instead of 2 km,0.06522,3.55086,-3.84311,11.5134,14.0,21.0
+tall floors,all cities,slope,the place itself,a slope of 10% instead of 2%,0.0034,0.44307,-7.19222,8.70652,11.0,21.0
+tall floors,all cities,minutes to main centre,its neighbours,20 minutes from the main centre instead of 30,0.93169,-31.46112,-40.31387,-21.29532,20.0,21.0
+tall floors,all cities,rail station,its neighbours,"a station at 400 m that reaches 40 others, none before",0.03592,9.25407,-7.57887,29.15283,7.0,21.0
+tall floors,all cities,tram stop,its neighbours,"a stop at 400 m, none before",-0.38221,-22.40183,-43.15617,5.93017,6.0,17.0
+tall floors,all cities,street junctions,its neighbours,50% more junctions,-0.01849,-0.74709,-2.76514,1.31285,7.0,21.0
+tall floors,all cities,water,its neighbours,water at 400 m instead of 2 km,0.00467,0.25029,-6.37441,7.34373,9.0,21.0
+tall floors,all cities,park,its neighbours,a park at 400 m instead of 2 km,0.14078,7.82226,-2.6981,19.48008,11.0,21.0
+tall floors,all cities,slope,its neighbours,a slope of 10% instead of 2%,0.02284,3.01251,-6.24844,13.18829,16.0,21.0
+tall floors,all cities,minutes to main centre,both together,20 minutes from the main centre instead of 30,-0.51552,23.24755,12.29506,35.26827,18.0,21.0
+tall floors,all cities,rail station,both together,"a station at 400 m that reaches 40 others, none before",0.19056,59.93419,39.11547,83.86843,19.0,21.0
+tall floors,all cities,tram stop,both together,"a stop at 400 m, none before",-0.13486,-8.56017,-33.434,25.6083,3.0,17.0
+tall floors,all cities,street junctions,both together,50% more junctions,-0.06085,-2.43697,-5.49873,0.72399,11.0,21.0
+tall floors,all cities,water,both together,water at 400 m instead of 2 km,0.12156,6.71938,-2.38531,16.67328,15.0,21.0
+tall floors,all cities,park,both together,a park at 400 m instead of 2 km,0.206,11.65088,3.65421,20.26447,13.0,21.0
+tall floors,all cities,slope,both together,a slope of 10% instead of 2%,0.02625,3.46894,-10.12462,19.11851,13.0,21.0
+tall floors,all cities,main centres,0 km away,"a main centre, none before",0.2738,31.49547,-14.67411,102.64727,14.0,21.0
+tall floors,all cities,main centres,1 km away,"a main centre, none before",0.2738,22.95551,-1.86189,54.0488,14.0,21.0
+tall floors,all cities,main centres,2 km away,"a main centre, none before",0.2738,16.87924,0.87373,35.42433,14.0,21.0
+tall floors,all cities,main centres,5 km away,"a main centre, none before",0.2738,6.93582,-6.43247,22.21407,14.0,21.0
+tall floors,all cities,main centres,10 km away,"a main centre, none before",0.2738,1.65594,-5.41372,9.254,14.0,21.0
+tall floors,all cities,l,share of u that the neighbours have in common,,0.61433,,0.56279,0.66342,,
+tall floors,all cities,k,km over which the effect of a centre falls to 37%,,3.55407,,0.6041,20.90942,,
+tall floors,all cities,ratio,spread of e in places that hold a main centre over the spread elsewhere,,1.28989,,0.97947,1.69868,,
+tall floors,all cities,sigma,spread of e,,0.42825,,0.38648,0.47453,,
+average floors,the eight cities with mostly recorded floors,minutes to main centre,the place itself,20 minutes from the main centre instead of 30,-0.59831,27.45492,2.94099,57.80649,7.0,8.0
+average floors,the eight cities with mostly recorded floors,rail station,the place itself,"a station at 400 m that reaches 40 others, none before",0.07544,20.42958,5.557,37.39765,7.0,8.0
+average floors,the eight cities with mostly recorded floors,tram stop,the place itself,"a stop at 400 m, none before",0.4438,34.2449,-7.98495,95.85593,6.0,7.0
+average floors,the eight cities with mostly recorded floors,street junctions,the place itself,50% more junctions,-0.03857,-1.55179,-5.35837,2.40789,6.0,8.0
+average floors,the eight cities with mostly recorded floors,water,the place itself,water at 400 m instead of 2 km,-0.04634,-2.44858,-11.79607,7.88952,4.0,8.0
+average floors,the eight cities with mostly recorded floors,park,the place itself,a park at 400 m instead of 2 km,0.09284,5.09215,-2.88005,13.71874,6.0,8.0
+average floors,the eight cities with mostly recorded floors,slope,the place itself,a slope of 10% instead of 2%,-0.01697,-2.18048,-10.89838,7.3904,4.0,8.0
+average floors,the eight cities with mostly recorded floors,minutes to main centre,its neighbours,20 minutes from the main centre instead of 30,0.51122,-18.72082,-36.68354,4.33787,7.0,8.0
+average floors,the eight cities with mostly recorded floors,rail station,its neighbours,"a station at 400 m that reaches 40 others, none before",0.05044,13.23596,0.0975,28.09894,6.0,8.0
+average floors,the eight cities with mostly recorded floors,tram stop,its neighbours,"a stop at 400 m, none before",-0.39555,-23.08563,-56.10733,34.77921,5.0,7.0
+average floors,the eight cities with mostly recorded floors,street junctions,its neighbours,50% more junctions,-0.00297,-0.12019,-2.25375,2.05994,3.0,8.0
+average floors,the eight cities with mostly recorded floors,water,its neighbours,water at 400 m instead of 2 km,0.19041,10.7233,3.5941,18.34312,6.0,8.0
+average floors,the eight cities with mostly recorded floors,park,its neighbours,a park at 400 m instead of 2 km,0.21022,11.90346,-5.14446,32.01532,6.0,8.0
+average floors,the eight cities with mostly recorded floors,slope,its neighbours,a slope of 10% instead of 2%,-0.04286,-5.41591,-14.46058,4.58512,4.0,8.0
+average floors,the eight cities with mostly recorded floors,minutes to main centre,both together,20 minutes from the main centre instead of 30,-0.08709,3.59432,-8.05252,16.71644,5.0,8.0
+average floors,the eight cities with mostly recorded floors,rail station,both together,"a station at 400 m that reaches 40 others, none before",0.12588,36.3696,19.64482,55.43228,7.0,8.0
+average floors,the eight cities with mostly recorded floors,tram stop,both together,"a stop at 400 m, none before",0.04825,3.25361,-18.98317,31.59375,5.0,7.0
+average floors,the eight cities with mostly recorded floors,street junctions,both together,50% more junctions,-0.04154,-1.67012,-4.68817,1.44349,5.0,8.0
+average floors,the eight cities with mostly recorded floors,water,both together,water at 400 m instead of 2 km,0.14407,8.01215,0.73224,15.81818,7.0,8.0
+average floors,the eight cities with mostly recorded floors,park,both together,a park at 400 m instead of 2 km,0.30306,17.60175,-1.10142,39.84196,6.0,8.0
+average floors,the eight cities with mostly recorded floors,slope,both together,a slope of 10% instead of 2%,-0.05982,-7.47829,-17.63075,3.92551,4.0,8.0
+average floors,the eight cities with mostly recorded floors,main centres,0 km away,"a main centre, none before",0.241,27.25182,-2.54779,66.16376,7.0,8.0
+average floors,the eight cities with mostly recorded floors,main centres,1 km away,"a main centre, none before",0.241,22.12273,-6.02975,58.70938,7.0,8.0
+average floors,the eight cities with mostly recorded floors,main centres,2 km away,"a main centre, none before",0.241,18.02641,-8.75998,52.67679,7.0,8.0
+average floors,the eight cities with mostly recorded floors,main centres,5 km away,"a main centre, none before",0.241,9.91344,-12.70333,38.38974,7.0,8.0
+average floors,the eight cities with mostly recorded floors,main centres,10 km away,"a main centre, none before",0.241,3.77691,-11.82967,22.14592,7.0,8.0
+average floors,the eight cities with mostly recorded floors,l,share of u that the neighbours have in common,,0.6391,,0.54889,0.72045,,
+average floors,the eight cities with mostly recorded floors,k,km over which the effect of a centre falls to 37%,,5.34219,,1.17157,24.35961,,
+average floors,the eight cities with mostly recorded floors,ratio,spread of e in places that hold a main centre over the spread elsewhere,,1.44749,,0.61031,3.43308,,
+average floors,the eight cities with mostly recorded floors,sigma,spread of e,,0.24655,,0.17989,0.3379,,
+tall floors,the eight cities with mostly recorded floors,minutes to main centre,the place itself,20 minutes from the main centre instead of 30,-0.85271,41.30423,4.26669,91.49822,7.0,8.0
+tall floors,the eight cities with mostly recorded floors,rail station,the place itself,"a station at 400 m that reaches 40 others, none before",0.11566,32.97998,6.48258,66.07108,8.0,8.0
+tall floors,the eight cities with mostly recorded floors,tram stop,the place itself,"a stop at 400 m, none before",0.20338,14.44882,-13.6922,51.76534,4.0,7.0
+tall floors,the eight cities with mostly recorded floors,street junctions,the place itself,50% more junctions,0.02273,0.92593,-2.87446,4.87502,5.0,8.0
+tall floors,the eight cities with mostly recorded floors,water,the place itself,water at 400 m instead of 2 km,0.10982,6.05129,-6.50029,20.28781,6.0,8.0
+tall floors,the eight cities with mostly recorded floors,park,the place itself,a park at 400 m instead of 2 km,0.05391,2.92605,-10.60712,18.508,4.0,8.0
+tall floors,the eight cities with mostly recorded floors,slope,the place itself,a slope of 10% instead of 2%,-0.05126,-6.4429,-15.98399,4.18171,5.0,8.0
+tall floors,the eight cities with mostly recorded floors,minutes to main centre,its neighbours,20 minutes from the main centre instead of 30,0.65105,-23.20102,-39.05957,-3.2156,8.0,8.0
+tall floors,the eight cities with mostly recorded floors,rail station,its neighbours,"a station at 400 m that reaches 40 others, none before",0.04288,11.14594,-13.39783,42.64561,6.0,8.0
+tall floors,the eight cities with mostly recorded floors,tram stop,its neighbours,"a stop at 400 m, none before",-0.35481,-20.97821,-51.67374,29.21429,4.0,7.0
+tall floors,the eight cities with mostly recorded floors,street junctions,its neighbours,50% more junctions,0.01769,0.71971,-3.60255,5.23577,6.0,8.0
+tall floors,the eight cities with mostly recorded floors,water,its neighbours,water at 400 m instead of 2 km,0.10846,5.97392,-5.96267,19.42567,6.0,8.0
+tall floors,the eight cities with mostly recorded floors,park,its neighbours,a park at 400 m instead of 2 km,0.23656,13.49109,-9.17971,41.82104,6.0,8.0
+tall floors,the eight cities with mostly recorded floors,slope,its neighbours,a slope of 10% instead of 2%,0.02582,3.41203,-9.31155,17.92073,7.0,8.0
+tall floors,the eight cities with mostly recorded floors,minutes to main centre,both together,20 minutes from the main centre instead of 30,-0.20166,8.52021,-4.81859,23.72831,5.0,8.0
+tall floors,the eight cities with mostly recorded floors,rail station,both together,"a station at 400 m that reaches 40 others, none before",0.15855,47.80186,16.91553,86.84762,8.0,8.0
+tall floors,the eight cities with mostly recorded floors,tram stop,both together,"a stop at 400 m, none before",-0.15143,-9.56049,-35.25682,26.33463,2.0,7.0
+tall floors,the eight cities with mostly recorded floors,street junctions,both together,50% more junctions,0.04042,1.65231,-2.51895,6.00205,5.0,8.0
+tall floors,the eight cities with mostly recorded floors,water,both together,water at 400 m instead of 2 km,0.21828,12.38671,-3.54055,30.94386,7.0,8.0
+tall floors,the eight cities with mostly recorded floors,park,both together,a park at 400 m instead of 2 km,0.29047,16.8119,-2.40969,39.81942,6.0,8.0
+tall floors,the eight cities with mostly recorded floors,slope,both together,a slope of 10% instead of 2%,-0.02543,-3.2507,-18.03475,14.19995,4.0,8.0
+tall floors,the eight cities with mostly recorded floors,main centres,0 km away,"a main centre, none before",0.27107,31.13628,-29.3638,143.45486,8.0,8.0
+tall floors,the eight cities with mostly recorded floors,main centres,1 km away,"a main centre, none before",0.27107,28.15889,-29.65629,133.49211,8.0,8.0
+tall floors,the eight cities with mostly recorded floors,main centres,2 km away,"a main centre, none before",0.27107,25.49305,-29.80636,124.35801,8.0,8.0
+tall floors,the eight cities with mostly recorded floors,main centres,5 km away,"a main centre, none before",0.27107,19.0191,-29.54098,101.04661,8.0,8.0
+tall floors,the eight cities with mostly recorded floors,main centres,10 km away,"a main centre, none before",0.27107,11.83318,-27.44716,72.38002,8.0,8.0
+tall floors,the eight cities with mostly recorded floors,l,share of u that the neighbours have in common,,0.58547,,0.48263,0.68137,,
+tall floors,the eight cities with mostly recorded floors,k,km over which the effect of a centre falls to 37%,,11.29543,,1.91854,66.50195,,
+tall floors,the eight cities with mostly recorded floors,ratio,spread of e in places that hold a main centre over the spread elsewhere,,1.22908,,0.65734,2.29811,,
+tall floors,the eight cities with mostly recorded floors,sigma,spread of e,,0.39615,,0.3647,0.43031,,

@@ -6,11 +6,12 @@ made_up    heights made up from known values: does the estimate find them, do th
 tests      1 today   2 what is left over   3 real centres, predicted as if new   4 the same for new neighbourhoods and for stations
 centres    5 200 sets of made-up centres
 projects   6 finished projects (finished_projects.geojson)
+after      looked at after the results: how far the finished projects lie from the model, by size, by city and in the model's own places
 checks     without the spatial error, with the heights of the neighbours, other neighbours, size of a centre, local centres, method of moments
 example    one site, before and after a new station and a new centre
 
 Run from pipeline/ (after model_spatial.py places and fit, and checks/baseline.py rules):  python3 checks/spatial_model.py tests projects checks example
-centres takes about three minutes, made_up about six; the others about one each. Output: data/out/spatial_<part>.csv
+checks takes about five minutes, centres seven, made_up six, made_up_test up to a quarter of an hour; the others one or two each. Output: data/out/spatial_<part>.csv
 """
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ import shapely
 from pyproj import Transformer
 from scipy.optimize import minimize_scalar
 from scipy.sparse.linalg import splu
+from scipy.stats import t as student
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import model_spatial as ms
@@ -172,13 +174,16 @@ def verdict(ok):
     return "PASSES" if ok else "FAILS"
 
 
-def test_today(U, P, y):
-    middle = levelled(U.expected(1.)[1], y, P.t)
-    a, e = typical(middle, y, P.t), typical(middle, y, P.t, P.eight)
-    new = levelled(U.middle, y, P.t)
-    print(f"\n1 TODAY, typical error: all sites {a.mean():.1f}% (at most {COPYING['all'] + SLACK:.1f}), the eight cities {e.mean():.1f}% (at most {COPYING['eight'] + SLACK:.1f}): "
-          f"{verdict(a.mean() <= COPYING['all'] + SLACK and e.mean() <= COPYING['eight'] + SLACK)} | beside it, u = 0: {typical(new, y, P.t).mean():.1f}% and {typical(new, y, P.t, P.eight).mean():.1f}%")
-    return {"all": a.mean(), "eight": e.mean(), "as new, all": typical(new, y, P.t).mean(), "as new, eight": typical(new, y, P.t, P.eight).mean()}
+def errors(U, P):
+    """Typical error with the level of the baseline: for places as they are, and as if they were new (u = 0)."""
+    y = U.m.y
+    return {f"{k}, {where}": typical(levelled(U.expected(u)[1], y, P.t), y, P.t, rows).mean() for k, u in (("today", 1.), ("as if new", 0.)) for where, rows in (("all sites", slice(None)), ("the eight cities", P.eight))}
+
+
+def test_today(e):
+    a, b = e["today, all sites"], e["today, the eight cities"]
+    print(f"\n1 TODAY, typical error: all sites {a:.1f}% (at most {COPYING['all'] + SLACK:.1f}), the eight cities {b:.1f}% (at most {COPYING['eight'] + SLACK:.1f}): "
+          f"{verdict(a <= COPYING['all'] + SLACK and b <= COPYING['eight'] + SLACK)} | beside it, u = 0: {e['as if new, all sites']:.1f}% and {e['as if new, the eight cities']:.1f}%")
 
 
 def test_left_over(U, P):
@@ -186,7 +191,7 @@ def test_left_over(U, P):
     v = by.groupby(by.index.map(SET_OF)).mean().mean()
     print(f"\n2 WHAT IS LEFT OVER, Moran's I: {v:.3f} on average over the city groups (between -{LEFT} and {LEFT}): {verdict(abs(v) <= LEFT)} | plain average of 24 cities {by.mean():.3f}, from {by.min():.3f} ({by.idxmin()}) to {by.max():.3f} ({by.idxmax()})")
     print("  " + ", ".join(f"{k} {x:.2f}" for k, x in by.sort_values().items()))
-    return {"I": v, "by": by}
+    return v
 
 
 def as_new(U, P, sites, luck):
@@ -224,12 +229,12 @@ def tests():
         U = Unseen(P.model(P.observed(outcome)))
         sites = sites or kinds(P, U)                                                                  # chosen once, by average floors
         print(f"\n==== {outcome.upper()} ====")
+        e = errors(U, P)
         if outcome == FLOORS:
-            test_today(U, P, U.m.y)
+            test_today(e)
         else:
-            q = {k: typical(levelled(U.expected(v)[1], U.m.y, P.t), U.m.y, P.t, r).mean() for k, v, r in (("today, all sites", 1., slice(None)), ("today, the eight cities", 1., P.eight), ("as if new, all sites", 0., slice(None)), ("as if new, the eight cities", 0., P.eight))}
-            print("typical error (no limit was set):", ", ".join(f"{k} {v:.1f}%" for k, v in q.items()))
-        test_left_over(U, P)
+            print("typical error (no limit was set):", ", ".join(f"{k} {v:.1f}%" for k, v in e.items()))
+        pd.Series({**e, "Moran's I": test_left_over(U, P)}, name=outcome).to_csv(OUT / f"spatial_today_{outcome.split()[0]}.csv")
         out = as_new(U, P, sites, chance(U, P, sites))
         out.to_csv(OUT / f"spatial_tests_{outcome.split()[0]}.csv", index=False)
         lowest, middle, top = U.expected(0.)
@@ -370,10 +375,10 @@ def judged(P, y, found, heights, around):
         mean, n = m.mean.loc[p.city].to_numpy(), len(DRIVERS)
         centre = f.b[-1] * (p.inside @ np.exp(-p.km / f.kappa))
         middle = level[i] + (p.own - mean) @ f.b[:n] + (p.beside - mean) @ f.b[n:2 * n] + centre.sum()
-        s, (low, top) = np.sqrt(variance(full, f, p.places)), U.tenths[p.set][0]
+        s, (low, top), (z_others, weight) = np.sqrt(variance(full, f, p.places)), U.tenths[p.set][0], U.others[p.set]
         u = component(full, f, y - v - level, p.places)
         out.append({"project": p.project, "city": p.city, "hectares": p.hectares, "disappointed": p.disappointed, "observed": h, "lowest tenth": np.exp(middle + low * s), "middle": np.exp(middle), "top tenth": np.exp(middle + top * s),
-                    "around it": z, "with half of u": np.exp(middle + u / 2), "with all of u": np.exp(middle + u), "at a centre": "the largest" if 0 in p.close else "yes" if p.close else "", "without that centre": np.exp(middle - centre[p.close].sum()) if p.close else np.nan})
+                    "around it": z, "with half of u": np.exp(middle + u / 2), "with all of u": np.exp(middle + u), "ordinary places that are lower, %": 100 * weight[z_others[:, 0] < (np.log(h) - middle) / s].sum(), "at a centre": "the largest" if 0 in p.close else "yes" if p.close else "", "without that centre": np.exp(middle - centre[p.close].sum()) if p.close else np.nan})
     out = pd.DataFrame(out)
     out["inside"] = out.observed.between(out["lowest tenth"], out["top tenth"])
     return out.assign(**{f"miss, {k}": 100 * (out[k] / out.observed - 1).abs() for k in ("middle", "around it", "with half of u", "with all of u")}), (~away).sum()
@@ -394,6 +399,38 @@ def projects():
         rest = r[~r.project.str.contains("|".join(SEEN))]
         print(f"  without the {len(r) - len(rest)} projects that hold a site in the list of largest misses of the height model: {rest.inside.sum()} of {len(rest)} inside, typical miss of the middle {rest['miss, middle'].median():.0f}%, of copying {rest['miss, around it'].median():.0f}%")
         print("  disappointed:", r[r.disappointed][["inside"]].mean().round(2).to_dict(), "| others:", r[~r.disappointed][["inside"]].mean().round(2).to_dict(), "| at least half recorded:", len(r[r.recorded >= .5]), "projects,", int(r[r.recorded >= .5].inside.sum()), "inside", flush=True)
+
+
+def after():
+    """Looked at after the results, so not part of any test: how far the finished projects lie from the model, by size and by city, in the model's own places (also with the rules of baseline.py), and every city on its own."""
+    P = Places()
+    rules = pd.read_parquet(OUT / "baseline_sites.parquet").set_index(["city", "hexagon"]).loc[pd.MultiIndex.from_frame(P.t[["city", "hexagon"]])].reset_index()
+    found, in_places = gpd.read_file(PROJECTS), []
+    for n, r in found.iterrows():
+        shape = gpd.GeoSeries([r.geometry], crs=4326).to_crs(SETS[SET_OF[r.city]]["crs"]).iloc[0]
+        x0, y0, x1, y1 = shape.buffer(1000).bounds
+        i = np.flatnonzero((P.t.city == r.city) & P.t.x.between(x0, x1) & P.t.y.between(y0, y1))
+        in_places += [(r["project"], j) for j in i[share_in(P.t.hexagon[i], shape, SETS[SET_OF[r.city]]["crs"]) >= .5]]
+    names, rows = map(list, zip(*in_places))
+    for outcome in OUTCOMES:
+        s, r = (f(OUT / f"spatial_{k}_{outcome.split()[0]}.{e}") for f, k, e in ((pd.read_parquet, "sites", "parquet"), (pd.read_csv, "projects", "csv")))
+        gap, mean = np.log(r.observed / r.middle), lambda v: np.exp(v.mean())
+        city = gap.groupby(r.city).mean()
+        half = student.ppf(.975, len(city) - 1) * city.std() / np.sqrt(len(city))
+        print(f"\n==== {outcome.upper()}, looked at afterwards ====\nfinished projects, observed / middle: {mean(gap):.2f} (one in ten below {np.exp(gap.quantile(.1)):.2f}, half below {np.exp(gap.median()):.2f}, one in ten above {np.exp(gap.quantile(.9)):.2f}); average of {len(city)} cities {mean(city):.2f} ({np.exp(city.mean() - half):.2f} to {np.exp(city.mean() + half):.2f})")
+        print("  by size:", ", ".join(f"{k} {mean(gap[q]):.2f} ({q.sum()})" for k, q in (("under 40 ha", r.hectares < 40), ("40 to 100 ha", r.hectares.between(40, 99.9)), ("100 ha and more", r.hectares >= 100))), "| disappointed", round(mean(gap[r.disappointed]), 2), "| others", round(mean(gap[~r.disappointed]), 2), "| at least half recorded", round(mean(gap[r.recorded >= .5]), 2))
+        q = r["ordinary places that are lower, %"]
+        print(f"  half of them stand above {q.median():.1f}% of ordinary places with the same conditions; {(q > 95).sum()} of {len(q)} above 95%, {(q > 99).sum()} above 99% | observed / 900 m around: {mean(np.log(r.observed / r['around it'])):.2f}")
+        a = s.iloc[rows]
+        print(f"  the {len(a)} places of the model that lie at least half inside one of {len(set(names))} projects: observed / middle {mean(np.log(a.observed / a.new)):.2f}, above the middle {100 * (a.observed > a.new).mean():.0f}%, inside the range {100 * a.observed.between(a.new_low, a.new_top).mean():.0f}% | observed / expected of the "
+              + ", ".join(f"{k} {mean(np.log(a.observed / rules.loc[rows, f'{outcome}, {k}'])):.2f}" for k in ("height model", "surroundings", "next blocks")))
+        print("  all places, average of the city groups:", ", ".join(f"{k} {100 * by_group(s.observed < s[c], s).mean():.1f}%" for k, c in (("below the lowest tenth", "new_low"), ("below the middle", "new"), ("below the top tenth", "new_top"))))
+        y = np.log(s.observed)
+        miss = lambda v: pd.Series(100 * np.abs(v / s.observed - 1)).groupby(s.city).median()
+        each = pd.DataFrame({"sites": s.groupby("city").size(), "today": miss(np.exp(levelled(np.log(s.today), y, P.t))), "copying the surroundings": miss(rules[f"{outcome}, surroundings"]), "as if new": miss(np.exp(levelled(np.log(s.new), y, P.t)))})
+        each.round(4).to_csv(OUT / f"spatial_cities_{outcome.split()[0]}.csv")
+        groups = each.groupby(each.index.map(SET_OF)).mean()
+        print("typical error of every city, %\n" + each.round(1).sort_values("today").to_string() + f"\n  average of the city groups: {groups.mean().round(1).to_dict()} | today lower than copying in {(groups.today < groups['copying the surroundings']).sum()} of {len(groups)}", flush=True)
 
 
 # ---------------------------------------------------------------- checks: the same equation with other choices
@@ -530,7 +567,7 @@ def example():
             for kept, u in enumerate(KEPT):
                 low, top = V.tenths[code][kept]
                 s, middle = np.sqrt(alone - u ** 2 * known), V.middle[site] + u * V.u[site] + v[site]
-                rows.append({"outcome": outcome, "change": name, "u kept": u, "lowest tenth": np.exp(middle + low * s), "middle": np.exp(middle), "top tenth": np.exp(middle + top * s)})
+                rows.append({"outcome": outcome, "change": name, "u kept": u, "lowest tenth": np.exp(middle + low * s), "middle": np.exp(middle), "top tenth": np.exp(middle + top * s), "observed today": np.exp(P.observed(outcome)[site])})
             around[outcome, name] = 100 * (np.exp(pd.Series(v[here]).groupby(band, observed=False).mean()) - 1)
         print(f"{outcome}: observed {np.exp(P.observed(outcome)[site]):.1f}")
     r = pd.DataFrame(rows)
@@ -608,4 +645,4 @@ def made_up_test(worlds=8, sets=39):
 if __name__ == "__main__":
     for part in sys.argv[1:]:
         name, _, given = part.partition("=")
-        {"tests": tests, "centres": centres, "projects": projects, "checks": checks, "example": example, "made_up": made_up, "made_up_test": made_up_test}[name](*filter(None, given.split(",")))
+        {"tests": tests, "centres": centres, "projects": projects, "after": after, "checks": checks, "example": example, "made_up": made_up, "made_up_test": made_up_test}[name](*filter(None, given.split(",")))

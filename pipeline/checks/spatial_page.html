@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial height model</title>
+<meta name="claude:search" content="A research page on a spatial model of building height in 24 cities. The reader sees the results of six tests, a chart of 34 finished projects against the range of the model, the effect of stations, centres and parks with their ranges, and one site before and after a new station and a new centre. White page, blue dots on grey bars, yellow mark; also known as a validation page or forest plot.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--ink2:light-dark(#5b6470,#a4adb7);--line:light-dark(#e3e6ea,#2a3038);--slab:#ffd84a;--slabink:#101418;
+--dot:light-dark(#1b64be,#6aabf1);--range:light-dark(#c3ccd6,#46515e);--s:light-dark(#257de0,#338ced);--c:light-dark(#f47230,#e76624);--yes:light-dark(#0b6b2b,#58c97a);--no:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.06;margin:0 0 14px;max-width:22ch;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;margin:0 0 10px;max-width:34ch;text-wrap:balance}
+h3{font-size:17px;line-height:1.3;margin:0 0 4px}
+p,li{max-width:68ch}p{margin:0 0 12px}ol{margin:0 0 12px;padding-left:22px}li{margin:0 0 8px}
+section{margin-top:clamp(40px,6vw,72px)}
+a{color:inherit;text-underline-offset:3px}
+small,.note{color:var(--ink2);font-size:14px}
+.figs{display:flex;flex-wrap:wrap;gap:12px 30px;margin:22px 0 0;align-items:stretch}
+.fig{display:flex;flex-direction:column;padding:12px 0;max-width:23ch}
+.fig b{font-size:34px;line-height:1.1}.fig span{font-size:14px;color:var(--ink2)}
+.fig.key{background:var(--slab);color:var(--slabink);padding:12px 18px;border-radius:4px}.fig.key span{color:var(--slabink)}
+.scroll{overflow-x:auto;margin:16px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+thead th{font-size:13px;line-height:1.35;font-weight:600;vertical-align:bottom;border-bottom:1px solid var(--ink)}
+th small,td small{display:block;font-weight:400;font-size:13px;line-height:1.35;white-space:nowrap}th small{white-space:normal}
+.name{text-align:left;font-weight:600;padding-left:0;min-width:190px}
+.words th,.words td{text-align:left}.words td{min-width:190px;font-size:14px;line-height:1.45}.words .name{max-width:330px}
+.v{display:block;font-weight:700;font-size:15px}.v.yes{color:var(--yes)}.v.no{color:var(--no)}
+tr.ours th,tr.ours td{border-bottom:1px solid var(--ink)}
+details{margin:14px 0 0}summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:40px}
+.chart{padding:4px 0 6px;font-variant-numeric:tabular-nums;background:var(--bg)}
+.row{display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr) 3.2rem;gap:0 16px;align-items:center;border-radius:4px}
+.row[data-tip]:hover{background:light-dark(#f3f5f8,#1a2027)}
+.n{font-size:15px;line-height:1.3}.n small{margin-left:4px}
+.e{text-align:right;font-size:15px;font-weight:600}
+.t{position:relative;min-height:27px;align-self:stretch}.t i{position:absolute;display:block;top:50%;transform:translateY(-50%)}
+.t .g{top:0;bottom:0;transform:none;width:1px;background:var(--line)}.t .g.zero{background:var(--ink2)}
+.r{height:11px;border-radius:4px;background:var(--range)}
+.m{height:17px;width:3px;margin-left:-1.5px;background:var(--ink)}
+.o{width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--bg)}
+.axis .t{min-height:20px}.axis b{position:absolute;transform:translateX(-50%);font-weight:400;font-size:13px;color:var(--ink2);white-space:nowrap}
+.key-row{display:flex;flex-wrap:wrap;gap:4px 20px;margin:4px 0 12px;font-size:14px;color:var(--ink2)}
+.key-row span{display:flex;align-items:center;gap:7px}.key-row i{position:static;display:inline-block;margin:0;flex:none}
+.key-row .r{width:30px}.key-row .box{width:13px;height:13px;border-radius:3px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 52px;margin-top:16px}
+.two .row{grid-template-columns:minmax(0,12.6rem) minmax(0,1fr) 3rem;gap:0 12px}#effects .n small{display:block;margin:0}#effects .row{min-height:42px}#effects .axis{min-height:0}
+.far{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:0 14px;padding:7px 0;align-items:center}
+.b{display:flex;align-items:center;gap:8px;height:18px;margin:2px 0;padding-right:52px}.b i{display:block;height:14px;border-radius:0 4px 4px 0;flex:none}.b span{font-size:14px;margin-right:-52px}.b.s i,.box.s{background:var(--s)}.b.c i,.box.c{background:var(--c)}
+:focus-visible{outline:3px solid #257de0;outline-offset:2px}
+#tip{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;padding:8px 11px;border-radius:6px;max-width:300px;visibility:hidden}
+#tip b,#tip span{display:block}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fig b{font-size:30px}table{font-size:14px}th,td{padding:8px 9px}
+.scroll .name{position:sticky;left:0;background:var(--bg);min-width:0;width:42vw;max-width:42vw}
+.words,.words tbody,.words tr,.words th,.words td{display:block}.words thead{display:none}.words tr{padding:12px 0;border-bottom:1px solid var(--line)}.words tr>*{border:0;padding:3px 0}.words .name{position:static;width:auto;max-width:none}.words td{display:grid;grid-template-columns:6.6rem minmax(0,1fr);gap:0 10px}.words td::before{content:attr(data-head);color:var(--ink2);grid-row:1/3}.words td>*{grid-column:2}
+.row,.two .row{grid-template-columns:minmax(0,1fr) auto;padding:5px 0}.row .t{grid-row:2;grid-column:1/-1}.row.axis span{display:none}.row.axis{padding:0}#effects .n small{display:inline;margin-left:4px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Finished projects stand twice as high as this model expects</h1>
+<p>We fitted a spatial model of building height in 24 cities to find out how tall a new place could be. It describes places as they are about as well as copying the surroundings does. For new places it says too little, so its range must not be used for a masterplan.</p>
+<div class="figs">
+<div class="fig key"><b>{{ratio}}×</b><span>average floors of {{of}} finished projects, against the middle of the model</span></div>
+<div class="fig"><b>{{inside}} of {{of}}</b><span>projects lie inside the range of the model; {{needed}} were needed</span></div>
+<div class="fig"><b>+{{new}}%</b><span>ordinary new neighbourhoods, against the middle</span></div>
+<div class="fig"><b>{{today}}%</b><span>typical error for places as they are; copying the surroundings gives {{copying}}%</span></div>
+</div>
+<p class="note" style="margin-top:14px">Average floors, on places of about 70 ha. Every city is predicted without its own data. If the model were right, half of the places would be lower than the middle, one in ten lower than the lowest tenth, and one in ten taller than the top tenth. The range runs from the lowest to the top tenth. Typical error: half of the places are off by less, half by more.</p>
+
+<section>
+<h2>Four tests pass. The two that fail are about new places</h2>
+<p>We wrote down the tests, the limits and the list of projects before we fitted anything. Average floors decide; tall floors (the tallest tenth of the floor area) stand beside them.</p>
+<div class="scroll"><table class="words"><thead><tr><th class="name">Test</th><th>Asked for</th><th>Average floors</th><th>Tall floors</th></tr></thead><tbody>{{TESTS}}</tbody></table></div>
+<p class="note">Test 3 passes on average floors with nothing to spare: with one more centre above the top tenth it would fail.</p>
+</section>
+
+<section>
+<h2>All {{higher than the middle}} projects are taller than the middle, and {{above}} are above the range</h2>
+<div class="chart" id="projects">
+<div class="key-row"><span><i class="r"></i>range of the model</span><span><i class="m"></i>its middle</span><span><i class="o"></i>observed average floors</span><span>on the right: observed ÷ middle</span></div>
+{{PROJECTS}}
+</div>
+<p style="margin-top:16px">Copying the 900 m around a project comes closer than the model in {{copy closer}} of the {{of}}. The gap does not go away for projects with mostly recorded floors ({{recorded inside}} of {{recorded}} inside), for projects of 70 ha and more ({{large inside}} of {{large}}), or for those that disappointed ({{disappointed inside}} of {{disappointed}}).</p>
+<details><summary>All projects in figures, with tall floors</summary><div class="scroll"><table><thead><tr><th class="name">Project</th><th>Average floors observed</th><th>Expected: middle, range</th><th>900 m around it</th><th>Tall floors observed</th><th>Expected: middle, range</th></tr></thead><tbody>{{PROJECT_TABLE}}</tbody></table></div></details>
+</section>
+
+<section>
+<h2>Stations and main centres go with taller buildings. The other links are weaker</h2>
+<div class="chart" id="effects">
+<div class="key-row"><span><i class="m"></i>difference in floors that goes with it</span><span><i class="r"></i>95% range over the cities</span></div>
+<div class="two">
+<div><h3>Average floors, all 24 cities</h3>{{EFFECTS}}</div>
+<div><h3>Tall floors, eight cities with mostly recorded floors</h3>{{EFFECTS_TALL}}</div>
+</div>
+</div>
+<p style="margin-top:16px">Each figure is for a change in the place and all around it, with everything else unchanged. Where the range includes zero, no clear direction can be read. A main centre comes on top of the minutes to the largest one, and on average floors it reaches about 2 km.</p>
+<p><strong>None of this says what a new station or centre would do.</strong> Stations and offices are also put where buildings are already tall. Istanbul and São Paulo, the two hilliest cities by the median slope of their built places, point the other way on slope for tall floors.</p>
+<details><summary>The place itself, its neighbours, and all cities in figures</summary><div class="scroll"><table><thead><tr><th class="name">Change</th><th>Average floors, all cities: the place itself</th><th>its neighbours</th><th>both</th><th>Average floors, eight cities: both</th><th>Tall floors, eight cities: both</th><th>Tall floors, all cities: both</th></tr></thead><tbody>{{PARTS}}</tbody></table></div><p class="note">In small figures the 95% range, in %. A place and its neighbours are so alike that the two parts can hardly be told apart, so read “both”.</p></details>
+</section>
+
+<section>
+<h2>One site before and after a new station and a new centre</h2>
+<p>A place in Cairo, 13.4 km from the largest centre and 3.5 km from the nearest open station, chosen by a rule. <strong>This shows how the equation works. After test 6, the figures must not be used to plan anything.</strong></p>
+<div class="chart" id="example">
+<div class="key-row"><span><i class="r"></i>range of the model</span><span><i class="m"></i>its middle, also on the right</span><span><i class="o"></i>observed today</span></div>
+<div class="two">
+<div><h3>Average floors</h3>{{SITE}}</div>
+<div><h3>Tall floors</h3>{{SITE_TALL}}</div>
+</div>
+<div style="margin-top:26px;max-width:640px"><h3>Change of the middle by distance from the site, average floors</h3>
+<div class="key-row"><span><i class="box s"></i>new station</span><span><i class="box c"></i>new centre</span></div>
+{{AROUND}}</div>
+</div>
+<p style="margin-top:16px">The local component is set to zero here, as for a new place. With a new centre the range becomes much wider, because real centres differ a lot from each other. The masterplan tool keeps its own credit for a new station: 0 to +12% on average floors.</p>
+<details><summary>With a half and with all of today’s local component</summary><div class="scroll"><table><thead><tr><th class="name"></th><th>Average floors: a new place</th><th>half</th><th>all of it</th><th>Tall floors: a new place</th><th>half</th><th>all of it</th></tr></thead><tbody>{{SITE_TABLE}}</tbody></table></div></details>
+</section>
+
+<section>
+<h2>Other forms of the model change little</h2>
+<div class="scroll"><table><thead><tr><th class="name">Average floors</th><th>Typical error today, %</th><th>As if new, %</th><th>Rail station</th><th>20 minutes to the largest centre, not 30</th><th>Main centres where they stand</th></tr></thead><tbody>{{CHECKS}}</tbody></table></div>
+<p>The spatial part helps only where buildings already stand. For a new place it adds nothing.</p>
+</section>
+
+<section>
+<h2>What this means</h2>
+<p>The middle is the average place that exists today under such conditions, with buildings of all ages. It is not how tall a project there could be, and the top tenth is not a limit. Three reasons are likely, and this test cannot separate them:</p>
+<ol>
+<li><strong>The city is old, the project is new.</strong> But being new is not enough: ordinary new neighbourhoods are only {{new}}% taller than the middle.</li>
+<li><strong>The project was planned as a whole,</strong> often on assembled land and with rules of its own. Our worldwide data hold nothing of this kind.</li>
+<li><strong>We listed well-known projects,</strong> and tall ones are better known. Part of the gap may come from our choice.</li>
+</ol>
+<p>Multiplying the model by two is no way out: the projects stand at {{lowest}} to {{highest}} times the middle, and our list was not drawn by a rule.</p>
+<p class="note">Rules, method and all results: <a href="{{SOURCE}}spatial_model.md">spatial_model.md</a>. Buildings, places and water: Overture Maps and © OpenStreetMap contributors. Main centres: prime locations of Ahlfeldt, Albers and Behrens. The other sources are in <a href="{{SOURCE}}methodology.md">methodology.md</a>.</p>
+</section>
+</main>
+<div id="tip" role="status"></div>
+<script>
+{
+const tip = document.getElementById("tip"), hide = () => { tip.style.visibility = "hidden"; };
+const show = ev => {
+  const row = ev.target.closest && ev.target.closest("[data-tip]"); if (!row) return hide();
+  if (tip.of !== row) { tip.of = row; tip.replaceChildren(...row.dataset.tip.split("|").map((t, i) => { const e = document.createElement(i ? "span" : "b"); e.textContent = t; return e; })); }
+  tip.style.visibility = "visible"; const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(ev.clientX + 14, innerWidth - w - 8)) + "px"; tip.style.top = (ev.clientY + h + 24 > innerHeight ? ev.clientY - h - 14 : ev.clientY + 16) + "px";
+};
+addEventListener("pointermove", show); addEventListener("pointerdown", show); addEventListener("scroll", hide, {passive: true}); document.documentElement.addEventListener("pointerleave", hide);
+}
+</script>
+</body>
+</html>

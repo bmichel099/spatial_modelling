@@ -24,6 +24,7 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | 15 | `model.py` | **The model**: causes first, then the surroundings; its predictions, effects and accuracy | `coefficients.csv`, `model_cells.parquet`, `model_summary.json` |
 | | `main_centres.py` | Main centres of the height model: the published business centres of Ahlfeldt, Albers and Behrens where they exist, else the centre of `config.py`; minutes by car to them ([write-up](../docs/published_centres.md), not used by the map). After step 6 | `main_centres.csv`, `centre_minutes.parquet` |
 | | `model_height.py` | The height model, in preparation: average floors, tall floors and coverage from their drivers alone ([write-up](../docs/height_model.md), not used by the map). After step 15 and `main_centres.py` | `height_coefficients.csv`, `height_cells.parquet` |
+| | `model_spatial.py` | The spatial height model, beside the height model: the same drivers in a place and in its neighbours, main centres whose effect fades with distance, and what neighbours share ([rules and results](../docs/spatial_model.md), used neither by the map nor by the masterplan tool). After `model_height.py` | `spatial_coefficients.csv`, `spatial_places.parquet` |
 | | `masterplan.py`, `masterplan_page.py` | The masterplan tool: a site boundary and a plan in, one page out ([rules and tests](../docs/masterplan_tool.md)). After `model_height.py` | `page.html` and `result.json`, next to the site file under `data/` |
 | 16 | `web_export.py` | Data behind the map | `web/data/` |
 
