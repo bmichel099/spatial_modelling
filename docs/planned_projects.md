@@ -416,15 +416,19 @@ Recent buildings are taller in every ring, most of all near the centre.
 
 **6. Estimated heights may hide a part of it.** Where at least half of the floor area is recorded, the projects stand at 1.32 times the middle (57 projects), elsewhere at 1.08 times (44). Without Seoul and Istanbul it is 1.15 against 1.06.
 
-**The figure we were given for New York**
+**The figure we were given for New York: 1.8 near the centre, 1.2 far from it**
 
-| Buildings since 2010 ÷ all buildings on the same sites | We were told | As in the equation: floor area ÷ ground area | Average plot | Median plot |
+| Buildings since 2010 ÷ all buildings on the same sites | We were told | Floor area ÷ measured outlines, as in the equation | The same in a separate check | With the recorded number of floors of each plot |
 |---|---|---|---|---|
-| Within 6 km (61 sites) | 1.8 | **1.43** | 1.78 | 1.89 |
-| 6 to 16 km (249 sites) | – | **1.44** | 1.67 | 1.65 |
-| Beyond 16 km (178 sites) | 1.2 | **1.29** | 1.44 | 1.32 |
+| Within 6 km | 1.8 | **1.43** (61 sites) | 1.45 | 1.79 (61 sites) |
+| 6 to 16 km | – | **1.44** (249) | 1.45 | 1.50 (243) |
+| Beyond 16 km | 1.2 | **1.29** (178) | 1.24 | 1.18 (177) |
 
-The direction holds: recent buildings stand out more near the centre than far from it. The size does not, if floor area ÷ ground area is taken per site, as we do everywhere: 1.43 instead of 1.8, and 1.29 instead of 1.2. It comes close only if every plot counts the same, whatever its size.
+**The 1.8 used the recorded number of floors of each plot, which leaves out podiums.** New York records [the floors of the tallest building on the plot](https://data.cityofnewyork.us/resource/64uk-42ks). With that number we get 1.8 and 1.2 as well. It overstates new plots near the centre most. Spread over that many floors, their floor area would need only 70% of the ground that the buildings really cover, against 91% for older plots. For new plots with more than 20 floors it is 49%, for those with up to 6 floors 96%. Far from the centre it is the other way round (92% for new plots, 82% for older ones), so 1.29 becomes 1.18.
+
+With floor area ÷ [measured outlines](https://data.cityofnewyork.us/resource/5zhs-2jue), two separate calculations agree. Recent buildings stand out by about 44% within 16 km of the centre, and by 24 to 29% beyond.
+
+*Corrected on 26 December 2026. This section first said that the figure comes close if every plot counts the same, whatever its size. That was not the reason.*
 
 **The heights of the projects are uncertain themselves.** Our average floors are 1.24 times the official floor area ÷ ground area in the Dutch cities, whose records count usable floor area only, and 1.57 times in Houston.
 

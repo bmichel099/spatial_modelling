@@ -121,8 +121,8 @@ def recent():
 
 
 def given():
-    d, told = pd.read_csv(OUT / "project_gap_pluto.csv"), {"within 6 km": "1.8", "beyond 16 km": "1.2"}
-    return "".join(f'<tr><th scope="row" class="name">{v.km[0].upper() + v.km[1:]}<small>{v.sites:.0f} sites</small></th><td>{told.get(v.km, "–")}</td><td><strong>{two(v["recent / all"])}</strong></td><td>{two(v["average plot"])}</td><td>{two(v["median plot"])}</td></tr>' for _, v in d.iterrows())
+    d, told, check = pd.read_csv(OUT / "project_gap_pluto.csv"), {"within 6 km": "1.8", "beyond 16 km": "1.2"}, {"within 6 km": "1.45", "6 to 16 km": "1.45", "beyond 16 km": "1.24"}      # the check was made by somebody else
+    return "".join(f'<tr><th scope="row" class="name">{v.km[0].upper() + v.km[1:]}<small>{v.sites:.0f} sites</small></th><td>{told.get(v.km, "–")}</td><td><strong>{two(v["recent / all"])}</strong></td><td>{check[v.km]}</td><td>{two(v["recent / all, recorded floors"])}</td></tr>' for _, v in d.iterrows())
 
 
 # ---------------------------------------------------------------- one site
@@ -153,8 +153,8 @@ def said():
     half = 2.06 * np.log(near).std() / np.sqrt(len(near))
     at, change = lambda k: now.loc[(k, 0.), "middle"], lambda e, k: sign(100 * (e.loc[(k, 0.), "middle"] / e.loc[("as it is", 0.), "middle"] - 1))
     same = drawn.merge(g[["project", "city"]], on=["project", "city"], how="left", indicator=True)["_merge"].eq("both").to_numpy()
-    towers = drawn.city.isin(["seoul", "istanbul"])
-    return {"of": len(drawn), "ratio": two(v["observed / middle"]), "ratio short": one(v["observed / middle"]), "known ratio": two(average(known["observed / middle"])), "known short": one(average(known["observed / middle"])), "lowest": one(ratio.min()), "highest": one(ratio.max()), "close": int(ratio.between(.8, 1.25).sum()),
+    towers, ground = drawn.city.isin(["seoul", "istanbul"]), pd.read_csv(OUT / "project_gap_ground.csv").query("which == 'within 6 km'").set_index("built").share
+    return {"ground new": f"{100 * ground['since 2010']:.0f}%", "ground old": f"{100 * ground['before']:.0f}%", "of": len(drawn), "ratio": two(v["observed / middle"]), "ratio short": one(v["observed / middle"]), "known ratio": two(average(known["observed / middle"])), "known short": one(average(known["observed / middle"])), "lowest": one(ratio.min()), "highest": one(ratio.max()), "close": int(ratio.between(.8, 1.25).sum()),
             "inside": int(drawn.inside.sum()), "above": int((over & ~drawn.inside).sum()), "below": int((~over & ~drawn.inside).sum()), "towers above": int((towers & over & ~drawn.inside).sum()), "half more": int((ratio > 1.5).sum()), "usual": two(usual(drawn)), "usual known": two(usual(known)), "taller": int((drawn.observed > drawn["an ordinary place"]).sum()),
             **{f"usual {k}": two(usual(drawn[drawn.ring == k])) for k in RINGS}, "with u": two(versions.loc["with all of today's u", "observed / middle"]), "recent": two(average(near)), "recent low": two(average(near) * np.exp(-half)), "recent high": two(average(near) * np.exp(half)), "records": len(g), "recent taller": int((near > 1).sum()),
             "records in the equation": two(average(ratio[same])), "others in the equation": two(average(ratio[~same])), "others": int((~same).sum()), "rebuilt": two(versions.loc["on rebuilt land", "observed / middle"]), "new": two(versions.loc["on new land", "observed / middle"]), "outer": two(v["ring 3"]),

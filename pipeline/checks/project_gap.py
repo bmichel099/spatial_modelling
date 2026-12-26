@@ -2,7 +2,8 @@
 Rules: docs/planned_projects.md, section 6. No pass mark.
 
 Average floors are here floor area / ground area from the records.
-  New York   one row per plot: floor area and year from PLUTO 26v3, ground area from the city's building footprints
+  New York   one row per plot: floor area and year from PLUTO 26v3, ground area from the city's building footprints. "told": the number of floors that PLUTO records for the plot,
+             which is that of its tallest building
   Houston    one row per plot: floor area and years from HCAD 2026, ground area from the footprints of the map whose middle lies on the plot
   Dutch      one row per building: usable floor area of its units and year from BAG, ground area from 3DBAG. Buildings without a unit (sheds, garages) are left out
 
@@ -40,11 +41,11 @@ floors = lambda d: d.floor.sum() / d.ground.sum()
 
 def new_york():
     raw = DATA / "raw_nyc/pluto"
-    d = pd.read_parquet(raw / "plots.parquet", columns=["bbl", "latitude", "longitude", "bldgarea", "yearbuilt"]).dropna(subset=["latitude"])
+    d = pd.read_parquet(raw / "plots.parquet", columns=["bbl", "latitude", "longitude", "bldgarea", "yearbuilt", "numfloors"]).dropna(subset=["latitude"])
     f = pd.concat([pd.read_csv(p, usecols=["mappluto_bbl", "feature_code", "shape_area"]) for p in sorted(raw.glob("f*.csv"))])
     d["ground"] = d.bbl.map(f[f.feature_code.isin([2100, 2110, 5100, 5110])].groupby("mappluto_bbl").shape_area.sum()) * np.cos(np.radians(d.latitude)) ** 2      # the area is given in web mercator
     x, y = Transformer.from_crs(4326, SETS["nyc"]["crs"], always_xy=True).transform(d.longitude.to_numpy(), d.latitude.to_numpy())
-    return pd.DataFrame({"set": "nyc", "x": x, "y": y, "floor": d.bldgarea * FT2, "ground": d.ground, "year": d.yearbuilt})
+    return pd.DataFrame({"set": "nyc", "x": x, "y": y, "floor": d.bldgarea * FT2, "ground": d.ground, "year": d.yearbuilt, "told": d.numfloors})
 
 
 def houston():
@@ -126,14 +127,19 @@ def sites():
 
 
 def pluto():
+    """Floor area / measured outlines, as everywhere, beside what comes out with the recorded number of floors of each plot: its floor area then stands on floor area / floors of ground."""
     d = pd.read_parquet(RECORDS).query("set == 'nyc'").dropna(subset="city")
-    s, one = compare(d, 2010), (d.floor / d.ground).groupby([d.site, d.year >= 2010])
-    alike = (d.floor / d.ground).groupby(d.site)
-    s["average plot"], s["median plot"] = (s.site.map(new.unstack()[True] / all_) for new, all_ in ((one.mean(), alike.mean()), (one.median(), alike.median())))      # every plot of a site counts the same, large or small
-    bands = pd.cut(s.km, [0, 6, 16, np.inf], labels=["within 6 km", "6 to 16 km", "beyond 16 km"])
-    out = s.groupby(bands, observed=True).apply(summary, include_groups=False).join(s.groupby(bands, observed=True)[["average plot", "median plot"]].mean())
+    q = d[d.told > 0].assign(ground=lambda q: q.floor / q.told)
+    band = lambda s: pd.cut(s.km, [0, 6, 16, np.inf], labels=["within 6 km", "6 to 16 km", "beyond 16 km"])
+    out, by_floors = (s.groupby(band(s), observed=True).apply(summary, include_groups=False) for s in (compare(d, 2010), compare(q, 2010)))
+    out = out.join(by_floors[["sites", "recent / all"]].add_suffix(", recorded floors"))
     print("3 NEW YORK, plots built since 2010 against all plots, sites with at least 10 new ones (we were told 1.8 within 6 km and 1.2 beyond 16 km)\n" + out.round(2).to_string())
     out.round(4).to_csv(OUT / "project_gap_pluto.csv")
+    q = q.assign(outlines=d.ground[q.index], built=np.where(q.year >= 2010, "since 2010", "before"), by_km=band(q), by_floors=pd.cut(q.told, [0, 6, 20, np.inf], labels=["up to 6 floors", "7 to 20 floors", "more than 20 floors"]))
+    ground = pd.concat([q.groupby(["built", k], observed=True).agg(plots=("told", "size"), ground=("ground", "sum"), outlines=("outlines", "sum")).rename_axis(["built", "which"]) for k in ("by_km", "by_floors")])
+    ground = ground.assign(share=ground.ground / ground.outlines)[["plots", "share"]]
+    print("ground that the floor area would need, spread over the recorded number of floors / measured outlines\n" + ground.round(2).to_string())
+    ground.round(4).to_csv(OUT / "project_gap_ground.csv")
 
 
 # ---------------------------------------------------------------- 2: projects against the other recent buildings around them
