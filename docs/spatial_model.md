@@ -1,6 +1,6 @@
 # The spatial height model
 
-**Task 7e of the height model, 25 December 2026.** On branch `claude/height-drivers`. It stands beside the [height model](height_model.md), which stays as it is. It changes neither the masterplan tool, nor the live model, v2.1.1, nor the map.
+**Task 7e of the height model, 25 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. It stands beside the [height model](height_model.md), which stays as it is. It changes neither the masterplan tool, nor the live model, v2.1.1, nor the map.
 
 *Sections 1 to 11 were written and committed before anything was fitted to real heights.* **Results: [sections 12 to 20](#12-the-answer-in-short), added afterwards.**
 

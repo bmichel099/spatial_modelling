@@ -23,7 +23,7 @@ Three stages: collect worldwide data for a city, work out its observed GFA, then
 | | `base.py` | Shared by the model and the checks: all hexagons in one table, averages of the surroundings, test areas, accuracy | – |
 | 15 | `model.py` | **The model**: causes first, then the surroundings; its predictions, effects and accuracy | `coefficients.csv`, `model_cells.parquet`, `model_summary.json` |
 | | `main_centres.py` | Main centres of the height model: the published business centres of Ahlfeldt, Albers and Behrens where they exist, else the centre of `config.py`; minutes by car to them ([write-up](../docs/published_centres.md), not used by the map). After step 6 | `main_centres.csv`, `centre_minutes.parquet` |
-| | `model_height.py` | The height model, in preparation: average floors, tall floors and coverage from their drivers alone ([write-up](../docs/height_model.md), not used by the map). After step 15 and `main_centres.py` | `height_coefficients.csv`, `height_cells.parquet` |
+| | `model_height.py` | The height model: average floors, tall floors and coverage from their drivers alone ([write-up](../docs/height_model.md), not used by the map). After step 15 and `main_centres.py` | `height_coefficients.csv`, `height_cells.parquet` |
 | | `model_spatial.py` | The spatial height model, beside the height model: the same drivers in a place and in its neighbours, main centres whose effect fades with distance, and what neighbours share ([rules and results](../docs/spatial_model.md), used neither by the map nor by the masterplan tool). After `model_height.py` | `spatial_coefficients.csv`, `spatial_places.parquet` |
 | | `masterplan.py`, `masterplan_page.py` | The masterplan tool: a site boundary and a plan in, one page out ([rules and tests](../docs/masterplan_tool.md)). After `model_height.py` | `page.html` and `result.json`, next to the site file under `data/` |
 | 16 | `web_export.py` | Data behind the map | `web/data/` |
@@ -48,6 +48,7 @@ Every city goes through the same steps; no city has data or rules of its own. A 
 
 - `coefficients.csv` – the effect of every variable, with its 95% range. `centre_rule.csv` – the amenities per hectare that make a plan a centre, by city. `lever_limits.csv` – limits from published studies.
 - For the height model: `height_coefficients.csv` – the effects of its seven drivers. `height_ranges.csv` – the 80% range of a site, for low, middle and high expected floors ([how it is measured](../docs/height_validation.md#3-the-80-range)). `main_centres.csv` – its main centres.
+- `project_benchmark.csv` – how finished projects stand to the buildings around them, for the page of the masterplan tool ([how it is made and tested](../docs/masterplan_tool.md#12-the-benchmark-what-finished-projects-reached)).
 - `model_v20.py` – the regression used from v1.6 to v2.0. `tree_model.py` – the machine-learning model used until v1.5. Both are kept because earlier checks were made with them.
 - `checks/` – tests of the current model ([list](checks/README.md)).
 - `archive/` – earlier versions and one-off tests that the documents in `docs/` refer to. They were written for older tables and names; to run them, check out commit `52cd6ce` (v1.0).

@@ -1,6 +1,6 @@
 # How well the height model works
 
-**Task 7 of the height model, part 2, 24 December 2026.** On branch `claude/height-drivers`. It changes neither the live model, v2.1.1, nor the map.
+**Task 7 of the height model, part 2, 24 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. It changes neither the live model, v2.1.1, nor the map.
 
 *Sections 1 to 5 were written and committed before any of these tests was run.*
 

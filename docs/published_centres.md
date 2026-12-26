@@ -1,6 +1,6 @@
 # Published business centres as main centres
 
-**Task 5c of the height model, 24 December 2026.** On branch `claude/height-drivers`. It changes neither the live model, v2.1.1, nor the map, nor any study area.
+**Task 5c of the height model, 24 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. It changes neither the live model, v2.1.1, nor the map, nor any study area.
 
 *Sections 1 to 5 were written and committed before any travel time was calculated and before any fit.*
 

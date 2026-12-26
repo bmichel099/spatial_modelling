@@ -1,6 +1,6 @@
 # Candidate study cities: what their records really contain
 
-**Task 7d of the height model, stage 1, 25 December 2026.** On branch `claude/height-drivers`. This is a list to choose from: the user picks four or five cities, and one of them becomes the test city. **Nothing is fitted, no driver is added, and no model or map has changed.**
+**Task 7d of the height model, stage 1, 25 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. This is a list to choose from: the user picks four or five cities, and one of them becomes the test city. **Nothing is fitted, no driver is added, and no model or map has changed.** *Decided afterwards: the model does not learn from study cities. The task ends with this list.*
 
 **What we did not look at.** Land values and floors were never compared with each other, with the drivers or with the model, in any city. We read fields, years, coverage, licences and methods, and counted records. So this page does not use up a city as a test city.
 

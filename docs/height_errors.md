@@ -1,6 +1,6 @@
 # Errors in the height data
 
-**Task 6 of the height model, 24 December 2026.** On branch `claude/height-drivers`. It changes neither the live model, v2.1.1, nor the map, nor the list of drivers.
+**Task 6 of the height model, 24 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. It changes neither the live model, v2.1.1, nor the map, nor the list of drivers.
 
 *Sections 1 to 5 were written and committed before any effect was measured on estimated floors. Two readings were made more precise in a second commit, also before any effect: which estimates count when a city is hidden, and what a range that includes zero means.*
 

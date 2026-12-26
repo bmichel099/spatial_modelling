@@ -1,6 +1,6 @@
 # Tall buildings: a second measure of height
 
-**Task 3 of the height model, 23 December 2026.** Measured on branch `claude/height-drivers`. The live model, v2.1.1, and the map do not use it.
+**Task 3 of the height model, 23 December 2026.** Measured on branch `claude/height-drivers`, merged into main on 26 December 2026. The live model, v2.1.1, and the map do not use it.
 
 **How the sources were read.** F = full text. A = abstract only. D = the provider's own data. S = only an excerpt in a search result.
 

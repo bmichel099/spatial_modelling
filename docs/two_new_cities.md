@@ -1,6 +1,6 @@
 # Two cities the model has never met, and the timing test with four cities
 
-**Task 7b of the height model, 24 December 2026.** On branch `claude/height-drivers`. It changes neither the equation of the [height model](height_model.md), nor the live model, v2.1.1, nor the map.
+**Task 7b of the height model, 24 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. It changes neither the equation of the [height model](height_model.md), nor the live model, v2.1.1, nor the map.
 
 *Sections 1 to 5 were written and committed before any height of the two cities was looked at.*
 

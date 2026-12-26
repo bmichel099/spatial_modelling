@@ -41,7 +41,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
 
 import config
-from config import DATA, ROOT, SETS
+from config import DATA, ON_THE_MAP, ROOT, SETS
 from masterplan_page import AREA, page
 
 PIPELINE = ROOT / "pipeline"
@@ -56,6 +56,7 @@ KMH, STOP_MIN, WALK_KMH, CHANGE_MIN, WALK_M, REACH_MIN = 40, 1, 5, 3, 400, 30   
 JOIN_M, CLIP_M, AROUND_M, JUNCTIONS_M = 20, 1300, 150, 800            # streets: ends that are joined; the last two as in s04_network.py
 FEW_STREETS, UNBUILT, HARDLY_BUILT, RUNWAY_M = .5, .35, .08, 1200
 SIMILAR, RECENT, EXAMPLES, PER_CITY, APART_M, NAMED_WITHIN_M, SAME_M = 100, 30, 10, 2, 2000, 1500, 300
+BAND_M, LITTLE_BUILT = 900, .05                                       # the benchmark: around the site as around the projects (checks/project_model.py); share of that land under buildings below which there is none
 MODEL, ALONE, AVERAGE = "height model", "distance alone", "city average"
 QUARTERS = {"low": .25, "half": .5, "high": .75, "top": .9}
 
@@ -272,6 +273,7 @@ class Tool:
         limits = pd.read_csv(PIPELINE / "lever_limits.csv").set_index("lever")
         self.credit, self.street_limit = limits.loc["station", ["low", "central", "high"]].astype(float).to_dict(), float(limits.high["street layout"])
         self.ranges = pd.read_csv(PIPELINE / "height_ranges.csv").query("used").set_index(["size", "expected floors", "outcome"])[["low", "high"]]
+        self.projects = pd.read_csv(PIPELINE / "project_benchmark.csv").set_index("group").to_dict("index")
 
     @lru_cache(None)
     def observed(self, size):
@@ -532,6 +534,28 @@ class Site:
         seen = t.set_index("hexagon")
         return [{**c, "floors": seen[self.tool.mh.FLOORS][c["hexagon"]], "tall": seen[self.tool.mh.TALL][c["hexagon"]]} for c in chosen]
 
+    # ------------------------------------------------ what finished projects reached
+
+    def ring(self):
+        """The third of the city that the site lies in by minutes to its largest main centre, 1 being the inner one, as for the finished projects; and these minutes."""
+        mh, b, t = self.tool.mh, self.tool.b[self.here], self.tool.observed("70 ha")
+        first, land = mh.DRIVERS[0], b.usable_m2
+        places = ((mh.LARGEST[first][self.here] * land).groupby(b.r8).sum() / land.groupby(b.r8).sum()).loc[t.hexagon[t.city == self.town]]
+        own = np.average(np.log(pd.read_parquet(self.out / "centre_minutes.parquet").set_index("r9").largest[self.ids]), weights=self.land)
+        return 1 + int((own > places.quantile([1 / 3, 2 / 3])).sum()), np.exp(own)
+
+    def benchmark(self):
+        """The floors of the 900 m around the site, and how finished projects stand to the 900 m around them (checks/project_benchmark.py). A record of what was built: nothing else
+        on the page uses it, and nothing in a plan changes it."""
+        band = self.ground.buffer(BAND_M).difference(self.ground)
+        t = pd.read_parquet(self.raw / "floor_features.parquet", columns=["A", "x", "y"]).join(pd.read_parquet(self.raw / "storeys.parquet"))
+        t = t[shapely.contains_xy(band, t.x, t.y)]
+        gfa, (ring, minutes), projects = t.A * t.storeys, self.ring(), self.tool.projects
+        around = {"covered": t.A.sum() / band.area, "ring": ring, "minutes": minutes}
+        if around["covered"] < LITTLE_BUILT:
+            return around
+        return around | {"floors": gfa.sum() / t.A.sum(), "recorded": gfa[t.src.isin(ON_THE_MAP)].sum() / gfa.sum(), "drawn": projects[f"ring {ring}"], "all drawn": projects["all"], "known": projects["known"], "own city": projects.get(self.town)}
+
     # ------------------------------------------------ how well the model works in the city
 
     def check(self, eq):
@@ -594,7 +618,7 @@ class Site:
                 "jobs": of(self.figures(Equation(tool, "access to jobs", jobs=True), self.plan)), "average streets": of(self.figures(eq, ordinary)) if few else None,
                 "centres": {"main": eq.name, "published": self.centre_names(), "entered": list(spec.get("centres") or {}),
                             "beside": [{"name": q.name, "minutes": self.land @ q.minutes[self.ids] / self.land.sum(), "check": self.check(q), **of(self.figures(q, self.plan))} for q in others]},
-                "check": check, "similar": self.similar(eq), "proposed": spec.get("proposed_floors"), "planning limit": spec.get("planning_limit"),
+                "check": check, "benchmark": self.benchmark(), "similar": self.similar(eq), "proposed": spec.get("proposed_floors"), "planning limit": spec.get("planning_limit"),
                 "airport": self.airport(), **self.history(), "map": self.map()}
 
     def airport(self):
@@ -686,7 +710,7 @@ def recorded(code, unit):
     if not f.exists() or f.stat().st_mtime < source.stat().st_mtime:
         t = pd.read_parquet(DATA / f"raw_{code}/floor_features.parquet", columns=["A", unit]).join(pd.read_parquet(source))
         gfa = t.A * t.storeys
-        ((gfa * (t.src != "model")).groupby(t[unit]).sum() / gfa.groupby(t[unit]).sum()).rename("share").to_frame().to_parquet(f)
+        ((gfa * t.src.isin(ON_THE_MAP)).groupby(t[unit]).sum() / gfa.groupby(t[unit]).sum()).rename("share").to_frame().to_parquet(f)
     return pd.read_parquet(f).share.to_dict()
 
 

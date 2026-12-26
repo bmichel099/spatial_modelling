@@ -1,6 +1,6 @@
 # Finished projects in the spatial height model
 
-**Task 7f of the height model, 26 December 2026.** On branch `claude/height-drivers`. The last round on the model. It adds one term to the [spatial height model](spatial_model.md) and changes neither the [height model](height_model.md), nor the live model, nor the map, nor any figure of the [masterplan tool](masterplan_tool.md).
+**Task 7f of the height model, 26 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. The last round on the model. It adds one term to the [spatial height model](spatial_model.md) and changes neither the [height model](height_model.md), nor the live model, nor the map, nor any figure of the [masterplan tool](masterplan_tool.md).
 
 *Sections 1 to 8 were written and committed before any area was looked up, before any project was chosen and before any height was measured.* **Results: [sections 11 to 19](#11-the-answer-in-short), added afterwards.**
 

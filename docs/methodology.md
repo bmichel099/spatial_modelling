@@ -258,7 +258,7 @@ Known weaknesses: buildings above 12 floors are still estimated too low (the 10 
 
 ## 9. Stream B – project testing
 
-*In preparation, not live: the [masterplan tool](masterplan_tool.md) of the height model. A site boundary and a plan go in, one page per site comes out. It explains average floors and ground coverage instead of floor area, without the density of the surroundings, amenities or a centre premium. The rules below belong to v2.1.1.*
+*Beside this, and not part of the live model: the [masterplan tool](masterplan_tool.md) of the height model. A site boundary and a plan go in, one page per site comes out. It explains average floors and ground coverage instead of floor area, without the density of the surroundings, amenities or a centre premium. The rules below belong to v2.1.1.*
 
 **Inputs (kept minimal):**
 1. Site boundary (drawn on the map or uploaded) – required.
@@ -326,7 +326,7 @@ The limits in the table suit one change at a time. **Proposed, not yet agreed:**
 
 ## 10. Precedent finder (removed in v0.9)
 
-The tool compares observed and predicted GFA only. It does not show comparable places. *The [masterplan tool](masterplan_tool.md#6-similar-places) in preparation does show ten named examples (agreed on 24 December 2026). They help to judge a proposed height and do not enter the figures.*
+The tool compares observed and predicted GFA only. It does not show comparable places. *The [masterplan tool](masterplan_tool.md#6-similar-places) of the height model does show ten named examples (agreed on 24 December 2026). They help to judge a proposed height and do not enter the figures.*
 
 ## 11. Limitations
 

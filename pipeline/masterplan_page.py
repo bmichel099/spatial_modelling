@@ -1,11 +1,11 @@
 """The page of one site, for readers without statistics. Made from the figures of masterplan.py (result.json) and nothing else. It holds its own map and asks nothing
-from the internet when it is opened. What it has to say, and when: docs/masterplan_tool.md, sections 4 to 9."""
+from the internet when it is opened. What it has to say, and when: docs/masterplan_tool.md, sections 4 to 9 and 12."""
 from datetime import date
 from html import escape as esc
 from math import ceil, floor, log, log10
 
 FLOORS, TALL, COVER, AREA, MODEL = "average floors", "tall floors", "coverage of usable land", "floor area per usable land", "height model"
-DOCS = "https://github.com/bmichel099/spatial_modelling/blob/claude/height-drivers/docs/"              # to be changed to main when the branch is merged
+DOCS = "https://github.com/bmichel099/spatial_modelling/blob/main/docs/"
 HILLY = "Istanbul and São Paulo, the two hilliest cities by the median slope of their built places, point the other way."
 
 # ---------------------------------------------------------------- numbers and small pieces
@@ -67,6 +67,25 @@ def alerts(r):
     return f'<ul class="notes">{"".join(out)}</ul>' if out else ""
 
 
+def scale(caption, rows, dashed, p):
+    """Average floors on one scale from zero, one row each: colour, name, what it is, value, (low, high and, if there is one, the mark of the top tenth). dashed: a line through all
+    rows. p: the proposal."""
+    end, step, ticks = axis(max([p or 0, *(x for *_, v, b in rows for x in (v, *(b or ())) if x)]))
+    at = lambda x: f"left:{100 * x / end:.2f}%"
+    line = f'<i class="mean" style="{at(dashed)}"></i>' + (f'<i class="asked" style="{at(p)}"></i>' if p else "")
+
+    def row(kind, head, sub, value, band):
+        marks = f'<i class="band" style="{at(band[0])};width:{100 * (band[1] - band[0]) / end:.2f}%"></i>' if band else ""
+        marks += f'<i class="tick" style="{at(band[2])}"></i>' if band and len(band) > 2 else ""
+        marks += f'<i class="dot" style="{at(value)}"></i>' if value else ""
+        text = (f"<b>{fl(value)}</b>" if value else "") + (f"<small>{fl(band[0])} – {fl(band[1])}</small>" if band else "")
+        return f'<div class="row {kind}"><span class="name">{head}<small>{sub}</small></span><span class="track">{line}{marks}</span><span class="value">{text}</span></div>'
+    numbers = "".join(f'<i style="{at(t)}">{t:g}</i>' for t in ticks)
+    asked = f'<i class="flag{" east" if p > .8 * end else ""}" style="{at(p)}">Proposal {fl(p)}</i>' if p else ""
+    return (f'<figure class="scale" style="--step:{100 * step / end:.3f}%"><figcaption>Average floors <small>{caption}</small></figcaption>'
+            f'<div class="row axis top"><span></span><span class="track">{asked}</span><span></span></div>{"".join(row(*q) for q in rows)}<div class="row axis"><span></span><span class="track">{numbers}</span><span></span></div></figure>')
+
+
 def overview(r):
     """Every estimate of average floors on one scale."""
     f, s, c, p, city = r["figures"][FLOORS], r["similar"], r["centres"], r["proposed"], esc(r["city"])
@@ -79,20 +98,7 @@ def overview(r):
     rows.append(("ring", "With access to jobs", "instead of minutes to a centre", r["jobs"][FLOORS], None))
     for n, k, what in ((s["number"], "floors", "similar places"), (s["recent number"], "recent", "built since 2000")):
         rows.append(("grey", f"{n} {what}", "middle half; mark: top tenth", None, (s[k]["low"], s[k]["high"], s[k]["top"])))
-    end, step, ticks = axis(max([p or 0, *(x for *_, v, b in rows for x in (v, *(b or ())) if x)]))
-    at = lambda x: f"left:{100 * x / end:.2f}%"
-    line = f'<i class="mean" style="{at(f["city"])}"></i>' + (f'<i class="asked" style="{at(p)}"></i>' if p else "")
-
-    def row(kind, head, sub, value, band):
-        marks = f'<i class="band" style="{at(band[0])};width:{100 * (band[1] - band[0]) / end:.2f}%"></i>' if band else ""
-        marks += f'<i class="tick" style="{at(band[2])}"></i>' if band and len(band) > 2 else ""
-        marks += f'<i class="dot" style="{at(value)}"></i>' if value else ""
-        text = (f"<b>{fl(value)}</b>" if value else "") + (f"<small>{fl(band[0])} – {fl(band[1])}</small>" if band else "")
-        return f'<div class="row {kind}"><span class="name">{head}<small>{sub}</small></span><span class="track">{line}{marks}</span><span class="value">{text}</span></div>'
-    numbers = "".join(f'<i style="{at(t)}">{t:g}</i>' for t in ticks)
-    asked = f'<i class="flag{" east" if p > .8 * end else ""}" style="{at(p)}">Proposal {fl(p)}</i>' if p else ""
-    return (f'<figure class="scale" style="--step:{100 * step / end:.3f}%"><figcaption>Average floors <small>Dot: best estimate. Bar: its range. Dashed line: {city} today.</small></figcaption>'
-            f'<div class="row axis top"><span></span><span class="track">{asked}</span><span></span></div>{"".join(row(*q) for q in rows)}<div class="row axis"><span></span><span class="track">{numbers}</span><span></span></div></figure>')
+    return scale(f"Dot: best estimate. Bar: its range. Dashed line: {city} today.", rows, f["city"], p)
 
 
 def site_map(r):
@@ -127,7 +133,7 @@ def top(r):
     else:
         lead = (f'<p class="hero two"><span><b>{fl(f["city"])}</b> floors: the average building in {city}</span><span><b>{fl(f["expected"])}</b> floors: what the model expects here</span></p>'
                 f'<p class="claim">The second figure is no better a guess than the first. Its range, {fl(f["low"])} to {fl(f["high"])}, held only {r["check"][FLOORS]["inside"]:.0f} in 100 places of {city} in our test.</p>')
-    lead += '<p class="claim">This page shows what is usual, and planned projects often stand well above it.</p>'
+    lead += '<p class="claim">This page shows what is usual, and <a href="#projects">planned projects often stand well above it</a>.</p>'
     if t:
         lead += (f'<p class="claim plan"><b>With {stations(r)}:</b> {fl(f["expected"])} to {fl(f["expected"] * t["high"])} floors, {fl(f["expected"] * t["central"])} in the middle (0 to {change(t["high"])}). '
                  f'Our tests do not settle whether stations make buildings taller, or are put where tall buildings were coming anyway.</p>')
@@ -227,6 +233,37 @@ def why(r):
                    f"On ground covered, streets pass; stations, trams, water and slope are borderline, and parks show nothing clear. *Slope: {HILLY}</p>")
 
 
+def projects(r):
+    """What finished projects reached against the buildings around them. A record, apart from the expected floors."""
+    q, city, area, head = r["benchmark"], esc(r["city"]), r["site"]["area"], '<span id="projects">What finished projects reached</span>'
+    if "floors" not in q:
+        return section(head, f"<p>Buildings cover only {100 * q['covered']:.1f}% of the land within 900 m of this site. That is too little to hold a project against, so there is no benchmark here.</p>")
+    around, drawn, known, both, own = q["floors"], q["drawn"], q["known"], q["all drawn"], q["own city"]
+    third, lines = {1: "inner", 2: "middle", 3: "outer"}[q["ring"]], ("low", "middle", "high")
+    kinds = [("project", drawn, f"{drawn['projects']} planned projects", f"{third} third of their city, like this site"), ("known", known, f"{known['projects']} well-known projects", "what such projects reached, not what is usual")]
+    rows = [("grey", "Around this site today", "buildings within 900 m", around, None), *((kind, name_, sub, around * k["middle"], (around * k["low"], around * k["high"])) for kind, k, name_, sub in kinds)]
+    cells = [("", [f"{name_}<small>{sub}</small>", *(f"<b>{fl(around * k[x])}</b><small>{k[x]:.2f} times the floors around</small>" for x in lines)]) for _, k, name_, sub in kinds]
+    size = "" if 1e5 <= area <= 4e6 else f"The projects cover 10 to 400 ha and this site {ha(area)}, so take more care. "
+
+    def of_the_city():
+        """Where the projects drawn in the city itself stand."""
+        if not own:
+            return f"No project was drawn in {city}."
+        n, at = int(own["projects"]), {x: int(own[x]) for x in ("inside", "below", "above") if own[x]}
+        if len(at) == 1:
+            stand = {"inside": "lie{} inside {} bar", "below": "stand{} below {} bar", "above": "stand{} above {} bar"}[[*at][0]]
+            return f"<b>{f'All {n} projects' if n > 1 else 'The one project'} drawn in {city} {stand.format(*(('', 'their') if n > 1 else ('s', 'its')))}.</b>"
+        first, *rest = [f"{k} {x}" for x, k in at.items()]
+        return f"<b>Of the {n} projects drawn in {city}, {listed([first.replace(' ', ' lies ' if first[:2] == '1 ' else ' lie ', 1), *rest])}.</b>"
+    return section(head, "<p><b>This is a record of what was built, not a forecast.</b> It stands apart from the expected floors and changes nothing in them. It does not show what a new station or a new centre would add.</p>",
+                   f"<p>The buildings within 900 m of this site have <b>{fl(around)}</b> floors on average. We measured {link(DOCS + 'planned_projects.md', str(both['projects']) + ' finished projects')} in {both['cities']} cities "
+                   f"in the same way. They were drawn by a rule that does not look at height. {drawn['projects']} of them lie in the {third} third of their city by minutes to its largest main centre, as this site does. Below, the {fl(around)} floors are multiplied by what these {drawn['projects']} reached.</p>",
+                   scale("Dot: the average project. Bar: from one in ten below to one in ten above. Dashed line: around this site today.", rows, around, r["proposed"]), table(["", "One in ten below", "Average", "One in ten above"], cells),
+                   f"<p>The {known['projects']} well-known projects were listed because people know them. So their line shows what such projects reached, not what is usual.</p>",
+                   f"<p><b>Does it hold?</b> We made such a bar for every drawn project, with the figures from the other cities only. Of these {drawn['projects']}, {drawn['inside']} lie inside their bar, and of all {both['projects']}, {both['inside']}. 8 in 10 would be right. {of_the_city()}</p>",
+                   f'<p class="soft">{size}Of the floor area around this site, {pct(q["recorded"])} has recorded floors. The rest is estimated.</p>')
+
+
 def similar(r):
     """The hundred most similar places as dots, how to read a proposed height against them, and ten of them by name."""
     s, city, p, f = r["similar"], esc(r["city"]), r["proposed"], r["figures"][FLOORS]
@@ -281,7 +318,7 @@ def limits(r):
 CSS = """
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#595959,#ababab);--line:light-dark(#e2e1de,#3b3b3b);--panel:light-dark(#f4f3f0,#242424);
 --blue:light-dark(#257de0,#338ced);--band:light-dark(#b6d5f8,#17508f);--orange:light-dark(#e0601f,#f07a3c);--peach:light-dark(#f9cdb4,#7a3d1d);--grey:light-dark(#858585,#8f8f8f);--pale:light-dark(#d6d6d6,#4a4a4a);
---stop:light-dark(#c9302f,#ef6b6b);--look:light-dark(#fbb315,#fbb315);--water:light-dark(#cbe2f3,#1f3c50);--park:light-dark(#d9e9cf,#273d2a);--street:light-dark(#dddad4,#3a3a3a);--road:light-dark(#b8b3a9,#626262);--track:light-dark(#6f6b64,#a5a5a5)}
+--teal:light-dark(#00a383,#00a888);--mint:light-dark(#b3e8dc,#0c5247);--stop:light-dark(#c9302f,#ef6b6b);--look:light-dark(#fbb315,#fbb315);--water:light-dark(#cbe2f3,#1f3c50);--park:light-dark(#d9e9cf,#273d2a);--street:light-dark(#dddad4,#3a3a3a);--road:light-dark(#b8b3a9,#626262);--track:light-dark(#6f6b64,#a5a5a5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -305,7 +342,7 @@ i.water{background:var(--water)}i.park{background:var(--park)}i.site{background:
 .scale{margin-top:36px}.scale figcaption{display:block;color:var(--ink);font-size:18px;font-weight:700;margin:0 0 10px}
 .row{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) 6.4rem;gap:0 16px;align-items:center}.row .name{font-size:15px;line-height:1.25;padding:6px 0}.track{position:relative;display:block;min-height:46px;height:100%;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--step))}
 .track i{position:absolute}.band{top:50%;height:14px;margin-top:-7px;border-radius:4px;background:var(--band)}.dot{top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px var(--bg)}.tick{top:50%;width:3px;height:20px;margin:-10px 0 0 -1px;background:var(--grey)}
-.grey .dot{background:var(--grey)}.grey .band{background:var(--pale)}.orange .dot{background:var(--orange)}.orange .band{background:var(--peach)}.ring .dot{background:var(--bg);border:3px solid var(--blue)}.mean{inset-block:0;border-left:1.5px dashed var(--soft)}.asked{inset-block:0;border-left:2px solid var(--orange)}
+.grey .dot{background:var(--grey)}.grey .band{background:var(--pale)}.orange .dot{background:var(--orange)}.orange .band{background:var(--peach)}.ring .dot{background:var(--bg);border:3px solid var(--blue)}.project .dot{background:var(--teal)}.project .band{background:var(--mint)}.known .dot{background:var(--bg);border:3px solid var(--teal)}.known .band{background:none;border:1.5px solid var(--teal)}.mean{inset-block:0;border-left:1.5px dashed var(--soft)}.asked{inset-block:0;border-left:2px solid var(--orange)}
 .value b{font-size:18px}.axis .track,.dots .track{min-height:22px;height:22px;background:none;font-size:13px;color:var(--soft)}.axis.top .track{height:auto;min-height:0}.axis .track i,.dots .track i{font-style:normal;transform:translateX(-50%);top:3px}.axis .track .flag{position:relative;display:inline-block;white-space:nowrap;color:var(--ink);font-weight:700}.axis .track .east{transform:translateX(-100%)}
 .dots svg{display:block;width:100%;height:auto;border-bottom:1px solid var(--grey)}.dots circle{fill:var(--blue)}.z0{fill:var(--panel);background:var(--panel)}.z1{fill:var(--line);background:var(--line)}.z2{background:var(--bg)}.dots line{stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}.dots line.asked{stroke:var(--orange)}
 .line-key{width:0!important;height:15px!important;border-left:2.5px solid var(--ink);border-radius:0!important;vertical-align:-3px}.line-key.asked{border-color:var(--orange)}.zone{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;border:1px solid var(--grey);border-radius:2px}
@@ -323,4 +360,4 @@ tr,figure,.notes li,.lead{break-inside:avoid}h2{break-after:avoid}.lead{grid-tem
 def page(r):
     return ("<!doctype html>\n<html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             f"<title>{esc(r['title'])} – expected height</title><style>{CSS}</style></head>\n<body><main>"
-            + "\n".join([top(r), figures(r), keep_in_mind(r), plan(r), why(r), similar(r), trust(r), limits(r)]) + "</main></body></html>\n")
+            + "\n".join([top(r), figures(r), keep_in_mind(r), plan(r), why(r), projects(r), similar(r), trust(r), limits(r)]) + "</main></body></html>\n")

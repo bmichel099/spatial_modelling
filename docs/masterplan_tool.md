@@ -1,6 +1,6 @@
 # The masterplan tool: what it does, and by which rules
 
-**Task 9 of the height model, 24 December 2026.** On branch `claude/height-drivers`, not merged. It changes neither the live model, v2.1.1, nor the map, and it fits nothing again. **The tool passes its ten tests. The results are in [section 11](#11-the-results).**
+**Task 9 of the height model, 24 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. It changes neither the live model, v2.1.1, nor the map, and it fits nothing again. **The tool passes its eleven tests. The results are in [section 11](#11-the-results).** Since 26 December 2026 the page also shows [what finished projects reached](#12-the-benchmark-what-finished-projects-reached), apart from the expected floors.
 
 *Sections 1 to 10 were written and committed before the tool was built and before any site was run. Two sentences were changed afterwards, still before any code: the limit on new streets (section 5) and what the test of the stations can show (section 10, test 6). Three small changes came while the tool was built, before either public site was run: small new ponds and parks stay part of the land (section 3), stations can be named in English (section 2), and the result with the historic centre also stands beside when a centre is added in a covered city (section 8). After both public sites had been run, the tool also tried its reading of a proposed height on the city itself (section 7), and four points were made more exact: bridges in a street drawing (section 2), streets as part of the land (section 4), a distance on foot (section 5), and what the first score misses (section 6). None of this changes a figure of either site.*
 
@@ -91,7 +91,7 @@ An example with an invented site:
 
 **Places built mostly since 2000** (less than 35% of today's built land was built over in 2000) are shown separately. There are 1,126 of them among 23,191, and the 100 nearest places hold only about two (median over all places, counted without looking at any height). So they get a search of their own: the 30 nearest among them.
 
-**Ten named examples:** the nearest places, at most two per city and at least 2 km apart. Each has a name from the map (Overture, divisions), its average and tall floors, and whether at least half of its floor area rests on recorded heights.
+**Ten named examples:** the nearest places, at most two per city and at least 2 km apart. Each has a name from the map (Overture, divisions), its average and tall floors, and whether at least half of its floor area rests on recorded heights. *Corrected on 26 December 2026: in Cairo, Nairobi and Hyderabad, heights from satellites were labelled as recorded. They are estimates. No figure used the label.*
 
 **Similarity score** = the distance to the nearest place outside the city, divided by the average distance between places. The warning level is the 95th percentile of the scores that all places get when their own city is left out. This follows the dissimilarity index of [Meyer and Pebesma 2021](https://scispace.com/papers/predicting-into-unknown-space-estimating-the-area-of-17juhqhm3w) (E). We work it out twice, with the effects on average floors and on coverage, because streets, water and slope hardly weigh on floors: with the first alone, a street layout denser than that of 999 in 1,000 places passed unnoticed in two of three cities that we tried. It is worked out for the plan with everything in it, the station included. **A low score is no proof that the result is right.** In a test on grassland, most of the worst predictions lay inside the area marked as safe ([Chen et al. 2026](https://scispace.com/papers/inside-the-area-of-applicability-feature-space-reliability-hv5nlwip83ai), A). That is why the page also shows section 7.
 
@@ -132,7 +132,9 @@ For every outcome, the page uses the test of [task 7](height_validation.md): the
 | **Few streets today** | No street layout is entered and the site has less than half the junctions of an average built place of the city. The page adds what coverage and floor area would be with average streets, because an empty site otherwise looks unbuildable |
 | **Steep land** | Some was taken out. Wherever the effect of slope is reported, the page adds that Istanbul and São Paulo, the two hilliest cities by the median slope of their built places, point the other way |
 | Minutes to a centre are a description, not an effect | Always |
-| This page shows what is usual, and planned projects often stand well above it | Always, added on 26 December 2026 after [task 7f](planned_projects.md) |
+| This page shows what is usual, and planned projects often stand well above it | Always, added on 26 December 2026 after [task 7f](planned_projects.md). It leads to the [benchmark](#12-the-benchmark-what-finished-projects-reached) |
+| Too little is built around the site for a benchmark | Buildings cover less than 5% of the land within 900 m |
+| The projects cover 10 to 400 ha, so take more care | In the benchmark, for a smaller or larger site |
 
 The 8% is the satellite figure (GHSL) that agrees best with our own limit for "little or no building", 5% coverage: at 8%, about 8 in 10 of the places it picks are below 5%, and it finds about 8 in 10 of those. No height was used to choose it.
 
@@ -150,6 +152,7 @@ The 8% is the satellite figure (GHSL) that agrees best with our own limit for "l
 8. A published centre entered by hand returns the published minutes. A city without one stops the tool until a centre is entered.
 9. A site file outside `data/` is refused, and the page asks nothing from the internet.
 10. Every notice of section 9 appears when it should and only then. Tall floors are given only where their check passes, and ten named examples stand on every page. *(Added while the tool was built. The second half of test 5 as well.)*
+11. Finished projects entered as sites get the floors around them and the ring that they were measured with, and nothing in a plan changes the benchmark. *(Added with the benchmark on 26 December 2026.)*
 
 **Two public sites** show the page: one in a city where the model works on all four outcomes and one where it fails on all four. We chose London and Seoul from the results of task 7, and the two sites for their public outlines, before running either. The names appear on the pages only, which stay under `data/`.
 
@@ -167,7 +170,7 @@ The 8% is the satellite figure (GHSL) that agrees best with our own limit for "l
 
 ## 11. The results
 
-**The tool passes all ten tests** (24 December 2026). The sites are random places of the model, drawn as a user would draw them.
+**The tool passes all eleven tests** (24 December 2026, all run again on 26 December with the benchmark). The sites are random places of the model, drawn as a user would draw them.
 
 | Test | Result |
 |---|---|
@@ -180,7 +183,8 @@ The 8% is the satellite figure (GHSL) that agrees best with our own limit for "l
 | 7. Check of the city | 24 cities and the two new ones get their published scores |
 | 8. Centres | Published centres entered by hand give the published minutes in London and Dubai. In Rome the tool stops until a centre is entered |
 | 9. Private files | A site file outside `data/` is refused, and the page asks nothing from the internet |
-| 10. Notices | Right in 17 of 17 cases. Tall floors only where they may stand, and ten named examples, at 6 places in 6 cities |
+| 10. Notices | Right in 26 of 26 cases. Tall floors only where they may stand, and ten named examples, at 6 places in 6 cities |
+| 11. Benchmark | All 38 finished projects in 6 cities get the floors around them within 0.02% and their own ring. A plan with new streets, water, a park, a station and a centre changes nothing in it, at 6 places |
 
 **A second calculation** with separate code (points instead of drawings laid over each other, simple loops, another route search) gives the figures of both public sites again: every expected value, range and credit within 0.01%, and the same similar places.
 
@@ -241,9 +245,51 @@ The facts about both sites come from search summaries, and the pages say so. The
 
 **The test.** Every project is held against the figures of its ring from the other cities (the four Dutch cities count as one, as in every test). It lies inside if its floors lie between the lower and the upper height. We report how many do, for all projects and by ring, next to one range for all rings. 8 in 10 would be right. There is no pass mark, and we try no other version.
 
+### What the projects reached
+
+Observed floors ÷ floors of the 900 m around ([`project_benchmark.csv`](../pipeline/project_benchmark.csv)):
+
+| | Projects | One in ten below | Average | One in ten above |
+|---|---|---|---|---|
+| Inner ring | 27 in 16 cities | 0.83 | 1.33 | 2.04 |
+| Middle ring | 42 in 23 cities | 0.82 | 1.10 | 1.92 |
+| Outer ring | 32 in 20 cities | 0.67 | 1.07 | 1.72 |
+| All drawn projects | 101 in 24 cities | 0.74 | 1.15 | 2.00 |
+| *The well-known ones, not what is usual* | 34 in 23 cities | 1.06 | 1.66 | 2.58 |
+
+### Does it hold?
+
+**76 of the 101 projects lie inside, 75%.** Each was held against the projects of its ring in the other cities. 8 in 10 would be right.
+
+| | Projects | Inside | Below | Above | Inside with one range for all rings |
+|---|---|---|---|---|---|
+| Inner ring | 27 | 20 (74%) | 4 | 3 | 21 |
+| Middle ring | 42 | 32 (76%) | 5 | 5 | 34 |
+| Outer ring | 32 | 24 (75%) | 4 | 4 | 21 |
+| **All** | **101** | **76 (75%)** | 13 | 12 | 76 |
+
+- **The gap to 8 in 10 is no larger than so few projects explain.** If all cities were alike, figures from so few projects would hold 75.7 of the 101 on average.
+- **One range for all rings holds as many,** but less evenly: only 21 of 32 in the outer ring.
+- **It does not hold in Seoul and Istanbul.** Only 1 of their 10 projects lies inside, and 8 stand above. Of the other 91, 75 lie inside, 12 below and 4 above. So the page says where the projects of the site's own city stand.
+- **The well-known projects,** held against the other well-known ones: 25 of 34 inside, 5 below, 4 above. Against all drawn projects, 20 of 34 lie inside and 13 stand above.
+
+**On the two public pages**
+
+| | Floors around | Ring | One in ten below | Average | One in ten above | Well-known projects | Projects of the city itself |
+|---|---|---|---|---|---|---|---|
+| London | 2.6 | middle | 2.1 | 2.9 | 5.0 | 2.8, 4.3, 6.7 | All 4 lie inside their bar |
+| Seoul | 9.8 | inner | 8.1 | 13 | 20 | 10, 16, 25 | All 5 stand above their bar |
+
+No expected figure on either page has changed.
+
+**How it was checked.** A second calculation with separate code (plain loops, distances instead of a buffer) gives the same three figures for every group, the same counts in the test and the same floors around both sites (within 0.03%). All 135 projects, drawn and well-known, entered as sites get the floors around them within 0.03%, and 134 get their own ring. The other lies on the limit between two rings: 24.25 minutes instead of 24.14, because the tool leaves out steep land.
+
+**What it cannot say.** Whether a height will be reached or allowed. What a new station or a new centre would add. Anything exact where the floors around are mostly estimated: the page gives the share that is recorded.
+
 ## 13. How to repeat it
 
 From `pipeline/`, with the data of all cities in `data/`:
 
 - `python3 masterplan.py ../data/sites/<name>/site.json` makes `result.json` and `page.html` next to the site file, in about a minute.
-- `python3 checks/masterplan.py` runs the ten tests in about 8 minutes, or only those named after it (`3 4`). The results are in `data/out/masterplan_checks.csv`.
+- `python3 checks/project_benchmark.py` makes the figures of the benchmark and its test, in a few seconds.
+- `python3 checks/masterplan.py` runs the eleven tests in about 8 minutes, or only those named after it (`3 4`). Parts can run at the same time. The results are in `data/out/masterplan_checks.csv`.

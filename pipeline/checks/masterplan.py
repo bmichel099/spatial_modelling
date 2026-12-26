@@ -1,5 +1,5 @@
 """The tests that the masterplan tool has to pass before it is used: docs/masterplan_tool.md, section 10. The sites are random places of the model, drawn as a
-user would draw them. No real project and neither of the two public sites is used here.
+user would draw them, and in test 11 finished public projects. No masterplan of ours and neither of the two public sites is used here.
 
 Run from pipeline/:  python3 checks/masterplan.py            all of them, about 8 minutes      -> data/out/masterplan_checks.csv
                      python3 checks/masterplan.py 3 4        only these; their lines in the table are replaced
@@ -267,13 +267,17 @@ def test_10():
     beside = lambda gap, signs: {**r, "centres": {**r["centres"], "main": "entered", "entered": ["A"], "beside": [{"name": "historic", tool.mh.FLOORS: f["expected"] * gap, "check": {**r["check"], tool.mh.FLOORS: {**main, "signs": signs}}}]}}
     score = lambda k, x: {**r, "similar": {**r["similar"], "score": {**r["similar"]["score"], k: {"score": x, "limit": .2}}}}
     fails = {**r, "check": {**r["check"], tool.mh.FLOORS: {**main, "signs": ["no better than the city average"]}}}
+    city = lambda inside, below, above: {**r, "benchmark": {**r["benchmark"], "own city": {"projects": inside + below + above, "inside": inside, "below": below, "above": above}}}
     centre, unlike = "Much hangs on the choice of centre", "This site is unlike the places we know"
     for q, notice, wanted in [*((beside(g, main["signs"]), centre, w) for g, w in ((.89, True), (.91, False), (1.09, False), (1.11, True))), (beside(1, ["no better than the city average"]), centre, True),
                               (score(tool.mh.FLOORS, .19), unlike, False), (score(tool.mh.FLOORS, .21), unlike, True), (score(tool.mh.COVER, .21), unlike, True), (r, "The model does not work in", False),
                               (fails, "The model does not work in", True), ({**r, "site": {**r["site"], "outside": .04}}, "Part of the site was not measured", False),
                               ({**r, "site": {**r["site"], "outside": .06}}, "Part of the site was not measured", True), ({**r, "new neighbourhood": True}, "The expected floors may be low", True),
                               ({**r, "airport": {"km": 2., "name": "A", "left": 41.}}, "about 41 m above the ground", True), ({**r, "airport": {"km": 2., "name": "A", "left": None}}, "above the ground", False),
-                              ({**r, "airport": {"km": 2., "name": "A", "left": None}}, "Check the airport's limits", True), ({**r, "figures": {k: v for k, v in r["figures"].items() if k != tool.mh.TALL}}, "Tall floors cannot be used", True)]:
+                              ({**r, "airport": {"km": 2., "name": "A", "left": None}}, "Check the airport's limits", True), ({**r, "figures": {k: v for k, v in r["figures"].items() if k != tool.mh.TALL}}, "Tall floors cannot be used", True),
+                              (r, "there is no benchmark here", False), ({**r, "benchmark": {"covered": .031, "ring": 2, "minutes": 20.}}, "there is no benchmark here", True), (r, "so take more care", False), ({**r, "site": {**r["site"], "area": 9e4}}, "so take more care", True),
+                              *((city(*n), said, True) for n, said in (((4, 0, 0), "All 4 projects drawn in London lie inside their bar"), ((0, 0, 5), "All 5 projects drawn in London stand above their bar"), ((0, 1, 0), "The one project drawn in London stands below its bar"), ((1, 1, 3), "Of the 5 projects drawn in London, 1 lies inside, 1 below and 3 above"))),
+                              ({**r, "benchmark": {**r["benchmark"], "own city": None}}, "No project was drawn in London", True)]:
         tried += 1
         if (notice in page(q)) != wanted:
             wrong.append(notice)
@@ -285,6 +289,27 @@ def test_10():
     report(10, "tall floors only where their check passes, and ten named examples everywhere", all(shown), f"{len(shown)} places in {len(CITIES)} cities")
 
 
+def test_11():
+    """The benchmark: finished projects entered as sites get the floors around them and the ring that they were measured with, and nothing in a plan changes it."""
+    results, gaps, rings, bare = pd.read_csv(PIPELINE / "checks/project_results.csv").set_index(["list", "project"]), [], [], 0
+    for name, file in (("drawn", "planned_projects"), ("known", "finished_projects")):
+        g = gpd.read_file(PIPELINE / f"checks/{file}.geojson").query("city in @CITIES")
+        for project, key, shape in zip(g["project"], g.city, g.geometry):
+            q, r = site(key, gpd.GeoSeries([shape], crs=4326).to_crs(SETS[tool.mh.SET_OF[key]]["crs"]).iloc[0], steep_land="out").benchmark(), results.loc[(name, project)]
+            rings.append(q["ring"] == r.ring)
+            gaps += [q["floors"] / r.around - 1] if "floors" in q else []
+            bare += "floors" not in q
+    report(11, "finished projects entered as sites get the floors around and the ring of their list", np.max(np.abs(gaps)) < .001 and all(rings),
+           f"{len(rings)} projects in {len(CITIES)} cities, floors around within {largest(gaps)}, the same ring for {sum(rings)}" + (f", {bare} with too little around them" if bare else ""))
+    same = []
+    for key, r8 in random_places(np.random.default_rng(11)):
+        s = place(key, r8)
+        c = s.ground.centroid
+        plan = place(key, r8, streets=grid(s.ground, 60), water=c.buffer(200), parks=shapely.affinity.translate(c.buffer(150), 300), stations=[{"name": "new", "reach": 200, **at(key, c.x, c.y)}], centres={"new": tuple(at(key, c.x, c.y).values())})
+        same.append(s.benchmark() == plan.benchmark())
+    report(11, "nothing in a plan changes the benchmark", all(same), f"{len(same)} places with new streets, water, a park, a station and a centre")
+
+
 def example():
     """The figures of one random place in London, where the model works on every outcome."""
     global kept
@@ -293,7 +318,7 @@ def example():
     return kept
 
 
-TESTS = [test_1, test_2, test_3, test_4, test_5, test_6, test_7, test_8, test_9, test_10]
+TESTS = [test_1, test_2, test_3, test_4, test_5, test_6, test_7, test_8, test_9, test_10, test_11]
 
 if __name__ == "__main__":
     kept, wanted = None, [int(x) for x in sys.argv[1:]] or range(1, len(TESTS) + 1)

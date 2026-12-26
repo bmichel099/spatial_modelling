@@ -1,6 +1,6 @@
 # Terrain, scarce land and airport limits
 
-**Task 4 of the height model, 23 December 2026.** Measured on branch `claude/height-drivers`. It changes neither the live model, v2.1.1, nor the map.
+**Task 4 of the height model, 23 December 2026.** Measured on branch `claude/height-drivers`, merged into main on 26 December 2026. It changes neither the live model, v2.1.1, nor the map.
 
 *Section 9 was added later the same day, after two papers could be read in full. No verdict changed.*
 

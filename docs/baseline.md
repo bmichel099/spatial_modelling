@@ -1,6 +1,6 @@
 # The baseline: what an improved model has to beat
 
-**Task 7c of the height model, 25 December 2026.** On branch `claude/height-drivers`. It changes neither the height model, nor the live model, v2.1.1, nor the map.
+**Task 7c of the height model, 25 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. It changes neither the height model, nor the live model, v2.1.1, nor the map.
 
 *Sections 1 to 6 were written and committed before any of these results was seen.*
 

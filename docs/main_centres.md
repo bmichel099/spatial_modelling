@@ -1,6 +1,6 @@
 # One rule for the main centre of every city
 
-**Task 5b of the height model, 24 December 2026.** On branch `claude/height-drivers`. It changes neither the live model, v2.1.1, nor the map.
+**Task 5b of the height model, 24 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. It changes neither the live model, v2.1.1, nor the map.
 
 *Sections 1 to 5 were written and committed before the rule was applied to any city, and before any fit.*
 

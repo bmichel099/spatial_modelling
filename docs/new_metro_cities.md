@@ -1,6 +1,6 @@
 # Cities with a new metro that could be added
 
-**Task 7 of the height model, part 1, 24 December 2026.** On branch `claude/height-drivers`. This is a list to choose from. **Nothing is fitted for these cities, and none of their heights is compared with their stations.** The user chooses which ones to add before any fit.
+**Task 7 of the height model, part 1, 24 December 2026.** Done on branch `claude/height-drivers`, merged into main on 26 December 2026. This is a list to choose from. **Nothing is fitted for these cities, and none of their heights is compared with their stations.** The user chooses which ones to add before any fit.
 
 *Section 1 was written and committed before the measures in it were taken.*
 
