@@ -137,13 +137,36 @@ Of the 282 areas rejected after a look-up, most were not planned as a whole acco
 
 **What the list looks like**
 
-- **Six projects** in Amsterdam, Dubai, Houston, Kuala Lumpur, Rotterdam, Singapore and Sydney. **One** in Prague and Rome, **two** in Dhaka, Nairobi, Tokyo: few named areas there, or the 10 look-ups per ring ran out.
+- **Six projects** in Amsterdam, Dubai, Houston, Kuala Lumpur, Rotterdam, Singapore and Sydney. **One** in Prague and Rome, **two** in Dhaka, Nairobi and Tokyo: few named areas there, or the 10 look-ups per ring ran out.
 - **Land:** 41 stand on land that was mostly built over in 2000, 34 on land that was mostly unbuilt, 26 in between.
 - **Size:** 10 to 271 ha, half of them below 22 ha.
 - **Dates:** official building years for 25; published dates or satellite images for the other 76.
-- Many are ordinary: gated estates, suburbs, a retail park, a fish market. That is the point of drawing them.
+- Many are ordinary: gated estates, suburbs, shopping centres, a fish market. That is the point of drawing them.
 
 The projects are named in the table at the end of this page.
+
+## 10. Tried on made-up heights
+
+*Written and committed before the height of any project was measured.*
+
+We drew 20 sets of heights from the equation, for the real places and the 101 projects, with effects we had chosen ourselves. Every city group got its own effects (they differ by about half of their size), its own λ and its own spread. The floors around a project are those of the six ordinary places closest to it.
+
+| Question | Answer |
+|---|---|
+| Does the estimate find the true effects? | Yes. The average of the 20 sets is within 1 point of the true value for a project, for the two terms beside it, and for every driver |
+| Do the 95% ranges hold them? | In 85 to 100% of the sets, depending on the effect; for a project in 95% |
+| How often does a right equation pass tests 1, 2 and 3? | **In all 20 sets**, all three of them |
+| And test 4? | **In 2 of 20.** The middle misses by 34% on average, the simple rule by 29% |
+
+**So even a right equation will most likely fail test 4.** A project shares part of its local component with its surroundings. The simple rule sees that, because it starts from the floors around. The equation sets it to zero, as the rule asks for a site that is transformed. With all of today's u the equation misses by 26%, and by less than the simple rule in 13 of the 20 sets.
+
+The rules stay as they are. "Only test 4 fails" therefore does not mean that the equation is wrong. It means that for a height, the floors around are worth more than the equation without them.
+
+**How the projects entered**
+
+- 242 of the 23,191 places left the fit: 150 for the 101 projects, the others for the 34 known ones. 45 of the 46 places with a main centre remain (the other one is covered by CityCentre in Houston, a known project).
+- Eight projects lie in sites that were never in the model, because fewer than five of their seven hexagons are built. They take no site away, and their neighbours are the places next to those sites.
+- Steigereiland-Noord in Amsterdam has no such neighbour. It is predicted, but it is not in the fit, and its spread is the average of the other Dutch projects.
 
 ## The 101 projects
 

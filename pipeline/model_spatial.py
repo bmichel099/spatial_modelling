@@ -119,18 +119,18 @@ class Spatial:
     terms    the centre terms: name -> weight of every centre. One term with weight one is the model
     more     further columns beside the drivers, not shared with the neighbours
     form     ERROR is the model; NONE leaves out the spatial error; LAG has the heights of the neighbours instead of it
-    eigen    a dictionary that keeps the eigenvalues of the links between calls with the same places"""
+    eigen    a dictionary that keeps the eigenvalues of the links between calls with the same places
+    kind     every kind of place has its own spread of e: 0 ordinary, 1 holds a main centre. checks/project_model.py adds 2, finished projects"""
 
-    def __init__(self, t, y, d, holds, A=None, use=None, terms=None, more=None, form=ERROR, eigen=None):
+    def __init__(self, t, y, d, holds, A=None, use=None, terms=None, more=None, form=ERROR, eigen=None, kind=None):
         self.t, self.form, self.d, self.y, self.holds = t, form, d, np.asarray(y, float), np.asarray(holds, bool)
+        self.kind = self.holds.astype(int) if kind is None else np.asarray(kind)
+        self.kinds = max(1, self.kind.max()) + 1
         self.city, self.at = t.city.to_numpy(), {k: np.sort(i) for k, i in t.groupby("city").indices.items()}
         self.terms = {CENTRE: 1.} if terms is None else terms
-        A, more = links(t) if A is None else A, pd.DataFrame(index=t.index) if more is None else more
-        centred = lambda v: (v - v.groupby(self.city).transform("mean")).to_numpy(float)
-        self.mean = t[DRIVERS].groupby(self.city).mean()
-        X = centred(t[DRIVERS])                                                                       # so that a place without neighbours counts as one with average neighbours
-        self.X = np.column_stack([X, rows_to_one(A) @ X, centred(more)])
-        self.names = [*DRIVERS, *(k + BESIDE for k in DRIVERS), *more, *self.terms]
+        A = links(t) if A is None else A
+        self.X, names = self.columns(A, more)
+        self.names = [*names, *self.terms]
         self.use = np.ones(len(t), bool) if use is None else np.asarray(use, bool)
         self.A = (sparse.diags(self.use * 1.) @ A @ sparse.diags(self.use * 1.)).tocsr()
         self.W = rows_to_one(self.A)
@@ -139,6 +139,14 @@ class Spatial:
         self.groups = np.unique(self.set)
         self.logdet = self.determinant(eigen)
         self.sums()
+
+    def columns(self, A, more):
+        """The drivers of every place and of its neighbours, both as differences from the average of the city, and any further columns; with their names."""
+        t, more = self.t, pd.DataFrame(index=self.t.index) if more is None else more
+        centred = lambda v: (v - v.groupby(self.city).transform("mean")).to_numpy(float)
+        self.mean = t[DRIVERS].groupby(self.city).mean()
+        X = centred(t[DRIVERS])                                                                       # so that a place without neighbours counts as one with average neighbours
+        return np.column_stack([X, rows_to_one(A) @ X, centred(more)]), [*DRIVERS, *(k + BESIDE for k in DRIVERS), *more]
 
     def determinant(self, eigen):
         """ln|I - l W| of every city from the eigenvalues of its links (Ord 1975): a smooth curve through 200 values of l."""
@@ -157,14 +165,14 @@ class Spatial:
         return CubicSpline(grid, np.array(out).T)
 
     def sums(self):
-        """Products of all columns, with and without W, by city and by kind of place (ordinary, holds a centre). The centre terms are filled in for a given k."""
+        """Products of all columns, with and without W, by city and by kind of place. The centre terms are filled in for a given k."""
         q = len(self.terms)
         self.Z = np.column_stack([self.X, np.zeros((len(self.y), q)), self.y])
         self.WZ = self.W @ self.Z
         self.own = np.arange(self.X.shape[1], self.X.shape[1] + q)
-        self.parts = [(c, m, j, self.Z[j], self.WZ[j]) for c, i in enumerate(self.at.values()) for m in (0, 1) if len(j := i[self.fitted[i] & (self.holds[i] == bool(m))])]
-        p, C = self.Z.shape[1], len(self.cities)
-        self.P, self.s, self.n = np.zeros((C, 2, 3, p, p)), np.zeros((C, 2, 2, p)), np.zeros((C, 2))
+        p, C, K = self.Z.shape[1], len(self.cities), self.kinds
+        self.parts = [(c, m, j, self.Z[j], self.WZ[j]) for c, i in enumerate(self.at.values()) for m in range(K) if len(j := i[self.fitted[i] & (self.kind[i] == m)])]
+        self.P, self.s, self.n = np.zeros((C, K, 3, p, p)), np.zeros((C, K, 2, p)), np.zeros((C, K))
         for c, m, i, a, w in self.parts:
             self.P[c, m], self.s[c, m], self.n[c, m] = (a.T @ a, a.T @ w, w.T @ w), (a.sum(0), w.sum(0)), len(i)
         self.size = pd.Series(self.n.sum(1)).groupby(self.set).transform("sum").to_numpy()
@@ -192,10 +200,10 @@ class Spatial:
         return keep / self.size
 
     def equations(self, P, s, lam, ratio):
-        """The normal equations of every city (last row and column: the outcome), its own level taken out. ratio: spread of e at centres over the spread elsewhere."""
+        """The normal equations of every city (last row and column: the outcome), its own level taken out. ratio: spread of e at centres over the spread elsewhere; with more kinds of places, one figure for each."""
         L = np.full(P.shape[-1], lam if self.form == ERROR else 0.)
         L[-1] = lam
-        h = np.array([1, ratio ** -2.])
+        h = np.array([1., *(r ** -2. for r in np.atleast_1d(ratio))])
         S = P[:, :, 0] - P[:, :, 1] * L - np.swapaxes(P[:, :, 1], -1, -2) * L[:, None] + P[:, :, 2] * L * L[:, None]
         r = s[:, :, 0] - s[:, :, 1] * L
         S, r, n = (S * h[None, :, None, None]).sum(1), (r * h[None, :, None]).sum(1), self.n @ h
@@ -213,15 +221,16 @@ class Spatial:
         w = self.weight(keep)
         b, rest = self.solve((w[:, None, None] * self.equations(*self.products(kappa), lam, ratio)).sum(0))
         G = len(np.unique(self.set[keep]))
-        return w @ self.logdet(lam) - G / 2 * np.log(rest / G) - w @ self.n[:, 1] * np.log(ratio), b, np.sqrt(rest / G)
+        return w @ self.logdet(lam) - G / 2 * np.log(rest / G) - sum(w @ n * np.log(r) for n, r in zip(self.n.T[1:], np.atleast_1d(ratio))), b, np.sqrt(rest / G)
 
     def fit(self, without=(), start=None, tries=None):
         """Maximum likelihood without some city groups. start: a fit to begin from. tries: values of k to begin from, else that of the start, or three if there is none."""
         keep = ~np.isin(self.set, without)
-        unpack = lambda x: (0. if self.form == NONE else back(x[0]), np.exp(x[1]), np.exp(x[2]))
-        limits = [(0., 0.) if self.form == NONE else (-4., 8.), tuple(np.log(KM)), (-2., 2.)]
-        lam, ratio = (start.lam, start.ratio) if start else (.8, 1.)
-        begin = [[logit(lam) if lam and self.form != NONE else 0., np.log(k), np.log(ratio)] for k in tries or ((start.kappa,) if start else TRIES)]
+        K = self.kinds
+        unpack = lambda x: (0. if self.form == NONE else back(x[0]), np.exp(x[1]), np.exp(x[2]) if K == 2 else np.exp(x[2:]))
+        limits = [(0., 0.) if self.form == NONE else (-4., 8.), tuple(np.log(KM)), *[(-2., 2.)] * (K - 1)]
+        lam, ratio = (start.lam, start.ratio) if start else (.8, np.ones(K - 1))
+        begin = [[logit(lam) if lam and self.form != NONE else 0., np.log(k), *np.log(np.atleast_1d(ratio))] for k in tries or ((start.kappa,) if start else TRIES)]
         best = min((minimize(lambda x: -self.value(*unpack(x), keep)[0], x, method="L-BFGS-B", bounds=limits, options={"ftol": 1e-13, "gtol": 1e-7}) for x in begin), key=lambda r: r.fun)
         lam, kappa, ratio = unpack(best.x)
         value, b, sigma = self.value(lam, kappa, ratio, keep)
@@ -243,6 +252,10 @@ class Spatial:
         """I - l W: turns u into e."""
         return sparse.identity(len(self.y), format="csr") - f.lam * self.W
 
+    def scale(self, f):
+        """The spread of e of every place, in units of that of an ordinary one."""
+        return np.r_[1., f.ratio][self.kind]
+
     def level(self, v, use=None):
         """The average of v in the city of every place, over the places whose height may be used (use: fewer still)."""
         use = self.use if use is None else self.use & use
@@ -251,7 +264,7 @@ class Spatial:
     def precision(self, f):
         """The inverse of the covariance of u, in units of sigma^2: (I - l W)' V^-1 (I - l W)."""
         B = self.filter(f)
-        return (B.T @ sparse.diags(np.where(self.holds, f.ratio ** -2., 1.)) @ B).tocsr()
+        return (B.T @ sparse.diags(self.scale(f) ** -2.) @ B).tocsr()
 
     def local(self, f, u):
         """u of every place as the u of all other places of its city predict it, and the variance of what that misses. A place without neighbours gets zero and nan."""
@@ -261,16 +274,15 @@ class Spatial:
 
 
 def spreads(model, lams):
-    """The variance of u of a place whose u is not known, in units of sigma^2: for each l, the part from ordinary places and the part from places that hold a centre.
+    """The variance of u of a place whose u is not known, in units of sigma^2: for each l, the part that comes from every kind of place.
     A place outside the fit gets the average of its city."""
-    out = np.zeros((len(model.y), len(lams), 2))
+    out = np.zeros((len(model.y), len(lams), model.kinds))
     for i in model.at.values():
         j = i[model.fitted[i]]
-        W, centre = model.W[j][:, j].toarray(), model.holds[j]
+        W, kind = model.W[j][:, j].toarray(), model.kind[j]
         for n, lam in enumerate(lams):
             M = np.linalg.inv(np.eye(len(j)) - lam * W) ** 2
-            out[j, n, 1] = M[:, centre].sum(1)
-            out[j, n, 0] = M.sum(1) - out[j, n, 1]
+            out[j, n] = np.column_stack([M[:, kind == k].sum(1) for k in range(model.kinds)])
         out[np.setdiff1d(i, j)] = out[j].mean(0)
     return out
 
@@ -329,7 +341,7 @@ class Unseen:
         """The variance of u of a place about which nothing is known but its position."""
         v = CubicSpline(logit(self.lam), self.var, axis=1)(logit(f.lam)) if len(self.lam) > 1 else self.var[:, 0]
         assert len(self.lam) == 1 or self.lam[0] <= f.lam <= self.lam[-1]
-        return f.sigma ** 2 * (v[:, 0] + f.ratio ** 2 * v[:, 1])
+        return f.sigma ** 2 * (v @ np.r_[1., f.ratio] ** 2)
 
     def says(self, f):
         m = self.m
@@ -361,7 +373,7 @@ class Unseen:
 def variance(model, f, a):
     """The variance of u for the average of several places (a: their weights) about which nothing is known but their position."""
     x = splu(model.filter(f).T.tocsc()).solve(np.asarray(a, float))
-    return f.sigma ** 2 * (np.where(model.holds, f.ratio ** 2, 1) * x ** 2).sum()
+    return f.sigma ** 2 * (model.scale(f) ** 2 * x ** 2).sum()
 
 
 # ---------------------------------------------------------------- coefficients and their ranges
