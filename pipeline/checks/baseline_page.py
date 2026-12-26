@@ -23,7 +23,7 @@ from config import SETS
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT, DOCS = ROOT / "data/out", ROOT / "docs"
-SOURCE = "https://github.com/bmichel099/spatial_modelling/blob/claude/height-drivers/docs/"          # to be changed to main when the branch is merged
+SOURCE = "https://github.com/bmichel099/spatial_modelling/blob/main/docs/"
 FLOORS, TALL, COVER, AREA = "average floors", "tall floors", "coverage of usable land", "floor area per usable land"
 MODEL, INSIDE = "height model", "inside %, three groups, the wider"
 EIGHT = ["amsterdam", "houston", "london", "new_york", "prague", "rome", "seoul", "singapore"]

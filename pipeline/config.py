@@ -70,6 +70,7 @@ SETS = {
 }
 WORK_CLASSES = [4, 5, 6, 9]          # building classes of s09 with higher floors than homes: offices and commerce, retail, industry, education and health
 GOOGLE_FLOOR_M = 4.0                 # metres of Google height per floor: 2.4-4.4 m by city, and 4 m has the lowest error in cities it was not taken from (checks/floor_model.py google)
+ON_THE_MAP = ["floors", "height", "parts"]      # where floors come from in storeys.parquet if the open map records them. The others are estimates: "model", and "google" (satellite heights: Cairo, Nairobi, Hyderabad)
 FLOOR_M = 3.0                        # height given to one-floor buildings (sheds). Recorded heights are divided by a figure measured in each city: floor_heights.csv, s10
 # Data corrections: segregated metro stations that s03 would count as street trams, because the map lacks a tunnel tag
 # (Manila MRT-3 under EDSA) or the track runs fenced off beside a road (London DLR).

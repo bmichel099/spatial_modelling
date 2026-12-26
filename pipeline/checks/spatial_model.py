@@ -28,7 +28,7 @@ from scipy.stats import t as student
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import model_spatial as ms
-from config import DATA, OUT, SETS
+from config import DATA, ON_THE_MAP, OUT, SETS
 from model_spatial import CENTRE, CHANGE, DRIVERS, EIGHT, ERROR, FLOORS, HEXAGONS, KEPT, LAG, NONE, OUTCOMES, TALL, Spatial, Unseen, distances, holding, links, main_centres, rows_to_one, together, variance
 
 SET_OF = {k: key for key, s in SETS.items() for k in s["cities"]}
@@ -347,7 +347,7 @@ def measured(p):
         j = np.flatnonzero(shapely.contains_xy(shape, f.x.to_numpy(), f.y.to_numpy()))
         part = pd.DataFrame({"i": 0, "j": j, "foot": f.A.to_numpy()[j], "src": s.src.to_numpy()[j], "gfa": gfa[j]})
         tall = with_parts(part, s, p.set)
-        out[name] = {FLOORS: part.gfa.sum() / part.foot.sum(), TALL: floors_of_tallest(tall.i, tall.floors.to_numpy(), tall.gfa.to_numpy()).iloc[0], "buildings": len(j), "recorded": part.gfa[part.src != "model"].sum() / part.gfa.sum()}
+        out[name] = {FLOORS: part.gfa.sum() / part.foot.sum(), TALL: floors_of_tallest(tall.i, tall.floors.to_numpy(), tall.gfa.to_numpy()).iloc[0], "buildings": len(j), "recorded": part.gfa[part.src.isin(ON_THE_MAP)].sum() / part.gfa.sum()}
     return out
 
 

@@ -31,8 +31,8 @@ from scipy.stats import t as student
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import height_validation as hv
 import model_height as mh
-from base import OUT, SITES, b, city, over_cities, r2
-from config import DATA
+from base import OUT, SITES, b, city, r2
+from config import DATA, ON_THE_MAP
 from height_validation import ALONE, AREA, AVERAGE, ITSELF, MODEL, SHOWN, WIDER, Rule
 from model_height import COVER, DRIVERS, FLOORS, NAMES, OUTCOMES, RECORDED, SET_OF, TALL, Y, design, sets, solve, sums
 from model_table import cells
@@ -427,7 +427,7 @@ def misses():
         a = a[a.r8.isin(t.hexagon)].assign(gfa=lambda v: v.A * v.storeys)
         by = a.groupby("r8")
         big = a.loc[by.gfa.idxmax()].set_index("r8")
-        clue = pd.DataFrame({"recorded %": 100 * a.gfa.where(a.src != "model", 0).groupby(a.r8).sum() / by.gfa.sum(), "buildings": by.size(), "largest building, % of floor area": 100 * big.gfa / by.gfa.sum(), "its floors": big.storeys, "its outline, m2": big.A})
+        clue = pd.DataFrame({"recorded %": 100 * a.gfa.where(a.src.isin(ON_THE_MAP), 0).groupby(a.r8).sum() / by.gfa.sum(), "buildings": by.size(), "largest building, % of floor area": 100 * big.gfa / by.gfa.sum(), "its floors": big.storeys, "its outline, m2": big.A})
         parts.append(t.assign(name=named.name.to_numpy()[i], name_km=far.min(1) / 1000).join(clue, on="hexagon"))
     q = pd.concat(parts).join(pd.DataFrame({"built since 2000 %": 100 * (1 - land.built_2000 / land.built_2020), "built since 1975 %": 100 * (1 - land.built_1975 / land.built_2020)}), on="hexagon")
     q.sort_values(["city", "side", "rank"]).to_csv(OUT / "baseline_misses.csv", index=False, float_format="%.6g")

@@ -201,13 +201,14 @@ Section 5 asked for these versions beside the result. **Only the first line deci
 | On rebuilt land (41) | 34.1 | 76 | 1.26, 1.46, 1.23 | 1.30 | 26.5 | 26.3 | 1, 3 and 4 |
 | On new land (34) | 41.2 | 88 | 1.13, 1.08, 1.27 | 1.16 | 19.0 | 30.2 | 3 |
 | In between (26) | 46.2 | 77 | 0.97, 1.10, 1.54 | 1.13 | 15.9 | 32.0 | 3 |
-| At least half of the floors recorded (57) | 29.8 | 75 | 1.21, 1.33, 1.41 | 1.32 | 25.1 | 32.8 | 1 and 3 |
+| At least half of the floors recorded (51) | 31.4 | 75 | 1.247, 1.34, 1.45 | 1.34 | 26.4 | 33.8 | 1 and 3 |
 | Without two known [large misses](baseline_misses.csv) (99) | 39.4 | 81 | 1.16, 1.19, 1.24 | 1.20 | 19.3 | 29.7 | 1 |
 | The 34 known projects | 2.9 | 74 | 2.07, 1.56, 1.92 | 1.86 | 44.2 | 34.0 | 1, 3 and 4 |
 
 - **Two of these versions would pass all four tests:** the same weight for every project, by a hair (41 of 101 projects, and 1.249 in the outer ring), and half of today's u. We do not switch to them. Section 5 gave them no verdict, and picking the version that passes is what fixed rules are there to prevent.
 - **Is it chance?** Hardly for test 3. A right equation gives 1.29 or more in the outer ring in 0.8% of 20,000 sets of made-up heights. It puts 40 or fewer of the 101 projects below the middle in 2.3% of them. The limit of chance in test 1 is itself drawn at random: with 5 of 20 other seeds, test 1 would just pass. Test 3 fails with all of them, so the ending does not hang on test 1.
 - **Test 4 has a weak side.** By the typical miss the equation wins here, while the simple rule won in 18 of the 20 made-up sets of section 10. But the equation is closer for 55 of the 101 projects only, and its worst misses are larger. If large misses count more (root mean square on the log scale), the simple rule is better: 0.42 against 0.52. The simple rule is 1.15 times the floors around (1.11 to 1.17 with one city group left out).
+- **Corrected on 26 December 2026: which floors are recorded.** In Cairo and Nairobi most floors come from satellite heights (Google). We had counted them as recorded, but they are estimates. That changes the line on recorded floors above (it said 57 projects and 1.32), point 6 of section 15, and the last column of eight projects in section 14. No test uses it.
 
 ## 13. The coefficients
 
@@ -274,7 +275,7 @@ Section 5 asked for these versions beside the result. **Only the first line deci
 | The Plaza at Harmon Meadows | New York | 1 | 36 | **2.7** | 2.8 – **3.5** – 8.9 | 0.8 | 2.5 | 95 |
 | Thanapirom village | Bangkok | 1 | 11 | **2.3** | 2.3 – **2.9** – 7.0 | 0.8 | 2.8 | 0 |
 | Yıldız Teknopark | Istanbul | 2 | 11 | **3.2** | 3.4 – **4.3** – 8.9 | 0.7 | 4.8 | 92 |
-| Imbaba Airport housing project | Cairo | 1 | 22 | **3.4** | 3.5 – **4.6** – 11.0 | 0.7 | 2.8 | 100 |
+| Imbaba Airport housing project | Cairo | 1 | 22 | **3.4** | 3.5 – **4.6** – 11.0 | 0.7 | 2.8 | 0 |
 | Metropole Zličín | Prague | 3 | 12 | **2.0** | 2.1 – **2.8** – 6.9 | 0.7 | 2.8 | 97 |
 | Alam Sutera | Kuala Lumpur | 1 | 25 | **2.5** | 2.7 – **3.5** – 8.5 | 0.7 | 6.2 | 0 |
 | Burgen | Rotterdam | 1 | 26 | **2.5** | 2.7 – **3.6** – 9.4 | 0.7 | 2.7 | 79 |
@@ -311,7 +312,7 @@ The lowest figure may be wrong: in Green Community Phase 3, the map gives one fl
 | Biopolis | Singapore | 1 | 13 | **6.7** | 5.7 – **7.7** – 16.4 | 0.9 | 8.0 | 98 |
 | The Plaza at Harmon Meadows | New York | 1 | 36 | **2.7** | 2.8 – **3.5** – 8.9 | 0.8 | 2.5 | 95 |
 | Thanapirom village | Bangkok | 1 | 11 | **2.3** | 2.3 – **2.9** – 7.0 | 0.8 | 2.8 | 0 |
-| Imbaba Airport housing project | Cairo | 1 | 22 | **3.4** | 3.5 – **4.6** – 11.0 | 0.7 | 2.8 | 100 |
+| Imbaba Airport housing project | Cairo | 1 | 22 | **3.4** | 3.5 – **4.6** – 11.0 | 0.7 | 2.8 | 0 |
 | Alam Sutera | Kuala Lumpur | 1 | 25 | **2.5** | 2.7 – **3.5** – 8.5 | 0.7 | 6.2 | 0 |
 | Burgen | Rotterdam | 1 | 26 | **2.5** | 2.7 – **3.6** – 9.4 | 0.7 | 2.7 | 79 |
 | Plantage de Sniep Zuid | Amsterdam | 1 | 10 | **2.4** | 3.4 – **4.7** – 12.5 | 0.5 | 3.3 | 2 |
@@ -322,21 +323,21 @@ The lowest figure may be wrong: in Green Community Phase 3, the map gives one fl
 | Sinnae Udian, block 2 | Seoul | 2 | 11 | **16.5** | 5.2 – **6.6** – 14.6 | 2.5 | 8.6 | 98 |
 | Shin-Kawasaki | Tokyo | 2 | 17 | **6.8** | 2.5 – **3.2** – 7.5 | 2.2 | 3.2 | 13 |
 | Rupayan City | Dhaka | 2 | 12 | **5.0** | 1.9 – **2.5** – 5.9 | 2.0 | 3.3 | 0 |
-| Zone H, Hadayek El Ahram | Cairo | 2 | 45 | **4.2** | 1.9 – **2.6** – 7.2 | 1.6 | 4.1 | 100 |
+| Zone H, Hadayek El Ahram | Cairo | 2 | 45 | **4.2** | 1.9 – **2.6** – 7.2 | 1.6 | 4.1 | 0 |
 | Avalon at Wesmont Station | New York | 2 | 27 | **3.6** | 1.8 – **2.3** – 5.6 | 1.6 | 1.8 | 66 |
 | Sector 9, Uttara Model Town | Dhaka | 2 | 36 | **4.2** | 2.1 – **2.7** – 6.2 | 1.5 | 4.1 | 1 |
 | Millbrook Park | London | 2 | 16 | **3.5** | 1.8 – **2.4** – 6.2 | 1.4 | 2.1 | 61 |
 | Steigereiland-Noord | Amsterdam | 2 | 27 | **5.1** | 2.8 – **3.9** – 10.8 | 1.3 | 4.2 | 90 |
-| Greenspan Housing Estate | Nairobi | 2 | 16 | **2.1** | 1.3 – **1.7** – 4.1 | 1.2 | 1.8 | 100 |
+| Greenspan Housing Estate | Nairobi | 2 | 16 | **2.1** | 1.3 – **1.7** – 4.1 | 1.2 | 1.8 | 77 |
 | Molenbuurt | The Hague | 2 | 14 | **2.8** | 1.7 – **2.3** – 5.9 | 1.2 | 3.4 | 74 |
 | Waterway East | Singapore | 2 | 149 | **8.4** | 4.8 – **7.1** – 18.2 | 1.2 | 8.1 | 91 |
-| Fifth phase, Duweiqa housing | Cairo | 2 | 23 | **3.6** | 2.3 – **3.0** – 7.4 | 1.2 | 2.5 | 100 |
+| Fifth phase, Duweiqa housing | Cairo | 2 | 23 | **3.6** | 2.3 – **3.0** – 7.4 | 1.2 | 2.5 | 5 |
 | Oostpoort | Amsterdam | 2 | 10 | **4.9** | 3.2 – **4.2** – 10.9 | 1.2 | 4.4 | 33 |
 | Terminal Pesquero Metropolitano | Santiago | 2 | 39 | **2.0** | 1.4 – **1.8** – 4.4 | 1.1 | 1.8 | 0 |
 | Anchorvale | Singapore | 2 | 202 | **7.7** | 5.1 – **7.1** – 15.5 | 1.1 | 9.2 | 65 |
 | Nelsons Grove | Sydney | 2 | 14 | **1.5** | 1.1 – **1.4** – 3.3 | 1.1 | 1.8 | 84 |
 | Terwijde. De Wetering | Utrecht | 2 | 271 | **3.1** | 2.2 – **3.0** – 7.7 | 1.0 | 3.1 | 31 |
-| Nasra Garden Estate | Nairobi | 2 | 45 | **1.7** | 1.3 – **1.7** – 4.0 | 1.0 | 1.7 | 100 |
+| Nasra Garden Estate | Nairobi | 2 | 45 | **1.7** | 1.3 – **1.7** – 4.0 | 1.0 | 1.7 | 4 |
 | Yeşil Vadi Konutları | Istanbul | 2 | 19 | **4.5** | 3.6 – **4.6** – 9.7 | 1.0 | 4.7 | 0 |
 | Al Nakhla residential resort | Riyadh | 2 | 32 | **2.9** | 2.3 – **3.0** – 7.1 | 1.0 | 3.4 | 0 |
 | Harnaschpolder | The Hague | 2 | 49 | **2.2** | 1.8 – **2.4** – 6.5 | 0.9 | 2.6 | 90 |
@@ -368,7 +369,7 @@ The lowest figure may be wrong: in Green Community Phase 3, the map gives one fl
 | St. George's Park | London | 3 | 10 | **2.5** | 1.4 – **1.8** – 4.4 | 1.4 | 1.9 | 97 |
 | Silver Oak Trails | Houston | 3 | 43 | **1.7** | 1.0 – **1.3** – 3.6 | 1.2 | 1.9 | 100 |
 | Waterside Estate | Sydney | 3 | 25 | **1.3** | 0.8 – **1.0** – 2.5 | 1.2 | 1.9 | 92 |
-| Zone A, South of the Academy, New Cairo | Cairo | 3 | 62 | **3.0** | 1.9 – **2.5** – 6.0 | 1.2 | 3.5 | 100 |
+| Zone A, South of the Academy, New Cairo | Cairo | 3 | 62 | **3.0** | 1.9 – **2.5** – 6.0 | 1.2 | 3.5 | 1 |
 | Wisetsuk Nakhon, project 19, phase 1 | Bangkok | 3 | 33 | **2.6** | 1.7 – **2.2** – 5.4 | 1.2 | 2.6 | 0 |
 | Northshore | Singapore | 3 | 56 | **7.9** | 4.6 – **6.8** – 17.7 | 1.2 | 6.3 | 91 |
 | Villa Solaia | São Paulo | 3 | 34 | **1.9** | 1.3 – **1.6** – 3.6 | 1.2 | 2.2 | 1 |
@@ -379,7 +380,7 @@ The lowest figure may be wrong: in Green Community Phase 3, the map gives one fl
 | De Bongerd | Amsterdam | 3 | 22 | **3.2** | 2.2 – **3.0** – 8.6 | 1.1 | 3.5 | 89 |
 | Veldhuizen | Utrecht | 3 | 142 | **2.5** | 1.7 – **2.3** – 6.2 | 1.1 | 2.2 | 64 |
 | Al Reem compound | Riyadh | 3 | 16 | **2.7** | 2.0 – **2.6** – 6.3 | 1.1 | 3.0 | 0 |
-| El Diyar compound | Cairo | 3 | 128 | **2.2** | 1.6 – **2.1** – 5.5 | 1.0 | 3.3 | 100 |
+| El Diyar compound | Cairo | 3 | 128 | **2.2** | 1.6 – **2.1** – 5.5 | 1.0 | 3.3 | 0 |
 | Residencial Tamboré 6 Villagio | São Paulo | 3 | 14 | **1.6** | 1.1 – **1.5** – 3.7 | 1.0 | 2.4 | 0 |
 | Tuindershof | Rotterdam | 3 | 24 | **2.4** | 1.7 – **2.4** – 7.8 | 1.0 | 1.6 | 14 |
 | Ackerswoude | The Hague | 3 | 40 | **2.2** | 1.6 – **2.2** – 6.8 | 1.0 | 1.9 | 7 |
@@ -414,7 +415,7 @@ Recent buildings are taller in every ring, most of all near the centre.
 
 **5. More on rebuilt land.** 1.30 times the middle, against 1.16 on new land.
 
-**6. Estimated heights may hide a part of it.** Where at least half of the floor area is recorded, the projects stand at 1.32 times the middle (57 projects), elsewhere at 1.08 times (44). Without Seoul and Istanbul it is 1.15 against 1.06.
+**6. Estimated heights may hide a part of it.** Where at least half of the floor area is recorded, the projects stand at 1.34 times the middle (51 projects), elsewhere at 1.09 times (50). Without Seoul and Istanbul it is 1.16 against 1.07.
 
 **The figure we were given for New York: 1.8 near the centre, 1.2 far from it**
 
@@ -464,7 +465,7 @@ The place of [task 7e](spatial_model.md#16-one-site-before-and-after), now as a 
 
 1. **No height for a masterplan from this equation,** neither its middle nor its range.
 2. **The masterplan tool keeps its figures.** Its page now says: "This page shows what is usual, and planned projects often stand well above it."
-3. **There is no factor to multiply by.** The drawn projects stand at 1.15 times the floors around them on average, but one in ten at less than 0.74 times and one in ten at more than 2.00 times.
+3. **There is no single factor to multiply by.** The drawn projects stand at 1.15 times the floors around them on average, but one in ten at less than 0.74 times and one in ten at more than 2.00 times. Since 26 December 2026 the page of the masterplan tool shows this whole spread, by ring, [as a record of what was built](masterplan_tool.md#12-the-benchmark-what-finished-projects-reached) and not as a forecast.
 4. **What is missing is probably local, above all what the rules allow.** For buildings since 2010 in New York, a 10% higher floor-area limit goes with 9% more floor area, whatever stood there before ([our test](zoning_new_york.md)). We know of no worldwide source of such limits. Copying the next blocks beat the height model, and boosted trees did no better than the regression ([baseline](baseline.md)): information is missing, not a better formula.
 5. **This was the last round on the model.** We try no other version.
 

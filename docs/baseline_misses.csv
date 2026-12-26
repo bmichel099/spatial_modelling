@@ -19,16 +19,16 @@ bangkok,8864a4b849fffff,13.8286,100.548,lower,2,Thetsaban Nimit Nuea,2.8,4.3,0.6
 bangkok,8864a4ba89fffff,13.7942,100.494,lower,3,Khlong Manao,2.2,3.3,0.66,0,not clear,Small houses; all floors estimated
 bangkok,8864a4b859fffff,13.8229,100.525,lower,4,Wong Sawang,2.4,3.7,0.66,0,not clear,Small houses; all floors estimated
 bangkok,8864a486d7fffff,13.6667,100.599,lower,5,Bang Na Tai,2.5,3.7,0.67,0,housing estate,Private estates of houses; all floors estimated
-cairo,883e6288e3fffff,29.9778,31.129,taller,1,Nazlet Al Siman (Giza),19.0,2.9,6.53,100,map error,A pyramid of 136 m is counted as 41 floors: 93% of the floor area
-cairo,883e6285a5fffff,30.0355,31.3663,taller,2,District 10 (Nasr City),7.3,2.8,2.6,100,housing estate,Cooperative housing in a planned district
-cairo,883e62853bfffff,30.0702,31.3449,taller,3,Supply and Provision Buildings (Nasr City),6.7,3.1,2.16,100,housing estate,"Apartment blocks built for groups of state employees, and a mall"
-cairo,883e628583fffff,30.056,31.4003,taller,4,Block 2 (Nasr City),5.1,2.4,2.08,100,recent project,Apartment blocks of up to 8 floors; 54% built since 2000
-cairo,883e6288c3fffff,29.9971,31.1451,taller,5,Kafrat Nassar (Giza),5.7,2.9,1.98,100,not clear,Apartment blocks on small plots
-cairo,883e628c47fffff,30.0009,31.2617,lower,1,Al Tounsy,1.2,3.7,0.32,100,another use,Cemetery: 89% of the land
-cairo,883e628c49fffff,30.0189,31.2599,lower,2,Arab Al Yassar,1.2,3.6,0.34,100,another use,Cemetery: 71% of the land
-cairo,883e628e1dfffff,30.0523,31.2837,lower,3,El Soltan Barkouk,1.3,3.4,0.38,100,another use,Northern Cemetery: 75% of the land
-cairo,883e628f17fffff,30.0035,31.2344,lower,4,Al Dayoura (Old Cairo),1.8,4.6,0.4,100,protected area,"Old Cairo: churches, cemeteries and a large park"
-cairo,883e628e8dfffff,30.0278,31.322,lower,5,East Insurance,1.3,3.2,0.42,100,not clear,Low housing between main roads and open land
+cairo,883e6288e3fffff,29.9778,31.129,taller,1,Nazlet Al Siman (Giza),19.0,2.9,6.53,93,map error,A pyramid of 136 m is counted as 41 floors: 93% of the floor area
+cairo,883e6285a5fffff,30.0355,31.3663,taller,2,District 10 (Nasr City),7.3,2.8,2.6,25,housing estate,Cooperative housing in a planned district
+cairo,883e62853bfffff,30.0702,31.3449,taller,3,Supply and Provision Buildings (Nasr City),6.7,3.1,2.16,0,housing estate,"Apartment blocks built for groups of state employees, and a mall"
+cairo,883e628583fffff,30.056,31.4003,taller,4,Block 2 (Nasr City),5.1,2.4,2.08,0,recent project,Apartment blocks of up to 8 floors; 54% built since 2000
+cairo,883e6288c3fffff,29.9971,31.1451,taller,5,Kafrat Nassar (Giza),5.7,2.9,1.98,0,not clear,Apartment blocks on small plots
+cairo,883e628c47fffff,30.0009,31.2617,lower,1,Al Tounsy,1.2,3.7,0.32,0,another use,Cemetery: 89% of the land
+cairo,883e628c49fffff,30.0189,31.2599,lower,2,Arab Al Yassar,1.2,3.6,0.34,0,another use,Cemetery: 71% of the land
+cairo,883e628e1dfffff,30.0523,31.2837,lower,3,El Soltan Barkouk,1.3,3.4,0.38,0,another use,Northern Cemetery: 75% of the land
+cairo,883e628f17fffff,30.0035,31.2344,lower,4,Al Dayoura (Old Cairo),1.8,4.6,0.4,0,protected area,"Old Cairo: churches, cemeteries and a large park"
+cairo,883e628e8dfffff,30.0278,31.322,lower,5,East Insurance,1.3,3.2,0.42,0,not clear,Low housing between main roads and open land
 den_haag,88196bb13dfffff,52.0008,4.3532,taller,1,Poptahof (Delft),5.3,2.5,2.09,83,housing estate,Apartment slabs
 den_haag,88196bb35bfffff,52.0597,4.4748,taller,2,Zoetermeer,5.7,2.8,2.05,49,housing estate,Planned new town with apartment blocks around its centre
 den_haag,88196b8583fffff,52.059,4.2608,taller,3,Haagsche Park (Leyweg),4.5,2.3,1.92,61,map error,A hospital's 15 floors are counted over its whole outline of 2.5 ha; without it 3.3 floors
@@ -109,16 +109,16 @@ manila,88694ec1e9fffff,14.5323,121.004,lower,2,Barangay 156 (Pasay),2.0,3.1,0.66
 manila,88694ec303fffff,14.5888,120.956,lower,3,BASECO Compound,1.6,2.4,0.68,1,informal settlement,Small houses on port land; 71% built since 2000
 manila,88694ec2b7fffff,14.6082,121.062,lower,4,Bayanihan (Camp Aguinaldo),2.1,3.1,0.7,6,another use,Military camp: 98% of the land
 manila,88694ed5d5fffff,14.6951,121.083,lower,5,Luna Homes,1.7,2.4,0.7,1,not clear,"6,452 very small buildings; all floors estimated"
-nairobi,887a6e42edfffff,-1.2697,36.8487,taller,1,Fourth Street (Eastleigh),5.4,2.1,2.61,100,another centre,Trading district with tall blocks of flats
-nairobi,887a6e428bfffff,-1.2707,36.8106,taller,2,Parklands (Westlands),5.9,2.4,2.44,100,another centre,Office towers of Westlands
-nairobi,887a6e55e7fffff,-1.2953,36.7919,taller,3,Hurlingham (Kilimani),5.0,2.1,2.34,100,recent project,Houses replaced by blocks of flats
-nairobi,887a6e5537fffff,-1.2964,36.815,taller,4,Upper Hill,5.2,2.6,2.02,100,main centre,"Office district, 1.3 km from the main centre"
-nairobi,887a6e5563fffff,-1.3232,36.8427,taller,5,Nairobi South,4.2,2.2,1.89,100,not clear,Blocks of flats and warehouses
-nairobi,887a6e420bfffff,-1.2933,36.8681,lower,1,Makadara,1.2,2.1,0.57,100,housing estate,Old municipal estates of small houses
-nairobi,887a6e55e9fffff,-1.3124,36.7948,lower,2,Laini Saba (Kibera),1.4,2.5,0.57,100,informal settlement,"4,263 very small buildings"
-nairobi,887a6e55b7fffff,-1.2738,36.7575,lower,3,Gatina (Kangemi),1.2,1.9,0.62,100,informal settlement,"2,641 very small buildings"
-nairobi,887a6e421bfffff,-1.2922,36.845,lower,4,Bama (Kaloleni),1.3,2.2,0.62,100,housing estate,Old municipal estate of small houses
-nairobi,887a6e46e9fffff,-1.2673,36.6797,lower,5,Thogoto,1.1,1.8,0.63,100,not clear,"Village houses and farms, 16 km from the main centre"
+nairobi,887a6e42edfffff,-1.2697,36.8487,taller,1,Fourth Street (Eastleigh),5.4,2.1,2.61,55,another centre,Trading district with tall blocks of flats
+nairobi,887a6e428bfffff,-1.2707,36.8106,taller,2,Parklands (Westlands),5.9,2.4,2.44,50,another centre,Office towers of Westlands
+nairobi,887a6e55e7fffff,-1.2953,36.7919,taller,3,Hurlingham (Kilimani),5.0,2.1,2.34,53,recent project,Houses replaced by blocks of flats
+nairobi,887a6e5537fffff,-1.2964,36.815,taller,4,Upper Hill,5.2,2.6,2.02,73,main centre,"Office district, 1.3 km from the main centre"
+nairobi,887a6e5563fffff,-1.3232,36.8427,taller,5,Nairobi South,4.2,2.2,1.89,44,not clear,Blocks of flats and warehouses
+nairobi,887a6e420bfffff,-1.2933,36.8681,lower,1,Makadara,1.2,2.1,0.57,1,housing estate,Old municipal estates of small houses
+nairobi,887a6e55e9fffff,-1.3124,36.7948,lower,2,Laini Saba (Kibera),1.4,2.5,0.57,0,informal settlement,"4,263 very small buildings"
+nairobi,887a6e55b7fffff,-1.2738,36.7575,lower,3,Gatina (Kangemi),1.2,1.9,0.62,0,informal settlement,"2,641 very small buildings"
+nairobi,887a6e421bfffff,-1.2922,36.845,lower,4,Bama (Kaloleni),1.3,2.2,0.62,0,housing estate,Old municipal estate of small houses
+nairobi,887a6e46e9fffff,-1.2673,36.6797,lower,5,Thogoto,1.1,1.8,0.63,0,not clear,"Village houses and farms, 16 km from the main centre"
 new_york,882a100151fffff,40.8758,-73.8276,taller,1,Co-op City,10.9,2.9,3.73,100,housing estate,Estate of apartment towers by one cooperative
 new_york,882a107289fffff,40.7097,-74.0077,taller,2,Financial District,20.5,5.7,3.63,99,main centre,Office towers
 new_york,882a100d61fffff,40.7608,-73.9733,taller,3,Midtown East,19.3,5.6,3.45,100,main centre,Office towers

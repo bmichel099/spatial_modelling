@@ -311,7 +311,7 @@ These figures come on top of the minutes. On average floors a centre reaches abo
 |---|---|
 | we already knew six of them? | No. Without them, 8 of 28 lie inside. The middle misses by 46%, copying by 40% |
 | some disappointed? | No. 3 of 13 disappointing ones lie inside, and 5 of the 21 others |
-| the heights are estimated? | No. Of the 27 with at least half of the floor area recorded, 6 lie inside |
+| the heights are estimated? | No. Of the 26 with at least half of the floor area recorded, 5 lie inside |
 | many are smaller than 70 ha? | Only partly. Of the 18 with 70 ha or more, 5 lie inside, and the typical one stands at 1.8 times the middle |
 
 *From the lowest tenth to the top tenth, with the middle in bold. † holds a main centre or lies within 500 m of one. \* disappointed, for the reason given in [the list](../pipeline/checks/finished_projects.geojson).*

@@ -10,11 +10,11 @@ drawn,เพอร์เฟค เพลส,Perfect Place,bangkok,2,93.3,23.607,
 drawn,วิลล่า นครินทร์ อ่อนนุช-วงแหวน,Villa Nakarin On Nut-Wongwaen,bangkok,2,12.5,20.058,0.217,9.0,2.688,2.273,2.927,7.145,True,0.919,2.835,2.677,3.102,2.807,2.693,270,0.0,False
 drawn,หมู่บ้านวิเศษสุขนคร โครงการ 19 เฟส 1,"Wisetsuk Nakhon, project 19, phase 1",bangkok,3,33.2,28.66,0.04,77.0,2.56,1.674,2.167,5.395,True,1.181,2.365,2.648,3.069,2.421,2.704,706,0.0,False
 drawn,ลัดดารมย์ อิลิแกนซ์ ราชพฤกษ์-รัตนาธิเบศร์,Laddarom Elegance Ratchaphruek-Rattanathibet,bangkok,3,12.6,30.927,0.03,0.0,2.536,1.709,2.194,5.298,True,1.156,2.457,2.502,2.9,2.221,2.248,263,0.0,False
-drawn,مشروع إسكان مطار امبابه,Imbaba Airport housing project,cairo,1,22.1,9.74,1.216,93.0,3.378,3.549,4.629,11.044,False,0.73,3.665,2.772,3.2,3.645,2.87,76,100.0,False
-drawn,منطقة هـ,"Zone H, Hadayek El Ahram",cairo,2,45.3,20.958,0.0,15.0,4.229,1.881,2.572,7.151,True,1.644,2.469,4.141,4.78,3.915,5.959,256,100.0,False
-drawn,المرحلة الخامسة,"Fifth phase, Duweiqa housing",cairo,2,23.3,15.224,0.04,60.0,3.614,2.317,3.045,7.437,True,1.187,2.648,2.546,2.939,3.034,3.024,118,100.0,False
-drawn,الديار كمبوند,El Diyar compound,cairo,3,128.4,27.674,0.34,1.0,2.234,1.606,2.14,5.468,True,1.044,2.271,3.326,3.839,2.812,3.695,1251,100.0,False
-drawn,منطقة أ,"Zone A, South of the Academy, New Cairo",cairo,3,62.2,22.292,0.538,4.0,3.036,1.927,2.516,6.019,True,1.207,2.514,3.493,4.033,3.06,3.721,644,100.0,False
+drawn,مشروع إسكان مطار امبابه,Imbaba Airport housing project,cairo,1,22.1,9.74,1.216,93.0,3.378,3.549,4.629,11.044,False,0.73,3.665,2.772,3.2,3.645,2.87,76,0.0,False
+drawn,منطقة هـ,"Zone H, Hadayek El Ahram",cairo,2,45.3,20.958,0.0,15.0,4.229,1.881,2.572,7.151,True,1.644,2.469,4.141,4.78,3.915,5.959,256,0.0,False
+drawn,المرحلة الخامسة,"Fifth phase, Duweiqa housing",cairo,2,23.3,15.224,0.04,60.0,3.614,2.317,3.045,7.437,True,1.187,2.648,2.546,2.939,3.034,3.024,118,5.224,False
+drawn,الديار كمبوند,El Diyar compound,cairo,3,128.4,27.674,0.34,1.0,2.234,1.606,2.14,5.468,True,1.044,2.271,3.326,3.839,2.812,3.695,1251,0.0,False
+drawn,منطقة أ,"Zone A, South of the Academy, New Cairo",cairo,3,62.2,22.292,0.538,4.0,3.036,1.927,2.516,6.019,True,1.207,2.514,3.493,4.033,3.06,3.721,644,0.504,False
 drawn,Hoornwijck,Hoornwijck,den_haag,1,11.8,10.574,0.257,76.0,5.012,2.666,3.604,9.712,True,1.391,2.67,2.534,2.918,3.587,3.57,72,94.057,False
 drawn,Ypenburgse Poort,Ypenburgse Poort,den_haag,1,17.5,12.805,0.208,47.0,3.063,2.134,2.86,7.491,True,1.071,2.272,2.486,2.863,2.914,2.97,62,70.591,False
 drawn,Harnaschpolder,Harnaschpolder,den_haag,2,49.0,15.733,0.227,51.0,2.234,1.751,2.379,6.514,True,0.939,2.046,2.575,2.966,2.888,3.505,1287,90.403,False
@@ -52,8 +52,8 @@ drawn,St. George's Park,St. George's Park,london,3,10.3,28.197,1.363,93.0,2.452,
 drawn,Glenrose East,Glenrose East,manila,2,17.4,24.135,0.0,36.0,1.656,1.378,1.773,4.227,True,0.934,1.822,1.947,2.244,1.882,1.997,137,3.011,False
 drawn,Victoria Place Subdivision,Victoria Place Subdivision,manila,2,13.4,18.145,0.768,76.0,2.061,1.789,2.289,5.353,True,0.9,2.184,2.525,2.911,2.417,2.553,150,0.0,False
 drawn,Santa Barbara 2,Santa Barbara 2,manila,3,10.8,31.428,0.0,69.0,2.014,1.142,1.48,3.62,True,1.361,1.672,1.585,1.827,1.428,1.377,35,0.0,False
-drawn,Greenspan Housing Estate,Greenspan Housing Estate,nairobi,2,16.3,17.486,0.215,28.0,2.104,1.324,1.71,4.146,True,1.23,1.585,1.756,2.016,1.829,1.956,652,100.0,False
-drawn,Nasra Garden Estate,Nasra Garden Estate,nairobi,2,44.8,18.019,0.218,46.0,1.716,1.294,1.667,4.002,True,1.029,1.562,1.733,1.989,1.716,1.767,1317,100.0,False
+drawn,Greenspan Housing Estate,Greenspan Housing Estate,nairobi,2,16.3,17.486,0.215,28.0,2.104,1.324,1.71,4.146,True,1.23,1.585,1.756,2.016,1.829,1.956,652,77.042,False
+drawn,Nasra Garden Estate,Nasra Garden Estate,nairobi,2,44.8,18.019,0.218,46.0,1.716,1.294,1.667,4.002,True,1.029,1.562,1.733,1.989,1.716,1.767,1317,4.304,False
 drawn,XChange at Secaucus Junction,XChange at Secaucus Junction,new_york,1,20.2,14.78,2.29,22.0,5.115,2.532,3.248,8.51,True,1.575,3.096,2.554,2.91,3.149,3.054,12,99.953,False
 drawn,The Plaza at Harmon Meadows,The Plaza at Harmon Meadows,new_york,1,35.8,11.272,0.873,74.0,2.72,2.769,3.516,8.864,False,0.774,2.875,2.47,2.814,2.998,2.556,25,94.82,False
 drawn,Avalon at Wesmont Station,Avalon at Wesmont Station,new_york,2,26.6,20.74,1.241,90.0,3.587,1.78,2.253,5.613,True,1.592,2.319,1.797,2.047,1.671,1.239,123,65.875,False
@@ -102,7 +102,7 @@ drawn,Terwijde. De Wetering,Terwijde. De Wetering,utrecht,2,270.8,14.846,1.152,2
 drawn,Veldhuizen,Veldhuizen,utrecht,3,142.5,18.492,0.159,53.0,2.48,1.725,2.329,6.247,True,1.065,2.122,2.177,2.508,2.517,2.721,3451,63.814,False
 known,Borneo-Sporenburg,Borneo-Sporenburg,amsterdam,2,63.0,13.688,0.553,,4.233,2.654,3.699,11.013,True,1.144,3.069,5.343,6.153,4.804,6.239,892,72.291,False
 known,Muang Thong Thani,Muang Thong Thani,bangkok,2,427.0,20.743,1.433,,5.032,2.538,3.256,7.839,True,1.545,3.327,2.797,3.241,2.891,2.567,4544,8.931,True
-known,Cairo Festival City,Cairo Festival City,cairo,3,259.0,22.197,0.579,,3.304,1.959,2.569,6.233,True,1.286,2.568,3.141,3.626,2.966,3.425,1398,100.0,False
+known,Cairo Festival City,Cairo Festival City,cairo,3,259.0,22.197,0.579,,3.304,1.959,2.569,6.233,True,1.286,2.568,3.141,3.626,2.966,3.425,1398,1.416,False
 known,Wateringse Veld,Wateringse Veld,den_haag,2,328.0,15.238,0.146,,2.605,1.908,2.559,6.715,True,1.018,2.165,2.544,2.93,3.096,3.745,8036,24.665,False
 known,"Bashundhara, blocks A to G","Bashundhara, blocks A to G",dhaka,2,180.0,16.124,0.157,,5.207,2.137,2.812,6.963,True,1.852,2.53,3.312,3.792,3.359,4.012,2944,0.73,True
 known,Dubai Marina,Dubai Marina,dubai,2,305.0,18.59,1.229,,17.357,3.962,5.264,12.748,False,3.298,5.069,10.479,12.161,7.194,9.833,424,82.571,False
@@ -116,7 +116,7 @@ known,Canary Wharf,Canary Wharf,london,1,36.0,10.141,4.092,,17.074,3.039,3.978,1
 known,East Village,East Village,london,1,30.0,13.375,3.696,,6.761,2.459,3.185,7.903,True,2.122,3.133,4.454,5.054,3.791,4.512,134,99.779,False
 known,Filinvest City,Filinvest City,manila,1,233.0,15.848,0.0,,5.368,1.917,2.501,6.265,True,2.146,2.212,2.061,2.376,2.346,2.201,763,82.76,True
 known,Rockwell Center,Rockwell Center,manila,1,20.0,7.715,1.012,,15.654,3.715,4.752,11.119,False,3.294,3.368,3.971,4.578,4.583,4.421,47,92.188,False
-known,Nyayo Embakasi,Nyayo Embakasi,nairobi,2,78.0,17.591,0.547,,3.548,1.372,1.78,4.381,True,1.994,1.672,1.678,1.926,1.715,1.652,911,100.0,False
+known,Nyayo Embakasi,Nyayo Embakasi,nairobi,2,78.0,17.591,0.547,,3.548,1.372,1.78,4.381,True,1.994,1.672,1.678,1.926,1.715,1.652,911,96.582,False
 known,Arverne by the Sea,Arverne by the Sea,new_york,3,44.0,33.029,1.745,,3.752,1.375,1.916,6.919,True,1.958,2.371,3.507,3.996,2.268,2.685,589,99.898,False
 known,Riverside South,Riverside South,new_york,1,24.0,7.683,2.207,,22.908,3.828,5.004,14.118,False,4.578,3.776,11.397,12.986,9.815,19.252,22,99.949,False
 known,BB Centrum (Brumlovka),BB Centrum (Brumlovka),prague,1,14.0,13.265,1.881,,6.73,2.871,3.722,8.203,True,1.808,3.226,3.817,4.398,3.855,3.993,44,87.577,False

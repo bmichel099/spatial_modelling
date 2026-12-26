@@ -18,7 +18,7 @@ from model import SET_OF
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT, DOCS = ROOT / "data/out", ROOT / "docs"
-SOURCE = "https://github.com/bmichel099/spatial_modelling/blob/claude/height-drivers/docs/"          # to be changed to main when the branch is merged
+SOURCE = "https://github.com/bmichel099/spatial_modelling/blob/main/docs/"
 FLOORS, TALL, ALL, EIGHT = "average floors", "tall floors", "all cities", "the eight cities with mostly recorded floors"
 TOWNS = {"new_york": "New York", "kuala_lumpur": "Kuala Lumpur", "sao_paulo": "São Paulo", "den_haag": "The Hague"}
 CHANGES = {"rail station": ("Rail station", "at 400 m, reaches 40 others"), "minutes to main centre": ("20 min to the largest centre", "instead of 30"), "park": ("Park", "at 400 m instead of 2 km"), "tram stop": ("Tram stop", "at 400 m"),
