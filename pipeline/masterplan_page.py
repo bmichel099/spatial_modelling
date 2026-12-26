@@ -127,6 +127,7 @@ def top(r):
     else:
         lead = (f'<p class="hero two"><span><b>{fl(f["city"])}</b> floors: the average building in {city}</span><span><b>{fl(f["expected"])}</b> floors: what the model expects here</span></p>'
                 f'<p class="claim">The second figure is no better a guess than the first. Its range, {fl(f["low"])} to {fl(f["high"])}, held only {r["check"][FLOORS]["inside"]:.0f} in 100 places of {city} in our test.</p>')
+    lead += '<p class="claim">This page shows what is usual, and planned projects often stand well above it.</p>'
     if t:
         lead += (f'<p class="claim plan"><b>With {stations(r)}:</b> {fl(f["expected"])} to {fl(f["expected"] * t["high"])} floors, {fl(f["expected"] * t["central"])} in the middle (0 to {change(t["high"])}). '
                  f'Our tests do not settle whether stations make buildings taller, or are put where tall buildings were coming anyway.</p>')

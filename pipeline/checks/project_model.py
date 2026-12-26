@@ -28,10 +28,10 @@ from scipy.sparse.linalg import splu
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import model_spatial as ms
-from config import OUT, ROOT, SETS
+from config import DATA, OUT, ROOT, SETS
 from model_spatial import BESIDE, CENTRE, CHANGE, DRIVERS, FLOORS, HEXAGONS, KEPT, SimpleNamespace, Spatial, combinations, distances, holding, links, main_centres, quantile, ranges, together
 from planned_projects import SET_OF
-from spatial_model import BAND_M, DRAWS, measured, share_in, verdict
+from spatial_model import BAND_M, BANDS_KM, DRAWS, measured, share_in, verdict
 
 HERE = Path(__file__).resolve().parent
 DRAWN, KNOWN = HERE / "planned_projects.geojson", HERE / "finished_projects.geojson"
@@ -165,15 +165,16 @@ def says(m, f, rows):
     return middle[rows], u, np.sqrt(new[:, None] - KEPT ** 2 * known[:, None])
 
 
-def unseen(m, start=None, pairs=True):
-    """Fits that have not seen one city group, or two, and what each of them expects of the projects there. all: the fit with every group. pairs=False saves time with made-up heights."""
+def unseen(m, start=None, pairs=True, only=None):
+    """Fits that have not seen one city group, or two, and what each of them expects of the projects there. all: the fit with every group. pairs=False saves time with made-up heights; only: just the pairs with
+    this group, enough for a project there."""
     f, group = m.fit(start=start), m.t.set.to_numpy()
     rows = {g: np.flatnonzero(m.places.is_project & (group == g)) for g in m.groups}
 
     def work(without):
         k = m.fit(without, start=f)
         return k, {g: says(m, k, rows[g]) for g in without}
-    jobs = [(g,) for g in m.groups] + (list(combinations(m.groups, 2)) if pairs else [])
+    jobs = [(g,) for g in m.groups] + [j for j in combinations(m.groups, 2) if pairs and (only is None or only in j)]
     return SimpleNamespace(m=m, all=f, rows=rows, of=dict(zip(jobs, together(work, jobs))))
 
 
@@ -398,7 +399,46 @@ def tests():
     print(f"simple rule: {np.exp((own - around)[drawn].mean()):.2f} times the floors around, from {np.exp(factor.min()):.2f} to {np.exp(factor.max()):.2f} with one city group left out | stand taller than the middle in {(pd.Series((own - middle)[drawn]).groupby(info.city[drawn].to_numpy()).mean() > 0).sum()} of {info.city[drawn].nunique()} cities")
 
 
+# ---------------------------------------------------------------- one site, before and after
+
+SITE = "cairo", (30.0676, 31.3722)                                                                    # the site that checks/spatial_model.py chose by its rule
+
+
+def example():
+    """The site of the last task once more, now as a finished project that takes the place of the whole site: as it is, with a station in its middle that reaches as many others as the median open station of the
+    city, with a new main centre there, and with both. The other places keep today's drivers, because their heights are those of today."""
+    info, P, both, y, _ = everything()
+    (city, at), n = SITE, len(P.found)
+    code, site = SET_OF[city], h3.latlng_to_cell(*at, 8)
+    U, known = unseen(P.model(y), only=code), both.found[n:]
+    f, t, c, h = U.of[code,][0], P.t0, main_centres(), pd.read_parquet(HEXAGONS)
+    x0, y0 = t.loc[t.hexagon == site, ["x", "y"]].iloc[0]
+    reach = pd.read_parquet(DATA / f"out_{code}/stations_network.parquet").query("open").reach.median()
+    station = h.assign(**{"rail station": np.where(h.city == city, np.maximum(h["rail station"], ms.nearness(1.3 * np.hypot(h.x - x0, h.y - y0)) * np.log1p(reach)), h["rail station"])})
+    centre = pd.concat([c, c[c.city == city].head(1).assign(x=x0, y=y0)])
+    plan = pd.Series({"project": "the site", "city": city, "geometry": shapely.Polygon([(o, a) for a, o in h3.cell_to_boundary(site)])})
+    floors, rows = measured(outline(plan, c, h, code)), []
+    drawn = np.log(info.observed / info.around)[(info.list == "drawn") & (info.set != code)].mean()
+    print(f"{city}, site {site}: {floors['project'][FLOORS]:.1f} floors today, {floors['around'][FLOORS]:.1f} in the 900 m around | the simple rule: {floors['around'][FLOORS] * np.exp(drawn):.1f} | the new station reaches {reach:.0f} others")
+    for name, centres, hexagons in (("as it is", c, h), ("new station", c, station), ("new centre", centre, h), ("both", centre, station)):
+        p = outline(plan, centres, hexagons, code)
+        q = expected(U, Places(P.found + [p], known).model(np.r_[y, np.log(floors["project"][FLOORS])]))
+        term = p.own[[MINUTES, STATION]] - [np.log(20), 0]
+        for kept in KEPT:
+            low, middle, top = (np.exp(v[-1]) for v in range_of(q, kept))
+            rows.append({"change": name, "u kept": kept, "lowest tenth": low, "middle": middle, "top tenth": top, "of it, a project, %": 100 * (np.exp(f.b[2 * len(DRIVERS):][:3] @ np.r_[1, term]) - 1)})
+    r = pd.DataFrame(rows)
+    r.to_csv(OUT / "project_example.csv", index=False)
+    print(r.pivot_table(index="change", columns="u kept", values=["lowest tenth", "middle", "top tenth", "of it, a project, %"], sort=False).round(2).to_string())
+    away = np.hypot(t.x - x0, t.y - y0).to_numpy() / 1000
+    dx = (station["rail station"] - h["rail station"]) * h.usable_m2
+    dx = t.hexagon.map(dx.groupby(h.r8).sum() / h.usable_m2.groupby(h.r8).sum()).to_numpy() * (t.city == city)
+    around = {"new station": f.b[STATION] * dx + f.b[len(DRIVERS) + STATION] * (ms.rows_to_one(links(t)) @ dx), "new centre": f.b[-1] * np.exp(-away / f.kappa)}
+    band = pd.cut(np.where(t.city == city, away, np.nan), BANDS_KM[1:], right=False, labels=["next to it", "1.2 to 2 km", "2 to 3 km", "3 to 5 km"])
+    print("change around it, %\n" + (100 * (np.exp(pd.DataFrame(around).assign(both=lambda d: d.sum(axis=1)).groupby(band, observed=True).mean()) - 1)).round(1).to_string())
+
+
 if __name__ == "__main__":
     for part in sys.argv[1:]:
         name, _, given = part.partition("=")
-        {"made_up": made_up, "heights": heights, "fit": fit, "tests": tests}[name](*filter(None, given.split(",")))
+        {"made_up": made_up, "heights": heights, "fit": fit, "tests": tests, "example": example}[name](*filter(None, given.split(",")))

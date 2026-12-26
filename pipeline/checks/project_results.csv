@@ -1,0 +1,136 @@
+list,project,in English,city,ring,hectares,minutes,rail station,"built over in 2000, %",observed,lowest tenth,middle,top tenth,inside,observed / middle,around,simple rule,with half of u,with all of u,buildings,"recorded, %",among the largest misses
+drawn,Plantage de Sniep Zuid,Plantage de Sniep Zuid,amsterdam,1,10.4,11.568,1.4,65.0,2.401,3.446,4.655,12.517,False,0.516,3.263,3.758,4.17,3.736,304,2.458,False
+drawn,Vivaldi,Vivaldi,amsterdam,1,28.8,6.147,2.275,80.0,7.683,6.658,8.868,22.753,True,0.866,5.618,6.471,7.718,6.718,45,52.96,False
+drawn,Steigereiland-Noord,Steigereiland-Noord,amsterdam,2,27.3,12.763,0.183,18.0,5.14,2.818,3.852,10.759,True,1.334,4.225,4.866,3.852,3.852,296,89.835,False
+drawn,Oostpoort,Oostpoort,amsterdam,2,10.1,12.355,2.273,99.0,4.923,3.172,4.23,10.898,True,1.164,4.365,5.027,4.55,4.894,130,33.256,False
+drawn,Schiphol-Rijk,Schiphol-Rijk,amsterdam,3,125.3,17.254,0.047,91.0,3.322,2.275,3.064,8.156,True,1.084,2.847,3.279,2.787,2.535,238,60.286,False
+drawn,De Bongerd,De Bongerd,amsterdam,3,21.5,17.534,0.247,75.0,3.244,2.203,3.03,8.643,True,1.07,3.515,4.049,4.225,5.891,792,89.265,False
+drawn,หมู่บ้านธนาภิรมย์,Thanapirom village,bangkok,1,10.9,19.481,0.949,40.0,2.27,2.303,2.943,6.981,False,0.772,2.79,3.233,2.952,2.961,330,0.0,False
+drawn,เพอร์เฟค เพลส,Perfect Place,bangkok,2,93.3,23.607,0.265,8.0,2.369,1.966,2.547,6.348,True,0.93,2.672,3.096,2.478,2.41,2218,0.0,False
+drawn,วิลล่า นครินทร์ อ่อนนุช-วงแหวน,Villa Nakarin On Nut-Wongwaen,bangkok,2,12.5,20.058,0.217,9.0,2.688,2.273,2.927,7.145,True,0.919,2.677,3.102,2.807,2.693,270,0.0,False
+drawn,หมู่บ้านวิเศษสุขนคร โครงการ 19 เฟส 1,"Wisetsuk Nakhon, project 19, phase 1",bangkok,3,33.2,28.66,0.04,77.0,2.56,1.674,2.167,5.395,True,1.181,2.648,3.069,2.421,2.704,706,0.0,False
+drawn,ลัดดารมย์ อิลิแกนซ์ ราชพฤกษ์-รัตนาธิเบศร์,Laddarom Elegance Ratchaphruek-Rattanathibet,bangkok,3,12.6,30.927,0.03,0.0,2.536,1.709,2.194,5.298,True,1.156,2.502,2.9,2.221,2.248,263,0.0,False
+drawn,مشروع إسكان مطار امبابه,Imbaba Airport housing project,cairo,1,22.1,9.74,1.216,93.0,3.378,3.549,4.629,11.044,False,0.73,2.772,3.2,3.645,2.87,76,100.0,False
+drawn,منطقة هـ,"Zone H, Hadayek El Ahram",cairo,2,45.3,20.958,0.0,15.0,4.229,1.881,2.572,7.151,True,1.644,4.141,4.78,3.915,5.959,256,100.0,False
+drawn,المرحلة الخامسة,"Fifth phase, Duweiqa housing",cairo,2,23.3,15.224,0.04,60.0,3.614,2.317,3.045,7.437,True,1.187,2.546,2.939,3.034,3.024,118,100.0,False
+drawn,الديار كمبوند,El Diyar compound,cairo,3,128.4,27.674,0.34,1.0,2.234,1.606,2.14,5.468,True,1.044,3.326,3.839,2.812,3.695,1251,100.0,False
+drawn,منطقة أ,"Zone A, South of the Academy, New Cairo",cairo,3,62.2,22.292,0.538,4.0,3.036,1.927,2.516,6.019,True,1.207,3.493,4.033,3.06,3.721,644,100.0,False
+drawn,Hoornwijck,Hoornwijck,den_haag,1,11.8,10.574,0.257,76.0,5.012,2.666,3.604,9.712,True,1.391,2.534,2.918,3.587,3.57,72,94.057,False
+drawn,Ypenburgse Poort,Ypenburgse Poort,den_haag,1,17.5,12.805,0.208,47.0,3.063,2.134,2.86,7.491,True,1.071,2.486,2.863,2.914,2.97,62,70.591,False
+drawn,Harnaschpolder,Harnaschpolder,den_haag,2,49.0,15.733,0.227,51.0,2.234,1.751,2.379,6.514,True,0.939,2.575,2.966,2.888,3.505,1287,90.403,False
+drawn,Molenbuurt,Molenbuurt,den_haag,2,14.0,17.114,0.552,88.0,2.833,1.73,2.306,5.932,True,1.228,3.428,3.949,3.264,4.619,426,73.901,False
+drawn,Ackerswoude,Ackerswoude,den_haag,3,40.0,19.98,2.287,47.0,2.179,1.569,2.209,6.791,True,0.987,1.936,2.229,2.103,2.003,1190,6.884,False
+drawn,রূপায়ন সিটি,Rupayan City,dhaka,2,12.5,20.519,0.367,16.0,4.981,1.937,2.506,5.867,True,1.988,3.338,3.822,3.144,3.945,74,0.0,False
+drawn,সেক্টর ৯,"Sector 9, Uttara Model Town",dhaka,2,36.0,18.072,0.074,96.0,4.171,2.101,2.7,6.187,True,1.545,4.104,4.699,3.393,4.263,1053,0.864,False
+drawn,Al Khail Gate Residential,Al Khail Gate Residential,dubai,1,61.3,13.753,0.069,56.0,6.908,3.25,4.207,9.389,True,1.642,3.646,4.231,3.77,3.379,152,66.535,False
+drawn,وسط مدينة دبي,Downtown Dubai,dubai,1,266.4,7.58,1.116,88.0,9.206,6.33,8.164,18.02,True,1.128,10.021,11.629,10.477,13.446,342,67.322,False
+drawn,الينابيع 2,The Springs 2,dubai,2,21.3,21.402,0.052,39.0,2.39,3.142,4.03,8.743,False,0.593,2.575,2.989,3.227,2.584,279,0.0,False
+drawn,District 13,District 13,dubai,2,61.6,21.058,0.001,40.0,8.046,2.44,3.161,7.073,False,2.546,7.716,8.954,6.519,13.446,141,75.589,False
+drawn,Green Community Phase 3,Green Community Phase 3,dubai,3,16.8,26.621,0.469,73.0,1.033,2.511,3.283,7.561,False,0.315,2.439,2.83,2.674,2.179,61,93.811,False
+drawn,الفرجان,Al Furjan,dubai,3,269.9,24.849,1.116,49.0,4.973,2.327,3.099,7.56,True,1.605,4.938,5.731,4.174,5.62,1237,60.605,False
+drawn,Gulfgate Center,Gulfgate Center,houston,1,19.2,12.103,0.003,100.0,2.118,1.831,2.33,5.742,True,0.909,1.64,1.894,2.14,1.964,12,100.0,False
+drawn,Somerset Green,Somerset Green,houston,1,18.8,13.091,0.0,95.0,2.018,1.682,2.146,5.343,True,0.94,2.015,2.327,2.313,2.492,441,32.97,False
+drawn,Sierra Vista,Sierra Vista,houston,2,11.7,19.346,0.0,13.0,1.417,1.328,1.69,4.159,True,0.838,1.691,1.952,1.568,1.455,211,99.899,False
+drawn,Bayou Estates,Bayou Estates,houston,2,30.9,18.159,0.001,63.0,1.492,1.32,1.698,4.358,True,0.879,1.304,1.506,1.519,1.358,148,98.184,False
+drawn,Forestwood,Forestwood,houston,3,69.6,21.976,0.0,66.0,1.458,1.211,1.584,4.329,True,0.92,1.384,1.599,1.27,1.018,853,96.311,False
+drawn,Silver Oak Trails,Silver Oak Trails,houston,3,42.6,26.798,0.0,9.0,1.66,1.018,1.331,3.631,True,1.247,1.899,2.193,1.768,2.348,533,100.0,False
+drawn,TEM Avrupa Konutları,TEM Avrupa Konutları,istanbul,1,14.4,14.27,1.817,97.0,12.887,4.088,5.23,11.131,False,2.464,4.439,4.996,5.094,4.961,49,6.057,False
+drawn,Yeşil Vadi Konutları,Yeşil Vadi Konutları,istanbul,2,19.0,16.762,0.841,13.0,4.485,3.583,4.576,9.678,True,0.98,4.659,5.243,5.819,7.399,77,0.138,False
+drawn,Yıldız Teknopark,Yıldız Teknopark,istanbul,2,11.2,17.429,1.298,19.0,3.177,3.426,4.334,8.908,False,0.733,4.799,5.4,4.866,5.463,26,91.979,False
+drawn,Kayaşehir 18. Bölge,Kayaşehir 18. Bölge,istanbul,3,10.1,23.372,0.64,15.0,16.443,2.643,3.511,8.381,False,4.684,7.227,8.133,5.409,8.334,21,97.216,False
+drawn,Avrupa Konutları Atakent 3,Avrupa Konutları Atakent 3,istanbul,3,18.0,24.084,1.494,48.0,16.874,2.8,3.573,7.539,False,4.722,5.964,6.711,5.112,7.314,37,98.669,False
+drawn,Desa Mentari,Desa Mentari,kuala_lumpur,1,19.2,17.021,1.951,95.0,8.021,2.882,3.711,8.986,True,2.162,4.194,4.912,4.868,6.386,152,86.974,False
+drawn,Alam Sutera,Alam Sutera,kuala_lumpur,1,24.6,17.687,1.409,17.0,2.478,2.701,3.483,8.474,False,0.711,6.246,7.316,7.069,14.348,172,0.0,False
+drawn,Serena,Serena,kuala_lumpur,2,11.8,22.838,0.88,32.0,2.803,2.325,3.017,7.512,True,0.929,3.312,3.879,3.62,4.343,149,0.0,False
+drawn,PUJ 1,PUJ 1,kuala_lumpur,2,15.9,23.178,0.118,76.0,2.181,1.967,2.634,7.316,True,0.828,2.941,3.445,2.875,3.139,233,0.137,False
+drawn,Aman Perdana,Aman Perdana,kuala_lumpur,3,125.8,37.582,0.001,1.0,2.011,1.565,2.062,5.405,True,0.975,2.551,2.988,2.035,2.009,1446,15.91,False
+drawn,Indah 12,Indah 12,kuala_lumpur,3,17.7,29.977,0.018,1.0,2.147,1.898,2.453,6.017,True,0.876,2.721,3.187,2.616,2.791,82,0.0,False
+drawn,Royal Wharf,Royal Wharf,london,1,14.8,13.499,3.271,99.0,6.141,2.563,3.308,8.105,True,1.857,4.297,4.875,3.623,3.968,138,92.828,False
+drawn,Royal Arsenal Riverside,Royal Arsenal Riverside,london,1,25.5,17.793,3.181,99.0,5.478,1.976,2.575,6.521,True,2.127,3.392,3.849,3.009,3.516,153,94.289,False
+drawn,Millbrook Park,Millbrook Park,london,2,15.9,18.46,2.85,47.0,3.466,1.841,2.406,6.157,True,1.441,2.145,2.434,2.039,1.727,79,60.965,False
+drawn,St. George's Park,St. George's Park,london,3,10.3,28.197,1.363,93.0,2.452,1.396,1.804,4.44,True,1.359,1.931,2.191,1.721,1.642,203,97.397,False
+drawn,Glenrose East,Glenrose East,manila,2,17.4,24.135,0.0,36.0,1.656,1.378,1.773,4.227,True,0.934,1.947,2.244,1.882,1.997,137,3.011,False
+drawn,Victoria Place Subdivision,Victoria Place Subdivision,manila,2,13.4,18.145,0.768,76.0,2.061,1.789,2.289,5.353,True,0.9,2.525,2.911,2.417,2.553,150,0.0,False
+drawn,Santa Barbara 2,Santa Barbara 2,manila,3,10.8,31.428,0.0,69.0,2.014,1.142,1.48,3.62,True,1.361,1.585,1.827,1.428,1.377,35,0.0,False
+drawn,Greenspan Housing Estate,Greenspan Housing Estate,nairobi,2,16.3,17.486,0.215,28.0,2.104,1.324,1.71,4.146,True,1.23,1.756,2.016,1.829,1.956,652,100.0,False
+drawn,Nasra Garden Estate,Nasra Garden Estate,nairobi,2,44.8,18.019,0.218,46.0,1.716,1.294,1.667,4.002,True,1.029,1.733,1.989,1.716,1.767,1317,100.0,False
+drawn,XChange at Secaucus Junction,XChange at Secaucus Junction,new_york,1,20.2,14.78,2.29,22.0,5.115,2.532,3.248,8.51,True,1.575,2.554,2.91,3.149,3.054,12,99.953,False
+drawn,The Plaza at Harmon Meadows,The Plaza at Harmon Meadows,new_york,1,35.8,11.272,0.873,74.0,2.72,2.769,3.516,8.864,False,0.774,2.47,2.814,2.998,2.556,25,94.82,False
+drawn,Avalon at Wesmont Station,Avalon at Wesmont Station,new_york,2,26.6,20.74,1.241,90.0,3.587,1.78,2.253,5.613,True,1.592,1.797,2.047,1.671,1.239,123,65.875,False
+drawn,Cambridge Heights At Nutley,Cambridge Heights At Nutley,new_york,2,23.1,18.097,0.661,88.0,2.239,2.064,2.602,6.382,True,0.861,1.871,2.132,1.95,1.462,92,100.0,False
+drawn,Gateway Center,Gateway Center,new_york,3,35.1,22.817,0.507,52.0,2.534,1.845,2.337,5.826,True,1.084,3.69,4.205,3.295,4.648,29,99.755,False
+drawn,Metropole Zličín,Metropole Zličín,prague,3,11.5,19.665,2.349,74.0,1.994,2.071,2.792,6.932,False,0.714,2.798,3.224,3.094,3.428,17,96.733,False
+drawn,سكن الأطباء والممرضات,"Homes for doctors and nurses, King Saud University",riyadh,1,14.1,11.885,2.15,39.0,4.442,3.578,4.641,11.063,True,0.957,3.693,4.269,4.664,4.686,69,0.0,False
+drawn,سابك,SABIC headquarters,riyadh,2,29.0,16.142,0.569,62.0,2.719,2.704,3.488,8.151,True,0.779,3.257,3.764,3.468,3.449,43,0.0,False
+drawn,منتجع النخلة السكنى,Al Nakhla residential resort,riyadh,2,32.3,18.054,0.189,54.0,2.923,2.33,3.015,7.123,True,0.969,3.382,3.909,3.507,4.079,126,0.0,False
+drawn,Al Reem compound,Al Reem compound,riyadh,3,16.2,22.703,0.072,2.0,2.749,2.003,2.608,6.286,True,1.054,3.031,3.503,2.991,3.431,158,0.0,False
+drawn,Roma Est,Roma Est,rome,2,13.7,18.719,1.209,28.0,2.541,2.508,3.289,8.179,True,0.773,3.451,3.975,2.697,2.211,9,51.283,False
+drawn,Fascinatio,Fascinatio,rotterdam,1,22.2,10.081,2.045,53.0,5.536,2.91,3.921,10.457,True,1.412,2.888,3.326,3.934,3.947,41,27.536,False
+drawn,Burgen,Burgen,rotterdam,1,25.6,11.964,0.651,89.0,2.538,2.666,3.578,9.412,False,0.709,2.684,3.091,3.445,3.317,560,78.919,False
+drawn,Gouden Griffel,Gouden Griffel,rotterdam,2,23.2,15.93,2.238,9.0,2.043,1.974,2.752,8.208,True,0.742,2.226,2.563,2.92,3.098,733,11.096,False
+drawn,Bolwerk,Bolwerk,rotterdam,2,12.6,15.275,1.65,27.0,2.138,1.999,2.86,9.288,True,0.748,2.278,2.623,3.089,3.336,282,22.602,False
+drawn,Keijzershof,Keijzershof,rotterdam,3,68.4,18.34,2.247,10.0,2.705,1.759,2.512,8.104,True,1.077,1.756,2.022,2.292,2.092,1517,32.806,False
+drawn,Tuindershof,Tuindershof,rotterdam,3,24.5,18.396,0.957,90.0,2.441,1.652,2.374,7.82,True,1.029,1.585,1.825,2.409,2.445,466,14.354,False
+drawn,Mall Plaza Norte,Mall Plaza Norte,santiago,1,17.2,12.121,0.981,12.0,3.593,1.889,2.392,5.821,True,1.502,1.708,1.946,2.308,2.228,27,0.0,False
+drawn,Mall Paseo Quilín,Mall Paseo Quilín,santiago,1,14.2,14.021,3.039,20.0,2.441,2.014,2.553,6.251,True,0.956,1.645,1.874,1.996,1.561,57,0.0,False
+drawn,Terminal Pesquero Metropolitano,Terminal Pesquero Metropolitano,santiago,2,39.3,18.107,0.323,44.0,1.994,1.434,1.813,4.38,True,1.1,1.784,2.033,1.894,1.98,113,0.0,False
+drawn,Jardín de la Foresta,Jardín de la Foresta,santiago,2,10.3,19.048,0.134,33.0,1.421,1.391,1.77,4.394,True,0.803,1.539,1.753,1.637,1.514,224,0.0,False
+drawn,Lorian Boulevard,Lorian Boulevard,sao_paulo,2,26.2,19.975,0.075,27.0,7.328,1.586,2.016,4.331,False,3.635,2.083,2.381,2.043,2.071,123,5.71,False
+drawn,Residencial Tamboré 6 Villagio,Residencial Tamboré 6 Villagio,sao_paulo,3,14.3,29.833,0.004,10.0,1.565,1.144,1.511,3.673,True,1.036,2.414,2.76,1.557,1.604,444,0.0,False
+drawn,Villa Solaia,Villa Solaia,sao_paulo,3,33.5,25.994,0.029,19.0,1.907,1.289,1.647,3.597,True,1.158,2.163,2.473,1.888,2.165,250,0.765,False
+drawn,마포 래미안 푸르지오,Mapo Raemian Prugio,seoul,1,13.8,8.092,3.607,100.0,19.696,10.347,12.897,26.769,True,1.527,8.296,9.171,9.78,7.417,60,93.403,False
+drawn,신내우디안 2단지,"Sinnae Udian, block 2",seoul,2,10.6,19.643,2.198,56.0,16.471,5.224,6.631,14.621,False,2.484,8.573,9.476,6.3,5.985,28,98.096,False
+drawn,잠실 트리지움,Jamsil Trizium,seoul,2,15.4,18.735,3.068,99.0,27.043,5.324,6.704,14.389,False,4.034,8.899,9.837,6.86,7.021,54,97.043,False
+drawn,위시티블루밍 3단지아파트,"Wi City Blooming, block 3",seoul,3,10.1,29.491,0.173,69.0,22.332,3.453,4.49,10.716,False,4.974,8.136,8.994,4.994,5.554,20,99.933,True
+drawn,큰마을대림현대아파트,Keunmaeul Daelim Hyundai,seoul,3,12.1,34.096,1.138,88.0,17.87,2.992,3.837,8.75,False,4.657,10.278,11.361,5.114,6.816,37,99.442,False
+drawn,Biopolis,Biopolis,singapore,1,13.1,11.536,2.737,57.0,6.654,5.696,7.718,16.35,True,0.862,7.97,9.19,10.419,14.066,20,97.759,False
+drawn,Central Subzone,Central Subzone,singapore,1,107.1,6.082,3.579,87.0,15.342,11.168,15.509,34.922,True,0.989,8.811,10.16,14.572,13.692,251,94.847,False
+drawn,Anchorvale,Anchorvale,singapore,2,202.4,16.577,3.033,91.0,7.654,5.131,7.057,15.516,True,1.085,9.233,10.647,12.438,21.922,573,65.286,False
+drawn,Waterway East,Waterway East,singapore,2,148.9,16.749,2.69,76.0,8.378,4.801,7.052,18.244,True,1.188,8.126,9.371,9.548,12.928,437,90.672,False
+drawn,Punggol Town Centre,Punggol Town Centre,singapore,3,126.1,17.064,3.059,73.0,7.121,5.075,7.344,18.3,True,0.97,8.497,9.798,8.158,9.062,308,81.427,False
+drawn,Northshore,Northshore,singapore,3,55.5,18.734,2.977,71.0,7.948,4.633,6.811,17.653,True,1.167,6.288,7.251,7.627,8.539,296,90.565,False
+drawn,Barangaroo,Barangaroo,sydney,1,22.7,6.161,3.41,94.0,8.578,4.026,5.235,12.561,True,1.639,8.412,9.652,6.089,7.082,32,96.919,False
+drawn,Breakfast Point,Breakfast Point,sydney,1,52.7,16.648,0.196,95.0,3.094,1.387,1.786,4.153,True,1.732,1.939,2.225,1.595,1.424,227,16.257,False
+drawn,Nelsons Grove,Nelsons Grove,sydney,2,14.1,24.608,0.05,35.0,1.475,1.062,1.381,3.322,True,1.068,1.821,2.09,1.678,2.038,293,83.502,False
+drawn,Wentworth Point,Wentworth Point,sydney,2,68.0,19.069,0.959,99.0,6.273,1.378,1.757,3.951,False,3.571,3.28,3.764,1.831,1.907,131,87.463,False
+drawn,Waterside Estate,Waterside Estate,sydney,3,25.3,41.945,0.079,8.0,1.276,0.794,1.039,2.55,True,1.228,1.9,2.18,1.143,1.257,311,91.556,False
+drawn,Anglicare The Ponds Village,Anglicare The Ponds Village,sydney,3,12.7,31.703,0.166,0.0,1.849,0.918,1.16,2.538,True,1.593,1.484,1.702,1.221,1.286,78,39.639,False
+drawn,新川崎,Shin-Kawasaki,tokyo,2,17.2,19.454,2.832,97.0,6.81,2.48,3.159,7.506,True,2.156,3.237,3.677,2.94,2.735,63,13.259,False
+drawn,イオンレイクタウン mori,Aeon LakeTown mori,tokyo,3,17.5,24.718,1.249,13.0,3.795,2.015,2.569,6.117,True,1.478,2.431,2.761,2.08,1.684,19,0.0,False
+drawn,"Parkwijk, Langerak","Parkwijk, Langerak",utrecht,2,170.4,14.358,0.602,38.0,2.385,2.167,2.935,7.957,True,0.813,2.718,3.131,2.719,2.519,4354,29.355,True
+drawn,Terwijde. De Wetering,Terwijde. De Wetering,utrecht,2,270.8,14.846,1.152,21.0,3.099,2.217,2.963,7.688,True,1.046,3.138,3.614,3.974,5.33,3014,31.267,False
+drawn,Veldhuizen,Veldhuizen,utrecht,3,142.5,18.492,0.159,53.0,2.48,1.725,2.329,6.247,True,1.065,2.177,2.508,2.517,2.721,3451,63.814,False
+known,Borneo-Sporenburg,Borneo-Sporenburg,amsterdam,2,63.0,13.688,0.553,,4.233,2.654,3.699,11.013,True,1.144,5.343,6.153,4.804,6.239,892,72.291,False
+known,Muang Thong Thani,Muang Thong Thani,bangkok,2,427.0,20.743,1.433,,5.032,2.538,3.256,7.839,True,1.545,2.797,3.241,2.891,2.567,4544,8.931,True
+known,Cairo Festival City,Cairo Festival City,cairo,3,259.0,22.197,0.579,,3.304,1.959,2.569,6.233,True,1.286,3.141,3.626,2.966,3.425,1398,100.0,False
+known,Wateringse Veld,Wateringse Veld,den_haag,2,328.0,15.238,0.146,,2.605,1.908,2.559,6.715,True,1.018,2.544,2.93,3.096,3.745,8036,24.665,False
+known,"Bashundhara, blocks A to G","Bashundhara, blocks A to G",dhaka,2,180.0,16.124,0.157,,5.207,2.137,2.812,6.963,True,1.852,3.312,3.792,3.359,4.012,2944,0.73,True
+known,Dubai Marina,Dubai Marina,dubai,2,305.0,18.59,1.229,,17.357,3.962,5.264,12.748,False,3.298,10.479,12.161,7.194,9.833,424,82.571,False
+known,International City,International City,dubai,2,386.0,18.938,0.0,,5.885,2.475,3.313,8.209,True,1.776,3.401,3.947,3.013,2.74,574,22.028,False
+known,CityCentre,CityCentre,houston,2,15.0,18.742,0.0,,4.875,2.091,2.658,6.512,True,1.834,2.259,2.609,2.754,2.854,22,100.0,False
+known,"Başakşehir, first stage","Başakşehir, first stage",istanbul,3,23.0,22.354,1.939,,12.638,3.023,3.874,8.284,False,3.262,5.878,6.615,4.598,5.458,80,91.254,True
+known,Maslak 1453,Maslak 1453,istanbul,1,22.0,11.967,0.699,,11.923,4.141,5.358,11.797,False,2.225,5.968,6.716,6.635,8.217,65,0.0,False
+known,Desa ParkCity,Desa ParkCity,kuala_lumpur,1,194.0,15.596,0.468,,5.897,2.791,3.605,8.828,True,1.636,3.7,4.334,4.738,6.227,868,54.129,False
+known,KL Sentral,KL Sentral,kuala_lumpur,1,32.0,9.363,3.445,,12.517,8.63,11.19,27.775,True,1.119,5.893,6.903,7.681,5.273,113,83.501,False
+known,Canary Wharf,Canary Wharf,london,1,36.0,10.141,4.092,,17.074,3.039,3.978,10.237,False,4.292,6.782,7.696,5.66,8.054,85,94.328,True
+known,East Village,East Village,london,1,30.0,13.375,3.696,,6.761,2.459,3.185,7.903,True,2.122,4.454,5.054,3.791,4.512,134,99.779,False
+known,Filinvest City,Filinvest City,manila,1,233.0,15.848,0.0,,5.368,1.917,2.501,6.265,True,2.146,2.061,2.376,2.346,2.201,763,82.76,True
+known,Rockwell Center,Rockwell Center,manila,1,20.0,7.715,1.012,,15.654,3.715,4.752,11.119,False,3.294,3.971,4.578,4.583,4.421,47,92.188,False
+known,Nyayo Embakasi,Nyayo Embakasi,nairobi,2,78.0,17.591,0.547,,3.548,1.372,1.78,4.381,True,1.994,1.678,1.926,1.715,1.652,911,100.0,False
+known,Arverne by the Sea,Arverne by the Sea,new_york,3,44.0,33.029,1.745,,3.752,1.375,1.916,6.919,True,1.958,3.507,3.996,2.268,2.685,589,99.898,False
+known,Riverside South,Riverside South,new_york,1,24.0,7.683,2.207,,22.908,3.828,5.004,14.118,False,4.578,11.397,12.986,9.815,19.252,22,99.949,False
+known,BB Centrum (Brumlovka),BB Centrum (Brumlovka),prague,1,14.0,13.265,1.881,,6.73,2.871,3.722,8.203,True,1.808,3.817,4.398,3.855,3.993,44,87.577,False
+known,King Abdullah Financial District,King Abdullah Financial District,riyadh,1,110.0,12.022,1.876,,12.001,3.397,4.385,10.28,False,2.737,3.328,3.847,4.262,4.142,140,71.01,True
+known,Nuova Ponte di Nona,Nuova Ponte di Nona,rome,3,108.0,19.836,0.705,,4.786,2.174,2.892,7.561,True,1.655,2.769,3.189,2.938,2.984,173,95.082,False
+known,Porta di Roma,Porta di Roma,rome,2,136.0,18.51,0.197,,4.431,2.026,2.671,6.776,True,1.659,3.773,4.345,2.867,3.076,168,58.073,False
+known,Kop van Zuid-Entrepot,Kop van Zuid-Entrepot,rotterdam,1,85.0,7.543,2.453,,5.56,3.863,5.175,13.534,True,1.074,5.037,5.801,5.931,6.797,838,59.017,False
+known,Ciudad Empresarial,Ciudad Empresarial,santiago,1,69.0,8.792,0.187,,5.106,2.331,3.035,8.199,True,1.683,2.219,2.528,3.023,3.012,242,9.892,False
+known,Jardim das Perdizes,Jardim das Perdizes,sao_paulo,1,25.0,11.206,1.843,,9.836,2.657,3.377,7.247,False,2.913,3.263,3.73,3.584,3.805,83,81.547,False
+known,Digital Media City,Digital Media City,seoul,1,70.0,15.519,2.66,,9.455,5.91,7.552,17.02,True,1.252,8.352,9.232,9.444,11.811,654,99.498,False
+known,Eunpyeong New Town,Eunpyeong New Town,seoul,2,268.0,17.971,1.499,,8.873,5.171,6.603,14.851,True,1.344,5.353,5.917,5.882,5.24,689,89.286,False
+known,Changi Business Park,Changi Business Park,singapore,2,65.0,16.475,2.135,,5.793,4.335,5.93,12.859,True,0.977,3.962,4.569,4.576,3.531,113,90.607,False
+known,Sengkang Town Centre,Sengkang Town Centre,singapore,2,146.0,16.076,3.061,,10.048,5.23,7.272,16.422,True,1.382,9.01,10.39,10.647,15.586,604,89.764,False
+known,Newington,Newington,sydney,1,91.0,16.586,0.397,,1.931,1.436,1.834,4.15,True,1.053,3.001,3.444,2.663,3.867,911,7.282,False
+known,Rhodes West,Rhodes West,sydney,1,45.0,16.202,2.435,,5.568,1.666,2.205,5.614,True,2.526,3.734,4.284,2.905,3.829,134,96.427,False
+known,Daiba (Odaiba),Daiba (Odaiba),tokyo,1,208.0,10.339,4.053,,9.863,4.64,6.087,16.056,True,1.62,7.543,8.569,10.044,16.574,86,77.244,False
+known,Shiodome Sio-Site,Shiodome Sio-Site,tokyo,1,28.0,6.524,4.1,,22.101,6.161,7.892,19.132,False,2.8,9.716,11.037,11.352,16.329,66,86.989,False

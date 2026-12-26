@@ -1,0 +1,23 @@
+term,change,effect,low,high,"task 7e, effect","task 7e, low","task 7e, high",coefficient,"task 7e, coefficient"
+a project,"20 minutes from the main centre, without a station",4.01735,-10.28044,20.59365,,,,,
+"a project, minutes",20 minutes from the main centre instead of 30: beyond what goes with it anywhere,15.203,-2.1549,35.64022,,,,,
+"a project, rail station",a station at 400 m that reaches 40 others: beyond what goes with it anywhere,-8.28782,-48.33066,62.78752,,,,,
+minutes to main centre,20 minutes from the main centre instead of 30,11.73149,6.57222,17.14053,11.7096,6.62668,17.03482,,
+rail station,"a station at 400 m that reaches 40 others, none before",29.23344,19.83714,39.36649,29.50871,20.13778,39.61059,,
+tram stop,"a stop at 400 m, none before",8.35374,-12.2775,33.8372,7.58683,-13.17951,33.3202,,
+street junctions,50% more junctions,-1.72524,-3.75283,0.34506,-1.68131,-3.7545,0.43654,,
+water,water at 400 m instead of 2 km,4.46766,-0.75408,9.96415,4.56158,-0.62796,10.02214,,
+park,a park at 400 m instead of 2 km,8.83228,0.82911,17.47068,8.93873,0.84168,17.68594,,
+slope,a slope of 10% instead of 2%,-1.18567,-9.45355,7.83716,-0.93288,-9.40239,8.3284,,
+"minutes, for a project",20 minutes from the main centre instead of 30,28.71803,7.17313,54.59407,,,,,
+"rail station, for a project","a station at 400 m that reaches 40 others, none before",18.5228,-33.03235,109.76774,,,,,
+main centres,"a main centre, 0 km away",68.79773,4.33878,173.07846,65.81189,7.7405,155.18338,,
+main centres,"a main centre, 1 km away",18.44574,4.79914,33.86937,19.43116,6.73669,33.63542,,
+main centres,"a main centre, 2 km away",5.62645,-2.54445,14.48241,6.43384,-1.13884,14.58657,,
+main centres,"a main centre, 5 km away",0.18523,-0.8453,1.22648,0.27034,-0.80328,1.35559,,
+main centres,"a main centre, 10 km away",0.00065,-0.01376,0.01507,0.00144,-0.01643,0.01931,,
+l,share of u that the neighbours have in common,,0.64103,0.74528,,0.64629,0.7493,0.69566,0.70032
+k,km over which the effect of a centre falls to 37%,,0.36669,2.13944,,0.44164,2.06733,0.88573,0.95552
+ratio,spread of e in places that hold a main centre over the spread elsewhere,,1.53749,2.89876,,1.50239,2.80591,2.11112,2.05319
+"ratio, projects",spread of e of projects over the spread elsewhere,,1.53297,2.88754,,,,2.10393,
+sigma,spread of e,,0.17329,0.24817,,0.1745,0.24795,0.20738,0.20801
