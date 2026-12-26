@@ -435,7 +435,7 @@ These figures are in no rule. They help to read the failure of test 6.
 
 **Multiplying the model by two is no way out.** The projects stand at 1.1 to 6.1 times the middle, and our list was not drawn by a rule.
 
-**A possible next step, not started:** a larger list of projects, drawn by a rule and not by fame. It would show how much taller planned projects stand than the model says, and whether this holds for projects that were not used to measure it.
+**Done on 26 December 2026:** [a larger list of projects, drawn by a rule and not by fame](planned_projects.md). The factor of two came mostly from our own list: 101 projects drawn by the rule stand at 1.2 times the middle, not at 2.1 times. But the equation still cannot give the height of a single project, and the work on it ends there.
 
 ## 20. How it was checked, and how to repeat it
 

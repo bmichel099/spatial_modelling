@@ -1,0 +1,88 @@
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px;margin-top:16px}
+.three .row{grid-template-columns:minmax(0,9.4rem) minmax(0,1fr) 2.7rem;gap:0 10px;padding:2px 0}.three .n{font-size:14px;line-height:1.25}.three .n small{display:block;margin:0;font-size:13px}.three .e{font-size:14px}
+.three .far{grid-template-columns:6.4rem minmax(0,1fr)}.three .m{height:25px}
+td.l,th.l{text-align:left;font-size:14px;line-height:1.4;min-width:170px}
+.sub{margin-top:20px}
+@media(max-width:1000px){.three{grid-template-columns:minmax(0,1fr)}.three .row{grid-template-columns:minmax(0,1fr) auto;padding:5px 0}.three .n small{display:inline;margin-left:4px}}
+</style>
+<h1>Worldwide data cannot tell how tall a project will be</h1>
+<p>We drew {{of}} finished projects in 24 cities by a rule that ignores height, and gave the spatial height model a term for projects. Two of the four tests fail, both by very little. We had fixed beforehand that the work on the model ends in that case.</p>
+<div class="figs">
+<div class="fig key"><b>{{ratio short}}×</b><span>average floors of the projects we drew, against the middle of the model</span></div>
+<div class="fig"><b>{{known short}}×</b><span>the 34 well-known projects of the last round (task 7e), in the same model</span></div>
+<div class="fig"><b>{{lowest}} to {{highest}}×</b><span>from the lowest to the tallest of the projects we drew</span></div>
+<div class="fig"><b>{{close}} of {{of}}</b><span>stand within 0.8 to 1.25 times the middle</span></div>
+</div>
+<p class="note" style="margin-top:14px">Average floors: floor area ÷ ground area of the buildings. Every project is predicted without its own city. If the model were right, half of the projects would be lower than the middle, one in ten lower than the lowest tenth, and one in ten taller than the top tenth.</p>
+
+<section>
+<h2>Two tests pass, two fail</h2>
+<div class="scroll"><table class="words"><thead><tr><th class="name">Test</th><th>Asked for</th><th>Found</th></tr></thead><tbody>{{TESTS}}</tbody></table></div>
+<p><strong>It was close.</strong> With one more project lower than the middle, test 1 would pass. The outer ring stands at {{outer}} where 1.25 was allowed.</p>
+<p><strong>Two versions that we only wanted to show beside it would pass all four tests:</strong> the same weight for every project, by a hair, and half of today’s local component. We do not switch to them. Picking the version that passes is what fixed rules are there to prevent, and one project more or less is no ground for a height.</p>
+<p>The model is closer than the simple rule for {{closer}} of the {{of}} projects. Its typical miss is lower, but its worst misses are larger.</p>
+<details><summary>All versions in figures</summary><div class="scroll"><table><thead><tr><th class="name">Version</th><th>Lower than the middle, %</th><th>In the range, %</th><th>Observed ÷ middle: inner, middle, outer ring</th><th>Typical miss, %</th><th>Simple rule, %</th><th>Tests that fail</th></tr></thead><tbody>{{BESIDE}}</tbody></table></div><p class="note">Only the first line counts. The local component is what the surroundings have beyond their drivers; for a new place the model sets it to zero.</p></details>
+</section>
+
+<section>
+<h2>The list: {{of}} projects, drawn without looking at height</h2>
+<p>The sites of every city were split into three equal rings by minutes to the largest main centre. In each ring we checked the named areas on the map in random order and kept the first two that were planned as a whole, largely complete and built mostly since 2000.</p>
+<div class="chart" id="projects">
+<div class="key-row"><span><i class="r"></i>range of the model</span><span><i class="m"></i>its middle</span><span><i class="o"></i>observed average floors</span><span>on the right: observed ÷ middle</span></div>
+<div class="three">{{RINGS}}</div>
+</div>
+<p style="margin-top:18px">{{inside}} lie inside the range. Of the {{above}} above it, {{towers above}} are housing estates in Seoul and Istanbul, where the height model did not work before either. The {{below}} below it are mostly low housing. {{half more}} of all projects stand at more than 1.5 times the middle.</p>
+<details><summary>The list with planners, dates and sources</summary><div class="scroll"><table><thead><tr><th class="name">Project</th><th class="l">Planned as a whole by</th><th class="l">Built</th><th>Floors observed</th><th>Expected: middle, range</th><th>900 m around it</th><th>Floors recorded, %</th><th class="l">Sources</th></tr></thead><tbody>{{LIST}}</tbody></table></div></details>
+<details><summary>The 34 well-known projects, not counted</summary><div class="scroll"><table><thead><tr><th class="name">Project</th><th>Floors observed</th><th>Expected: middle, range</th><th>Observed ÷ middle</th><th>900 m around it</th></tr></thead><tbody>{{KNOWN}}</tbody></table></div></details>
+</section>
+
+<section>
+<h2>The term for projects shows no clear direction. The other links have not moved</h2>
+<div class="chart" id="effects">
+<div class="key-row"><span><i class="m"></i>difference in average floors that goes with it</span><span><i class="r"></i>95% range over the cities</span></div>
+<div class="two">
+<div><h3>For a project, beyond what goes with any place</h3>{{OWN}}<h3 class="sub">For a project, in all</h3>{{IN_ALL}}</div>
+<div><h3>For any place</h3>{{ANY}}</div>
+</div>
+</div>
+<p style="margin-top:16px">All three ranges of the new term include zero. Stations at projects are the least certain: only {{well connected}} of the {{of}} projects have one that is as close and as well connected as this.</p>
+<p><strong>None of this says what a new station or centre would do.</strong> Istanbul and São Paulo, the two hilliest cities by the median slope of their built places, point the other way on slope for ground coverage and tall floors. On average floors both have slightly lower buildings on slopes, as the average city does.</p>
+<details><summary>All coefficients, with those of task 7e</summary><div class="scroll"><table><thead><tr><th class="name">Difference in average floors</th><th>This round</th><th>Task 7e</th></tr></thead><tbody>{{COEFFICIENTS}}</tbody></table></div><p class="note">In small figures the 95% range. Each change happens in the place and all around it.</p></details>
+</section>
+
+<section>
+<h2>Where the gap comes from</h2>
+<p><strong>Mostly from our own list in the last round.</strong> The well-known projects stand at {{known ratio}} times the middle, the ones we drew at {{ratio}} times. Against ordinary places under the same conditions, the well-known ones stand at {{usual known}} times, and ours at {{usual}} times: {{usual 1}} in the inner ring, {{usual 2}} in the middle one and {{usual 3}} in the outer one.</p>
+<p><strong>Then from the surroundings.</strong> Projects stand where the buildings around are already taller than the model says. With that taken into account, {{ratio}} becomes {{with u}}.</p>
+<p><strong>Recent buildings are taller, most of all near the centre.</strong> Official records: buildings since 2000 against all buildings on the same sites.</p>
+<div class="chart"><div class="three">{{RECENT}}</div></div>
+<p style="margin-top:16px"><strong>Being planned as a whole adds nothing visible there.</strong> {{records}} of our projects lie in these cities. They stand at {{recent}} times the other recent buildings around them (95% range {{recent low}} to {{recent high}}). But they have no gap in the model either ({{records in the equation}} times the middle). The gap sits in the other {{others}} projects ({{others in the equation}} times), where no official years exist, so these records cannot explain it.</p>
+<details><summary>The figure we were given for New York: 1.8 near the centre, 1.2 far from it</summary><div class="scroll"><table><thead><tr><th class="name">Buildings since 2010 ÷ all buildings on the same sites</th><th>We were told</th><th>Measured as in the model</th><th>Average plot</th><th>Median plot</th></tr></thead><tbody>{{GIVEN}}</tbody></table></div><p class="note">Sites of about 70 ha with at least 10 new plots. The direction holds. The size does not, if floor area ÷ ground area is taken per site. It comes close only if every plot counts the same, whatever its size.</p></details>
+</section>
+
+<section>
+<h2>The site in Cairo again, now as a finished project</h2>
+<p>The same place as in the last round, 13.4 km from the largest centre and 3.5 km from the nearest open station. It has {{observed today}} floors on average today. <strong>After tests 1 and 3, these figures must not be used to plan anything.</strong></p>
+<div class="chart" id="example">
+<div class="key-row"><span><i class="r"></i>range of the model</span><span><i class="m"></i>its middle, also on the right</span></div>
+<div class="two">
+<div><h3>This round, as a finished project</h3>{{SITE_NOW}}</div>
+<div><h3>Task 7e, as a new place</h3>{{SITE_BEFORE}}</div>
+</div>
+</div>
+<p style="margin-top:16px">A new station goes with {{station}}% in the middle, a new centre with {{centre}}%, both with {{both}}%. In task 7e it was {{station before}}%, {{centre before}}% and {{both before}}%. The range now reaches much higher, because it is taken from real projects.</p>
+<details><summary>With a half and with all of today’s local component, and the change around the site</summary><div class="scroll"><table><thead><tr><th class="name">Average floors</th><th>A new place</th><th>Half of today’s</th><th>All of it</th><th>Task 7e, a new place</th></tr></thead><tbody>{{SITE_TABLE}}</tbody></table></div>
+<div class="scroll"><table><thead><tr><th class="name">Change around the site</th><th>New station</th><th>New centre</th><th>Both</th></tr></thead><tbody>{{AROUND}}</tbody></table></div></details>
+</section>
+
+<section>
+<h2>What this means</h2>
+<ul>
+<li><strong>No height for a masterplan from this model,</strong> neither its middle nor its range. A single project can stand at a third of the middle or at five times the middle.</li>
+<li><strong>The masterplan tool keeps its figures.</strong> Its page now says that it shows what is usual, and that planned projects often stand well above it.</li>
+<li><strong>There is no factor of two to multiply by.</strong> Most of it came from listing well-known projects. The ones we drew stand at {{simple}} times the floors around them on average, with a wide spread.</li>
+<li><strong>What is missing is probably local, above all what the rules allow.</strong> For buildings since 2010 in New York, a 10% higher floor-area limit goes with 9% more floor area (<a href="{{SOURCE}}zoning_new_york.md">our earlier test</a>). We know of no worldwide source for such limits.</li>
+</ul>
+<p class="note">Rules, method, the log of all {{areas}} areas and all results: <a href="{{SOURCE}}planned_projects.md">planned_projects.md</a>. The last round: <a href="{{SOURCE}}spatial_model.md">spatial_model.md</a>. Buildings, places and water: Overture Maps and © OpenStreetMap contributors. Main centres: prime locations of Ahlfeldt, Albers and Behrens. New York: PLUTO and building footprints of the city. Houston: Harris Central Appraisal District. Netherlands: BAG and 3DBAG.</p>
+</section>

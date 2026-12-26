@@ -241,6 +241,8 @@ In the other ten cities it is 0.2 to 1.7 km.
 
 **Tried on 25 December 2026:** [a spatial model beside this one](spatial_model.md), to ask how tall a new place could be. Its range must not be used for a masterplan. On 41 places inside finished projects, the height model has the same gap: they stand at 1.5 times what it expects.
 
+**Tried on 26 December 2026:** [101 finished projects, drawn by a rule, in that spatial model](planned_projects.md). Two of four tests fail, so worldwide data cannot give the height of a project. This was the last round on the model.
+
 ## How to repeat it
 
 From `pipeline/`: `python3 model_height.py` (about a minute), then `python3 checks/height_model.py agree|tall|jobs|history|range|cities|levels|centres` and `python3 checks/height_simulation.py`, as described at the top of that file. The model and the scripts of tasks 1 to 4 give identical effects. The model has used the published centres since 24 December 2026; the figures on this page come from the version of commit `4e0245f`. `python3 checks/published_centres.py compare` gives the effects with both.

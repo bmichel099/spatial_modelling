@@ -2,7 +2,7 @@
 
 **Task 7f of the height model, 26 December 2026.** On branch `claude/height-drivers`. The last round on the model. It adds one term to the [spatial height model](spatial_model.md) and changes neither the [height model](height_model.md), nor the live model, nor the map, nor any figure of the [masterplan tool](masterplan_tool.md).
 
-*Sections 1 to 8 were written and committed before any area was looked up, before any project was chosen and before any height was measured.*
+*Sections 1 to 8 were written and committed before any area was looked up, before any project was chosen and before any height was measured.* **Results: [sections 11 to 19](#11-the-answer-in-short), added afterwards.**
 
 **F** = we read the passage we use. **A** = we read the abstract only.
 
@@ -167,6 +167,328 @@ The rules stay as they are. "Only test 4 fails" therefore does not mean that the
 - 242 of the 23,191 places left the fit: 150 for the 101 projects, the others for the 34 known ones. 45 of the 46 places with a main centre remain (the other one is covered by CityCentre in Houston, a known project).
 - Eight projects lie in sites that were never in the model, because fewer than five of their seven hexagons are built. They take no site away, and their neighbours are the places next to those sites.
 - Steigereiland-Noord in Amsterdam has no such neighbour. It is predicted, but it is not in the fit, and its spread is the average of the other Dutch projects.
+
+*Sections 11 to 19 were written after the heights were measured.*
+
+## 11. The answer in short
+
+**By the rule of section 7, worldwide data cannot give the height of a project. We write that up here and stop.** Two of the four tests fail, both by very little.
+
+| Test | Asked for | Found | |
+|---|---|---|---|
+| **1. The middle** | 40 to 60% of the projects are lower than the middle (by chance 40.6 to 60.4%) | 39.6% (40 of 101) | **Fails**, by one project |
+| **2. The range** | 70 to 90% lie between the lowest and the top tenth (by chance 72 to 88%) | 80% (81 of 101): 10 stand above, 10 below | **Passes** |
+| **3. The rings** | Observed ÷ middle is between 0.8 and 1.25 in each ring | Inner 1.16, middle 1.18, outer **1.29** | **Fails**, in the outer ring |
+| **4. A simple rule** | A lower typical miss than the floors of the 900 m around, times one factor | 19.8% against 29.7% | **Passes** |
+
+**What this round has shown**
+
+- **The factor of two came mostly from our own list.** Projects drawn without looking at height stand at 1.21 times the middle. The 34 well-known ones of task 7e stand at 1.86 times in the same equation.
+- **Planned projects are still somewhat taller than other places.** They stand at 1.28 times what ordinary places with the same drivers have: 1.39 in the inner ring, 1.24 in the middle one, 1.23 in the outer one.
+- **For a single project the equation says little.** The projects stand at 0.3 to 5.0 times the middle. 54 of 101 lie within 0.8 to 1.25 times, and 26 above 1.5 times.
+
+## 12. How close it was
+
+Section 5 asked for these versions beside the result. **Only the first line decides.**
+
+| Version | Lower than the middle, % | In the range, % | Observed ÷ middle: inner, middle, outer ring | All rings | Typical miss, % | Simple rule, % | Tests that would fail |
+|---|---|---|---|---|---|---|---|
+| **All 101 (this decides)** | 39.6 | 80 | 1.16, 1.18, 1.29 | 1.21 | 19.8 | 29.7 | 1 and 3 |
+| The same weight for every project in the fit | 40.6 | 80 | 1.17, 1.17, 1.249 | 1.20 | 20.1 | 29.7 | none |
+| Half of today's u | 48.5 | 80 | 1.14, 1.10, 1.18 | 1.13 | 21.8 | 29.7 | none |
+| All of today's u | 50.5 | 80 | 1.13, 1.02, 1.07 | 1.06 | 30.5 | 29.7 | 4 |
+| Every city group counts the same (21) | 40.1 | 79 | 1.19, 1.26, 1.29 | 1.23 | 28.0 | 35.3 | 3 |
+| On rebuilt land (41) | 34.1 | 76 | 1.26, 1.46, 1.23 | 1.30 | 26.5 | 26.3 | 1, 3 and 4 |
+| On new land (34) | 41.2 | 88 | 1.13, 1.08, 1.27 | 1.16 | 19.0 | 30.2 | 3 |
+| In between (26) | 46.2 | 77 | 0.97, 1.10, 1.54 | 1.13 | 15.9 | 32.0 | 3 |
+| At least half of the floors recorded (57) | 29.8 | 75 | 1.21, 1.33, 1.41 | 1.32 | 25.1 | 32.8 | 1 and 3 |
+| Without two known [large misses](baseline_misses.csv) (99) | 39.4 | 81 | 1.16, 1.19, 1.24 | 1.20 | 19.3 | 29.7 | 1 |
+| The 34 known projects | 2.9 | 74 | 2.07, 1.56, 1.92 | 1.86 | 44.2 | 34.0 | 1, 3 and 4 |
+
+- **Two of these versions would pass all four tests:** the same weight for every project, by a hair (41 of 101 projects, and 1.249 in the outer ring), and half of today's u. We do not switch to them. Section 5 gave them no verdict, and picking the version that passes is what fixed rules are there to prevent.
+- **Is it chance?** Hardly for test 3. A right equation gives 1.29 or more in the outer ring in 0.8% of 20,000 sets of made-up heights. It puts 40 or fewer of the 101 projects below the middle in 2.3% of them. The limit of chance in test 1 is itself drawn at random: with 5 of 20 other seeds, test 1 would just pass. Test 3 fails with all of them, so the ending does not hang on test 1.
+- **Test 4 has a weak side.** By the typical miss the equation wins here, while the simple rule won in 18 of the 20 made-up sets of section 10. But the equation is closer for 55 of the 101 projects only, and its worst misses are larger. If large misses count more (root mean square on the log scale), the simple rule is better: 0.42 against 0.52. The simple rule is 1.15 times the floors around (1.11 to 1.17 with one city group left out).
+
+## 13. The coefficients
+
+**Average floors, all 24 cities** (22,955 places, 100 of them projects, 21 city groups). In brackets the 95% range.
+
+![The effects of the new terms, the drivers and a main centre, with their 95% ranges](images/planned_effects.png)
+
+| Difference in average floors that goes with | This equation | Task 7e |
+|---|---|---|
+| **A project** 20 minutes from the main centre, without a station | **+4%** (−10 to +21) | – |
+| **A project** 20 minutes from the main centre instead of 30, beyond what goes with it anywhere | **+15%** (−2 to +36) | – |
+| **A project** with a rail station at 400 m that reaches 40 others, beyond what goes with it anywhere | **−8%** (−48 to +63) | – |
+| The same 20 minutes instead of 30, for a project in all | **+29%** (+7 to +55) | – |
+| The same station, for a project in all | **+19%** (−33 to +110) | – |
+| 20 minutes to the largest main centre instead of 30 | **+12%** (+7 to +17) | +12% (+7 to +17) |
+| Rail station at 400 m that reaches 40 others | **+29%** (+20 to +39) | +30% (+20 to +40) |
+| Tram stop at 400 m | **+8%** (−12 to +34) | +8% (−13 to +33) |
+| 50% more street junctions | **−2%** (−4 to 0) | −2% (−4 to 0) |
+| Water at 400 m instead of 2 km | **+4%** (−1 to +10) | +5% (−1 to +10) |
+| Park at 400 m instead of 2 km | **+9%** (+1 to +17) | +9% (+1 to +18) |
+| Slope of 10% instead of 2% | **−1%** (−9 to +8) | −1% (−9 to +8) |
+| A main centre, 0 km away | **+69%** (+4 to +173) | +66% (+8 to +155) |
+| A main centre, 1 km away | **+18%** (+5 to +34) | +19% (+7 to +34) |
+| A main centre, 2 km away | **+6%** (−3 to +14) | +6% (−1 to +15) |
+| A main centre, 5 km away | **0%** (−1 to +1) | 0% (−1 to +1) |
+
+| Other parameters | This equation | Task 7e |
+|---|---|---|
+| λ: how alike neighbours are beyond their drivers | 0.70 (0.64 to 0.75) | 0.70 (0.65 to 0.75) |
+| κ: km over which the effect of a centre falls to 37% | 0.89 (0.37 to 2.14) | 0.96 (0.44 to 2.07) |
+| Spread of ε in places with a main centre, over that of others | 2.11 (1.54 to 2.90) | 2.05 (1.50 to 2.81) |
+| Spread of ε of projects, over that of others | 2.10 (1.53 to 2.89) | – |
+
+- **The three terms for projects show no clear direction.** All their ranges include zero.
+- **Stations at projects are the least certain.** Only 14 of the 101 projects have one that is as close and as well connected as the one in the table.
+- **Nothing else has moved.** All drivers and main centres are within 3 points of task 7e.
+- **Slope:** no direction to speak of. Istanbul and São Paulo, the two hilliest cities by the median slope of their built places, point the other way on ground coverage and on tall floors. On average floors both have slightly lower buildings on slopes (−5% and −4%, each city on its own).
+
+**None of this says what a new station or centre would do.** Stations and offices are also put where buildings are already tall. The credit for a new station in the masterplan tool stays at 0 to +12% on average floors.
+
+## 14. The projects it misses
+
+![Observed average floors of the 101 projects against the range of the equation, by ring](images/planned_projects.png)
+
+**The 10 above the top tenth are mainly homes.** Seven are estates in Seoul and Istanbul, where the height model did not work before either ([task 7](height_validation.md)). Around 9 of the 10, the buildings are already taller than the middle.
+
+| Project | City | Ring | ha | Observed | Expected: lowest tenth – **middle** – top tenth | Observed ÷ middle | 900 m around | Floors recorded, % |
+|---|---|---|---|---|---|---|---|---|
+| Wi City Blooming, block 3 | Seoul | 3 | 10 | **22.3** | 3.5 – **4.5** – 10.7 | 5.0 | 8.1 | 100 |
+| Avrupa Konutları Atakent 3 | Istanbul | 3 | 18 | **16.9** | 2.8 – **3.6** – 7.5 | 4.7 | 6.0 | 99 |
+| Kayaşehir 18. Bölge | Istanbul | 3 | 10 | **16.4** | 2.6 – **3.5** – 8.4 | 4.7 | 7.2 | 97 |
+| Keunmaeul Daelim Hyundai | Seoul | 3 | 12 | **17.9** | 3.0 – **3.8** – 8.8 | 4.7 | 10.3 | 99 |
+| Jamsil Trizium | Seoul | 2 | 15 | **27.0** | 5.3 – **6.7** – 14.4 | 4.0 | 8.9 | 97 |
+| Lorian Boulevard | São Paulo | 2 | 26 | **7.3** | 1.6 – **2.0** – 4.3 | 3.6 | 2.1 | 6 |
+| Wentworth Point | Sydney | 2 | 68 | **6.3** | 1.4 – **1.8** – 4.0 | 3.6 | 3.3 | 87 |
+| District 13 | Dubai | 2 | 62 | **8.0** | 2.4 – **3.2** – 7.1 | 2.5 | 7.7 | 76 |
+| Sinnae Udian, block 2 | Seoul | 2 | 11 | **16.5** | 5.2 – **6.6** – 14.6 | 2.5 | 8.6 | 98 |
+| TEM Avrupa Konutları | Istanbul | 1 | 14 | **12.9** | 4.1 – **5.2** – 11.1 | 2.5 | 4.4 | 6 |
+
+**The 10 below the lowest tenth** are seven housing areas of 1.0 to 3.4 floors on average, two shopping areas and a technology park.
+
+| Project | City | Ring | ha | Observed | Expected: lowest tenth – **middle** – top tenth | Observed ÷ middle | 900 m around | Floors recorded, % |
+|---|---|---|---|---|---|---|---|---|
+| The Plaza at Harmon Meadows | New York | 1 | 36 | **2.7** | 2.8 – **3.5** – 8.9 | 0.8 | 2.5 | 95 |
+| Thanapirom village | Bangkok | 1 | 11 | **2.3** | 2.3 – **2.9** – 7.0 | 0.8 | 2.8 | 0 |
+| Yıldız Teknopark | Istanbul | 2 | 11 | **3.2** | 3.4 – **4.3** – 8.9 | 0.7 | 4.8 | 92 |
+| Imbaba Airport housing project | Cairo | 1 | 22 | **3.4** | 3.5 – **4.6** – 11.0 | 0.7 | 2.8 | 100 |
+| Metropole Zličín | Prague | 3 | 12 | **2.0** | 2.1 – **2.8** – 6.9 | 0.7 | 2.8 | 97 |
+| Alam Sutera | Kuala Lumpur | 1 | 25 | **2.5** | 2.7 – **3.5** – 8.5 | 0.7 | 6.2 | 0 |
+| Burgen | Rotterdam | 1 | 26 | **2.5** | 2.7 – **3.6** – 9.4 | 0.7 | 2.7 | 79 |
+| The Springs 2 | Dubai | 2 | 21 | **2.4** | 3.1 – **4.0** – 8.7 | 0.6 | 2.6 | 0 |
+| Plantage de Sniep Zuid | Amsterdam | 1 | 10 | **2.4** | 3.4 – **4.7** – 12.5 | 0.5 | 3.3 | 2 |
+| Green Community Phase 3 | Dubai | 3 | 17 | **1.0** | 2.5 – **3.3** – 7.6 | 0.3 | 2.4 | 94 |
+
+The lowest figure may be wrong: in Green Community Phase 3, the map gives one floor for 39 of 61 buildings, and we could not check it. With two floors each, it would still stand below its range.
+
+<details><summary><strong>All 101 projects, by ring</strong></summary>
+
+| Project | City | Ring | ha | Observed | Expected: lowest tenth – **middle** – top tenth | Observed ÷ middle | 900 m around | Floors recorded, % |
+|---|---|---|---|---|---|---|---|---|
+| TEM Avrupa Konutları | Istanbul | 1 | 14 | **12.9** | 4.1 – **5.2** – 11.1 | 2.5 | 4.4 | 6 |
+| Desa Mentari | Kuala Lumpur | 1 | 19 | **8.0** | 2.9 – **3.7** – 9.0 | 2.2 | 4.2 | 87 |
+| Royal Arsenal Riverside | London | 1 | 26 | **5.5** | 2.0 – **2.6** – 6.5 | 2.1 | 3.4 | 94 |
+| Royal Wharf | London | 1 | 15 | **6.1** | 2.6 – **3.3** – 8.1 | 1.9 | 4.3 | 93 |
+| Breakfast Point | Sydney | 1 | 53 | **3.1** | 1.4 – **1.8** – 4.2 | 1.7 | 1.9 | 16 |
+| Al Khail Gate Residential | Dubai | 1 | 61 | **6.9** | 3.2 – **4.2** – 9.4 | 1.6 | 3.6 | 67 |
+| Barangaroo | Sydney | 1 | 23 | **8.6** | 4.0 – **5.2** – 12.6 | 1.6 | 8.4 | 97 |
+| XChange at Secaucus Junction | New York | 1 | 20 | **5.1** | 2.5 – **3.2** – 8.5 | 1.6 | 2.6 | 100 |
+| Mapo Raemian Prugio | Seoul | 1 | 14 | **19.7** | 10.3 – **12.9** – 26.8 | 1.5 | 8.3 | 93 |
+| Mall Plaza Norte | Santiago | 1 | 17 | **3.6** | 1.9 – **2.4** – 5.8 | 1.5 | 1.7 | 0 |
+| Fascinatio | Rotterdam | 1 | 22 | **5.5** | 2.9 – **3.9** – 10.5 | 1.4 | 2.9 | 28 |
+| Hoornwijck | The Hague | 1 | 12 | **5.0** | 2.7 – **3.6** – 9.7 | 1.4 | 2.5 | 94 |
+| Downtown Dubai | Dubai | 1 | 266 | **9.2** | 6.3 – **8.2** – 18.0 | 1.1 | 10.0 | 67 |
+| Ypenburgse Poort | The Hague | 1 | 18 | **3.1** | 2.1 – **2.9** – 7.5 | 1.1 | 2.5 | 71 |
+| Central Subzone | Singapore | 1 | 107 | **15.3** | 11.2 – **15.5** – 34.9 | 1.0 | 8.8 | 95 |
+| Homes for doctors and nurses, King Saud University | Riyadh | 1 | 14 | **4.4** | 3.6 – **4.6** – 11.1 | 1.0 | 3.7 | 0 |
+| Mall Paseo Quilín | Santiago | 1 | 14 | **2.4** | 2.0 – **2.6** – 6.3 | 1.0 | 1.6 | 0 |
+| Somerset Green | Houston | 1 | 19 | **2.0** | 1.7 – **2.1** – 5.3 | 0.9 | 2.0 | 33 |
+| Gulfgate Center | Houston | 1 | 19 | **2.1** | 1.8 – **2.3** – 5.7 | 0.9 | 1.6 | 100 |
+| Vivaldi | Amsterdam | 1 | 29 | **7.7** | 6.7 – **8.9** – 22.8 | 0.9 | 5.6 | 53 |
+| Biopolis | Singapore | 1 | 13 | **6.7** | 5.7 – **7.7** – 16.4 | 0.9 | 8.0 | 98 |
+| The Plaza at Harmon Meadows | New York | 1 | 36 | **2.7** | 2.8 – **3.5** – 8.9 | 0.8 | 2.5 | 95 |
+| Thanapirom village | Bangkok | 1 | 11 | **2.3** | 2.3 – **2.9** – 7.0 | 0.8 | 2.8 | 0 |
+| Imbaba Airport housing project | Cairo | 1 | 22 | **3.4** | 3.5 – **4.6** – 11.0 | 0.7 | 2.8 | 100 |
+| Alam Sutera | Kuala Lumpur | 1 | 25 | **2.5** | 2.7 – **3.5** – 8.5 | 0.7 | 6.2 | 0 |
+| Burgen | Rotterdam | 1 | 26 | **2.5** | 2.7 – **3.6** – 9.4 | 0.7 | 2.7 | 79 |
+| Plantage de Sniep Zuid | Amsterdam | 1 | 10 | **2.4** | 3.4 – **4.7** – 12.5 | 0.5 | 3.3 | 2 |
+| Jamsil Trizium | Seoul | 2 | 15 | **27.0** | 5.3 – **6.7** – 14.4 | 4.0 | 8.9 | 97 |
+| Lorian Boulevard | São Paulo | 2 | 26 | **7.3** | 1.6 – **2.0** – 4.3 | 3.6 | 2.1 | 6 |
+| Wentworth Point | Sydney | 2 | 68 | **6.3** | 1.4 – **1.8** – 4.0 | 3.6 | 3.3 | 87 |
+| District 13 | Dubai | 2 | 62 | **8.0** | 2.4 – **3.2** – 7.1 | 2.5 | 7.7 | 76 |
+| Sinnae Udian, block 2 | Seoul | 2 | 11 | **16.5** | 5.2 – **6.6** – 14.6 | 2.5 | 8.6 | 98 |
+| Shin-Kawasaki | Tokyo | 2 | 17 | **6.8** | 2.5 – **3.2** – 7.5 | 2.2 | 3.2 | 13 |
+| Rupayan City | Dhaka | 2 | 12 | **5.0** | 1.9 – **2.5** – 5.9 | 2.0 | 3.3 | 0 |
+| Zone H, Hadayek El Ahram | Cairo | 2 | 45 | **4.2** | 1.9 – **2.6** – 7.2 | 1.6 | 4.1 | 100 |
+| Avalon at Wesmont Station | New York | 2 | 27 | **3.6** | 1.8 – **2.3** – 5.6 | 1.6 | 1.8 | 66 |
+| Sector 9, Uttara Model Town | Dhaka | 2 | 36 | **4.2** | 2.1 – **2.7** – 6.2 | 1.5 | 4.1 | 1 |
+| Millbrook Park | London | 2 | 16 | **3.5** | 1.8 – **2.4** – 6.2 | 1.4 | 2.1 | 61 |
+| Steigereiland-Noord | Amsterdam | 2 | 27 | **5.1** | 2.8 – **3.9** – 10.8 | 1.3 | 4.2 | 90 |
+| Greenspan Housing Estate | Nairobi | 2 | 16 | **2.1** | 1.3 – **1.7** – 4.1 | 1.2 | 1.8 | 100 |
+| Molenbuurt | The Hague | 2 | 14 | **2.8** | 1.7 – **2.3** – 5.9 | 1.2 | 3.4 | 74 |
+| Waterway East | Singapore | 2 | 149 | **8.4** | 4.8 – **7.1** – 18.2 | 1.2 | 8.1 | 91 |
+| Fifth phase, Duweiqa housing | Cairo | 2 | 23 | **3.6** | 2.3 – **3.0** – 7.4 | 1.2 | 2.5 | 100 |
+| Oostpoort | Amsterdam | 2 | 10 | **4.9** | 3.2 – **4.2** – 10.9 | 1.2 | 4.4 | 33 |
+| Terminal Pesquero Metropolitano | Santiago | 2 | 39 | **2.0** | 1.4 – **1.8** – 4.4 | 1.1 | 1.8 | 0 |
+| Anchorvale | Singapore | 2 | 202 | **7.7** | 5.1 – **7.1** – 15.5 | 1.1 | 9.2 | 65 |
+| Nelsons Grove | Sydney | 2 | 14 | **1.5** | 1.1 – **1.4** – 3.3 | 1.1 | 1.8 | 84 |
+| Terwijde. De Wetering | Utrecht | 2 | 271 | **3.1** | 2.2 – **3.0** – 7.7 | 1.0 | 3.1 | 31 |
+| Nasra Garden Estate | Nairobi | 2 | 45 | **1.7** | 1.3 – **1.7** – 4.0 | 1.0 | 1.7 | 100 |
+| Yeşil Vadi Konutları | Istanbul | 2 | 19 | **4.5** | 3.6 – **4.6** – 9.7 | 1.0 | 4.7 | 0 |
+| Al Nakhla residential resort | Riyadh | 2 | 32 | **2.9** | 2.3 – **3.0** – 7.1 | 1.0 | 3.4 | 0 |
+| Harnaschpolder | The Hague | 2 | 49 | **2.2** | 1.8 – **2.4** – 6.5 | 0.9 | 2.6 | 90 |
+| Glenrose East | Manila | 2 | 17 | **1.7** | 1.4 – **1.8** – 4.2 | 0.9 | 1.9 | 3 |
+| Perfect Place | Bangkok | 2 | 93 | **2.4** | 2.0 – **2.5** – 6.3 | 0.9 | 2.7 | 0 |
+| Serena | Kuala Lumpur | 2 | 12 | **2.8** | 2.3 – **3.0** – 7.5 | 0.9 | 3.3 | 0 |
+| Villa Nakarin On Nut-Wongwaen | Bangkok | 2 | 12 | **2.7** | 2.3 – **2.9** – 7.1 | 0.9 | 2.7 | 0 |
+| Victoria Place Subdivision | Manila | 2 | 13 | **2.1** | 1.8 – **2.3** – 5.4 | 0.9 | 2.5 | 0 |
+| Bayou Estates | Houston | 2 | 31 | **1.5** | 1.3 – **1.7** – 4.4 | 0.9 | 1.3 | 98 |
+| Cambridge Heights At Nutley | New York | 2 | 23 | **2.2** | 2.1 – **2.6** – 6.4 | 0.9 | 1.9 | 100 |
+| Sierra Vista | Houston | 2 | 12 | **1.4** | 1.3 – **1.7** – 4.2 | 0.8 | 1.7 | 100 |
+| PUJ 1 | Kuala Lumpur | 2 | 16 | **2.2** | 2.0 – **2.6** – 7.3 | 0.8 | 2.9 | 0 |
+| Parkwijk, Langerak | Utrecht | 2 | 170 | **2.4** | 2.2 – **2.9** – 8.0 | 0.8 | 2.7 | 29 |
+| Jardín de la Foresta | Santiago | 2 | 10 | **1.4** | 1.4 – **1.8** – 4.4 | 0.8 | 1.5 | 0 |
+| SABIC headquarters | Riyadh | 2 | 29 | **2.7** | 2.7 – **3.5** – 8.2 | 0.8 | 3.3 | 0 |
+| Roma Est | Rome | 2 | 14 | **2.5** | 2.5 – **3.3** – 8.2 | 0.8 | 3.5 | 51 |
+| Bolwerk | Rotterdam | 2 | 13 | **2.1** | 2.0 – **2.9** – 9.3 | 0.7 | 2.3 | 23 |
+| Gouden Griffel | Rotterdam | 2 | 23 | **2.0** | 2.0 – **2.8** – 8.2 | 0.7 | 2.2 | 11 |
+| Yıldız Teknopark | Istanbul | 2 | 11 | **3.2** | 3.4 – **4.3** – 8.9 | 0.7 | 4.8 | 92 |
+| The Springs 2 | Dubai | 2 | 21 | **2.4** | 3.1 – **4.0** – 8.7 | 0.6 | 2.6 | 0 |
+| Wi City Blooming, block 3 | Seoul | 3 | 10 | **22.3** | 3.5 – **4.5** – 10.7 | 5.0 | 8.1 | 100 |
+| Avrupa Konutları Atakent 3 | Istanbul | 3 | 18 | **16.9** | 2.8 – **3.6** – 7.5 | 4.7 | 6.0 | 99 |
+| Kayaşehir 18. Bölge | Istanbul | 3 | 10 | **16.4** | 2.6 – **3.5** – 8.4 | 4.7 | 7.2 | 97 |
+| Keunmaeul Daelim Hyundai | Seoul | 3 | 12 | **17.9** | 3.0 – **3.8** – 8.8 | 4.7 | 10.3 | 99 |
+| Al Furjan | Dubai | 3 | 270 | **5.0** | 2.3 – **3.1** – 7.6 | 1.6 | 4.9 | 61 |
+| Anglicare The Ponds Village | Sydney | 3 | 13 | **1.8** | 0.9 – **1.2** – 2.5 | 1.6 | 1.5 | 40 |
+| Aeon LakeTown mori | Tokyo | 3 | 18 | **3.8** | 2.0 – **2.6** – 6.1 | 1.5 | 2.4 | 0 |
+| Santa Barbara 2 | Manila | 3 | 11 | **2.0** | 1.1 – **1.5** – 3.6 | 1.4 | 1.6 | 0 |
+| St. George's Park | London | 3 | 10 | **2.5** | 1.4 – **1.8** – 4.4 | 1.4 | 1.9 | 97 |
+| Silver Oak Trails | Houston | 3 | 43 | **1.7** | 1.0 – **1.3** – 3.6 | 1.2 | 1.9 | 100 |
+| Waterside Estate | Sydney | 3 | 25 | **1.3** | 0.8 – **1.0** – 2.5 | 1.2 | 1.9 | 92 |
+| Zone A, South of the Academy, New Cairo | Cairo | 3 | 62 | **3.0** | 1.9 – **2.5** – 6.0 | 1.2 | 3.5 | 100 |
+| Wisetsuk Nakhon, project 19, phase 1 | Bangkok | 3 | 33 | **2.6** | 1.7 – **2.2** – 5.4 | 1.2 | 2.6 | 0 |
+| Northshore | Singapore | 3 | 56 | **7.9** | 4.6 – **6.8** – 17.7 | 1.2 | 6.3 | 91 |
+| Villa Solaia | São Paulo | 3 | 34 | **1.9** | 1.3 – **1.6** – 3.6 | 1.2 | 2.2 | 1 |
+| Laddarom Elegance Ratchaphruek-Rattanathibet | Bangkok | 3 | 13 | **2.5** | 1.7 – **2.2** – 5.3 | 1.2 | 2.5 | 0 |
+| Schiphol-Rijk | Amsterdam | 3 | 125 | **3.3** | 2.3 – **3.1** – 8.2 | 1.1 | 2.8 | 60 |
+| Gateway Center | New York | 3 | 35 | **2.5** | 1.8 – **2.3** – 5.8 | 1.1 | 3.7 | 100 |
+| Keijzershof | Rotterdam | 3 | 68 | **2.7** | 1.8 – **2.5** – 8.1 | 1.1 | 1.8 | 33 |
+| De Bongerd | Amsterdam | 3 | 22 | **3.2** | 2.2 – **3.0** – 8.6 | 1.1 | 3.5 | 89 |
+| Veldhuizen | Utrecht | 3 | 142 | **2.5** | 1.7 – **2.3** – 6.2 | 1.1 | 2.2 | 64 |
+| Al Reem compound | Riyadh | 3 | 16 | **2.7** | 2.0 – **2.6** – 6.3 | 1.1 | 3.0 | 0 |
+| El Diyar compound | Cairo | 3 | 128 | **2.2** | 1.6 – **2.1** – 5.5 | 1.0 | 3.3 | 100 |
+| Residencial Tamboré 6 Villagio | São Paulo | 3 | 14 | **1.6** | 1.1 – **1.5** – 3.7 | 1.0 | 2.4 | 0 |
+| Tuindershof | Rotterdam | 3 | 24 | **2.4** | 1.7 – **2.4** – 7.8 | 1.0 | 1.6 | 14 |
+| Ackerswoude | The Hague | 3 | 40 | **2.2** | 1.6 – **2.2** – 6.8 | 1.0 | 1.9 | 7 |
+| Aman Perdana | Kuala Lumpur | 3 | 126 | **2.0** | 1.6 – **2.1** – 5.4 | 1.0 | 2.6 | 16 |
+| Punggol Town Centre | Singapore | 3 | 126 | **7.1** | 5.1 – **7.3** – 18.3 | 1.0 | 8.5 | 81 |
+| Forestwood | Houston | 3 | 70 | **1.5** | 1.2 – **1.6** – 4.3 | 0.9 | 1.4 | 96 |
+| Indah 12 | Kuala Lumpur | 3 | 18 | **2.1** | 1.9 – **2.5** – 6.0 | 0.9 | 2.7 | 0 |
+| Metropole Zličín | Prague | 3 | 12 | **2.0** | 2.1 – **2.8** – 6.9 | 0.7 | 2.8 | 97 |
+| Green Community Phase 3 | Dubai | 3 | 17 | **1.0** | 2.5 – **3.3** – 7.6 | 0.3 | 2.4 | 94 |
+
+</details>
+
+Everything in figures, with the 34 known projects: [project_results.csv](../pipeline/checks/project_results.csv).
+
+## 15. Where the gap comes from
+
+**1. Mostly from our own list in task 7e:** 1.86 for the well-known projects, 1.21 for those drawn by the rule.
+
+**2. From the surroundings.** Projects stand where the buildings around are already taller than their drivers say, by 14% on average. With all of today's u, 1.21 becomes 1.06.
+
+**3. From being recent.** Buildings since 2000 against all buildings on the same sites, in official records:
+
+| | Inner ring | Middle ring | Outer ring | Against older buildings on the same sites, by ring |
+|---|---|---|---|---|
+| New York City | **1.32** (308 sites) | **1.25** (217 sites) | **1.19** (133 sites) | 1.41, 1.29, 1.22 |
+| Houston | **1.20** (380 sites) | **1.19** (326 sites) | **1.10** (283 sites) | 1.35, 1.29, 1.17 |
+| Four Dutch cities | **1.13** (332 sites) | **1.03** (329 sites) | **1.04** (286 sites) | 1.20, 1.09, 1.04 |
+
+Recent buildings are taller in every ring, most of all near the centre.
+
+**4. Not visibly from being planned as a whole, where we can look.** 27 of the drawn projects lie in these cities. They stand at **1.02 times** the other buildings since 2000 around them (95% range 0.88 to 1.19), and 13 of the 27 are taller. The 6 known ones there stand at 0.87 times. **But these 27 projects have no gap in the equation either** (0.98 times the middle). The gap sits in the other 74 (1.31 times), where no official years exist. So the records cannot explain it.
+
+**5. More on rebuilt land.** 1.30 times the middle, against 1.16 on new land.
+
+**6. Estimated heights may hide a part of it.** Where at least half of the floor area is recorded, the projects stand at 1.32 times the middle (57 projects), elsewhere at 1.08 times (44). Without Seoul and Istanbul it is 1.15 against 1.06.
+
+**The figure we were given for New York**
+
+| Buildings since 2010 ÷ all buildings on the same sites | We were told | As in the equation: floor area ÷ ground area | Average plot | Median plot |
+|---|---|---|---|---|
+| Within 6 km (61 sites) | 1.8 | **1.43** | 1.78 | 1.89 |
+| 6 to 16 km (249 sites) | – | **1.44** | 1.67 | 1.65 |
+| Beyond 16 km (178 sites) | 1.2 | **1.29** | 1.44 | 1.32 |
+
+The direction holds: recent buildings stand out more near the centre than far from it. The size does not, if floor area ÷ ground area is taken per site, as we do everywhere: 1.43 instead of 1.8, and 1.29 instead of 1.2. It comes close only if every plot counts the same, whatever its size.
+
+**The heights of the projects are uncertain themselves.** Our average floors are 1.24 times the official floor area ÷ ground area in the Dutch cities, whose records count usable floor area only, and 1.57 times in Houston.
+
+## 16. The site in Cairo again
+
+The place of [task 7e](spatial_model.md#16-one-site-before-and-after), now as a finished project that covers the whole hexagon, by the fit without Cairo. It has 3.4 floors today. **After tests 1 and 3, these figures must not be used to plan anything.**
+
+![The site as it is, with a station, with a centre and with both, beside task 7e](images/planned_example.png)
+
+**Average floors:** lowest tenth – **middle** – top tenth.
+
+| | As a project (u = 0) | With half of today's u | With all of today's u | Task 7e, as a new place (u = 0) |
+|---|---|---|---|---|
+| As it is | 2.1 – **2.7** – 6.5 | 2.1 – **2.9** – 6.5 | 1.7 – **3.0** – 8.3 | 1.8 – **2.5** – 3.5 |
+| With a new station | 2.3 – **3.0** – 7.2 | 2.4 – **3.2** – 7.3 | 1.9 – **3.4** – 9.2 | 2.3 – **3.0** – 4.3 |
+| With a new centre | 2.9 – **3.8** – 9.0 | 3.0 – **4.0** – 9.1 | 2.3 – **4.2** – 11.5 | 2.3 – **4.1** – 8.1 |
+| With both | 3.3 – **4.3** – 10.1 | 3.3 – **4.5** – 10.2 | 2.6 – **4.7** – 12.9 | 2.9 – **5.0** – 9.9 |
+
+**Change around the site**
+
+| | New station | New centre | Both |
+|---|---|---|---|
+| Next to it | +10% | +18% | +30% |
+| 1.2 to 2 km | +3% | +7% | +10% |
+| 2 to 3 km | +1% | +3% | +4% |
+| 3 to 5 km | 0% | +1% | +1% |
+
+- **In the middle,** a new station goes with +12% (+22% in task 7e), a new centre with +40% (+66%) and both with +56% (+103%). In this equation a station counts for less at a project (−8%), but that figure is very uncertain. A centre counts for less mostly because distances are now averaged over the project instead of taken from its middle.
+- **The range reaches much higher,** because it is taken from real projects.
+- The simple rule would give 3.9 floors.
+
+## 17. What this means
+
+1. **No height for a masterplan from this equation,** neither its middle nor its range.
+2. **The masterplan tool keeps its figures.** Its page now says: "This page shows what is usual, and planned projects often stand well above it."
+3. **There is no factor to multiply by.** The drawn projects stand at 1.15 times the floors around them on average, but one in ten at less than 0.74 times and one in ten at more than 2.00 times.
+4. **What is missing is probably local, above all what the rules allow.** For buildings since 2010 in New York, a 10% higher floor-area limit goes with 9% more floor area, whatever stood there before ([our test](zoning_new_york.md)). We know of no worldwide source of such limits. Copying the next blocks beat the height model, and boosted trees did no better than the regression ([baseline](baseline.md)): information is missing, not a better formula.
+5. **This was the last round on the model.** We try no other version.
+
+## 18. Looked at afterwards
+
+In no rule, and no way round the verdict: we chose these figures after seeing the result.
+
+- **The failure sits mostly in two cities.** The 10 projects in Seoul and Istanbul stand at 2.60 times the middle, the other 91 at 1.11 times (rings 1.11, 1.14, 1.07; 42% are lower than the middle). Counted without these two cities, all four tests would pass.
+- **Size.** The 13 projects of 70 ha or more stand at 1.06 times the middle, the smaller ones at 1.23 times.
+
+## 19. How it was checked, and how to repeat it
+
+- **A second program** with its own code (dense matrices, another way to the optimum) gives the same coefficients, the same four results, and every project's expected floors and range to within 0.05%. It also gives the same example.
+- **The 34 known projects,** measured again with the new code, have exactly the heights of task 7e.
+- **The comparison of recent and all buildings** was repeated with a plain loop over the sites, with the same figures. With all sites of New York City instead of those in our study area, the figures since 2010 are 1.44, 1.43 and 1.25.
+- **The masterplan tool:** the figures of both public test sites are unchanged, and the sentence is the only difference on their pages.
+
+**Limits.** One point in time, with today's stations, streets and centres, also for projects that brought their own. One reader decided what a project is, from published extracts; many pages could not be opened. Outside the six cities with official years, dates or satellite images decide, and the images miss about one rebuilt area in seven. Other projects remain among the ordinary places. Areas without a name on the map cannot be drawn.
+
+**How the list was drawn** is described at the top of [planned_projects.py](../pipeline/checks/planned_projects.py). The rest:
+
+```
+cd pipeline
+python3 checks/project_model.py made_up                         section 10
+python3 checks/project_model.py heights fit tests example       sections 11 to 14 and 16 (a few minutes)
+python3 checks/project_gap.py records sites projects pluto      section 15
+python3 checks/project_page.py                                  the page and the pictures
+```
 
 ## The 101 projects
 

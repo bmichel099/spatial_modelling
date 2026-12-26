@@ -39,6 +39,7 @@ COEFFICIENTS, RESULTS, HEIGHTS = HERE / "project_coefficients.csv", HERE / "proj
 PROJECT = 2                                                                                           # the third kind of place, after ordinary ones and those that hold a main centre
 TAKEN, REBUILT = .1, 35                                                                               # a project takes the place of every site of which it covers at least this share; rebuilt land: less than 35% of today's built surface is new since 2000
 TERMS = ["a project", "a project, minutes", "a project, rail station"]
+OWN = slice(2 * len(DRIVERS), 2 * len(DRIVERS) + len(TERMS))                                          # where the term for projects stands among the coefficients
 MIDDLE, INSIDE, RING = (40, 60), (70, 90), (.8, 1.25)                                                 # tests 1 to 3
 SEED = 0
 MINUTES, STATION = DRIVERS.index("minutes to main centre"), DRIVERS.index("rail station")
@@ -189,10 +190,11 @@ def expected(U, m=None):
     them nor the city in question; every project counts the same. m: the places with other projects than those of the fits (the known ones beside the drawn ones)."""
     here = m or U.m
     rows = np.flatnonzero(here.places.is_project)
-    q = SimpleNamespace(set=here.t.set.to_numpy()[rows], middle=np.zeros(len(rows)), u=np.zeros(len(rows)), spread=np.zeros((len(rows), len(KEPT))), tenths=np.zeros((len(rows), len(KEPT), 2)))
+    q = SimpleNamespace(set=here.t.set.to_numpy()[rows], middle=np.zeros(len(rows)), term=np.zeros(len(rows)), u=np.zeros(len(rows)), spread=np.zeros((len(rows), len(KEPT))), tenths=np.zeros((len(rows), len(KEPT), 2)))
     for g in np.unique(q.set):
         i, pair = q.set == g, lambda h: tuple(sorted((g, h)))
         q.middle[i], q.u[i], q.spread[i] = says(here, U.of[g,][0], rows[i]) if m else U.of[g,][1][g]
+        q.term[i] = here.X[rows[i]][:, OWN] @ U.of[g,][0].b[OWN]                                      # the part of the middle that stands for being a project
         z = np.concatenate([leftovers(U, pair(h) if pair(h) in U.of else (h,), h) for h in U.m.groups if h != g])
         q.tenths[i] = [quantile(v, np.ones(len(v)), ms.TENTHS) for v in z.T]
     return q
@@ -377,8 +379,8 @@ def tests():
     luck = chance(U.m, U.all, luck_ring)
     r = judge(own[drawn], [v[drawn] for v in ends[0.]], rule[drawn], luck_ring, luck)
     print(f"{n} projects drawn by the rule, average floors, u = 0")
-    print(f"1 THE MIDDLE: {r.below:.0f}% are lower ({r.limits[0][0]:.0f} to {r.limits[0][1]:.0f}): {verdict(r.passes[0])}")
-    print(f"2 THE RANGE: {r.inside:.0f}% between the lowest and the top tenth ({r.limits[1][0]:.0f} to {r.limits[1][1]:.0f}): {verdict(r.passes[1])}")
+    print(f"1 THE MIDDLE: {r.below:.1f}% are lower ({r.limits[0][0]:.1f} to {r.limits[0][1]:.1f}): {verdict(r.passes[0])}")
+    print(f"2 THE RANGE: {r.inside:.1f}% between the lowest and the top tenth ({r.limits[1][0]:.0f} to {r.limits[1][1]:.0f}): {verdict(r.passes[1])}")
     print(f"3 THE RINGS: observed / middle {', '.join(f'{v:.2f}' for v in r.rings)} ({RING[0]} to {RING[1]} in each): {verdict(r.passes[2])}")
     print(f"4 THE SIMPLE RULE: typical miss {r.miss:.1f}%, of the simple rule {r.rule:.1f}% (must be higher): {verdict(r.passes[3])}")
     print("range of chance, 2.5%, middle, 97.5% (below the middle, inside, observed / middle by ring):", luck.round(2).tolist())
@@ -388,13 +390,17 @@ def tests():
     over = info["built over in 2000, %"].to_numpy(float)
     rows = {"all drawn": pick(ends[0.], drawn), "with half of today's u": pick(ends[.5], drawn), "with all of today's u": pick(ends[1.], drawn), "the same weight for every project": pick(alike, drawn), "on rebuilt land": pick(ends[0.], drawn & (over > 100 - REBUILT)), "on new land": pick(ends[0.], drawn & (over < REBUILT)),
             "in between": pick(ends[0.], drawn & (over >= REBUILT) & (over <= 100 - REBUILT)), "at least half recorded": pick(ends[0.], drawn & (info["recorded, %"] >= 50).to_numpy()), "none among the largest misses": pick(ends[0.], drawn & ~info["among the largest misses"].to_numpy()), "the 34 known projects": pick(ends[0.], ~drawn)}
-    by = pd.DataFrame([pick(ends[0.], drawn & (info.set == g).to_numpy()) for g in U.m.groups]).mean()
-    rows["average of the city groups"] = by.to_dict() | {"projects": len(U.m.groups)}
+    by, ratio = pd.DataFrame([pick(ends[0.], drawn & (info.set == g).to_numpy()) for g in U.m.groups]), ["observed / middle", "ring 1", "ring 2", "ring 3"]
+    rows["average of the city groups"] = by.mean().to_dict() | np.exp(np.log(by[ratio]).mean()).to_dict() | {"projects": len(U.m.groups)}      # ratios on the log scale, as everywhere
     print("\n" + pd.DataFrame(rows).T.astype(float).round(2).to_string())
     low, middle, top = ends[0.]
-    out = info.assign(**{"lowest tenth": np.exp(low), "middle": np.exp(middle), "top tenth": np.exp(top), "inside": (own >= low) & (own <= top), "observed / middle": np.exp(own - middle), "simple rule": np.exp(rule), "with half of u": np.exp(ends[.5][1]), "with all of u": np.exp(ends[1.][1])})
+    usual = middle - np.r_[q.term, q_all.term[n:]]
+    for name, i in (("drawn", drawn), ("known", ~drawn)):
+        gap, ring = (own - usual)[i], info.ring.to_numpy()[i]
+        print(f"observed / an ordinary place with the same drivers (the middle without the term for a project), {name}: {np.exp(gap.mean()):.2f}, by ring", *(f"{np.exp(gap[ring == r].mean()):.2f}" for r in (1, 2, 3)), f"| taller: {(gap > 0).sum()} of {len(gap)}")
+    out = info.assign(**{"lowest tenth": np.exp(low), "middle": np.exp(middle), "top tenth": np.exp(top), "an ordinary place": np.exp(usual), "inside": (own >= low) & (own <= top), "observed / middle": np.exp(own - middle), "simple rule": np.exp(rule), "with half of u": np.exp(ends[.5][1]), "with all of u": np.exp(ends[1.][1])})
     out = out.assign(**{"in English": out["in English"].fillna(out["project"])})
-    out[["list", "project", "in English", "city", "ring", "hectares", "minutes", "rail station", "built over in 2000, %", "observed", "lowest tenth", "middle", "top tenth", "inside", "observed / middle", "around", "simple rule", "with half of u", "with all of u", "buildings", "recorded, %", "among the largest misses"]].round(3).to_csv(RESULTS, index=False)
+    out[["list", "project", "in English", "city", "ring", "hectares", "minutes", "rail station", "built over in 2000, %", "observed", "lowest tenth", "middle", "top tenth", "inside", "observed / middle", "an ordinary place", "around", "simple rule", "with half of u", "with all of u", "buildings", "recorded, %", "among the largest misses"]].round(3).to_csv(RESULTS, index=False)
     pd.DataFrame(rows).T.to_csv(OUT / "project_tests.csv")
     print(f"simple rule: {np.exp((own - around)[drawn].mean()):.2f} times the floors around, from {np.exp(factor.min()):.2f} to {np.exp(factor.max()):.2f} with one city group left out | stand taller than the middle in {(pd.Series((own - middle)[drawn]).groupby(info.city[drawn].to_numpy()).mean() > 0).sum()} of {info.city[drawn].nunique()} cities")
 
@@ -426,8 +432,8 @@ def example():
         term = p.own[[MINUTES, STATION]] - [np.log(20), 0]
         for kept in KEPT:
             low, middle, top = (np.exp(v[-1]) for v in range_of(q, kept))
-            rows.append({"change": name, "u kept": kept, "lowest tenth": low, "middle": middle, "top tenth": top, "of it, a project, %": 100 * (np.exp(f.b[2 * len(DRIVERS):][:3] @ np.r_[1, term]) - 1)})
-    r = pd.DataFrame(rows)
+            rows.append({"change": name, "u kept": kept, "lowest tenth": low, "middle": middle, "top tenth": top, "of it, a project, %": 100 * (np.exp(f.b[OWN] @ np.r_[1, term]) - 1)})
+    r = pd.DataFrame(rows).assign(**{"observed today": floors["project"][FLOORS], "around it today": floors["around"][FLOORS], "simple rule": floors["around"][FLOORS] * np.exp(drawn)})
     r.to_csv(OUT / "project_example.csv", index=False)
     print(r.pivot_table(index="change", columns="u kept", values=["lowest tenth", "middle", "top tenth", "of it, a project, %"], sort=False).round(2).to_string())
     away = np.hypot(t.x - x0, t.y - y0).to_numpy() / 1000
@@ -435,7 +441,9 @@ def example():
     dx = t.hexagon.map(dx.groupby(h.r8).sum() / h.usable_m2.groupby(h.r8).sum()).to_numpy() * (t.city == city)
     around = {"new station": f.b[STATION] * dx + f.b[len(DRIVERS) + STATION] * (ms.rows_to_one(links(t)) @ dx), "new centre": f.b[-1] * np.exp(-away / f.kappa)}
     band = pd.cut(np.where(t.city == city, away, np.nan), BANDS_KM[1:], right=False, labels=["next to it", "1.2 to 2 km", "2 to 3 km", "3 to 5 km"])
-    print("change around it, %\n" + (100 * (np.exp(pd.DataFrame(around).assign(both=lambda d: d.sum(axis=1)).groupby(band, observed=True).mean()) - 1)).round(1).to_string())
+    far = 100 * (np.exp(pd.DataFrame(around).assign(both=lambda d: d.sum(axis=1)).groupby(band, observed=True).mean()) - 1)
+    far.to_csv(OUT / "project_example_around.csv")
+    print("change around it, %\n" + far.round(1).to_string())
 
 
 if __name__ == "__main__":

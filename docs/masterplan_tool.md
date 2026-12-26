@@ -132,6 +132,7 @@ For every outcome, the page uses the test of [task 7](height_validation.md): the
 | **Few streets today** | No street layout is entered and the site has less than half the junctions of an average built place of the city. The page adds what coverage and floor area would be with average streets, because an empty site otherwise looks unbuildable |
 | **Steep land** | Some was taken out. Wherever the effect of slope is reported, the page adds that Istanbul and São Paulo, the two hilliest cities by the median slope of their built places, point the other way |
 | Minutes to a centre are a description, not an effect | Always |
+| This page shows what is usual, and planned projects often stand well above it | Always, added on 26 December 2026 after [task 7f](planned_projects.md) |
 
 The 8% is the satellite figure (GHSL) that agrees best with our own limit for "little or no building", 5% coverage: at 8%, about 8 in 10 of the places it picks are below 5%, and it finds about 8 in 10 of those. No height was used to choose it.
 
